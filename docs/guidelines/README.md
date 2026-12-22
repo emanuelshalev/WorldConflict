@@ -6,7 +6,7 @@ How the team builds, tests and releases the game. Read these before you build or
 |---|---|---|
 | [Architecture and determinism](architecture.md) | The layers, the determinism invariant, the information model, the two copies of the types, one vocabulary, one availability model | Software architect |
 | [Testing](testing.md) | Tests for a deterministic simulation, the parity tests between engine and interface, finding guards and their registry, what not to read in a test | Software architect |
-| [The verify gate](verify-gate.md) | `npm run verify` and its quick, changed and full modes, which one a change needs, one full run at a time, the machine checks before a run | QA engineer |
+| [The verify gate](verify-gate.md) | `npm run verify` and its quick, changed and full modes, which one a change needs, one full run at a time, the machine checks before a run, the rounds of Verify and the stop of their loop | QA engineer |
 | [Balance and the harness](balance.md) | The bands, the harness, real decisions per month, the play pass, benchmarks, numbers with every balance change | Game designer |
 | [Content: facts and tone](content.md) | Facts as of the scenario date, the eras, the codex and its sources, tone, the glossary | Content consultant |
 | [Layout and visual baselines](layout.md) | The reference screen, the layout audit, the visual baselines, the design review of a built screen | UX designer |

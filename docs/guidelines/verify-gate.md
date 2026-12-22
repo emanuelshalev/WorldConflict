@@ -36,6 +36,19 @@ The changed mode compares with `VERIFY_BASE`. Set it to the branch you started f
 - Ports 8640 and 5640 are free. A gate killed from outside leaves its servers running: stop the runner and both servers by process id before the next run.
 - The visual baselines are per system (Linux in `tests/visual/__screenshots__/surfaces.visual.ts/`, Windows in its `win32/` folder). The gate is trusted only on a system whose baselines are current.
 
+## Rounds of Verify: converge, and never loop silently
+
+These rules are Genesis's, learned on the platform, and hold for the game as they stand.
+
+- **Plan opens with one full gate on `dev`.** A failure in older code becomes planned work, not a round of Verify.
+- **Before handing back, a builder plays what it changed** in the built game as a player would, on a control seed and at the reference screen, and records what it tried and saw. QA starts from that record. Green tests are not a played screen.
+- **A full round records every failure**, not only the first, each as a finding with its severity. Build fixes the critical, serious and moderate ones, each as a class at its source with one guard for the class. A minor one never holds the customers' release: it is fixed when a round of Build happens anyway, and otherwise goes to the next Plan.
+- **A focused round** then checks each fix with its guard and the other places of its class. When it finds nothing critical, serious or moderate, one full round runs again.
+- **The loop has a stop.** If Verify has not passed after two rounds of Build since the owner last looked at it, or two full rounds in a row find new failures, the group manager brings it to the owner before another round.
+- **No gate on code still changing.** A full gate, a review or a customers' round starts only when nothing still in work will change what it looks at. On the first sign that Build must go on, the run is stopped, the return to Build is recorded, and the gate runs once in full afterwards.
+- **The gate's time is a budget.** The architect reads the time of the default gate at the end of every round of Build and in Plan. A round that makes it slower says why; when it grows past what it guards, a guard is merged into a broader one or a refactor package is planned.
+- **The ask mark.** The group manager reads the whole status in Genesis after every stage move, and asks the owner before another paid round once spend is past the ask mark.
+
 ## Reading a result
 
 - A red gate is read step by step from `.verify/`; the failing step is reproduced alone before anything is changed.
@@ -44,4 +57,5 @@ The changed mode compares with `VERIFY_BASE`. Set it to the branch you started f
 
 ## Change log
 
+- 2026-12-21: rounds of Verify, from the audit of what the game inherits from Genesis: the full gate that opens Plan, the played hand-over, full and focused rounds, the stop of the loop, no gate on code still changing, the gate's time as a budget, the ask mark.
 - 2026-12-21: first version, from the verify configuration, CLAUDE.md and the devloop's resume notes and learnings.
