@@ -37,6 +37,25 @@ npm run knowledge -- show <owner/repo>/<path>       # read a hit in full
 | Briefs and handovers | The seeded run replayed after every feature and the handover that says what passed, what is broken and what was guessed (Claude Code Game Studios); the studio reports on working with AI | Review |
 | Later text in other languages | Keep every generated sentence one template with named slots, from now | The rule only; no library yet |
 
+## For the interface
+
+The directions, the patterns to take first and the measures are in [ui-references.md](ui-references.md). Search with `--section "Game UI"`.
+
+| Work | Use | How |
+|---|---|---|
+| Answer cards, Choose all and Skip | One card anatomy that shows its consequences before commit (Into the Breach, Slay the Spire's intent, Victoria 3's predictions) | Reconstruct the pattern in the game's components |
+| Terms and causes | Layers of why that open on hover and lock, a tap sheet on phones (the Paradox tooltip pattern), with the native popover | Reconstruct; a headless component library only on a shown need and the owner's approval |
+| The phone | One thing per screen with a rack (Papers, Please on phones), scroll snap first | Reconstruct |
+| The desk's flow | React's view transitions for what travels and arrives, the game's own motion helpers for the rest; one lead per screen | Adopt: a React minor upgrade, proposed to the owner; until then the present helpers |
+| Routine items | Quick cards in one stack (Reigns) | Reconstruct |
+| The map | A line that draws itself, a moving dash on a front, a pulse, fly to the subject (MapLibre, already installed; check each example against version 5) | Reconstruct with what is installed |
+| Numbers | Digits that roll one by one inside the present count-up hook; a sparkline as a short SVG path | Reconstruct |
+| Icons, a typeface | Icons with character for order families (game-icons.net, credit due); one face for documents and stamps | Adopt: proposed to the owner |
+| Sound and touch | A sound map of five moments, designed by ear and rebuilt in the game's synth; a short vibration on Android behind the sound setting | Review; the game's own code |
+| Design review | A contact sheet of one month at 1920, 3440 and 390, and a recorded video of one month for motion, with the browser tool already installed | The game's own tools |
+| Reference habit | Interface In Game for how other strategy games show a thing; a person browses the Game UI Database | Review; look, never copy |
+| Skills for the roles | The design skills in Genesis's catalogue (critique, UX copy, layout and adapt passes, motion review, interaction design laws) | As Genesis has them enabled |
+
 ## Not now
 
 Mutation testing, unused code finders, a second screenshot tool, a generated API contract, localisation libraries, an outside economy modeller and the references for LLM country play come back when a work package has the need.
@@ -44,3 +63,4 @@ Mutation testing, unused code finders, a second screenshot tool, a generated API
 ## Change log
 
 - 2026-12-21: first version, from the resources research and Genesis's catalogue.
+- 2026-12-21: the section for the interface, from the UI resources research.
