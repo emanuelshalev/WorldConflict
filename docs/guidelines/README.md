@@ -11,6 +11,7 @@ How the team builds, tests and releases the game. Read these before you build or
 | [Content: facts and tone](content.md) | Facts as of the scenario date, the eras, the codex and its sources, tone, the glossary | Content consultant |
 | [Layout and visual baselines](layout.md) | The reference screen, the layout audit, the visual baselines, the design review of a built screen | UX designer |
 | [Branches and releases](releases.md) | The `dev` branch, the customer tag, the two deployments, what Genesis records and what the retired devloop controller no longer does | Software architect |
+| [Resources](resources.md) | Which outside ideas, tools and data to use for what, and the rule for reviewing, recreating or adopting one | Software architect |
 
 Rules that hold everywhere: the game's [CLAUDE.md](../../CLAUDE.md) (read it first), no em dash characters, conventional commits, never stage `setup.cmd`, never remove a capability without the owner's decision.
 
