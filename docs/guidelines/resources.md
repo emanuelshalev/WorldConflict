@@ -20,6 +20,8 @@ npm run knowledge -- search "<the need>"            # the whole catalogue and th
 npm run knowledge -- show <owner/repo>/<path>       # read a hit in full
 ```
 
+**In Plan, every iteration**: each role searches the catalogue (the sections Game development, Game UI and Serves WorldConflict) and the game's own resources (the tables below, [ui-references.md](ui-references.md), `game_design_resources/`) for the work the iteration is about, before it proposes a package. The package names what it found and how it uses it (review, reconstruct or adopt), or says that nothing fitted. A resource that is new to the catalogue is judged before Design, and anything to adopt goes to the owner through the group manager.
+
 ## By the work at hand
 
 | Work | Use | How |
@@ -62,5 +64,6 @@ Mutation testing, unused code finders, a second screenshot tool, a generated API
 
 ## Change log
 
+- 2026-12-21: Plan asks each role to search the catalogue and the game's resources for the iteration's work, as Genesis's Plan does.
 - 2026-12-21: first version, from the resources research and Genesis's catalogue.
 - 2026-12-21: the section for the interface, from the UI resources research.
