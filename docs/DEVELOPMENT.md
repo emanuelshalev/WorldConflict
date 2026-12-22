@@ -1,6 +1,6 @@
 # 🧑‍💻 Development Guide
 
-For contributors. Read **[ARCHITECTURE.md](ARCHITECTURE.md)** first.
+For contributors. Read **[ARCHITECTURE.md](ARCHITECTURE.md)** first, then the rules a change must keep in **[guidelines/](guidelines/README.md)**.
 
 ---
 
