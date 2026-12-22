@@ -5,8 +5,8 @@
 #   observed - confirmed by a real person (CEO playtest, real players)
 # Change log: every change cites a real signal or a synthetic round (see ../ledger.md).
 
-version: 1.2
-updated: 2026-11-21
+version: 1.3
+updated: 2026-12-22
 calibration_sources:
   - id: RS-001
     what: CEO playtest of v0.9.0 (2026-11-21)
@@ -23,6 +23,10 @@ coverage_axes:
   age: [teen, 20s, 30s, 40s-50s, 60+]
   session: [quick (10-15 min), long (hour+ or many evenings)]
   device: [phone, tablet, laptop, desktop]
+  # Added in 1.3 (owner decision 2026-12-22, D-103): three axes nobody on the panel covered.
+  visit: [first-time, returning]
+  access: [none, low-vision + colour-blind + keyboard]
+  language: [english-first, english-second]
 coverage:
   #          gaming            motivation                 age    session  device
   noah:   [high-casual,      fun-and-feel + learning,    teen,  quick,   phone/tablet]
@@ -34,10 +38,16 @@ coverage:
   dan:    [strategy-veteran, depth,                      40s,   long,    desktop/laptop]
   marcus: [board-games,      history-and-what-ifs,       50s,   long,    laptop]
   ruth:   [none,             current-affairs + learning, 60+,   long,    tablet/laptop]
+  # The nine above are first-time, with no access need, reading English as a first language.
+  ben:    [casual,           fun-and-feel,               30s,   quick,   laptop/phone]   # visit: returning (day 3, day 7)
+  victor: [board-games,      current-affairs,            50s,   long,    laptop at 200% zoom]  # access: low vision, colour blind, keyboard only
+  salma:  [casual,           current-affairs,            30s,   quick,   phone/laptop]   # language: English as a second language; plays her own region
 
 # Weights: target market per the CEO brief (broad, many non-gamers), corrected by RS-000
 # (most real players behave like Maya) and RS-001 (the CEO reacted like the impatient archetypes).
-# Nine archetypes, wider than the method's default 4-6, because the CEO asked for a wide net (D-40).
+# Nine archetypes at first, wider than the method's default 4-6, because the CEO asked for a wide net (D-40);
+# twelve from version 1.3. Later, by the same decision: a teacher who would assign the game and a store
+# reviewer. The owner's own play is calibration (weight 0, never awaited) and is not an archetype here.
 archetypes:
   - { id: maya,   file: maya.yaml,   weight: 0.18, kind: core }
   - { id: olivia, file: olivia.yaml, weight: 0.13, kind: negative }   # the early quitter
@@ -48,6 +58,14 @@ archetypes:
   - { id: sam,    file: sam.yaml,    weight: 0.09, kind: negative }   # the skeptic
   - { id: leo,    file: leo.yaml,    weight: 0.09, kind: core }
   - { id: marcus, file: marcus.yaml, weight: 0.08, kind: core }       # history what-ifs, board gamer
+  # Joined in 1.3 (D-103). The nine keep their weights exactly (D-104 fixes Olivia's 0.13, and the
+  # keep list rows carry sums of them), so the three are weighed on the same scale and the panel
+  # now adds up to 1.19, not 1.00. Every weighted figure divides by the sum of the weights of the
+  # customers who answered (Genesis, and devloop/kit/customer-record.mjs), so only the proportions
+  # count: ben is weighed like marcus, salma at about a third of maya, victor at about a quarter.
+  - { id: ben,    file: ben.yaml,    weight: 0.08, kind: core }       # the returning player (day 3, day 7)
+  - { id: salma,  file: salma.yaml,  weight: 0.06, kind: core }       # English as a second language, her own region
+  - { id: victor, file: victor.yaml, weight: 0.05, kind: core }       # low vision, colour blind, keyboard only
 
 # Each archetype has variants (device, temperament). One variant per archetype plays each
 # iteration; variants rotate so the panel covers its spread over several iterations.
