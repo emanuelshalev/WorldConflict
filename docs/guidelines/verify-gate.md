@@ -47,6 +47,7 @@ These rules are Genesis's, learned on the platform, and hold for the game as the
 - **The loop has a stop.** If Verify has not passed after two rounds of Build since the owner last looked at it, or two full rounds in a row find new failures, the group manager brings it to the owner before another round.
 - **No gate on code still changing.** A full gate, a review or a customers' round starts only when nothing still in work will change what it looks at. On the first sign that Build must go on, the run is stopped, the return to Build is recorded, and the gate runs once in full afterwards.
 - **The gate's time is a budget.** The architect reads the time of the default gate at the end of every round of Build and in Plan. A round that makes it slower says why; when it grows past what it guards, a guard is merged into a broader one or a refactor package is planned.
+- **The ceiling is 25 minutes.** The default gate (`npm run verify`) is measured from its start to its summary on the Windows desk, with nothing else running. Over 25 minutes the run is read as usual (the time alone does not fail it), and the architect plans a fix in the next Plan, as the owner decided (merge guards into a broader one, run steps in parallel, or cut a refactor package) before more product work is built on a gate that slow. Today's time: 19 minutes 55 seconds (2026-12-21, `dev` at 539757d, a checkout with every install step done), of which the finding guards take 11 minutes, the visual baselines 4 minutes 45 and the reveal run 1 minute 45.
 - **The ask mark.** The group manager reads the whole status in Genesis after every stage move, and asks the owner before another paid round once spend is past the ask mark.
 
 ## Reading a result
@@ -57,5 +58,6 @@ These rules are Genesis's, learned on the platform, and hold for the game as the
 
 ## Change log
 
+- 2026-12-21: the 25 minute ceiling of the default gate: what is measured, what follows over it, and today's time.
 - 2026-12-21: rounds of Verify, from the audit of what the game inherits from Genesis: the full gate that opens Plan, the played hand-over, full and focused rounds, the stop of the loop, no gate on code still changing, the gate's time as a budget, the ask mark.
 - 2026-12-21: first version, from the verify configuration, CLAUDE.md and the devloop's resume notes and learnings.
