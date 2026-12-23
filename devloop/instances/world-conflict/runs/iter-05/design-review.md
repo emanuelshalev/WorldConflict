@@ -1,9 +1,10 @@
-# Iteration 5: the architect's design review, part 1 (the month's rules, the layout, the words)
+# Iteration 5: the architect's design review (part 1: the month's rules, the layout, the words; part 2: the agreed prototype)
 
 Ingrid, software architect, Design stage, work package P5-9. Base: `dev` at 7fb3475, and the customer advocate's design forecast (`design-forecast.md`, branch design5-concept at aeacd0c), whose three changes this review takes up. Reviewed: `design/month-rules.md` (Tomas, game designer), `design/layout.md` (Elif, UX designer), `design/words.md` and `design/ask-lines.json` (Hana, content consultant), against my Plan architecture (`architecture.md`, sections 3, 4, 7 and 8), the game's CLAUDE.md and guidelines (architecture, layout, ui-references, content, verify-gate), the engine and interface code they name (`turn.ts` `resolveDecisions`, `advisors.ts` `cabinetPick`, `objectives.ts`, `replay.ts`, `src/infra/benchmarks.ts`, `ui/src/lib/glossary.ts`, `lib/month.ts` `leaveText`, `worldGeo.ts`, the layout audit kit), `design/directions.md` with the notes view of direction B, and the concept test notes of Sam, Olivia and Ruth (decision D-127: B, the map-first look). Part 2, the review of the agreed prototype, follows when the lead sends it. No product code changes here.
 
 ## 1. In short
 
+- **Part 2, the agreed prototype (section 8): pass.** The map-first prototype at b9aeed8 meets the section 7 checklist at 1440 and wider and in the phone's decision; the layout audit with the game's rules finds no violation on the decision states at six sizes, and no answer to a press runs past 300 ms. Build follows fourteen rules from it (8.3), mostly at 720x450 (the stack, the recommendation, the plan and the focus kept), the chart's labels placed without overlap with a counted rest, and the result's scene and paper kept at the small sizes. Her open questions are answered in 8.4 (the engine's proposals, never padded; month 1 as the month rules say), her four findings have owners in 8.5, and the split grows by about 3 hours (8.6).
 - **The three documents fit the architecture and keep the invariants in principle.** The engine work stays deterministic and small (the calendar's own stream, no new draw for a held crisis or an ask), saves stay loadable (optional fields, a rules version), the screen work keeps one component per concept, and every praised pattern is kept or changed on purpose with a reason. What they do not yet do is agree with each other and with the engine in a handful of places. Each is decided in section 4; none needs the owner.
 - **Must change before Build** (section 3, thirteen items). The largest: the default and the recommended answer are two answers, not one, and "Staff pick" is a banned phrase; a crisis left open does not take its default in its first month today, it waits one; one rule for every figure, whole numbers by `Math.round`, with the goal testing the figure shown (not rounding down); the call pools of the six asks are not written; in the map-first look the lead is the chart, so the layout's picture slots hold the chart; every motion at or under 300 ms, B's camera flight included; and the facts the content consultant flagged are fixed in Build with a guard each, before Use (the advocate's second change).
 - **Balance at 12 games is in band, with little margin at three edges**: guided 87.8 and callpush 88.1 under a ceiling of 90, guided at the capital cap in 42% of months under 45%, and the tension median exactly at its floor of 45. B1 confirms them at 36 games on the built rules, which add what the probe did not have: the asks' own answers, the held third crisis, the screen's meaning of `none` and `staff`, and the rounded goal test (section 2.4).
@@ -199,3 +200,97 @@ When the lead sends the art director's revision, I check its notes view and thes
 - The earning rule in place of the placeholder (4.8), and the stack's sentence when capital is short or a staff pick hurts a goal (4.5).
 - A naval scene for the escort (4.19); a leader always with the country (Olivia, Ruth: "Andy Burnham" with no country); keys hidden on touch (section 6).
 - Every motion at or under 300 ms, the camera flight included (4.21); Background's place at 1024 and 1440 (4.4).
+
+## 8. Part 2: the agreed prototype
+
+Base: `dev` at b9aeed8, the art director's revision: `design/direction-b/` (`index.html`, `assets/month.js` with the fixture rebuilt from 36 real `/turn` results, `design-system/`) and `design/directions.md`. How I checked: I served the folder with a small static server of my own and ran the game's layout audit kit with the game's own rules (its regions mapped to the prototype's markup, plus the result's sentence and Next, and the occlusion rule at every size) on the six states (`#crisis`, `#crisis+bg`, `#crisis+how`, `#move`, `#call`, `#result`) at 390x844, 720x450, 1024x768, 1440x900, 1920x1080 and 3440x1440. A browser script measured, on the same 36 views: every chart label and chip against every other, labels under a panel or off the chart, Execute in the view, the end of every animation (on load, on a pick, on Next and on Execute), the key caps under touch emulation, where the focus lands after a pick, the text contrast at 1440x900 and the empty height in the order slip. I read the code for the marks, the chips, the formatter, the motion constants and the stack.
+
+### 8.1 Verdict
+
+**Pass: this is the design to build.** It meets the section 7 checklist at 1440 and wider and in the phone's decision, and each gap below is a build rule with an owner and a check, small enough not to send the prototype back. Her four claims hold: the layout audit with the game's rules finds no violation on the decision states at any of the six sizes; no animation that answers a press ends later than 300 ms (on load the latest is the 200 ms fade after 100 ms; a pick, Next and Execute end by 280; the camera flies in 280); no "staff pick", "handled", "deputy", "Skip", "PLACEHOLDER" or en or em dash on any state; whole numbers by `Math.round`, with one decimal only on the growth rate, as 4.1 allows.
+
+### 8.2 The section 7 checklist on the prototype
+
+| Item | What the prototype does | Verdict |
+|---|---|---|
+| Marks from data, ending on a place or a capital, no line from an inset | Drawn from each answer's actions and relations keys; the court line enters at the western edge and ends on Abu Dhabi, the strike on Bandar Abbas. At 1440x900 the secure line from Tehran runs under the inset and its number badge is hidden there | Build rule B2-a |
+| No overlap, the rest counted, whole step labels, the tally | At 1440 and wider no chip or mark overlaps another (a graticule label touches "Escorted convoys"). At 1024x768 the result's "Iran's view" chip sits on "The Gulf" and "World tension 78 → 72" goes under the sheet; at 720x450 that chip is cut off; on the phone 3 overlaps on the crisis and 7 on the result ("Tanker hit" over two chips, the plate over IRAN). No counted "+n" exists. The step labels are whole at every size; the capital tally is never clipped | B2-b |
+| Execute at 1024x768, "How much?", dead space at 1920 | Execute in the view on every decision state at every size. "How much?" never covers an answer or sits under a bar, but at 1024x768 it is 335 px wide in a free chart area of 303 px and covers the left of the slip's ledger and of "Choose all recommended". The slip has 325 px of empty height at 1920x1080, 545 at 3440x1440 | B2-c, B3-c |
+| Default and recommended apart, "Free", whole numbers, each view once | Yes at every size but 720x450, where "Recommended by" is hidden, so a keyboard player there sees only the default. The chart's chips before Execute drop "about" ("Iran's view −10") while the inset and the cards say "about". Each country's view once in "All the figures" | B3-a, B2-g |
+| The result | In the B look: "You answered Iran quietly, through Oman." first, the status with its cost, one big labelled figure, the leader with the country, You and Minister apart. At 720x450 the scene and the DONE stamp are gone (K-1); at 720x450 and on the phone "Read the paper" is below the fold (K-2), though directions.md's own risk puts it in the bar | B4-b |
+| Earning rule, the stack's sentences | "Meet a goal: +1 (2 goals still pay)", the ledger, "+1 ◆" on the goals that still pay. The short-capital sentence is there; no sentence when a minister's free answer hurts a goal (the code has no branch for it). At 720x450 the stack's line is hidden altogether | B2-d, B3-a |
+| Naval scene, leader with country, keys on touch | Her escort sketch, marked as a scene to build (B2 as planned); every leader I read carries the country; under touch emulation at 1024x768 and 1440x900 no key cap shows, with a fine pointer they do | Holds |
+| Motion, Background's place | As in 8.1. The scene art's ambient loops and the pin's pulse are loops, not answers to a press, and stop under reduced motion; B2 keeps the pin to three pulses as planned. Background fills the free chart area between the sheet and the slip at 1024x768 (282 px), sits away from the sheet at 1440 and 1920, has its own column at 3440, covers the chart column at 720x450 and is a sheet on the phone | Holds |
+
+Found beyond the checklist:
+
+- **Focus is lost at 720x450**: after a pick the focus falls to the page, because the Next it moves to is hidden at that size; at 1440 and on the phone it moves to Next, and on the last card to the plan's heading (Review on the phone), as specified. B3-b.
+- **The plan is hidden at 720x450** (`display: none`): no view of the month's picks or the ledger before Execute, where layout 4.3 puts the plan below the sheet, reached by Tab or scroll. B3-a.
+- **No way to "All orders" from the mission move**, which the game has today (`AgendaList.tsx`, `Detail.tsx`). B2-e.
+- **Contrast**: white on the step badge's blue reads 3.8:1 (her finding) and on the stack's grey "+" badge 4.1:1. B2-f.
+- **Two names for the move's default**: the slip says "Hold this month", the card "If you leave it: no order this month". B3-d.
+- `directions.md` keeps round 1 lines in its Risks that the revision replaced (the camera at 420 ms, "−91.2", focus moving to Execute). The revised section and this review rule; nothing is asked of her.
+
+### 8.3 What Build must follow
+
+**B2**
+
+- a. A line to a country off the chart leaves at the chart's edge below the inset, and its number badge stays in view. The `marks.ts` unit test adds: no segment and no badge inside the inset's box.
+- b. One placement pass (`chips.ts`) for every label on the chart, in this order: places and marks, chips, sea and country names, the graticule last. A name that cannot be placed without overlap is dropped; a chip that cannot is folded into a counted "+n" chip that opens "All the figures"; nothing under a panel or outside the chart's free area. A unit test places the fixture's decision and result chips at 390x844, 720x450 and 1024x768 and asserts that no two boxes intersect and none leaves the free area. B4's result chips go through the same pass.
+- c. "How much?" takes at most the width of the free chart area (303 px at 1024x768), its rows wrapping, and never covers the slip; a UI test asserts its box ends left of the slip at 1024x768, and B3's audit runs with it open.
+- d. The stack's sentence when a minister's free answer hurts a goal (4.5), words by the content consultant; a UI test with a fixture where it does.
+- e. "All orders" one tap from the mission move, under its cards, as today; the cost parity test already covers the same order there.
+- f. `design-system/tokens.json` becomes `styles/v5.css` (B2-1), with the step badge's blue and the stack's grey darkened until white text reads at least 4.5:1; a unit test computes the contrast of every token pair used for text.
+- g. Forecast chips say "about" on the chart as on the cards, through B4's formatter; after Execute a chip says only what happened.
+
+**B3**
+
+- a. At 720x450 the stack's counted line stays in the strip (short form "+3 · Free"), "Recommended by {role}" stays on its card (one line), and the plan sits below the sheet in the page flow, reached by Tab or scroll (layout 4.3); the audit's `collapsed-not-hidden` covers the list and plan regions at 720x450.
+- b. After a pick the focus moves to the visible Next at every size, on the last card to the plan's heading (Review on the phone); the `focus-path` check runs at 720x450, where the prototype fails it.
+- c. From 1920 wide the slip's empty height carries the mission's goals with now and need (K-10); looked at in the integrated design review at 1920x1080 and 3440x1440.
+- d. The slip names the move's default "No order this month", the card's words.
+
+**B4**
+
+- a. One formatter: a forecast is "about n", a change under one half reads "a little up" or "a little down" (never "about 0" or "+0"), one decimal only on the growth rate, and after Execute only before and after.
+- b. At 720x450 the result keeps its scene as a thumbnail with the DONE stamp (K-1); at 720x450 and on the phone "Read the paper" sits in the pinned bar beside Next month (K-2); the audit's result root at both sizes.
+- c. The result leads with the player's "You ..." line (8.4 c), falling back to "You chose: {label}." where a line is missing (and then the kicker goes).
+
+**B1 and B5**: 8.4 c and 8.5.
+
+### 8.4 Her open questions, one answer each
+
+- **a. Two or three orders on the mission move?** Show what the engine proposes, one to three, never padded. `MOVE_CARDS` (3) is a ceiling: the engine leaves out orders off the mission or under 35% odds. A padded card would put an order the staff judged weak beside the proposals as if proposed, and the screen would no longer mean what the harness plays (the `guided` and `staff` policies read the same proposals). With no proposal the step is not shown. Any other order is one tap away in "All orders" (B2-e). If the game designer wants always three, that is an engine change to the proposals, for a later Plan, not a screen rule.
+- **b. The call as the third card in month 1?** A note on the prototype. The build follows the month rules and 4.6: month 1 is the opening crisis and "Your first move", Execute after the first answer, the calendar to the ministers, no third card and no stack; the third card is staged from month 2 as the prototype shows it. B2's month spec asserts both: month 1 has two steps, a call month three.
+- **c. The ministers' answers and the "You ..." lines**: the content consultant's words in Build, each landed by the package that owns its file.
+  - The ministers' answers by kind of meeting ("your foreign ministry takes the call", "your Defence Minister runs it", "your foreign minister hosts") replace "Let them handle it" in `meetings.ts` and "handled by your staff" in `turn.ts`: B1, commit 2; the glossary test is the guard.
+  - The "You ..." lines: one line in the past tense per answer, kept beside the answer's label where it lives today: the scripted crisis answers in `data/flashpoints/*.json` (B5, an optional field that B1-1 adds to the schema and to both type files), the call answers and the orders in code (B1, commit 2, one line per call answer and per order type). B4 renders it (B4-c). B5's data check: every answer of the 2026 scenario's flashpoints has its line, starting "You" or "Your", at most 12 words, no dash, the glossary. Flashpoint text is outside the benchmark fingerprint (only `turns` and the objectives are hashed), so the lines move no benchmark.
+  - "Reply via Muscat" becomes "Reply through Oman" in `hormuz-convoy.json` and `bab-al-mandab-burning.json` (B5, the label only; the tests that quote it use it as a free string).
+- **d. The white numbers on the blue step badges (3.8:1)?** Yes, the build darkens the blue to at least 4.5:1, and the stack's grey with it (B2-f).
+
+### 8.5 Her four new findings
+
+| Finding | Owner and fix | Guard |
+|---|---|---|
+| The war call's "Demand a full withdrawal" is written for a land war (S2) | B1, commit 10, `meetings.ts`: terms true of any war ("Demand they stop first: no talks until the attacks stop"), words by the content consultant | The call spec: a call in a war with no ground front names no troops, soil or withdrawal |
+| The paper says the United States gains the upper hand in the air war in a month the player kept the pause (S2) | B1, commit 10, `src/core/newspaper.ts`, now in B1's files: the line comes from one verb list, so architecture 11.3's condition resolves to "fixed here". In a month the player's country ordered no strike, the air line takes the stall verbs, from the same draw so the stream is unchanged | A headline spec on that month; determinism |
+| The engine's free meeting answers read "Let them handle it" and "handled by your staff" (S3) | B1, commit 2 (8.4 c) | The glossary test |
+| An answer's own figure on the result differs from the month's end figure on the map (S3) | B4: the result and the chart show the month's end figure; the answer's own size only as "about", before Execute | B4's same-figure guard, extended to the result's chips |
+
+### 8.6 What moved in the split
+
+Architecture section 11.3 holds, with these additions (section 11.7 points here):
+
+- **B1**: `src/core/newspaper.ts` joins its files; commit 2 gains the ministers' answers and the call and order lines; commit 10 the war call's terms and the air line; B1-1 adds the line field. About 9.5 hours (was 9).
+- **B2**: 8.3 B2-a to g; the tokens' source is `design/direction-b/design-system/tokens.json`. About 10.5 (was 10).
+- **B3**: 8.3 B3-a to d. About 8 (was 7.5).
+- **B4**: 8.3 B4-a to c. About 6.5 (was 6).
+- **B5**: the "You ..." lines of the scripted answers and the Oman label. About 7 (was 6).
+- Integration about 2. In all about 43.5 hours (was 40.5), low confidence; the merge order is unchanged.
+
+### 8.7 Notes, not Build rules
+
+- The Notes view, the state addresses and the fixture are review tools, not product.
+- On the phone "How much?" opens inline and pushes the next answers 257 px below the fold: the player opened it, and it closes on the next pick.
+- Background scrolls inside its panel at 1024x768 (about 1,170 px of text): a signalled reading region, as layout section 7 allows.
+- "TGT LOCK" inside the strike scene's existing art reads 1.2:1: decoration inside a picture, not text to read.

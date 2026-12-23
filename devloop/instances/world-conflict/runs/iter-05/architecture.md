@@ -296,3 +296,7 @@ B1-1, B2-1 and B4-1 at once, each on `VERIFY_BASE=origin/dev npm run verify -- -
 | Fifteen guard scripts rewritten at once | The selector contract above; `verify -- --changed` while building |
 | The gate nears its ceiling (about 23 minutes 15 of 25) | New browser checks ride existing page visits; the time read on the integration verify |
 | Two writers on a data file | B5 owns the data files, B1 the code (11.4) |
+
+### 11.7 After the agreed prototype
+
+The design review's section 8 (`design-review.md`, part 2, on the prototype at b9aeed8) adds to 11.3 without moving a file between packages: fourteen build rules for B2, B3 and B4 (8.3); `src/core/newspaper.ts` joins B1's files for the paper's air war line, and B1's commits 2 and 10 take the ministers' answers, the call and order lines and the war call's terms; B5 takes the "You ..." lines of the scripted answers and the Oman label (8.4, 8.5). Estimates: B1 about 9.5 hours, B2 10.5, B3 8, B4 6.5, B5 7, integration 2; in all about 43.5, low confidence. The merge order of 11.5 is unchanged.
