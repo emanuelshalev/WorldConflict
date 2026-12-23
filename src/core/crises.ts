@@ -13,6 +13,7 @@ import type {
   ScheduledCrisis,
   WorldState,
 } from "./types.js";
+import { applyYou, linesFor } from "./youLines.js";
 
 /** A country at the start of a sentence: "The United States", "Iran". */
 const theName = (name: string) => {
@@ -2575,6 +2576,21 @@ function toEvent(
     severity: draft.decision?.urgency === "EXISTENTIAL" ? "CRITICAL" : "MAJOR",
   };
   if (draft.decision) {
+    // The "You ..." line on each answer: the second country of the decision is the template's
+    // rival, target, partner or ally, the third the ally's enemy (as the asks name them)
+    const [, second, third] = draft.decision.affectedCountries.map((id) => {
+      const c = world.countries.find((x) => x.id === id);
+      return c ? withArticle(c.name) : undefined;
+    });
+    applyYou(
+      draft.decision.options,
+      linesFor(
+        templateId,
+        draft.decision.options.map((o) => o.id),
+        Number(world.date.slice(0, 4)),
+      ),
+      { rival: second, target: second, partner: second, ally: second, enemy: third },
+    );
     event.decision = {
       id: `dec_${templateId}_${world.turn}_${seq}`,
       turn: world.turn,

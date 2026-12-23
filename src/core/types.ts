@@ -818,6 +818,7 @@ export const PlayerTurnReportSchema = z.object({
         type: z.string().optional(), // action type, for the UI scene
         target: z.string().optional(),
         story: z.string().optional(), // a short dispatch of what the order did
+        you: z.string().optional(), // what the player ordered, in one line (youLines.ts)
         facts: z.array(ReportFactSchema).optional(),
         reaction: ReactionSchema.optional(), // how the target answered (its real move first)
         watch: z.string().optional(),
@@ -840,6 +841,7 @@ export const PlayerTurnReportSchema = z.object({
         // Rich outcome (reactions.ts); optional so older saves still load
         kind: z.enum(["CRISIS", "CALL", "VISIT", "STAFF", "PRESS"]).optional(),
         optionId: z.string().optional(),
+        you: z.string().optional(), // the chosen answer's "You ..." line
         withCountry: z.string().optional(),
         speaker: z.string().optional(),
         attended: z.boolean().optional(), // false: a deputy handled it, or nobody answered

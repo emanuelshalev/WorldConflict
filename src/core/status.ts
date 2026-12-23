@@ -120,20 +120,38 @@ export function orderOutcome(o: OrderOutcomeInput): Outcome {
  * staff meeting, the foreign minister hosts a visit, a spokesperson gives an interview. `full`
  * names the meeting's other side, for the month's report headline.
  */
-export function ministerTook(kind: string | undefined, speaker?: string, full = false): string {
+export function ministerTook(
+  kind: string | undefined,
+  speaker?: string,
+  full = false,
+  title?: string,
+): string {
+  // The month report's headline (design code-lines.json, ministers.turnHeadline)
+  if (full)
+    switch (kind) {
+      case "CALL":
+        return speaker
+          ? `${speaker}: your foreign ministry took the call`
+          : "Your foreign ministry took the call";
+      case "VISIT":
+        return speaker
+          ? `${speaker}: your foreign minister hosted the visit`
+          : "Your foreign minister hosted the visit";
+      case "PRESS":
+        return title ? `${title}: your spokesperson went on air` : "Your spokesperson went on air";
+      case "STAFF":
+        return title && speaker ? `${title}: your ${speaker} took it` : "Your ministers took it";
+    }
+  // The status reason (ministers.result, without its full stop: a cost note may follow)
   switch (kind) {
     case "CALL":
-      return full && speaker
-        ? `Your foreign ministry took the call from ${speaker}`
-        : "Your foreign ministry took the call";
+      return "Your foreign ministry took the call";
     case "VISIT":
-      return full && speaker
-        ? `Your foreign minister hosted ${speaker}`
-        : "Your foreign minister hosted";
+      return speaker ? `Your foreign minister hosted ${speaker}` : "Your foreign minister hosted";
     case "PRESS":
-      return full ? "A spokesperson gave the interview" : "A spokesperson answered";
+      return "Your spokesperson gave the interview";
     case "STAFF":
-      return speaker ? `Your ${speaker} ran the meeting` : "Your ministers ran the meeting";
+      return speaker ? `Your ${speaker} kept the course` : "Your ministers kept the course";
     default:
       return "Your ministers took it";
   }

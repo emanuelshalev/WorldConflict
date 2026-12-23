@@ -380,6 +380,8 @@ export interface TurnReport {
     type?: string;
     target?: string;
     story?: string;
+    /** What the player ordered, in one line ("You declared war on Iran."). */
+    you?: string;
     facts?: ReportFact[];
     reaction?: Reaction;
     watch?: string;
@@ -399,6 +401,8 @@ export interface TurnReport {
     templateId?: string;
     kind?: 'CRISIS' | 'CALL' | 'VISIT' | 'STAFF' | 'PRESS';
     optionId?: string;
+    /** The chosen answer's "You ..." line (the deputy's when a minister took it). */
+    you?: string;
     withCountry?: string;
     speaker?: string;
     attended?: boolean;

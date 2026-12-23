@@ -85,6 +85,7 @@ import type {
   PlayerTurnReport,
   WorldState,
 } from "./types.js";
+import { fillYou, ORDER_YOU } from "./youLines.js";
 
 export interface DecisionChoice {
   decisionId: string;
@@ -746,6 +747,7 @@ export class TurnEngine {
         templateId: pending.templateId,
         kind: "CRISIS",
         optionId: option.id,
+        ...(option.you ? { you: option.you } : {}),
         withCountry: them?.id,
         attended: !byDefault,
         headline: outcomeHeadline(
@@ -817,6 +819,7 @@ export class TurnEngine {
         templateId: meeting.templateId,
         kind: meeting.kind,
         optionId: option.id,
+        ...(option.you ? { you: option.you } : {}),
         withCountry: them?.id,
         speaker: meeting.speaker,
         attended: attendedIt,
@@ -833,7 +836,7 @@ export class TurnEngine {
               },
               seed,
             )
-          : ministerTook(meeting.kind, meeting.speaker, true),
+          : ministerTook(meeting.kind, meeting.speaker, true, meeting.title),
         facts,
         reaction,
         watch: watchLine({
@@ -1888,12 +1891,20 @@ export function orderLabel(world: WorldState, action: Action): string {
   return target ? `${verb} ${target}` : verb;
 }
 
-/** Label plus the action type and target, so the UI can stage the right scene. */
+/**
+ * Label plus the action type and target, so the UI can stage the right scene, and the order's
+ * "You ..." line (youLines.ts), which says what was ordered and so stays true when it failed.
+ */
 function orderTag(world: WorldState, action: Action) {
+  const target = world.countries.find((c) => c.id === action.targetCountryId);
+  const you = fillYou(ORDER_YOU[engineOrderFor(action)?.id ?? ""] ?? ORDER_YOU[action.type], {
+    target: target ? withArticle(target.name) : undefined,
+  });
   return {
     label: orderLabel(world, action),
     type: action.type,
     ...(action.targetCountryId ? { target: action.targetCountryId } : {}),
+    ...(you ? { you } : {}),
   };
 }
 

@@ -17,6 +17,7 @@ import type {
   PendingDecision,
   WorldState,
 } from "./types.js";
+import { applyYou, linesFor } from "./youLines.js";
 
 /** The situations a Term may open on: the ones burning now (not frozen or still brewing). */
 export function openingChoices(situations: EraSituation[]): EraSituation[] {
@@ -341,6 +342,21 @@ export function situationOpening(
     : s.countries.includes(player.id);
   const d = side ? asSide(world, player, s) : asOutsider(world, player, s);
   const templateId = TEMPLATE_BY_KIND[s.kind];
+  // The "You ..." lines: a side's foe is the second country, an outsider's friend the second
+  // and the far side the third; brokering between two sides not at war is mediating
+  const [, second, third] = d.affected.map((id) => world.countries.find((c) => c.id === id));
+  applyYou(
+    d.options,
+    linesFor(
+      "opening",
+      d.options.map((o) => o.id),
+      Number(world.date.slice(0, 4)),
+    ),
+    side
+      ? { foe: second && nm(second) }
+      : { friend: second && nm(second), foe: third && nm(third) },
+    !side && second && third && !atWar(second, third) ? ["noWar"] : [],
+  );
   const decision: PendingDecision = {
     id: `dec_${templateId}_${s.id}_${world.turn}`,
     turn: world.turn,

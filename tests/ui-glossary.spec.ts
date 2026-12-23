@@ -116,6 +116,7 @@ function scanTsx(file: string, out: Hit[]) {
 const ENGINE_TEXT = [
   "meetings.ts",
   "callPools.ts",
+  "youLines.ts",
   "crises.ts",
   "opening.ts",
   "advisors.ts",

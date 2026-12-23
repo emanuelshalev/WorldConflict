@@ -22,6 +22,7 @@ import { combineSeed, SeededRandom } from "./seed.js";
 import { hotspotSummary } from "./systems/hotspots.js";
 import { withArticle } from "./text.js";
 import type { CountryState, DecisionOption, Hotspot, Meeting, WorldState } from "./types.js";
+import { applyYou, fillYou, linesFor, MINISTER_YOU } from "./youLines.js";
 
 export const MEETING_SLOTS = 3;
 const GREAT_POWERS = new Set([
@@ -379,6 +380,8 @@ function leaderCall(
 type StaffTopic = {
   key: string;
   urgency: number;
+  /** The hot zone's name, for its "You ..." lines. */
+  where?: string;
   meeting: Omit<
     Meeting,
     | "id"
@@ -398,7 +401,12 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
   const war = world.wars.find((w) => w.attackerId === player.id || w.defenderId === player.id);
   // The minister who asked runs it (design review 8.4 c); never "handle"
   const deputyOf = (speaker: string) =>
-    opt("deputy", `Let the ${speaker} run it`, "Your staff muddle through without you.");
+    opt(
+      "deputy",
+      `Leave it to your ${speaker}`,
+      `Your ${speaker} keeps the course. Nothing changes this month.`,
+    );
+  const year = Number(world.date.slice(0, 4));
   const topics: StaffTopic[] = [];
   if (war)
     topics.push({
@@ -567,7 +575,15 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
       .filter((h) => !!h)
       .map((h) => hotspotSummary(h))
       .join(" ");
-    const hotSpeaker = player.id === zone.people ? "Prime Minister" : "National Security Adviser";
+    // The Palestinian prime minister's post exists from 2003
+    const hotSpeaker =
+      player.id === zone.people
+        ? year < 2003
+          ? "Political Adviser"
+          : "Prime Minister"
+        : "National Security Adviser";
+    // Before the Authority (1994) the money goes to the uprising's committees and the Arab states
+    const intifada = year < 1994;
     const options =
       player.id === zone.occupier
         ? [
@@ -615,8 +631,10 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
           ? [
               opt(
                 "police",
-                "Pay the police first",
-                "Order on the streets before salaries elsewhere.",
+                intifada ? "Fund the popular committees" : "Pay the police first",
+                intifada
+                  ? "Money for the committees that keep the uprising's streets running."
+                  : "Order on the streets before salaries elsewhere.",
                 {
                   approval: -1,
                   ...(bank ? { "hot:WEST_BANK:governance": 4 } : {}),
@@ -634,8 +652,10 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
               ),
               opt(
                 "donors",
-                "Appeal to the donors",
-                "Calls to Riyadh, Brussels and Tokyo for money and aid.",
+                intifada ? "Appeal to the Arab states" : "Appeal to the donors",
+                intifada
+                  ? "Calls to the Arab capitals for money and aid."
+                  : "Calls to Riyadh, Brussels and Tokyo for money and aid.",
                 {
                   ...(gaza ? { "hot:GAZA:aid": 5 } : {}),
                   "relations:SAU": 1,
@@ -648,15 +668,24 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
                 ...(gaza ? { "hot:GAZA:aid": 8, "hot:GAZA:humanitarian": -3 } : {}),
                 pc: -1,
               }),
-              opt("force", "Back the stabilization force", "Money, trainers and logistics.", {
-                ...(gaza ? { "hot:GAZA:governance": 4 } : {}),
-                gdp: -0.05,
-              }),
+              // The stabilization force is from 2025; before it, the UN relief agency
+              opt(
+                "force",
+                year < 2025 ? "Fund the UN relief agency" : "Back the stabilization force",
+                year < 2025
+                  ? "Money for schools, clinics and food in the camps."
+                  : "Money, trainers and logistics.",
+                {
+                  ...(gaza ? { "hot:GAZA:governance": 4 } : {}),
+                  gdp: -0.05,
+                },
+              ),
               opt("hold", "Keep the current line", "No new commitments.", {}),
               deputyOf(hotSpeaker),
             ];
     topics.push({
       key: "hotzone",
+      where,
       urgency: hot - 5,
       meeting: {
         speaker: hotSpeaker,
@@ -665,7 +694,7 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
           player.id === zone.occupier
             ? `Do you tighten control in ${where}, or ease it?`
             : player.id === zone.people
-              ? "Where does your Authority's money go first?"
+              ? "Where does your money go first this month?"
               : `How much do you do for ${where} this month?`,
         situation: `"${read} I need a line from you for the month."`,
         options,
@@ -758,6 +787,18 @@ function staffMeeting(world: WorldState, player: CountryState, n: number): Meeti
   used[`meet:staff:${topic.key}`] = world.turn;
   const worse = marks[topic.key]?.worse;
   if (worse !== undefined) used[`meet:staff:${topic.key}:worse`] = Math.round(worse * 10) / 10;
+  const speaker = topic.meeting.speaker ?? "staff";
+  applyYou(
+    topic.meeting.options,
+    linesFor(
+      `staff:${topic.key}`,
+      topic.meeting.options.map((o) => o.id),
+      Number(world.date.slice(0, 4)),
+    ),
+    { where: topic.where },
+    [],
+    fillYou(MINISTER_YOU.STAFF, { speaker }),
+  );
   return {
     ...topic.meeting,
     id: `mtg_${world.turn}_${n}`,
@@ -874,7 +915,65 @@ export function generateAgenda(world: WorldState): Meeting[] {
     world.director.lastUsed["meet:press"] = world.turn;
     out.push(pressMeeting(world, player, out.length));
   }
+  for (const m of out) meetingLines(world, m);
   return out;
+}
+
+const EMERGENCY_KEYS: Record<string, string[]> = {
+  STAFF: [
+    "war_cabinet:day_one",
+    "emergency:ally_lost",
+    "emergency:collapse",
+    "emergency:regime_change",
+    "emergency:day_after",
+    "emergency:hit",
+    "emergency:nuclear_used",
+  ],
+  CALL: ["call:war_power", "call:ally_lost", "call:after_nuclear"],
+};
+
+/**
+ * The "You ..." lines of a visit, an interview and the emergency meetings (the calls by ask and
+ * the staff meetings carry theirs): an emergency's key is the one whose answers cover its own;
+ * {other}, {target} and {by} are the countries it concerns, {partner} the one the partner
+ * answer courts, and the deputy's line is the minister's (MINISTER_YOU).
+ */
+function meetingLines(world: WorldState, m: Meeting): void {
+  if (m.kind === "CALL" && m.urgency !== "URGENT") return; // a call by ask has its lines
+  if (m.kind === "STAFF" && m.urgency !== "URGENT") return; // a staff meeting has its lines
+  const year = Number(world.date.slice(0, 4));
+  const ids = m.options.map((o) => o.id);
+  const keys =
+    m.kind === "VISIT"
+      ? ["visit"]
+      : m.kind === "PRESS"
+        ? ["press"]
+        : (EMERGENCY_KEYS[m.kind] ?? []);
+  const key = keys.find((k) => linesFor(k, ids, year));
+  if (!key) return;
+  const nameOf = (id?: string) => {
+    const c = world.countries.find((x) => x.id === id);
+    return c ? withArticle(c.name) : undefined;
+  };
+  const [first, second] = m.affectedCountries;
+  const other = world.countries.find((c) => c.id === first);
+  const courted = Object.keys(m.options.find((o) => o.id === "partner")?.effects ?? {})
+    .find((k) => k.startsWith("relations:"))
+    ?.slice("relations:".length);
+  const vars = {
+    leader: m.speaker,
+    speaker: m.speaker,
+    other: nameOf(first),
+    otherLeader: other ? leaderOf(other) : undefined,
+    target: key === "emergency:nuclear_used" ? nameOf(second) : nameOf(first),
+    by: nameOf(first),
+    partner: nameOf(courted),
+  };
+  // Far from a collapse the first answer raises readiness instead of sealing a border
+  const far = key === "emergency:collapse" && m.speaker !== "Interior Minister";
+  const minister =
+    MINISTER_YOU[key] ?? MINISTER_YOU[key.split(":").slice(0, 2).join(":")] ?? MINISTER_YOU[m.kind];
+  applyYou(m.options, linesFor(key, ids, year), vars, far ? ["far"] : [], fillYou(minister, vars));
 }
 
 /**
@@ -1231,7 +1330,7 @@ function emergencyMeetings(world: WorldState, player: CountryState): Meeting[] {
           ),
           opt(
             "deputy",
-            "Let the spokesperson answer",
+            "Let the spokesperson speak for you",
             "Silence, read as defiance.",
             { relationsAllies: -2 },
             2,
