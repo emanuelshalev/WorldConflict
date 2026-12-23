@@ -55,13 +55,20 @@ describe("Gaza and the West Bank", () => {
     expect(zone(w2, "GAZA").phase).toBe("CEASEFIRE");
   });
 
-  it("put Gaza crises and a standing staff meeting on Israel's desk", () => {
+  it("put Gaza crises, and a staff meeting when the zone's violence rose, on Israel's desk", () => {
     const w = loader.newGame({ scenarioId: "2026", playerCountryId: "ISR", seed: 3, mode: "TERM" });
     w.pendingDecisions = []; // the cold open may already be this card
     const flare = raiseCrisis(w, "gaza_flare", new SeededRandom(1));
     expect(flare?.decision?.options.map((o) => o.id)).toEqual(["targeted", "offensive", "mediators"]);
     // The war with Iran takes the cabinet room first; the next month it is Gaza's turn
     w.director.lastUsed = { "meet:staff:front": w.turn };
+    // The staff meet on the zones only when the violence rose last month (month rules S2)
+    expect(generateAgenda(structuredClone(w)).some((m) => /Gaza and the West Bank/.test(m.title))).toBe(false);
+    const gaza = zone(w, "GAZA");
+    w.turnReport = {
+      ...(w.turnReport ?? { turn: w.turn - 1, orders: [], decisions: [], relations: [], wars: [], deltas: {}, causes: [], moments: [] }),
+      hot: [{ id: "GAZA", name: gaza.name, metric: "violence", before: Math.round(gaza.violence) - 6, after: Math.round(gaza.violence), phase: gaza.phase }],
+    } as NonNullable<WorldState["turnReport"]>;
     const agenda = generateAgenda(w);
     expect(agenda.some((m) => /Gaza and the West Bank/.test(m.title))).toBe(true);
   });

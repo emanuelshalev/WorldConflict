@@ -187,15 +187,24 @@ describe("the UN vote board is a 15-seat council (QA3R-3c)", () => {
  * scene's mood). Art that states a fact must come from the game's data or state no number.
  */
 describe("F-04-8: art never states a result that did not happen", () => {
-  /** Every meeting answer label in src/core/meetings.ts (calls, visits, staff, press). */
+  /**
+   * Every meeting answer label in src/core/meetings.ts (visits, staff, press, emergencies) and
+   * every call answer in src/core/callPools.ts (the calls by ask, month rules S3).
+   */
   function meetingAnswers(): string[] {
     const src = readFileSync("src/core/meetings.ts", "utf8");
-    return [...src.matchAll(/^\s+"([A-Z][^"]{3,80})",?$/gm)].map((m) => m[1]);
+    const pools = readFileSync("src/core/callPools.ts", "utf8");
+    return [
+      ...[...src.matchAll(/^\s+"([A-Z][^"]{3,80})",?$/gm)].map((m) => m[1]),
+      ...[...pools.matchAll(/^\s+label: "([^"]{3,80})",?$/gm)].map((m) => m[1]),
+    ];
   }
 
   it("F-04-8: no crisis, flashpoint or meeting answer draws election night unless it is about an election", () => {
     const labels = [...engineOptions().map(([, l]) => l), ...flashpointOptions().map(([, l]) => l), ...meetingAnswers()];
-    expect(labels).toContain("Promise full support");
+    // The collection reaches the call answers (Marcus's "Promise full support" retired with S3)
+    expect(labels).toContain("Take their side openly");
+    expect(labels).toContain("Sign the trade deal");
     const wrong = labels.filter(
       (l) => optionKeyword(l)?.scene === "election" && !/\belect|\bcampaign|\bballot|\bpolls?\b|run on/i.test(l),
     );

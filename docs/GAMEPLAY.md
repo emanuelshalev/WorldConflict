@@ -75,11 +75,12 @@ Your choices are saved as you go, so a reload brings back the same desk. Keys: M
 
 ### Your calendar
 
-Every month also brings 3 to 5 meetings on the desk's calendar:
+Every month also brings a few meetings on the desk's calendar, only when something calls for them:
 
-- **Calls** from other leaders, chosen from who matters to you right now: an enemy on a secure line, a rival with a warning, an ally asking for support, a partner offering a deal. Nobody calls two months running.
-- **A staff meeting:** the most pressing problem your ministers can see (the front, the polls, the economy, unrest, a spy, a back channel, a leak).
-- **A state visit** or **a prime-time interview**, alternating.
+- **One call** from another leader at most, and every call asks you for something: the terms to end a war, to take their side against an enemy, to choose between them and their rival, to act on Gaza or the West Bank, a trade deal, or an answer about the move you made on them last month. A leader calls again within six months only with news (the front moved, relations warmed or cooled, a war or a pact) or about your move, and never with the same words.
+- **A staff meeting** when something your ministers watch has changed: the front, the polls, the economy, unrest, a spy, a back channel, a leak, or a hot zone growing more violent. The same topic comes back only after four months, or sooner if it got much worse.
+- **A state visit** when a friend's view of you warms past 60 or after a new pact, or **a prime-time interview** when your approval moved or a scandal broke.
+- **Emergencies** come first: a war that starts, a nuclear strike, an ally lost, a state that collapses, a change of power.
 
 Each meeting is a short scene with a statement and 2 or 3 answers with their effects shown. You take up to **3 meetings** a month yourself; your ministers take the rest with the usual answer. That is free, but a leader whose call you skipped notices. Some answers cost political capital (a state visit, a hotline).
 
@@ -98,7 +99,9 @@ Era by era: the 2026 world opens on the fragile October 2025 ceasefire, 2025 ope
 
 ### Political capital ◆
 
-Diplomatic, domestic and covert orders cost **political capital**. You get 2 ◆ a month (3 in a Flashpoint, +1 on Story difficulty) and can bank up to 6. It's meant to be scarce: a reform (2 ◆) is a month's budget, so every month is a choice. Popularity doesn't pay extra capital, and trouble doesn't take it away. You can give at most 6 orders a month (**orders this month**), and each order only once per target. Military hardware and nuclear work cost money as a share of your **defense budget** instead.
+Diplomatic, domestic and covert orders cost **political capital**. You get 2 ◆ a month (3 in a Flashpoint, +1 on Story difficulty) and can bank up to 6. It's meant to be scarce: a reform (2 ◆) is a month's budget, so every month is a choice. Popularity doesn't pay extra capital, and trouble doesn't take it away. Results do: a goal of your mission that you meet and still meet a month later pays ◆ +1 with the next month's capital, once per goal (the bonus goals pay when the mission has no main goal). A goal is met on the whole number it shows: 69.5% shows as 70% and meets a goal of 70%. Leaving a crisis or a meeting to its usual answer costs nothing.
+
+Your desk holds at most two crises a month. A third that can wait comes the next month; one that cannot (a coup plot, the streets boiling, an ouster vote) is shown at once. When your own bold move ran this month (a strike, an assassination, a coup, troops on a border, a war), the result leads with it, whether it worked or not. You can give at most 6 orders a month (**orders this month**), and each order only once per target. Military hardware and nuclear work cost money as a share of your **defense budget** instead.
 
 ### Giving orders
 

@@ -14,13 +14,24 @@ import { seatFileName } from "../core/reveal.js";
 export const BENCHMARK_POLICIES = ["smart", "random", "none"] as const;
 export const BENCHMARK_DIFFICULTY = "STATESMAN" as const;
 
-/** Files whose changes move benchmark results: scoring, objectives, costs, the reveal itself, systems. */
+/**
+ * Files whose changes move benchmark results: scoring, objectives, costs, the reveal itself,
+ * systems, and the month's content (the meetings, the advice the harness follows, the crises,
+ * the desk, the call pools) with the dated events (data/events/). turn.ts stays out (design
+ * review 2.4: it changes most often).
+ */
 export function fingerprintFiles(root: string): string[] {
   const core = join(root, "src", "core");
-  const systems = readdirSync(join(core, "systems"))
-    .filter((f) => f.endsWith(".ts"))
-    .sort()
-    .map((f) => join(core, "systems", f));
+  const inDir = (dir: string, ext: string) => {
+    try {
+      return readdirSync(dir)
+        .filter((f) => f.endsWith(ext))
+        .sort()
+        .map((f) => join(dir, f));
+    } catch {
+      return []; // a folder a checkout does not have yet (data/events before its first event)
+    }
+  };
   return [
     ...[
       "scoring.ts",
@@ -29,8 +40,14 @@ export function fingerprintFiles(root: string): string[] {
       "chronicle.ts",
       "achievements.ts",
       "reveal.ts",
+      "meetings.ts",
+      "advisors.ts",
+      "crises.ts",
+      "desk.ts",
+      "callPools.ts",
     ].map((f) => join(core, f)),
-    ...systems,
+    ...inDir(join(core, "systems"), ".ts"),
+    ...inDir(join(root, "data", "events"), ".json"),
   ];
 }
 

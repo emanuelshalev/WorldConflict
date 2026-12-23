@@ -6,6 +6,7 @@ import { type Codex, CodexFileSchema, SituationSchema as CodexSituationSchema } 
 import { runDirector } from "./crises.js";
 import { generateAgenda } from "./meetings.js";
 import { openingChoices, situationOpening } from "./opening.js";
+import { RULES } from "./replay.js";
 import { combineSeed, createSeed, SeededRandom } from "./seed.js";
 import { generateLeaderName, generatePlayerBackstory } from "./systems/government.js";
 import { updateBeliefs } from "./systems/intelligence.js";
@@ -266,6 +267,47 @@ export const EventsFileSchema = z.object({
 });
 export type EventsFile = z.infer<typeof EventsFileSchema>;
 
+/** Months from one YYYY-MM to another (negative when `to` is earlier). */
+function monthsBetween(from: string, to: string): number {
+  const [fy, fm] = from.split("-").map(Number);
+  const [ty, tm] = to.split("-").map(Number);
+  return (ty - fy) * 12 + (tm - fm);
+}
+
+/**
+ * Schedule the dated events an open world meets (design words 6.3): its scenario's events for
+ * the player's seat, at the month they fall in, as a flashpoint's scripted crises are scheduled,
+ * with no draw. `ids` (a replay's origin.events) schedules exactly those; without it every event
+ * for the seat that falls inside the game. Returns the ids scheduled, in the file's order.
+ */
+export function scheduleEvents(world: WorldState, events: DatedEvent[], ids?: string[]): string[] {
+  if (world.mode === "FLASHPOINT") return [];
+  const wanted = ids ? new Set(ids) : null;
+  const out: string[] = [];
+  for (const e of events) {
+    const turn = monthsBetween(world.date, e.date);
+    const fits = turn >= 0 && turn < world.maxTurns && e.seats.includes(world.playerCountryId);
+    if (wanted ? !wanted.has(e.id) : !fits) continue;
+    if (turn < 0) continue;
+    world.director.scheduled.push({
+      templateId: e.templateId,
+      turn,
+      headline: e.headline,
+      text: e.text,
+      requiresWar: e.requiresWar,
+      decision: {
+        ...e.decision,
+        id: `dec_${e.id}`,
+        turn,
+        deadlineTurn: turn + 1,
+        templateId: e.decision.templateId ?? e.templateId,
+      },
+    });
+    out.push(e.id);
+  }
+  return out;
+}
+
 /** A condition read from the player's world for the reveal; the label is optional here. */
 const RevealConditionSchema = ObjectiveConditionSchema.extend({ label: z.string().default("") });
 
@@ -383,6 +425,11 @@ export interface NewGameOptions {
   flashpointId?: string;
   /** Alternate history (D-56): lead a nation that is not a state in this era. */
   whatIf?: boolean;
+  /**
+   * The dated events to schedule, by id (a replay passes its origin.events, so a branch never
+   * picks up an event added later). Absent: every event of the scenario for the seat.
+   */
+  events?: string[];
   /** One Term "Start with": an active era situation id the opening crisis is about (opening.ts). */
   opening?: string;
 }
@@ -391,6 +438,7 @@ export class DataLoader {
   private dataPath: string;
   private countriesCache = new Map<string, CountryProfile>();
   private scenariosCache = new Map<string, ScenarioData>();
+  private eventsCache = new Map<string, DatedEvent[]>();
 
   constructor(dataPath: string) {
     this.dataPath = dataPath;
@@ -443,10 +491,32 @@ export class DataLoader {
   }
 
   /** Start any session: a scenario in a mode, or an authored flashpoint. */
+  /** The scenario's dated events (data/events/<scenario>.json); none when it has no file. */
+  loadEvents(scenarioId: string): DatedEvent[] {
+    const cached = this.eventsCache.get(scenarioId);
+    if (cached) return cached;
+    let events: DatedEvent[] = [];
+    try {
+      const raw = readFileSync(join(this.dataPath, "events", `${scenarioId}.json`), "utf-8");
+      events = EventsFileSchema.parse(JSON.parse(raw)).events;
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+    }
+    this.eventsCache.set(scenarioId, events);
+    return events;
+  }
+
   newGame(options: NewGameOptions): WorldState {
     // Deep copy: a game must never share objects with the loader's cached profiles and
     // scenarios, or one game's events would leak into the next (the harness reuses a loader)
     const world = structuredClone(this.buildSession(options));
+    // Recent history in an open world: its dated events, scheduled before the opening so an event
+    // of the first month is on the first desk (a copy: the director keeps the decisions it puts out)
+    const events = scheduleEvents(
+      world,
+      structuredClone(this.loadEvents(world.scenarioId)),
+      options.events,
+    );
     // Cold open: the first crisis is on the desk the moment you take office
     const rng = new SeededRandom(combineSeed(world.seed, 31337));
     const picked = options.opening ? this.openingSituation(world, options.opening) : null;
@@ -480,6 +550,8 @@ export class DataLoader {
         ? { whatIf: true }
         : {}),
       ...(chosen && picked ? { opening: picked.id } : {}),
+      rules: RULES,
+      ...(events.length ? { events } : {}),
     };
     world.inputs = [];
     return world;

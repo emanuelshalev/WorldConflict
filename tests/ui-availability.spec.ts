@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { monthBlock as engineMonthBlock, needsTarget as engineNeedsTarget, orderKey } from "../src/core/availability.js";
 import { actionCostM, MAX_ORDERS as ENGINE_MAX, PC_CAP as ENGINE_CAP, politicalCapitalIncome } from "../src/core/costs.js";
 import { createDataLoader } from "../src/core/data-loader.js";
+import { objectiveStatus } from "../src/core/objectives.js";
 import { ENGINE_ORDERS } from "../src/core/orders.js";
 import { monthlyDefenseBudgetM } from "../src/core/systems/military.js";
 import type { Action, WorldState } from "../src/core/types.js";
@@ -43,6 +44,8 @@ function months(w: WorldState, queued: Action[], pcLeft: number) {
     bank: w.politicalCapital,
     pcIncome: politicalCapitalIncome(w, me),
     pcCap: PC_CAP,
+    // The payload carries each goal's pays flag; the month view counts them (earned capital)
+    goalsPay: objectiveStatus(w).filter((s) => s.pays).length,
     ordersUsed: queued.length,
     queuedKeys: queued.map(orderKeyOf),
     queuedCosts: costs,

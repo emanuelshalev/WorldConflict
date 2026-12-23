@@ -380,6 +380,8 @@ export interface TurnReport {
     type?: string;
     target?: string;
     story?: string;
+    /** What the player ordered, in one line ("You declared war on Iran."). */
+    you?: string;
     facts?: ReportFact[];
     reaction?: Reaction;
     watch?: string;
@@ -399,6 +401,8 @@ export interface TurnReport {
     templateId?: string;
     kind?: 'CRISIS' | 'CALL' | 'VISIT' | 'STAFF' | 'PRESS';
     optionId?: string;
+    /** The chosen answer's "You ..." line (the deputy's when a minister took it). */
+    you?: string;
     withCountry?: string;
     speaker?: string;
     attended?: boolean;
@@ -578,7 +582,7 @@ export interface WorldState {
   flashpointId: string | null;
   objective: Objective | null;
   politicalCapital: number;
-  director: { closeCalls: number; rallies: number; inDanger: boolean; lowPoint: number; record?: Record<string, number>; counterIntelUntil?: number; denounceTurns?: number[]; ledger?: Record<string, Array<{ turn: number; value: number; target?: string }>>; shocks?: Array<{ kind: string; by?: string; target?: string; turn: number }>; held?: PendingDecision[]; goalsPaid?: number[] };
+  director: { closeCalls: number; rallies: number; inDanger: boolean; lowPoint: number; record?: Record<string, number>; counterIntelUntil?: number; denounceTurns?: number[]; ledger?: Record<string, Array<{ turn: number; value: number; target?: string }>>; shocks?: Array<{ kind: string; by?: string; target?: string; turn: number }>; held?: PendingDecision[]; goalsPaid?: number[]; goalsWon?: number[] };
   turnReport: TurnReport | null;
   outcome: Outcome | null;
   pendingDecisions: PendingDecision[];
@@ -1564,6 +1568,7 @@ export function monthView(state: GameState = useGameStore.getState()): MonthView
     bank: world?.politicalCapital ?? 0,
     pcIncome: state.pcIncome,
     pcCap: state.pcCap,
+    goalsPay: state.objectiveStatus.filter((s) => s.pays).length,
     ordersUsed: queued.length,
     queuedKeys: queued.map(orderKeyOf),
     queuedCosts: queued.map((a) => pcCost(a.type)),
