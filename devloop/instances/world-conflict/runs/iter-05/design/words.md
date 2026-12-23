@@ -116,7 +116,7 @@ Everything else of the month stays behind "See everything", as now; the paper st
 
 Checked and right: the Democratic Senate from January (the 3 November 2026 midterms), Russia's net gains of about 100 km² in 2026 (ISW), Mokha taken by the Houthis on 10 September, the May 2026 Beijing summit, China's January 2026 dual-use export ban on Japan, the investigations of He Weidong and Zhang Youxia, Munir as Chief of Defence Forces, Ras El-Hekma in 2024, the islands claimed by the UAE since 1971, Lula's runoff win of 25 October.
 
-Style, not fact: the flashpoint files use en dashes ("Saudi–Emirati", "US–Japanese"); the game's own test checks only em dashes. The data file quotes them as hyphens.
+Style, not fact: the flashpoint files use en dashes ("Saudi (en dash) Emirati", "US (en dash) Japanese"); the game's own test checks only em dashes. The data file quotes them as hyphens.
 
 **1990 with 2026 facts** (the open serious finding on the 1990 world, listed and not fixed; these add to what Marcus and Sam found):
 - `gaza_crossings` reaches 1990 when Gaza's humanitarian level passes 55 (it starts at 45): famine warnings, "the Gaza plan" (2025), crowds of the wounded at Rafah.
