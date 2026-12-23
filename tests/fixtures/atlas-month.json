@@ -1,0 +1,236 @@
+{
+ "_about": "The month of the agreed prototype (iteration 5 Design, direction B, seed 4242, Hormuz Convoy as the United States): the answers chips and marks are drawn from, and two real results. Used by the chart placement and marks tests.",
+ "home": "USA",
+ "flashpoint": "hormuz-convoy",
+ "affected": [
+  "USA",
+  "IRN",
+  "ARE"
+ ],
+ "war": [
+  "IRN"
+ ],
+ "capitals": {
+  "USA": [
+   -77.04,
+   38.9
+  ],
+  "IRN": [
+   51.39,
+   35.69
+  ],
+  "ARE": [
+   54.37,
+   24.45
+  ],
+  "OMN": [
+   58.41,
+   23.59
+  ],
+  "SAU": [
+   46.72,
+   24.71
+  ],
+  "ISR": [
+   35.22,
+   31.77
+  ],
+  "GBR": [
+   -0.13,
+   51.51
+  ],
+  "IRQ": [
+   44.37,
+   33.31
+  ],
+  "KWT": [
+   47.98,
+   29.37
+  ],
+  "QAT": [
+   51.53,
+   25.29
+  ]
+ },
+ "crisis": [
+  {
+   "id": "strike",
+   "label": "Hit the IRGC navy now",
+   "effects": {
+    "approval": 3,
+    "relations:IRN": -10,
+    "relations:ARE": -4,
+    "growth": -0.2
+   },
+   "actions": [
+    {
+     "type": "MILITARY_AIRSTRIKE",
+     "targetCountryId": "IRN"
+    }
+   ],
+   "tensionDelta": 8
+  },
+  {
+   "id": "escort",
+   "label": "More escorts, no strikes",
+   "effects": {
+    "approval": -3,
+    "mobilization": 5,
+    "growth": -0.3
+   },
+   "actions": [],
+   "tensionDelta": 2
+  },
+  {
+   "id": "oman",
+   "label": "Reply via Muscat",
+   "effects": {
+    "approval": -5,
+    "relations:IRN": 8,
+    "relations:ISR": -6
+   },
+   "actions": [],
+   "tensionDelta": -5
+  }
+ ],
+ "move": [
+  {
+   "id": "order:0",
+   "label": "National address",
+   "effects": {},
+   "actions": [
+    {
+     "type": "DOMESTIC_PROPAGANDA"
+    }
+   ],
+   "tensionDelta": 0
+  },
+  {
+   "id": "order:1",
+   "label": "Court United Arab Emirates",
+   "effects": {},
+   "actions": [
+    {
+     "type": "DIPLOMACY_IMPROVE_RELATIONS",
+     "targetCountryId": "ARE"
+    }
+   ],
+   "tensionDelta": 0
+  }
+ ],
+ "call": [
+  {
+   "id": "talks",
+   "label": "Offer talks on a ceasefire",
+   "effects": {
+    "relations:IRN": 4,
+    "approval": -0.5
+   },
+   "actions": [],
+   "tensionDelta": 0
+  },
+  {
+   "id": "firm",
+   "label": "Demand a full withdrawal",
+   "effects": {
+    "relations:IRN": -4,
+    "approval": 0.5
+   },
+   "actions": [],
+   "tensionDelta": 0
+  },
+  {
+   "id": "hangup",
+   "label": "Hang up",
+   "effects": {
+    "relations:IRN": -6,
+    "approval": 0.5
+   },
+   "actions": [],
+   "tensionDelta": 0
+  },
+  {
+   "id": "deputy",
+   "label": "Let the foreign ministry take it",
+   "effects": {
+    "relations:IRN": -1
+   },
+   "actions": [],
+   "tensionDelta": 0
+  }
+ ],
+ "results": [
+  {
+   "key": "strike|court|hangup",
+   "yourView": [
+    {
+     "id": "ARE",
+     "before": 75,
+     "after": 71.5
+    },
+    {
+     "id": "IRN",
+     "before": -100,
+     "after": -100
+    },
+    {
+     "id": "GBR",
+     "before": 70,
+     "after": 69.4
+    }
+   ],
+   "tension": {
+    "before": 78,
+    "after": 83
+   },
+   "wars": [
+    {
+     "vs": "IRN",
+     "frontBefore": 58,
+     "frontAfter": 62,
+     "ended": false
+    }
+   ],
+   "approval": {
+    "before": 44,
+    "after": 46.52
+   }
+  },
+  {
+   "key": "oman|address|talks",
+   "yourView": [
+    {
+     "id": "IRN",
+     "before": -100,
+     "after": -91.2
+    },
+    {
+     "id": "GBR",
+     "before": 70,
+     "after": 69.4
+    },
+    {
+     "id": "ARE",
+     "before": 75,
+     "after": 72.5
+    }
+   ],
+   "tension": {
+    "before": 78,
+    "after": 70
+   },
+   "wars": [
+    {
+     "vs": "IRN",
+     "frontBefore": 58,
+     "frontAfter": 62,
+     "ended": false
+    }
+   ],
+   "approval": {
+    "before": 44,
+    "after": 41.72
+   }
+  }
+ ]
+}

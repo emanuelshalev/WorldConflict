@@ -2,7 +2,7 @@
  * The chart's frame (B2): the free area between the panels and the world box the camera frames.
  * Pure functions beside Chart.tsx, shared by the marks and the chips.
  */
-import { type Box, type Rect, frameBox, padBox, project } from './projection';
+import { type Box, type Rect, type View, fit, frameBox, padBox, project } from './projection';
 import type { Anchor, ChartInsets, ChartSubject, LonLat } from './types';
 
 export const EMPTY_INSETS: ChartInsets = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -42,4 +42,20 @@ export function subjectBox(subject: ChartSubject, capitals: Record<string, LonLa
 /** The room the camera frames: the chart's box less the panels, with a margin. */
 export function freeRect(w: number, h: number, ins: ChartInsets): Rect {
   return { x: ins.left, y: ins.top, w: Math.max(40, w - ins.left - ins.right), h: Math.max(40, h - ins.top - ins.bottom) };
+}
+
+/** Shrink a world box around its centre (the phone and the short screen frame closer). */
+export function shrinkBox(b: Box, f: number): Box {
+  return [b[0] + (b[2] * (1 - f)) / 2, b[1] + (b[3] * (1 - f)) / 2, b[2] * f, b[3] * f];
+}
+
+/**
+ * The camera for a subject in a free area: its frame (the flashpoint's, else its countries'),
+ * closer on a small screen or a narrow free area, fitted with a margin.
+ */
+export function cameraFor(subject: ChartSubject, capitals: Record<string, LonLat>, rect: Rect, small: boolean, frame?: readonly [number, number, number, number]): { box: Box; view: View } {
+  const framed = subject.frame || !frame ? subject : { ...subject, frame };
+  const full = subjectBox(framed, capitals);
+  const box = small || rect.w < 520 ? shrinkBox(full, 0.72) : full;
+  return { box, view: fit(box, rect, small ? 6 : 26) };
 }
