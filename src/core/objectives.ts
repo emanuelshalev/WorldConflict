@@ -34,6 +34,9 @@ export interface ConditionStatus {
   state?: ObjectiveState;
   helps?: ObjectiveHelp[];
   step?: boolean; // this month's step: the off-track goal with the largest gap the desk can move
+  // This goal still pays +1 capital the first month it is met (costs.ts GOAL_PAY): it counts
+  // for earning (primary goals, or bonus goals when the mission has none) and has not paid yet
+  pays?: boolean;
 }
 
 /** The goal-chip label: the authored `short`, else the label up to the first "(" or ":". */
