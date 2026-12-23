@@ -10,12 +10,18 @@ import { create } from 'zustand';
 
 export type LayoutClass = 'P' | 'T' | 'L' | 'D' | 'W' | 'U';
 
-export const BP = { P: 700, T: 1279, L: 1599, D: 2239, W: 3199, short: 820, tall: 900, tallPlus: 1200, tallMax: 1300 } as const;
+export const BP = { P: 700, T: 1279, L: 1599, D: 2239, W: 3199, low: 560, short: 820, tall: 900, tallPlus: 1200, tallMax: 1300 } as const;
 
 export interface Layout {
   cls: LayoutClass;
   width: number;
   height: number;
+  /**
+   * The short screen (layout guideline, iteration 5 layout.md 4.3): 560 px tall or less and wider
+   * than a phone. One pinned line only (the state); the strip, the scene and the Plan are in the
+   * page's flow, which may scroll; the answers never need it.
+   */
+  low: boolean;
   short: boolean;
   tall: boolean;
   tallPlus: boolean;
@@ -37,6 +43,7 @@ export function layoutFor(width: number, height: number): Layout {
     cls,
     width,
     height,
+    low: cls !== 'P' && height <= BP.low,
     short: height <= BP.short,
     tall: height >= BP.tall,
     tallPlus: height >= BP.tallPlus,
@@ -62,6 +69,32 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 
 export function useLayout(): Layout {
   return useLayoutStore();
+}
+
+/**
+ * Where a keyboard is in use (layout guideline, Keyboard and focus): a fine pointer, or after a key
+ * press. Shortcuts are shown on the controls they press only then, never on a touch screen (Ruth's
+ * tablet). The class `kbd` goes on the root on the first key press and leaves on a touch; CSS shows
+ * the key caps under `html.kbd` or `(hover: hover) and (pointer: fine)`.
+ */
+export function keyboardInUse(root: HTMLElement): () => void {
+  const onKey = (e: KeyboardEvent) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.key === 'Shift') return;
+    root.classList.add('kbd');
+  };
+  const onPointer = (e: PointerEvent) => {
+    if (e.pointerType === 'touch') root.classList.remove('kbd');
+  };
+  document.addEventListener('keydown', onKey, true);
+  document.addEventListener('pointerdown', onPointer, true);
+  return () => {
+    document.removeEventListener('keydown', onKey, true);
+    document.removeEventListener('pointerdown', onPointer, true);
+  };
+}
+
+export function useKeyboardInUse(): void {
+  useEffect(() => (typeof document === 'undefined' ? undefined : keyboardInUse(document.documentElement)), []);
 }
 
 export type PlanSection = 'decided' | 'recommended' | 'skipped';

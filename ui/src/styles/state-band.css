@@ -68,3 +68,41 @@
 .sb-country-btn { color: var(--text-2); }
 .sb-country-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 40; display: grid; gap: 6px; min-width: 14rem; padding: 10px 12px; border: 1.5px solid var(--line-2); border-radius: .75rem; background: var(--surface-1); box-shadow: var(--shadow); }
 .state-band.is-phone .sb-country-pop { position: static; box-shadow: none; }
+
+/* ---------- Iteration 5: capital you can read (layout.md 5.1 to 5.4) ---------- */
+/* One button: the label and the figure, the diamonds, the income; it opens the capital panel */
+.state-band .sb-cap {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 2.25rem; padding: .2rem .6rem;
+  border: 1px solid rgba(242, 169, 59, .38); border-radius: .5rem; background: rgba(242, 169, 59, .06);
+  color: var(--text-2); font: inherit; cursor: pointer; white-space: nowrap;
+}
+.state-band .sb-cap:hover { background: rgba(242, 169, 59, .12); }
+.state-band .sb-cap[aria-expanded="true"] { border-color: var(--accent); }
+.sb-cap-l { color: var(--text-2); }
+.sb-dia { display: inline-flex; gap: .15rem; align-items: center; }
+.sb-dia .wc-seal.is-preview { opacity: .45; outline: 1.5px dashed var(--accent); outline-offset: -3px; border-radius: 3px; }
+.sb-income { color: var(--text-3); font-size: .875rem; }
+.sb-cap-to { color: var(--accent); font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) { .sb-cap-to { animation: sb-flash 200ms ease-out; } }
+.sb-cap-panel {
+  grid-column: 1 / -1; display: grid; gap: .55rem; max-width: 34rem; padding: .7rem .9rem;
+  border: 1.5px solid var(--line-2); border-radius: .6rem; background: var(--surface-1); color: var(--text-1); font-size: .9375rem;
+}
+.sb-cap-panel p { margin: 0; color: var(--text-2); line-height: 1.4; }
+.sb-cap-tab { width: 100%; border-collapse: collapse; }
+.sb-cap-tab td { padding: .28rem 0; border-bottom: 1px solid var(--line); }
+.sb-cap-tab td:last-child { text-align: right; font-weight: 700; white-space: nowrap; }
+.sb-cap-tab tr.tot td { color: var(--accent); }
+.sb-cap-earn { padding: .5rem .7rem; border: 1.5px solid rgba(242, 169, 59, .55); border-radius: .4rem; background: rgba(242, 169, 59, .06); line-height: 1.4; }
+.sb-cap-earn b { color: var(--text-1); }
+.sb-cap-panel > .wc-btn { justify-self: start; }
+
+/* The short screen (720x450): one pinned line, at most 12% of the height (layout.md 4.3) */
+.state-band.is-low { display: block; position: sticky; top: 0; padding: .2rem .6rem; font-size: .875rem; }
+.state-band.is-low .sb-line { display: flex; align-items: center; gap: .3rem .7rem; min-width: 0; flex-wrap: nowrap; }
+.state-band.is-low .sb-right { margin-left: auto; display: flex; align-items: center; gap: .35rem; }
+.state-band.is-low .wc-btn.small, .state-band.is-low .sb-cap, .state-band.is-low .mode-seg button { min-height: 2rem; padding: .1rem .5rem; font-size: .875rem; }
+.state-band.is-low .sb-v { font-size: .9375rem; }
+.state-band.is-low .mode-seg span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.state-band.is-low .sb-menu .lx-chip, .state-band.is-low .sb-menu .hud-sound { display: none; }
+.state-band.is-low .sb-cap-panel { position: absolute; left: .6rem; top: calc(100% + 4px); z-index: 40; box-shadow: var(--shadow); }

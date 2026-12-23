@@ -100,6 +100,29 @@ export function capitalOutlook(state: GameState = useGameStore.getState(), free 
   return { now, spent: now - left, left, income, cap, next: Math.min(cap, kept + income), lost: Math.max(0, kept + income - cap) };
 }
 
+/**
+ * What choosing would leave (iteration 5 layout.md 5.2, the band's preview "3 → 1"): the band's
+ * figure after this month's choices with one answer swapped in (a crisis or meeting option), or one
+ * more order of a type. A card puts the result in `data-leaves` on its control; the state band
+ * shows it while the control has the focus or the pointer.
+ */
+export function leavesIf(change: { decisionId: string; optionId: string } | { orderType: string }, state: GameState = useGameStore.getState()): number | null {
+  if ('orderType' in change) {
+    const b = budgetStatus(state);
+    return b ? b.pc.left - pcCost(change.orderType) : null;
+  }
+  const b = budgetStatus({ ...state, decisionChoices: { ...state.decisionChoices, [change.decisionId]: change.optionId } });
+  return b ? b.pc.left : null;
+}
+
+/**
+ * The goals that still pay capital (iteration 5, the month's rules: +1 the first month each primary
+ * goal is met, bonus goals where the mission has none; the engine marks them `pays`).
+ */
+export function goalsThatPay(state: GameState = useGameStore.getState()): Array<{ label: string; short?: string }> {
+  return (state.objectiveStatus ?? []).filter((g) => (g as { pays?: boolean }).pays === true);
+}
+
 /** " (◆ 2 lost: you can hold at most ◆ 6)" when next month's income overflows, else ''. */
 const lostWords = (o: CapitalOutlook) => (o.lost ? ` (◆ ${o.lost} lost: you can hold at most ◆ ${o.cap})` : '');
 

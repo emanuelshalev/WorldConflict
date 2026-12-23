@@ -10,7 +10,7 @@ import { StateBand } from './components/StateBand'
 import { Desk } from './components/Desk'
 import { MapMonth } from './components/desk/MapMonth'
 import { MonthBar } from './components/desk/MonthBar'
-import { useLayout } from './lib/layout'
+import { useKeyboardInUse, useLayout } from './lib/layout'
 import { Drawers } from './components/Drawers'
 import { Chronicle, DangerVignette, Stinger } from './components/Chronicle'
 import { useGameStore, usePlayerCountry } from './store/gameStore'
@@ -160,6 +160,7 @@ function useEscapeToClose() {
 function App() {
   useEscapeToClose()
   useModeKeys()
+  useKeyboardInUse()
   const screen = useGameStore((s) => s.screen)
   const deskMode = useGameStore((s) => s.deskMode)
   const gameOver = useGameStore((s) => s.gameOver)
@@ -178,7 +179,7 @@ function App() {
       {screen === 'title' ? (
         <TitleScreen />
       ) : (
-        <div className={`game mode-${gameOver ? 'map' : deskMode}`} data-cls={layout.cls}>
+        <div className={`game mode-${gameOver ? 'map' : deskMode}${layout.low ? ' is-low' : ''}`} data-cls={layout.cls}>
           <div className="game-top">
             <StateBand />
             <MonthBar />
