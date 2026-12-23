@@ -5,6 +5,7 @@ import { type MonthBlock, type MonthView, answerBlock, capitalBlock } from '../.
 import { ADVISOR_NAMES, monthLabel } from '../../lib/format';
 import { cabinetPick, crisisSelection, effectWords, goalName, meetingAdviser, meetingPick, meetingSelection, missionPick, missionTag, mixedLine, proposalEffects, splitLede } from '../../lib/month';
 import { type AgendaItem, advisersLine, agendaItems, neighbours, openItem, callWhy, callSides, chooseAnswer, chooseMove, chooseSmall, costPhrase, currentItem, meetingTitle, ministerFor, skipItem, skipMeaning, undoSkip, unchooseMove } from '../../lib/agenda';
+import { leavesIf } from '../../lib/budget';
 import { TERMS } from '../../lib/glossary';
 import { SceneFrame } from '../../scenes/SceneFrame';
 import { type SceneKind, avoidRepeat, crisisMood, sceneForChoice, sceneForCrisis } from '../../scenes/kinds';
@@ -323,7 +324,7 @@ function DecisionThing({ item, compact }: { item: AgendaItem; compact: boolean }
   );
   // The ask line (words.md 3): the engine's ask, else the situation's first sentence, whole; no
   // sentence on the scene is cut (R-4), Guide me included: the ask is short by rule
-  const ask = (d as { ask?: string }).ask ?? lede;
+  const ask = ('ask' in d ? d.ask : undefined) ?? lede;
   const askId = useId();
   const bgId = `${askId}-bg`;
   const [bgOpen, toggleBg] = useBackground();
@@ -433,6 +434,7 @@ function DecisionThing({ item, compact }: { item: AgendaItem; compact: boolean }
                 hidden={costText}
                 pc={pc}
                 adds={adds}
+                leaves={leavesIf({ decisionId: d.id, optionId: o.id })}
                 rec={ccRec ?? (isRec ? `Recommended by your ${recBy}` : undefined)}
                 fx={fx}
                 fxTone={mt ? (mt.tone === 'risk' ? 'risk' : 'help') : undefined}
@@ -636,6 +638,7 @@ function MoveThing({ item }: { item: AgendaItem }) {
                   hidden={c.pc ? ` · ◆ ${c.pc}` : ''}
                   pc={-(c.pc ?? 0)}
                   adds={chosen ? 0 : (c.pc ?? 0)}
+                  leaves={chosen || !c.action ? undefined : leavesIf({ orderType: c.action.type })}
                   rec={c.advisers.length ? advisersLine(c) : undefined}
                   fx={goals ? `${goals}.` : 'No goal moves that we can see.'}
                   fxTone={c.breaks.length + c.hurts.length ? 'risk' : c.helps.length ? 'help' : undefined}
@@ -736,6 +739,7 @@ function OrdersThing({ item }: { item: AgendaItem }) {
                   fxTone={a.preview?.missionWarning ? 'risk' : undefined}
                   more={[a.preview?.successChance != null ? `${Math.round(a.preview.successChance <= 1 ? a.preview.successChance * 100 : a.preview.successChance)}% chance.` : '', a.preview?.missionWarning ?? ''].filter(Boolean).join(' ')}
                   chosen={!a.proposed}
+                  leaves={a.proposed ? leavesIf({ orderType: a.type }) : undefined}
                   onChoose={() => {
                     if (a.proposed && approveProposal(i).ok) sound.play('stamp');
                   }}

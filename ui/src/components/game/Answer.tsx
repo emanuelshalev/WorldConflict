@@ -45,6 +45,8 @@ export interface AnswerProps {
   aria?: string;
   /** What choosing it adds to what the month already spends, for the band and the checks. */
   adds?: number;
+  /** What the band's capital would read after choosing it (B3's leavesIf); none when it changes nothing. */
+  leaves?: number | null;
   onChoose: (e: ReactMouseEvent<HTMLButtonElement>) => void;
   /** The pointer or the focus is on it (the chart previews its marks), or left it. */
   onPreview?: (on: boolean) => void;
@@ -68,10 +70,11 @@ export function AnswerCard(p: AnswerProps) {
       aria-label={p.aria}
       data-answer={p.id}
       data-adds={p.adds}
+      data-leaves={p.leaves == null ? undefined : p.leaves}
     >
-      <span className="v5-key ans-key" aria-hidden>
+      <kbd className="v5-key ans-key" aria-hidden>
         {p.n}
-      </span>
+      </kbd>
       <span className="opt-body">
         <span className="opt-name">
           {p.lead && <span className="sr-only">{p.lead}</span>}
@@ -93,10 +96,13 @@ export function AnswerCard(p: AnswerProps) {
           </span>
         )}
       </span>
-      <Seal pc={p.pc} />
-      <span className="ans-foot">
-        {p.leave && !p.chosen && <span className="v5-stamp leave">If you leave it</span>}
-        <span className={`face${p.chosen ? ' v5-stamp mine' : ''}`}>{p.chosen ? 'Your choice' : (p.face ?? 'Choose')}</span>
+      {/* The seal, and under it the card's stamp: no row of its own, so "How much?" sits beside the card */}
+      <span className="ans-side">
+        <Seal pc={p.pc} />
+        <span className="ans-foot">
+          {p.leave && !p.chosen && <span className="v5-stamp leave">If you leave it</span>}
+          <span className={`face${p.chosen ? ' v5-stamp mine' : ''}`}>{p.chosen ? 'Your choice' : (p.face ?? 'Choose')}</span>
+        </span>
       </span>
     </button>
   );

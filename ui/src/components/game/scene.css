@@ -12,6 +12,7 @@
   flex-direction: column;
   gap: 0;
   height: auto;
+  min-height: 100%;
   border-radius: 0.35rem;
   padding: 0.75rem 1.1rem 1rem;
   font-family: var(--v5-f-ui);
@@ -24,6 +25,9 @@
   display: flex;
   flex-direction: column;
   gap: 0;
+}
+.thing.v5-scene > .th-ans {
+  flex: 1 0 auto;
 }
 
 /* The head: the picture in its frame, the kicker and the title */
@@ -71,8 +75,8 @@
 }
 .v5-scene .th-hero .kick {
   display: block;
-  font: 700 0.7rem var(--v5-f-mono);
-  letter-spacing: 0.14em;
+  font: 700 0.9375rem var(--v5-f-mono);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--v5-stamp);
 }
@@ -90,7 +94,7 @@
   border-left: 3px solid var(--v5-help);
   background: rgba(255, 253, 247, 0.6);
   color: var(--v5-p-ink-2);
-  font-size: 0.92rem;
+  font-size: 0.9375rem;
 }
 .thing.v5-scene .mission-line span {
   color: var(--v5-p-ink-2);
@@ -111,6 +115,7 @@
 
 /* The ask, the goal line, Background */
 .v5-scene .ask {
+  flex: none;
   margin: 0.35rem 0 0;
   font: 500 1.2rem/1.32 var(--v5-f-body);
   color: var(--v5-p-ink);
@@ -139,7 +144,7 @@
   border: 0;
   background: none;
   color: var(--v5-navy);
-  font: 600 0.92rem var(--v5-f-ui);
+  font: 600 0.9375rem var(--v5-f-ui);
   text-decoration: underline;
   text-underline-offset: 0.2em;
   cursor: pointer;
@@ -154,9 +159,9 @@
 /* The answers */
 .thing.v5-scene .th-ans > .opts {
   display: grid !important;
-  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
   grid-auto-rows: auto !important;
-  gap: 0.5rem;
+  gap: 0.5rem 0.7rem;
   margin-top: 0.65rem;
   max-height: none !important;
 }
@@ -164,10 +169,10 @@
   position: relative;
   display: grid;
   grid-template-columns: 1.6rem minmax(0, 1fr) auto;
-  grid-template-rows: auto auto;
+  grid-template-rows: auto;
   align-items: start;
   gap: 0.2rem 0.6rem;
-  padding: 0.55rem 0.75rem 0.4rem;
+  padding: 0.55rem 0.75rem;
   border: 1px solid var(--v5-p-line);
   border-radius: 0.3rem;
   background: rgba(255, 253, 247, 0.62);
@@ -220,17 +225,25 @@
   gap: 0.1rem;
   min-width: 0;
 }
-.v5-scene .ans-seal {
+.v5-scene .ans-side {
   grid-column: 3;
   grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
   margin-top: 0.15rem;
+}
+.v5-scene .ans-seal,
+.v5-scene .ans-seal.free {
+  font-size: 0.9375rem;
 }
 .v5-scene .opt-name {
   font: 650 1.1rem/1.22 var(--v5-f-ui);
   color: var(--v5-p-ink);
 }
 .v5-scene .opt-fx {
-  font-size: 0.88rem;
+  font-size: 0.9375rem;
   line-height: 1.3;
   color: var(--v5-p-ink-2);
 }
@@ -242,7 +255,7 @@
   color: var(--v5-hurt);
 }
 .v5-scene .opt-rec {
-  font-size: 0.8rem;
+  font-size: 0.9375rem;
   color: var(--v5-navy);
 }
 .v5-scene .opt-rec .rec-why {
@@ -250,22 +263,18 @@
 }
 .v5-scene .opt-more {
   display: block;
-  font-size: 0.82rem;
+  font-size: 0.9375rem;
   color: var(--v5-p-ink-3);
 }
 .v5-scene .opt-off {
-  font-size: 0.84rem;
+  font-size: 0.9375rem;
   color: var(--v5-hurt);
 }
 .v5-scene .ans-foot {
-  grid-column: 2 / 4;
-  grid-row: 2;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 1.5rem;
-  padding-right: 5.5rem;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
 }
 /* "Choose" stays in the button's words (readers, checks); the card shows the stamp once chosen */
 .v5-scene .opt:not(.skipopt) .face:not(.v5-stamp) {
@@ -280,36 +289,52 @@
   padding: 0;
   border: 0;
   background: none;
-  font: 600 0.8rem var(--v5-f-ui);
+  font: 600 0.9375rem var(--v5-f-ui);
   color: var(--v5-p-ink-3);
 }
 .v5-scene .opt .face.v5-stamp {
   padding: 0.22rem 0.45rem;
   border: 2px solid currentColor;
   color: var(--v5-stamp);
-  font: 800 0.66rem/1 var(--v5-f-mono);
-  letter-spacing: 0.16em;
+  font: 800 0.9375rem/1 var(--v5-f-mono);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
+  white-space: nowrap;
   animation: v5-stamp-in var(--v5-d-stamp) var(--v5-ease-stamp);
 }
-/* "How much?" sits in its card's foot, right side (it is the button after the card) */
-.v5-scene .opts > .ans-flip,
-.v5-scene .opt-pair > .ans-flip {
-  justify-self: end;
-  position: relative;
-  z-index: 1;
-  margin: calc(-2.05rem - 0.5rem) 0.75rem 0 0;
-  font-size: 0.82rem;
+.v5-scene .opt .v5-stamp.leave {
+  font: 700 0.9375rem/1 var(--v5-f-mono);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  white-space: nowrap;
 }
+/* "How much?" beside its card, at the card's foot (it is the button after the card) */
+.thing.v5-scene .th-ans > .opts > * {
+  grid-column: 1 / -1;
+}
+.thing.v5-scene .th-ans > .opts > .opt,
+.thing.v5-scene .th-ans > .opts > .skip-wrap {
+  grid-column: 1;
+}
+.thing.v5-scene .th-ans > .opts > .ans-flip,
 .v5-scene .opt-pair > .ans-flip {
-  margin-top: -2.05rem;
+  grid-column: 2;
+  align-self: end;
+  justify-self: start;
+  margin: 0 0 0.5rem;
+  white-space: nowrap;
 }
 
 /* A card the month cannot pay: its reason and the fix under it */
-.v5-scene .opt-pair {
+/* The pair shares the answers' columns, so its card is exactly as wide as the others */
+.thing.v5-scene .th-ans > .opts > .opt-pair {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) !important;
-  gap: 0.3rem;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid !important;
+  gap: 0.3rem 0.7rem;
+}
+.v5-scene .opt-pair > :not(.ans-flip) {
+  grid-column: 1;
 }
 .v5-scene .opt-pair > .wc-btn {
   justify-self: start;
@@ -319,13 +344,13 @@
   padding: 0.25rem 0.6rem;
   background: var(--v5-navy);
   color: #fff;
-  font: 600 0.82rem var(--v5-f-ui);
+  font: 600 0.9375rem var(--v5-f-ui);
 }
 
 /* Skip, what leaving it does, Next, the advisers */
 .v5-scene .skip-wrap .opt-or {
   margin: 0.2rem 0 0.25rem;
-  font-size: 0.86rem;
+  font-size: 0.9375rem;
   color: var(--v5-p-ink-3);
 }
 .v5-scene .opt.skipopt {
@@ -351,7 +376,7 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  font-size: 0.9rem;
+  font-size: 0.9375rem;
   color: var(--v5-p-ink-2);
 }
 .v5-scene .th-ans .sel-badge,
@@ -362,7 +387,7 @@
   border: 0;
   border-radius: 0;
   background: none;
-  font-size: 0.9rem;
+  font-size: 0.9375rem;
   line-height: 1.35;
   color: var(--v5-p-ink-2);
 }
@@ -377,17 +402,28 @@
 }
 .v5-scene .sc-nextrow .v5-btn {
   min-height: 2.5rem;
+  font-size: 0.9375rem;
+}
+/* Folded to the last level, the strip's Next is the way on (the frame then focuses .mb-next) */
+[data-fit='3'] .thing.v5-scene .sc-nextrow {
+  display: none;
 }
 .v5-scene .call-guide,
 .v5-scene .move-disagree,
 .v5-scene .move-note {
   margin: 0.5rem 0 0;
-  font-size: 0.88rem;
+  font-size: 0.9375rem;
   color: var(--v5-p-ink-2);
 }
-/* The advisers' voices and Ask your staff: after the answers, on every size */
+/* The advisers' voices and Ask your staff: after the answers, at the sheet's foot; folded with
+   the rest of the detail when the screen is short (data-fit 2 and 3) */
 .thing.v5-scene .th-ans > .th-facts.advice {
   display: block !important;
+  margin-top: auto;
+}
+[data-fit='2'] .thing.v5-scene .th-ans > .th-facts.advice,
+[data-fit='3'] .thing.v5-scene .th-ans > .th-facts.advice {
+  display: none !important;
 }
 .v5-scene .th-facts {
   margin-top: 0.7rem;
@@ -402,14 +438,14 @@
 .v5-scene .sc-bg h3,
 .v5-scene .th-story h3 {
   margin: 0 0 0.25rem;
-  font: 700 0.66rem var(--v5-f-mono);
-  letter-spacing: 0.12em;
+  font: 700 0.9375rem var(--v5-f-mono);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--v5-p-ink-3);
 }
 .v5-scene .th-facts .r {
   margin: 0.15rem 0;
-  font-size: 0.88rem;
+  font-size: 0.9375rem;
 }
 .v5-scene .th-facts b {
   color: var(--v5-p-ink);
@@ -434,12 +470,12 @@
 .v5-scene .sc-bg .th-story ol {
   margin: 0;
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: 0.9375rem;
 }
 .v5-scene .sc-bg .th-story .when {
   display: block;
-  font: 700 0.62rem var(--v5-f-mono);
-  letter-spacing: 0.1em;
+  font: 700 0.9375rem var(--v5-f-mono);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--v5-p-ink-3);
 }
@@ -460,7 +496,8 @@
 }
 .ans-fig.is-inline {
   position: static;
-  margin-top: -0.3rem;
+  grid-column: 1 / -1;
+  margin-top: -0.2rem;
 }
 .ans-fig h4 {
   margin: 0 0 0.15rem;
@@ -468,7 +505,7 @@
 }
 .ans-fig .ans-fig-k {
   margin: 0 0 0.35rem;
-  font-size: 0.8rem;
+  font-size: 0.9375rem;
   color: var(--v5-p-ink-3);
 }
 .ans-fig ul {
@@ -480,7 +517,7 @@
 .ans-fig li {
   padding: 0.22rem 0;
   border-bottom: 1px solid var(--v5-p-line);
-  font: 600 0.9rem var(--v5-f-mono);
+  font: 600 0.9375rem var(--v5-f-mono);
 }
 .ans-fig li.up {
   color: var(--v5-help);
@@ -490,7 +527,7 @@
 }
 .ans-fig p {
   margin: 0.4rem 0 0;
-  font-size: 0.84rem;
+  font-size: 0.9375rem;
   color: var(--v5-p-ink-2);
 }
 .ans-fig:focus-visible {
@@ -530,12 +567,23 @@
   .v5-scene .ans-key {
     display: none;
   }
-  .v5-scene .opt-body,
-  .v5-scene .ans-foot {
+  .v5-scene .opt-body {
     grid-column: 1;
   }
-  .v5-scene .ans-seal {
+  .v5-scene .ans-side {
     grid-column: 2;
+  }
+  .thing.v5-scene .th-ans > .opts {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .thing.v5-scene .th-ans > .opts > .ans-flip,
+  .v5-scene .opt-pair > .ans-flip {
+    grid-column: 1;
+    justify-self: end;
+    margin: -0.25rem 0.25rem 0 0;
+  }
+  .v5-scene .opt-pair {
+    grid-template-columns: minmax(0, 1fr) !important;
   }
   .v5-scene .opt-name {
     font-size: 1rem;
@@ -580,4 +628,90 @@
   background: rgba(255, 255, 255, 0.55);
   color: var(--v5-p-ink);
   box-shadow: none;
+}
+
+/* Folded to fit (the item region's data-fit, layout.css): the same order, tighter. 2: no picture,
+   no advisers' block. 3: the kicker beside the title, one line for an answer's goals and backer,
+   the goal note left to the state band's Mission. */
+[data-fit='2'] .thing.v5-scene .sc-thumb,
+[data-fit='3'] .thing.v5-scene .sc-thumb {
+  display: none;
+}
+[data-fit='3'] .thing.v5-scene {
+  padding: 0.55rem 0.95rem 0.7rem;
+}
+[data-fit='3'] .thing.v5-scene .mission-line {
+  display: none;
+}
+[data-fit='3'] .thing.v5-scene .th-hero.sc-head .txt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.8rem;
+}
+[data-fit='3'] .thing.v5-scene .hero-title {
+  font-size: 1.75rem;
+}
+[data-fit='3'] .thing.v5-scene .ask {
+  margin-top: 0.2rem;
+  font-size: 1.1rem;
+}
+[data-fit='3'] .thing.v5-scene .sc-bgline {
+  margin-top: 0.2rem;
+}
+[data-fit='3'] .thing.v5-scene .th-ans > .opts {
+  gap: 0.35rem 0.7rem;
+  margin-top: 0.4rem;
+}
+[data-fit='3'] .thing.v5-scene .opt {
+  padding: 0.4rem 0.65rem;
+}
+[data-fit='3'] .thing.v5-scene .opt-body {
+  display: block;
+}
+[data-fit='3'] .thing.v5-scene .opt-name {
+  display: block;
+}
+[data-fit='3'] .thing.v5-scene .opt-fx,
+[data-fit='3'] .thing.v5-scene .opt-rec {
+  display: inline;
+}
+[data-fit='3'] .thing.v5-scene .opt-rec::before {
+  content: ' · ';
+  color: var(--v5-p-ink-3);
+}
+
+/* A narrow sheet (the Map mode card, a phone): the card's seal beside the label, its stamp on a
+   line of its own under it, no key cap; folded, the backer line goes (the Plan names it). */
+.thing.v5-scene {
+  container: sheet / inline-size;
+}
+@container sheet (max-width: 30rem) {
+  .v5-scene .opt {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .v5-scene .ans-key {
+    display: none;
+  }
+  .v5-scene .opt-body {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .v5-scene .ans-side {
+    display: contents;
+  }
+  .v5-scene .ans-seal {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .v5-scene .ans-foot {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-items: flex-start;
+  }
+  [data-fit='2'] .thing.v5-scene .opt-rec,
+  [data-fit='3'] .thing.v5-scene .opt-rec {
+    display: none;
+  }
 }

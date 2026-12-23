@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import { IconCheck, IconChevronDown, IconChevronLeft, IconChevronRight, IconChevronUp } from '@tabler/icons-react';
 import { useGameStore } from '../../store/gameStore';
 import { agendaItems, agendaProgress, currentItem, monthSteps, neighbours, openItem, stackLine, stackSentences } from '../../lib/agenda';
@@ -15,7 +16,42 @@ import '../game/strip.css';
  * its sentence when a minister's free answer hurts a goal, Back (k), Next (j) with the next
  * thing's title, and Check and execute. The frame (B3) places it in the bottom strip.
  */
+/** True when some child of the strip starts below the bottom of another: the strip took a second row. */
+function stripWraps(el: HTMLElement): boolean {
+  const kids = [...el.children].filter((k): k is HTMLElement => k instanceof HTMLElement && k.offsetParent !== null && !k.hasAttribute('data-own-row'));
+  if (kids.length < 2) return false;
+  const lowestTop = Math.max(...kids.map((k) => k.offsetTop));
+  const firstBottom = Math.min(...kids.map((k) => k.offsetTop + k.offsetHeight));
+  return lowestTop >= firstBottom - 1;
+}
+
+/**
+ * The strip stays one row (the prototype's 3rem route): when the full words would take a second row
+ * it goes tight (1: the steps' short names, "4 more · Free", Next without the title; 2: the where
+ * line keeps only its progress, the steps mark where you are), and back when the window grows 80 px
+ * past the width it went tight at.
+ */
+function useTightStrip() {
+  const ref = useRef<HTMLElement>(null);
+  const [at, setAt] = useState<number[]>([]);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const check = () => {
+      const w = window.innerWidth;
+      if (at.length && w > at[at.length - 1] + 80) setAt(at.slice(0, -1));
+      else if (at.length < 2 && stripWraps(el)) setAt([...at, w]);
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
+  return { ref, tight: at.length };
+}
+
 export function MonthBar() {
+  const { ref, tight } = useTightStrip();
   const world = useGameStore((s) => s.worldState);
   const gameOver = useGameStore((s) => s.gameOver);
   const review = useGameStore((s) => s.review);
@@ -49,11 +85,11 @@ export function MonthBar() {
       : total
         ? `${done} done, ${left} to go`
         : 'Nothing to decide this month';
-  const narrow = L.short || !L.planRail;
+  const narrow = L.short || !L.planRail || tight > 0;
   const stack = stackLine(rest);
   const said = stackSentences(rest, state);
   return (
-    <nav className="month-bar v5 v5-strip" data-region="bar" data-strip="" aria-label="This month">
+    <nav ref={ref} className={`month-bar v5 v5-strip${narrow ? ' is-tight' : ''}${tight > 1 && steps.length > 0 ? ' is-tighter' : ''}`} data-region="bar" data-strip="" aria-label="This month">
       <p className="mb-where">
         <b>{title}</b>
         <span>{sub}</span>
@@ -83,7 +119,7 @@ export function MonthBar() {
             );
           })}
           <li>
-            <button type="button" className={`mb-step mb-exec${review ? ' now' : ''}`} onClick={goReview} data-step="execute" aria-current={review ? 'step' : undefined}>
+            <button type="button" className={`mb-step mb-exec${review ? ' now' : ''}`} onClick={goReview} data-step="execute" aria-current={review ? 'step' : undefined} aria-label={review ? 'Execute: checking what will happen' : 'Check and execute'}>
               <span className="mb-step-t">Execute</span>
             </button>
           </li>
@@ -103,27 +139,27 @@ export function MonthBar() {
         {listOpen ? <IconChevronUp size={16} aria-hidden /> : <IconChevronDown size={16} aria-hidden />}
       </button>
       {said.length > 0 && (
-        <p className="mb-stack-say" data-stack-say="">
+        <p className="mb-stack-say" data-stack-say="" data-own-row="">
           {said[0]}
           {said.length > 1 ? ` And ${said.length - 1} more in the list.` : ''}
         </p>
       )}
       <button type="button" className="wc-btn mb-btn" disabled={!back && !review && !detail} onClick={() => (review || detail ? openItem(cur?.key ?? '') : back && openItem(back.key))}>
-        <IconChevronLeft size={16} aria-hidden /> Back <span className="v5-key">k</span>
+        <IconChevronLeft size={16} aria-hidden /> Back <kbd className="v5-key">k</kbd>
       </button>
       {next && !review && (
         <button type="button" className="wc-btn mb-btn mb-next" onClick={() => openItem(next.key)} aria-label={`Next: ${next.title}`}>
-          {L.planRail ? (
+          {L.planRail && !narrow ? (
             <>
               Next: <span className="mb-next-t">{next.title}</span>
             </>
           ) : (
             'Next'
           )}{' '}
-          <IconChevronRight size={16} aria-hidden /> <span className="v5-key">j</span>
+          <IconChevronRight size={16} aria-hidden /> <kbd className="v5-key">j</kbd>
         </button>
       )}
-      {!review && (
+      {!review && steps.length === 0 && (
         <button type="button" className="wc-btn mb-btn mb-check" onClick={goReview}>
           Check and execute <IconChevronRight size={16} aria-hidden />
         </button>

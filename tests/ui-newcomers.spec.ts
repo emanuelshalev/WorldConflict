@@ -102,7 +102,7 @@ describe("F-02-1: Guide me shows fewer words before the first choice (Olivia, No
     // Iteration 5 (layout.md R-3, R-4; words.md 2): the ask line replaces the lede at every level
     // (short by rule, whole), the recommendation is its tag ("Recommended by your Interior
     // Minister", what they say is in their voices), and nothing on the scene is cut with an ellipsis
-    expect(move).toContain("const ask = (d as { ask?: string }).ask ?? lede;");
+    expect(move).toContain("const ask = ('ask' in d ? d.ask : undefined) ?? lede;");
     expect(move).toContain("rec={ccRec ?? (isRec ? `Recommended by your ${recBy}` : undefined)}");
     expect(move).not.toMatch(/guideLede\(/);
     expect(move).not.toMatch(/description=\{/);

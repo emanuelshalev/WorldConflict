@@ -4,6 +4,19 @@
   row-gap: 0.35rem;
   font-family: var(--v5-f-ui);
 }
+/* The where line keeps a readable column (never crushed to one word a line); the rest goes tight */
+.v5-strip .mb-where {
+  flex: 1 1 13rem;
+  min-width: 12rem;
+}
+/* Tighter still: the where line keeps its progress; the steps mark where you are */
+.v5-strip.is-tighter .mb-where {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.v5-strip.is-tighter .mb-where b {
+  display: none;
+}
 .v5-strip .mb-steps {
   display: flex;
   flex-wrap: wrap;
@@ -23,7 +36,7 @@
   border-radius: 0.4rem;
   background: none;
   color: var(--v5-ink-2);
-  font: 600 0.92rem var(--v5-f-ui);
+  font: 600 1rem var(--v5-f-ui);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -43,7 +56,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.15rem;
-  font: 600 0.72rem var(--v5-f-mono);
+  font: 600 0.9375rem var(--v5-f-ui);
   color: var(--v5-up);
 }
 .v5-strip .mb-exec {
@@ -58,7 +71,7 @@
   flex-basis: 100%;
   order: 10;
   margin: 0;
-  font-size: 0.86rem;
+  font-size: 0.9375rem;
   color: var(--v5-amber);
 }
 .v5-strip .mb-step:focus-visible,
@@ -66,8 +79,14 @@
   outline: 3px solid var(--v5-amber);
   outline-offset: 2px;
 }
-@media (max-width: 1100px) {
-  .v5-strip .mb-where {
-    flex-basis: 100%;
-  }
+/* The step numbers and the stack's count keep the text floor (15 px) */
+.v5-strip .v5-sn {
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.9375rem;
+}
+.v5-strip .v5-sn.is-more {
+  width: auto;
+  min-width: 1.5rem;
+  padding: 0 0.3rem;
 }

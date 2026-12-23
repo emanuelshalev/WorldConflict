@@ -81,9 +81,8 @@ export const shapeOf = (type: string): MarkShape => (STRIKE.test(type) ? 'arc' :
 
 /** The forecast's words before Execute, through the one formatter (B4): "about +8", "a little up"; growth keeps one decimal. */
 export function aboutText(v: number, key = ''): string {
-  const t = fmtForecast(v, key === 'growth' ? '%/yr' : undefined);
-  // Math.round(-0.5) is -0, so a change of exactly -0.5 would read "about 0" (reported to B4)
-  return /^about [+−]?0(\.0)?$/.test(t) ? (v > 0 ? 'a little up' : 'a little down') : t;
+  // The formatter says a change under one half in words ("a little down"), never "about 0"
+  return fmtForecast(v, key === 'growth' ? '%/yr' : undefined);
 }
 
 const HOME_LABEL: Record<string, string> = {
