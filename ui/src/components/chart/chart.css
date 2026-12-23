@@ -105,6 +105,18 @@
   stroke: var(--v5-blue);
   stroke-width: 2.8;
 }
+.chart-legend .k-done {
+  stroke: var(--v5-blue);
+  stroke-width: 2.8;
+}
+.chart-legend .k-up {
+  fill: rgba(95, 212, 154, 0.18);
+  stroke: var(--v5-up);
+}
+.chart-legend .k-dn {
+  fill: rgba(255, 107, 94, 0.16);
+  stroke: var(--v5-dn);
+}
 .chart-legend .k-war {
   fill: rgba(224, 72, 60, 0.14);
   stroke: #ff8a7e;
@@ -120,26 +132,6 @@
   height: 0.4rem;
   border: 1.5px solid var(--v5-ink-2);
   border-top: 0;
-}
-.chart-callout {
-  position: absolute;
-  transform: translate(0, -50%);
-  max-width: 15rem;
-  padding: 0.45rem 0.6rem;
-  border-left: 3px solid var(--v5-war);
-  background: rgba(20, 8, 8, 0.88);
-  border-radius: var(--v5-r-xs);
-}
-.chart-callout .k {
-  display: block;
-  font: 700 0.62rem var(--v5-f-mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--v5-war);
-}
-.chart-callout b {
-  font: 400 1.05rem/1.15 var(--v5-f-title);
-  color: #fff;
 }
 .chart-plate {
   position: absolute;
@@ -161,14 +153,264 @@
   text-transform: uppercase;
   color: var(--v5-p-ink-3);
 }
-.chart.is-small .chart-callout {
-  max-width: 8.5rem;
-  padding: 0.25rem 0.4rem;
-}
-.chart.is-small .chart-callout b {
-  font-size: 0.8rem;
-}
 .chart.is-small .chart-plate {
   font-size: 0.95rem;
   padding: 0.2rem 0.5rem;
+}
+
+/* The marks: dashed if you leave it, solid your pick, the badge ties each to its step */
+.chart-ov {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.chart-ov .ln {
+  fill: none;
+  stroke: var(--v5-blue);
+  stroke-linecap: round;
+}
+.chart-ov .mk.red .ln,
+.chart-ov .mk.red .ring {
+  stroke: var(--v5-war);
+}
+.chart-ov .mk.green .ln,
+.chart-ov .mk.green .ring {
+  stroke: var(--v5-up);
+}
+.chart-ov .mk.pen .ln {
+  stroke-width: 1.6;
+  stroke-dasharray: 6 5;
+  opacity: 0.7;
+}
+.chart-ov .mk.mine .ln {
+  stroke-width: 2.8;
+  filter: drop-shadow(0 0 4px rgba(108, 188, 255, 0.6));
+}
+.chart-ov .mk.pre .ln {
+  stroke-width: 2.4;
+  stroke-dasharray: 7 4;
+  opacity: 0.95;
+}
+.chart-ov .mk.done .ln {
+  stroke-width: 2.8;
+  filter: drop-shadow(0 0 5px rgba(108, 188, 255, 0.7));
+}
+.chart-ov .mk.dot .ln {
+  stroke-dasharray: 1 6;
+  stroke-width: 2.6;
+}
+.chart-ov .mk.dot.mine .ln,
+.chart-ov .mk.dot.done .ln {
+  stroke-dasharray: 1 4.5;
+  stroke-width: 3.2;
+}
+.chart-ov .ring {
+  fill: rgba(6, 20, 32, 0.6);
+  stroke: var(--v5-blue);
+  stroke-width: 2;
+}
+.chart-ov .mk.pen .ring {
+  stroke-dasharray: 3 3;
+  opacity: 0.8;
+}
+.chart-ov .hit {
+  stroke: var(--v5-war);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.chart-ov .end {
+  fill: var(--v5-blue);
+}
+.chart-ov .mk.red .end {
+  fill: var(--v5-war);
+}
+.chart-ov .mk.green .end {
+  fill: var(--v5-up);
+}
+.chart-ov .badge circle {
+  fill: var(--v5-blue-2);
+  stroke: var(--v5-ocean);
+  stroke-width: 2;
+}
+.chart-ov .badge text {
+  font: 700 10px var(--v5-f-mono);
+  fill: var(--v5-white);
+}
+.chart-ov .mk.pen .badge {
+  opacity: 0.85;
+}
+.chart-ov .city {
+  fill: var(--v5-ink);
+  stroke: var(--v5-ocean);
+  stroke-width: 1.5;
+}
+
+/* Labels: each drawn in the box the placement pass gave it */
+.chart .lb {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: visible;
+  text-shadow: 0 0 4px var(--v5-ocean), 0 0 2px var(--v5-ocean);
+}
+.chart .lb.place {
+  justify-content: flex-start;
+  font: 600 0.74rem var(--v5-f-ui);
+  color: #e2eef5;
+}
+.chart .lb.mark {
+  font: 700 0.72rem var(--v5-f-ui);
+  padding: 0 0.4rem;
+  border-radius: var(--v5-r-xs);
+  background: rgba(6, 20, 32, 0.86);
+  color: var(--v5-blue);
+  text-shadow: none;
+}
+.chart .lb.mark.red {
+  color: var(--v5-war);
+}
+.chart .lb.mark.green {
+  color: var(--v5-up);
+}
+.chart .lb.mark.pen {
+  opacity: 0.8;
+}
+.chart .lb.name {
+  font: 700 0.74rem var(--v5-f-mono);
+  letter-spacing: 0.26em;
+  color: #9fb9c9;
+}
+.chart .lb.name.war {
+  color: #ffd2cc;
+}
+.chart .lb.sea {
+  font: italic 400 0.9rem var(--v5-f-body);
+  color: #7fb2d0;
+}
+.chart .lb.tick {
+  font: 500 0.62rem var(--v5-f-mono);
+  color: var(--v5-ink-3);
+}
+.chart .lb.v5-chip {
+  justify-content: flex-start;
+  text-shadow: none;
+  padding: 0 0.45rem 0 0.2rem;
+}
+.chart .lb.v5-chip.more {
+  justify-content: center;
+  padding: 0 0.45rem;
+  pointer-events: auto;
+  cursor: pointer;
+  color: var(--v5-ink);
+  border-style: dashed;
+  z-index: 2;
+}
+.chart.is-small .lb.place,
+.chart.is-small .lb.name {
+  font-size: 0.6rem;
+}
+.chart.is-small .lb.mark,
+.chart.is-small .lb.v5-chip {
+  font-size: 0.62rem;
+}
+.chart.is-small .lb.sea {
+  font-size: 0.7rem;
+}
+
+/* The Home inset: the player's country, off the chart, with its home figures */
+.chart-inset {
+  position: absolute;
+  box-sizing: border-box;
+  background: rgba(6, 18, 28, 0.92);
+  border: 1px solid var(--v5-line-2);
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.76rem;
+}
+.chart-inset h3 {
+  margin: 0;
+  font: 700 0.62rem var(--v5-f-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--v5-blue);
+}
+.chart-inset ul {
+  list-style: none;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+.chart-inset li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+}
+.chart-inset .v5-chip {
+  font-size: 0.68rem;
+  box-shadow: none;
+  padding: 0.08rem 0.4rem;
+}
+
+/* All the figures before Execute: a paper sheet over the chart's free area */
+.chart-figs {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(30rem, calc(100vw - 1rem));
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  border-radius: 0.35rem;
+  padding: 1rem 1.2rem 1.1rem;
+  animation: v5-rise var(--v5-d-sheet) var(--v5-ease);
+}
+.chart-figs h2 {
+  margin: 0 4.5rem 0.4rem 0;
+  font: 400 1.9rem/1.05 var(--v5-f-title);
+}
+.chart-figs p {
+  margin: 0 0 0.6rem;
+  font: 400 1rem/1.45 var(--v5-f-body);
+  color: var(--v5-p-ink-2);
+}
+.chart-figs h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.7rem 0 0.25rem;
+  font: 700 0.66rem var(--v5-f-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--v5-p-ink-3);
+}
+.chart-figs ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--v5-p-line);
+}
+.chart-figs li {
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--v5-p-line);
+  font: 600 0.9rem var(--v5-f-mono);
+  color: var(--v5-p-ink);
+}
+.chart-figs li.up {
+  color: var(--v5-help);
+}
+.chart-figs li.dn {
+  color: var(--v5-hurt);
+}
+.chart-figs-x {
+  position: absolute;
+  right: 0.6rem;
+  top: 0.6rem;
 }

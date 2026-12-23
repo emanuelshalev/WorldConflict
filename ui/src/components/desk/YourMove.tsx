@@ -1,18 +1,24 @@
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { IconMessageCircle, IconSearch } from '@tabler/icons-react';
-import { type CallCard, type DecisionOption, type Impact, type Meeting, MEETING_SLOTS, type MissionNote, type PendingDecision, approveProposal, countryName, crisisAnswer, monthView, orderKey, removeQueuedSlot, useGameStore, usePlayerCountry } from '../../store/gameStore';
+import { type CallCard, type DecisionOption, type Impact, type Meeting, MEETING_SLOTS, type MissionNote, type PendingDecision, approveProposal, countryName, crisisAnswer, leftAnswer, monthView, orderKey, removeQueuedSlot, useGameStore, usePlayerCountry } from '../../store/gameStore';
 import { type MonthBlock, type MonthView, answerBlock, capitalBlock } from '../../lib/availability';
-import { ADVISOR_NAMES, flag, monthLabel } from '../../lib/format';
-import { cabinetPick, crisisSelection, effectWords, goalName, guideLede, meetingAdviser, meetingPick, meetingSelection, missionPick, missionTag, mixedLine, proposalEffects, splitLede } from '../../lib/month';
-import { type AgendaItem, advisersLine, agendaItems, callWhy, callSides, chooseAnswer, chooseMove, chooseSmall, costPhrase, currentItem, meetingTitle, ministerFor, skipItem, skipMeaning, undoSkip, unchooseMove } from '../../lib/agenda';
+import { ADVISOR_NAMES, monthLabel } from '../../lib/format';
+import { cabinetPick, crisisSelection, effectWords, goalName, meetingAdviser, meetingPick, meetingSelection, missionPick, missionTag, mixedLine, proposalEffects, splitLede } from '../../lib/month';
+import { type AgendaItem, advisersLine, agendaItems, neighbours, openItem, callWhy, callSides, chooseAnswer, chooseMove, chooseSmall, costPhrase, currentItem, meetingTitle, ministerFor, skipItem, skipMeaning, undoSkip, unchooseMove } from '../../lib/agenda';
+import { leavesIf } from '../../lib/budget';
 import { TERMS } from '../../lib/glossary';
 import { SceneFrame } from '../../scenes/SceneFrame';
-import { type SceneKind, avoidRepeat, crisisMood, sceneForCrisis } from '../../scenes/kinds';
-import { ContextMap } from '../../scenes/ContextMap';
+import { type SceneKind, avoidRepeat, crisisMood, sceneForChoice, sceneForCrisis } from '../../scenes/kinds';
+import { AnswerCard, type FigureRow, HowMuch } from '../game/Answer';
+import { capitalBank, useBackground } from '../game/sceneState';
+import { spendSeals } from '../game/SealFlight';
+import { setPreview } from '../chart/preview';
+import { chipsFor, tensionAnchor } from '../chart/marks';
+import { chipName } from '../chart/scene';
+import '../game/scene.css';
 import { CoachBubble } from './Coach';
 import { ExplainText } from '../learn/ExplainText';
 import { SituationButton } from '../learn/SituationBriefing';
-import { optionSizes } from '../../lib/ease';
 import { pcCost } from '../../lib/actions';
 import { AdvisorList } from './AdvisorList';
 import { MissionLine } from './MissionLine';
@@ -29,7 +35,7 @@ import '../../styles/month.css';
  * this call, background). The same component serves the desk, the map card (`compact`) and phones.
  */
 
-const KIND_SCENE: Record<Meeting['kind'], SceneKind> = { CALL: 'summit', STAFF: 'cabinet', VISIT: 'summit', PRESS: 'tv_interview' };
+const KIND_SCENE: Record<Meeting['kind'], SceneKind> = { CALL: 'secure_line', STAFF: 'cabinet', VISIT: 'summit', PRESS: 'tv_interview' };
 const KIND_KICKER: Record<Meeting['kind'], string> = { CALL: 'A call on the secure line', STAFF: 'A staff meeting', VISIT: 'A state visit', PRESS: 'An interview' };
 
 /** The previous month's crisis scene, so the backdrop does not repeat (R7). */
@@ -40,55 +46,6 @@ function previousScene(): SceneKind | undefined {
 
 /** "Hold firm" from "Hold firm: the patrol stays" (goal and adviser rows). */
 const shortLabel = (o: DecisionOption) => o.label.replace(/\s*[:(].*$/, '');
-
-/** One answer: the whole card is one button, its action drawn as a Choose face (AF-5, D9). */
-function AnswerCard({
-  title,
-  rec,
-  fx,
-  fxTone,
-  more,
-  chosen,
-  disabled,
-  note,
-  onChoose,
-  aria,
-  face = 'Choose',
-}: {
-  title: string;
-  /** "★ Recommended by your Secretary of State: "..."" (D1: plain text, never a control look). */
-  rec?: string;
-  fx: React.ReactNode;
-  fxTone?: 'help' | 'risk';
-  /** The detail line (cost, who reacts), shown on tall screens. */
-  more?: string;
-  chosen?: boolean;
-  disabled?: string;
-  /** Why the last press did not take (a refusal that came back from the month), on the card. */
-  note?: string;
-  onChoose: () => void;
-  aria?: string;
-  face?: string;
-}) {
-  return (
-    <button type="button" className={`opt${chosen ? ' is-chosen' : ''}${fxTone ? ` fx-${fxTone}` : ''}`} onClick={onChoose} disabled={!!disabled} aria-pressed={chosen} aria-label={aria}>
-      <span className="opt-body">
-        {rec && (
-          <span className="opt-rec" data-rec="">
-            {rec.split(': ')[0]}
-            {rec.includes(': ') && <span className="rec-why">: {rec.split(': ').slice(1).join(': ')}</span>}
-          </span>
-        )}
-        <span className="opt-name">{title}</span>
-        <span className="opt-fx">{fx}</span>
-        {more && <span className="opt-more">{more}</span>}
-        {disabled && <span className="opt-off">{disabled}</span>}
-        {!disabled && note && <span className="opt-off" role="status">{note}</span>}
-      </span>
-      <span className="face">{chosen ? 'Your choice' : face}</span>
-    </button>
-  );
-}
 
 /** What a card says when the player cannot afford it (F-04-1): the order cards' words, on the card. */
 const blockLine = (b: MonthBlock) => `${b.reason} ${b.fix ?? ''}`.trim();
@@ -148,19 +105,56 @@ function shownBackers(o: DecisionOption, impacts: Record<string, Impact> | undef
   return o.backedBy.map((b) => ADVISOR_NAMES[b] ?? b);
 }
 
-/** The scene band: kicker, title, the situation's first sentence (or the caller's words). */
-function Hero({ scene, home, other, mood, kicker, title, quote, hot, card, where }: { scene: SceneKind; home?: string; other?: string; mood: 'good' | 'bad' | 'neutral'; kicker: React.ReactNode; title: string; quote: string; hot?: boolean; card: string[]; where: string }) {
+/** The sheet's head (the prototype's title row): the scene's picture in its frame, the kicker and the title. */
+function Hero({ scene, home, other, mood, kicker, title, hot, navy }: { scene: SceneKind; home?: string; other?: string; mood: 'good' | 'bad' | 'neutral'; kicker: React.ReactNode; title: string; hot?: boolean; navy?: boolean }) {
   return (
-    <div className={`th-hero${hot ? ' is-crisis' : ''}`} data-point="move">
-      <SceneFrame kind={scene} home={home} other={other} mood={mood} size="card" />
-      <div className="shade" aria-hidden />
-      <div className="txt">
-        <span className="kick">{kicker}</span>
-        <h1 className="hero-title">{title}</h1>
-        <p className="hero-quote">
-          <ExplainText text={quote} card={card} block={0} info where={where} />
-        </p>
+    <div className={`th-hero sc-head${hot ? ' is-crisis' : ''}`} data-point="move">
+      <div className="sc-thumb" aria-hidden>
+        <SceneFrame kind={scene} home={home} other={other} mood={mood} size="card" />
       </div>
+      <div className="txt">
+        <span className={`kick v5-kick${navy ? ' navy' : ''}`}>{kicker}</span>
+        <h1 className="hero-title">{title}</h1>
+      </div>
+    </div>
+  );
+}
+
+/** The figures "How much?" shows for an answer: the same forecasts as the chart's chips. */
+function figures(o: Pick<DecisionOption, 'id' | 'label' | 'effects' | 'tensionDelta'>, home: string | undefined, flashpoint: string | null | undefined, countries: string[]): FigureRow[] {
+  if (!home) return [];
+  const ctx = { home, flashpoint: flashpoint ?? undefined, name: chipName, tensionAt: tensionAnchor(flashpoint ?? undefined, countries, home) };
+  return chipsFor(o, 0, 'pen', ctx).map((c) => ({ id: c.id, text: c.text, tone: c.tone }));
+}
+
+/** The Background button, under the ask on every scene, in the same place (R-6). */
+function BackgroundButton({ id, open, onToggle, extra }: { id: string; open: boolean; onToggle: () => void; extra?: React.ReactNode }) {
+  return (
+    <div className="sc-bgline">
+      <button type="button" className="v5-link sc-bgbtn" aria-expanded={open} aria-controls={id} onClick={onToggle} data-background="">
+        Background
+      </button>
+      {extra}
+    </div>
+  );
+}
+
+/** The panel's Next (data-next: the frame moves the focus here after a pick): the next thing by its title, else Check and execute. */
+function SceneNext({ item }: { item: AgendaItem }) {
+  const items = agendaItems();
+  const { next } = neighbours(items, item);
+  const go = () => {
+    if (next) openItem(next.key);
+    else {
+      useGameStore.setState({ review: true, deskMode: 'desk', listOpen: false, focus: { kind: 'mission' } });
+      (document.getElementById('plan-heading') as HTMLElement | null)?.focus?.();
+    }
+  };
+  return (
+    <div className="sc-nextrow">
+      <button type="button" className="v5-btn brass sc-nextbtn" onClick={go} data-next="">
+        {next ? `Next: ${next.title}` : 'Check and execute'} ›
+      </button>
     </div>
   );
 }
@@ -295,7 +289,6 @@ function DecisionThing({ item, compact }: { item: AgendaItem; compact: boolean }
   // The month the answer cards are priced against (F-04-1): re-read when an order comes or goes
   useGameStore((s) => s.pendingActions);
   const month = monthView();
-  const [sizes, setSizes] = useState(false);
   const me = usePlayerCountry();
   const home = me?.id;
   const other = meeting?.withCountry ?? d.affectedCountries.find((id) => id !== home);
@@ -306,10 +299,6 @@ function DecisionThing({ item, compact }: { item: AgendaItem; compact: boolean }
   const rec = meeting ? meetingPick(meeting) : sel.kind === 'cabinet' && sel.option ? sel.option : cabinetPick(d);
   // "Your call" (D-84): the engine's cards name who recommends which answer (design review C-2)
   const call = item.call ? callSides(item) : null;
-  // "Agree" only while one card holds every adviser who backs a card (design review S2-3): the
-  // heading, the cards and the voices below all read the engine's call cards
-  const backedCards = call?.call ? call.call.cards.filter((c) => c.advisers.length > 0) : [];
-  const agree = !!call?.call && call.call.missionCard === call.call.calmCard && backedCards.length <= 1;
   const note = meeting ? undefined : advice?.missionNotes?.[d.id];
   const best = meeting ? undefined : advice?.missionNotes ? (note ? d.options.find((o) => o.id === note.optionId) : undefined) : missionPick(d);
   const bestText = note ? bestTagText(note) : undefined;
@@ -320,64 +309,50 @@ function DecisionThing({ item, compact }: { item: AgendaItem; compact: boolean }
   const lead = rec?.backedBy[0] ?? (meeting ? meetingAdviser(meeting) : 'CHIEF_OF_STAFF');
   const recBy = ADVISOR_NAMES[lead] ?? 'Chief of Staff';
   const [lede, rest] = splitLede(d.situation);
-  const quote = guide ? guideLede(lede).short : lede;
-  const card = [quote, rest ?? '', ...options.map((o) => o.description)];
-  const scene = meeting ? KIND_SCENE[meeting.kind] : avoidRepeat(sceneForCrisis(d.templateId, d.title, d.situation), previousScene());
+  const card = [lede, rest ?? '', ...options.map((o) => o.description)];
+  // The picture follows the player's pick once there is one (the escort, the secure line), else the crisis's own
+  const picked = chosenId ? d.options.find((o) => o.id === chosenId) : undefined;
+  const scene = meeting ? KIND_SCENE[meeting.kind] : picked ? sceneForChoice(d.templateId, d.title, picked.label, { scene: (picked as { scene?: string }).scene, situation: d.situation }) : avoidRepeat(sceneForCrisis(d.templateId, d.title, d.situation), previousScene());
   const urgency = d.urgency === 'EXISTENTIAL' ? 'Existential crisis' : d.urgency === 'URGENT' ? 'Urgent crisis' : 'Crisis';
+  // The kicker: the scene's kind and the country it is about (words.md 2)
   const kicker = (
     <>
       {call ? `${TERMS.yourCall.name} · ` : ''}
       {meeting ? KIND_KICKER[meeting.kind] : urgency}
-      {other ? ` · ${flag(other)} ${countryName(other)}` : ''}
+      {other ? ` · ${countryName(other)}` : ''}
     </>
   );
+  // The ask line (words.md 3): the engine's ask, else the situation's first sentence, whole; no
+  // sentence on the scene is cut (R-4), Guide me included: the ask is short by rule
+  const ask = ('ask' in d ? d.ask : undefined) ?? lede;
+  const askId = useId();
+  const bgId = `${askId}-bg`;
+  const [bgOpen, toggleBg] = useBackground();
   const recTag = rec ? missionTag(missionImpact[d.id]?.[rec.id], status) : null;
   const disagree = !call && !meeting && rec && best && best.id !== rec.id && !decided && (advice?.missionNotes ? note?.switchFrom?.cabinetId === rec.id : recTag?.tone === 'risk');
   const consult = () => useGameStore.getState().consult(lead, `${d.title}: what do you advise, and what are the risks of each option?`);
-  const noun = meeting ? (meeting.kind === 'CALL' ? 'say' : 'do') : 'do';
+  // "If you leave it" (design review 4.3): the answer the month gets when the player leaves the card,
+  // kept apart from "Recommended by": a routine crisis goes with the cabinet's, a call with none
+  // until its deadline (lib/month leaveText says so on the Skip card)
+  const world = useGameStore.getState().worldState;
+  const leaveOpt = meeting ? null : call ? leftAnswer(world, d as PendingDecision) : cabinetPick(d);
+  const flash = world?.flashpointId;
   return (
-    <article className="thing" data-thing={item.kind} aria-label={item.title}>
+    <article className="thing v5 v5-scene v5-paper" data-thing={item.kind} aria-label={item.title}>
       <div className="th-sit">
         {turn === 0 && !compact && <MissionLine />}
-        {turn === 0 && !compact && <p className="intro1">This month you have {agendaItems().filter((x) => x.needsYou).length} things to go through. For each one, choose an answer or skip it. Then check what will happen and execute.</p>}
-        <Hero scene={scene} home={home} other={other} mood={crisisMood(d.templateId) ?? (d.urgency === 'ROUTINE' ? 'neutral' : 'bad')} kicker={kicker} title={meeting ? meetingTitle(meeting) : d.title} quote={quote} hot={d.urgency !== 'ROUTINE' && !meeting} card={card} where={d.title} />
-        {!compact && <GoalsAtStake id={d.id} options={options} cls="in-sit" />}
-        {!compact && <Story countries={d.affectedCountries} />}
+        <Hero scene={scene} home={home} other={other} mood={crisisMood(d.templateId) ?? (d.urgency === 'ROUTINE' ? 'neutral' : 'bad')} kicker={kicker} title={meeting ? meetingTitle(meeting) : d.title} hot={d.urgency !== 'ROUTINE' && !meeting} />
       </div>
       <div className="th-ans">
-        <div className="ask-row">
-          <h2 className="ask">
-            {call ? `${TERMS.yourCall.name}: your advisers ${agree ? 'agree, and the choice is yours' : 'disagree'}. ` : ''}What do you {noun}? Choose one of {options.length} answers, or skip (last card).
-          </h2>
-          {!compact && optionSizes(options[0] ?? { effects: {} }, countryName).length > 0 && (
-            <button type="button" className="wc-btn small ask-sizes" aria-pressed={sizes} onClick={() => setSizes((v) => !v)} data-effect-sizes="">
-              {sizes ? 'Hide sizes' : 'How much?'}
-            </button>
-          )}
-          {/* Ask your staff beside the crisis where "What your advisers say" is not shown (below
-              1300 tall or 1600 wide; design review S3) */}
-          {!compact && (
-            <button type="button" className="wc-btn small ask-staff" onClick={consult} data-ask-staff="">
-              <IconMessageCircle size={15} aria-hidden /> Ask your staff
-            </button>
-          )}
-        </div>
-        {/* What Execute does with this crisis now, in the desk's one sentence (D-84 RC-1, D-85): the
-            answer it will send, or, for a call with no answer, what leaving it does (lib/month leaveText) */}
-        {!meeting && (
-          <p className={`sel-badge sel-${sel.kind}`} data-sel={sel.kind} role="status" aria-label={`${d.title}: ${sel.text}`}>
-            {sel.text}
-          </p>
-        )}
+        <p className="ask" id={askId}>
+          <ExplainText text={ask} card={card} block={0} info where={d.title} />
+        </p>
+        {/* Ask your staff is with the advisers' voices, after the answers (the reading budget, R-3) */}
+        <BackgroundButton id={bgId} open={bgOpen} onToggle={toggleBg} />
         {/* Step 1 under the question, over the answers, in its own place (RS-008-2) */}
         {!compact && <CoachBubble step="move" place="inline" />}
-        {call && guide && call.guide && (
-          <p className="call-guide" data-call-guide="">
-            <b>Chief of Staff:</b> {call.guide}
-          </p>
-        )}
-        <div className="opts">
-          {options.map((o) => {
+        <div className="opts" data-region="answers" role="group" aria-labelledby={askId}>
+          {options.map((o, i) => {
             const mt = missionTag(missionImpact[d.id]?.[o.id], status);
             const cc = call?.cards[o.id];
             // A war this answer starts is always named on its card (design review C-2)
@@ -388,14 +363,12 @@ function DecisionThing({ item, compact }: { item: AgendaItem; compact: boolean }
             // (the price is charged by the engine and counted by the meters, lib/budget.ts)
             const price = meeting && o.id === meeting.defaultOptionId ? 0 : (advice?.prices?.[d.id]?.[o.id] ?? 0);
             const pc = (o.effects.pc ?? 0) - price;
-            const reason = guide ? guideLede(splitLede(o.description)[0], 12).short : splitLede(o.description)[0];
             const isRec = !call && rec?.id === o.id;
             const bestLine = best?.id === o.id && bestText ? ` ${bestText.best}.` : '';
-            // The map card is shorter (D5): the goal it moves, else its strongest effect
+            // The help-and-hurt line names the goals (R-5); the map card is shorter (D5)
             const fx = compact ? (
               mt?.also ? (
-                // A mixed answer on the short map card: one honest line for both sides (QA4-S2-4);
-                // the goals by name are on the desk's card, one click away (Desk)
+                // A mixed answer on the short map card: one honest line for both sides (QA4-S2-4)
                 <span className={`mt mt-${mt.tone}`} data-mt-mixed="" title={`${mt.text}. ${mt.also.text}.`}>
                   {mixedLine(mt)}.
                 </span>
@@ -421,57 +394,86 @@ function DecisionThing({ item, compact }: { item: AgendaItem; compact: boolean }
             // none on an answer that breaks a goal while another breaks none (RC-6)
             const backers = cc ? [] : shownBackers(o, missionImpact[d.id]);
             // The band already counts what this crisis does to capital now (the chosen answer, or
-            // what leaving it does): say what choosing this card changes there (DR-INT-2, Hormuz
-            // month 3: "costs ◆ 2" while the band moved by 1)
+            // what leaving it does): what choosing this card changes there (DR-INT-2)
             const counted = meeting ? 0 : -((crisisAnswer(useGameStore.getState(), d as PendingDecision)?.effects.pc ?? 0) - (choices[d.id] ? (advice?.prices?.[d.id]?.[choices[d.id]] ?? 0) : 0));
             const delta = -pc - counted;
             // Name the answer the band counts (a routine crisis starts on the cabinet's, not the player's)
             const ref = choices[d.id] ? (d.options.find((x) => x.id === choices[d.id])?.label ?? 'the chosen answer') : 'leaving it';
             const against = !meeting && counted > 0 && choices[d.id] !== o.id ? (delta > 0 ? ` (◆ ${delta} more than ${ref})` : delta < 0 ? ` (◆ ${-delta} less than ${ref})` : ` (as much as ${ref})`) : '';
+            // The seal shows the card's own cost; the words against the band stay for readers
             const costText = pc < 0 ? ` · costs ◆ ${-pc}${against}` : against ? ` · free${against}` : '';
             // F-04-1: an answer the player cannot afford says so on the card, before the press. A
             // meeting counts the answer already chosen there (the band holds its cost)
             const held = meeting && choices[d.id] && choices[d.id] !== o.id ? d.options.find((x) => x.id === choices[d.id]) : undefined;
             const heldCost = held ? -((held.effects.pc ?? 0) - (held.id !== meeting?.defaultOptionId ? (advice?.prices?.[d.id]?.[held.id] ?? 0) : 0)) : 0;
-            const short = chosenId === o.id || full ? null : answerBlock(meeting ? -pc - heldCost : delta, price, month);
+            const adds = meeting ? -pc - heldCost : delta;
+            const short = chosenId === o.id || full ? null : answerBlock(adds, price, month);
             const more = [
-              pc < 0 ? `Costs ◆ ${-pc}${price ? ` (◆ ${price} of it is the price of the mission side)` : ''}.` : pc > 0 ? `Gives ◆ ${pc}.` : 'Free.',
+              price ? `◆ ${price} of its cost is the price of the mission side.` : '',
               backers.length ? `Backed by the ${backers.join(' and the ')}.` : '',
               cc?.blocked && !short ? `${cc.blocked.reason} ${cc.blocked.fix}`.trim() : '',
-              sizes ? optionSizes(o, countryName).slice(0, 4).map((x) => x.text).join(', ') : '',
             ]
               .filter(Boolean)
               .join(' ');
-            const ccRec = cc && cc.advisers.length ? `${advisersLine(cc)}${cc.why ? `: "${guide ? guideLede(callWhy(cc), 14).short : callWhy(cc)}"` : ''}` : undefined;
-            const card = (
+            // The tag names who recommends it (2 to 4 words); what they say is in their voices below
+            const ccRec = cc && cc.advisers.length ? advisersLine(cc) : undefined;
+            const rows = compact ? [] : figures(o, home, flash, d.affectedCountries);
+            const choose = (e: React.MouseEvent<HTMLButtonElement>) => {
+              const seal = e.currentTarget.querySelector('[data-seal-target]');
+              chooseAnswer(item, o.id);
+              sound.play('stamp');
+              // What it adds to the month's spend flies from the band to the card's seal, with its sound
+              if (adds > 0) void spendSeals(capitalBank(), seal, { count: Math.min(adds, 4), exact: false });
+            };
+            const cardEl = (
               <AnswerCard
                 key={o.id}
-                title={`${o.label}${costText}`}
-                rec={ccRec ?? (isRec ? `★ Recommended by your ${recBy}: "${reason}"` : undefined)}
+                n={i + 1}
+                id={o.id}
+                label={o.label}
+                hidden={costText}
+                pc={pc}
+                adds={adds}
+                leaves={leavesIf({ decisionId: d.id, optionId: o.id })}
+                rec={ccRec ?? (isRec ? `Recommended by your ${recBy}` : undefined)}
                 fx={fx}
                 fxTone={mt ? (mt.tone === 'risk' ? 'risk' : 'help') : undefined}
-                more={!compact ? more : undefined}
+                more={!compact && more ? more : undefined}
                 chosen={chosenId === o.id}
+                leave={leaveOpt?.id === o.id}
                 disabled={full ? 'Your calendar is full: skip another meeting to take this one.' : short ? blockLine(short) : undefined}
                 face={short ? `Needs ◆ ${short.need?.need ?? ''}` : undefined}
-                onChoose={() => {
-                  chooseAnswer(item, o.id);
-                  sound.play('stamp');
-                }}
-                aria={`${o.label}${ccRec ? `, ${advisersLine(cc as CallCard).toLowerCase()}` : isRec ? `, recommended by your ${recBy}` : ''}${mt ? `. ${mt.text}` : ''}${mt?.also ? `. ${mt.also.text}` : ''}${words.length ? `. ${words.join(', ')}` : ''}${short ? `. ${blockLine(short)}` : '. Choose'}`}
+                onChoose={choose}
+                onPreview={(on) => setPreview(on ? { key: item.key, id: o.id } : null)}
+                aria={`${o.label}${ccRec ? `, ${advisersLine(cc as CallCard).toLowerCase()}` : isRec ? `, recommended by your ${recBy}` : ''}${leaveOpt?.id === o.id ? ', if you leave it' : ''}${pc < 0 ? `, costs ◆ ${-pc}` : pc > 0 ? `, gives ◆ ${pc}` : ', free'}${mt ? `. ${mt.text}` : ''}${mt?.also ? `. ${mt.also.text}` : ''}${words.length ? `. ${words.join(', ')}` : ''}${short ? `. ${blockLine(short)}` : '. Choose'}`}
               />
             );
+            const flip = rows.length ? <HowMuch key={`${o.id}-fig`} label={o.label} rows={rows} /> : null;
             return short?.slots?.length ? (
               <div key={o.id} className="opt-pair" data-short="">
-                {card}
+                {cardEl}
+                {flip}
                 <CapitalFix block={short} m={month} />
               </div>
             ) : (
-              card
+              [cardEl, flip]
             );
           })}
           <SkipCard item={item} />
         </div>
+        {/* What Execute does with this crisis now, in the desk's one sentence (D-84 RC-1, D-85): the
+            answer it will send, or, for a call with no answer, what leaving it does (lib/month leaveText) */}
+        {!meeting && (
+          <p className={`sel-badge sel-${sel.kind}`} data-sel={sel.kind} role="status" aria-label={`${d.title}: ${sel.text}`}>
+            {sel.text}
+          </p>
+        )}
+        {!compact && <SceneNext item={item} />}
+        {call && guide && call.guide && (
+          <p className="call-guide" data-call-guide="">
+            <b>Chief of Staff:</b> {call.guide}
+          </p>
+        )}
         {disagree && rec && best && (
           <p className="move-disagree" role="note">
             Your cabinet backs <b>{rec.label}</b>, but it {(note?.switchFrom ? note.switchFrom.breaks : recTag?.text.startsWith('Breaks')) ? 'breaks' : 'hurts'} {note?.switchFrom?.goal ?? recTag?.text.replace(/^\w+: /, '')}.{' '}
@@ -480,23 +482,16 @@ function DecisionThing({ item, compact }: { item: AgendaItem; compact: boolean }
         )}
         {difficulty === 'ANALYST' && !meeting && !compact && <p className="move-note">Easy: your cabinet never picks against your mission.</p>}
         {!compact && <Advisers voices={adviserVoices(options, call?.call ? call.call.cards.filter((c) => options.some((o) => o.id === c.id)) : null, rec, missionImpact[d.id], call ? undefined : recBy)} onAsk={consult} />}
-      </div>
-      {!compact && (
-        <div className="th-ctx">
-          <ContextMap focus={meeting ? { kind: 'meeting', id: d.id } : { kind: 'crisis', id: d.id }} />
-          <GoalsAtStake id={d.id} options={options} cls="in-ctx" />
-          <section className="bg" aria-label="Background">
+        {bgOpen && (
+          <section className="bg sc-bg" id={bgId} aria-label="Background">
             <h3>Background</h3>
             {rest ? <ExplainText as="p" text={rest} card={card} block={1} info where={d.title} /> : <p>{meeting ? `Your ${ministerFor(meeting)} can take it for you: ${costPhrase(meeting.options.find((o) => o.id === meeting.defaultOptionId)).toLowerCase()}.` : lede}</p>}
+            {!compact && <GoalsAtStake id={d.id} options={options} cls="in-bg" />}
+            {!compact && <Story countries={d.affectedCountries} />}
             {!meeting && <SituationButton blocks={[d.situation, ...options.map((o) => o.description)]} cardTitle={d.title} />}
           </section>
-        </div>
-      )}
-      {!compact && !meeting && (
-        <div className="sit-more">
-          <SituationButton blocks={[d.situation, ...options.map((o) => o.description)]} cardTitle={d.title} className="in-sit" />
-        </div>
-      )}
+        )}
+      </div>
     </article>
   );
 }
@@ -523,19 +518,26 @@ function SmallMeetingsThing({ item }: { item: AgendaItem }) {
         <h2 className="ask">Choose one of {ms.length + 1} answers, or skip (last card).</h2>
         <div className="opts">
           <AnswerCard
-            title={`Your ministers take ${all}`}
-            rec={`★ Recommended by your Chief of Staff: "None of these needs your decision; keep your calendar for the calls that matter."`}
+            n={1}
+            id="ministers"
+            pc={0}
+            label={`Your ministers take ${all}`}
+            rec={`Recommended by your Chief of Staff: "None of these needs your decision; keep your calendar for the calls that matter."`}
+            leave
             fx={ms.map((m) => `${meetingTitle(m)}: your ${ministerFor(m)}`).join('. ')}
             more="Free, no effect."
             chosen={decided && !attended}
             onChoose={() => chooseSmall(item)}
           />
-          {ms.map((m) => {
+          {ms.map((m, i) => {
             const o = meetingPick(m);
             return (
               <AnswerCard
                 key={m.id}
-                title={`Take ${meetingTitle(m)} yourself`}
+                n={i + 2}
+                id={m.id}
+                pc={0}
+                label={`Take ${meetingTitle(m)} yourself`}
                 fx={o ? `You answer: ${o.label}. ${effectWords(o).slice(0, 2).map((w) => w.text).join('. ')}` : 'You take it yourself.'}
                 more="Uses 1 of your 3 meetings. Your ministers take the rest."
                 chosen={decided && attended?.id === m.id}
@@ -564,43 +566,59 @@ function bestTagText(note: MissionNote): { best: string; both: string } {
 }
 
 /**
- * The mission move (D-84 R1 b): the engine's move call. One card per adviser's order that pushes a
- * goal, each naming its adviser (CallCard.advisers, no star); Choose puts that order in the month
- * as yours; Skip is the engine's Hold this month. With the Chief of Staff making the calls, their
- * order starts as a proposal that Choose all approves.
+ * The mission move (D-84 R1 b, the prototype's "Your move"): the engine's move call. The goal it
+ * serves in one line, the ask, and one card per adviser's order that pushes a goal (one to three,
+ * never padded), each naming its adviser; Choose puts that order in the month as yours. Left alone
+ * the month sends no order. All orders stays one press away. With the Chief of Staff making the
+ * calls, their order starts as a proposal that Choose all approves.
  */
 function MoveThing({ item }: { item: AgendaItem }) {
   const actions = useGameStore((s) => s.pendingActions);
   const status = useGameStore((s) => s.objectiveStatus);
   const guide = useGameStore((s) => s.learn.level === 'guide');
+  const setFocus = useGameStore((s) => s.setFocus);
   const [refused, setRefused] = useState<Record<string, string>>({});
+  const [bgOpen, toggleBg] = useBackground();
+  const askId = useId();
   // The month the cards are priced against (F-04-1): answers and orders move the capital left
   useGameStore((s) => s.decisionChoices);
   const month = monthView();
+  const me = usePlayerCountry();
   const mv = item.yourCall;
   if (!mv) return null;
-  const cards = mv.cards.filter((c) => c.action);
+  const cards = mv.cards.filter((c) => c.action).slice(0, 3);
   const stateOf = (c: CallCard) => (c.action ? actions.find((a) => orderKey(a) === orderKey(c.action as NonNullable<CallCard['action']>)) : undefined);
+  // The goal the move serves: the first goal a card helps, with its figure and state in one line
+  const goal = status.find((g) => cards.some((c) => c.helps.includes(g.label))) ?? status.find((g) => !g.met && !g.bonus);
+  const goalFig = goal && goal.now != null && goal.need != null ? `${Math.round(goal.now)}${goal.unit === '%' ? '%' : ''}, needs ${Math.round(goal.need)}${goal.unit === '%' ? '%' : ''}` : '';
   return (
-    <article className="thing is-simple" data-thing="move" aria-label={item.title}>
+    <article className="thing is-simple v5 v5-scene v5-paper" data-thing="move" aria-label={item.title}>
       <div className="th-sit">
-        <div className="th-hero is-text">
-          <div className="txt">
-            <span className="kick">{TERMS.yourCall.name} · the orders that push your mission</span>
-            <h1 className="hero-title">{item.title}</h1>
-            <p className="hero-quote">Your advisers each propose a move for your mission. Choose the one you want to fund, or hold this month.</p>
-          </div>
-        </div>
+        <Hero scene="war_room" home={me?.id} mood="neutral" kicker="Your move" title={item.title} navy />
       </div>
       <div className="th-ans">
-        <h2 className="ask">Choose one of {cards.length} {cards.length === 1 ? 'order' : 'orders'}, or skip (last card).</h2>
+        {goal && (
+          <p className="sc-goal" data-move-goal="">
+            <b>{goalName(goal, goal.label)}</b>
+            {goalFig ? `: ${goalFig}` : ''}
+            {goal.met ? ' · On track' : goal.failed ? ' · Off track' : ''}
+          </p>
+        )}
+        <p className="ask" id={askId}>
+          Which move for your mission this month?
+        </p>
+        <BackgroundButton
+          id={`${askId}-bg`}
+          open={bgOpen}
+          onToggle={toggleBg}
+        />
         {guide && mv.guide && (
           <p className="call-guide" data-call-guide="">
             <b>Chief of Staff:</b> {mv.guide}
           </p>
         )}
-        <div className="opts">
-          {cards.map((c) => {
+        <div className="opts" data-region="answers" role="group" aria-labelledby={askId}>
+          {cards.map((c, i) => {
             const a = stateOf(c);
             const chosen = !!a && !a.proposed;
             const goals = [c.breaks.length ? `Breaks: ${c.breaks.join(', ')}` : '', c.hurts.length ? `Hurts: ${c.hurts.join(', ')}` : '', c.helps.length ? `Helps: ${c.helps.map((x) => goalWords(x, status)).join(', ')}` : '']
@@ -613,20 +631,34 @@ function MoveThing({ item }: { item: AgendaItem }) {
             return (
               <div key={c.id} className="opt-pair" data-short={short ? '' : undefined}>
                 <AnswerCard
-                  title={`Order: ${c.label}${c.pc ? ` · ◆ ${c.pc}` : ''}`}
-                  rec={c.advisers.length ? `${advisersLine(c)}${c.why ? `: "${callWhy(c)}"` : ''}` : undefined}
+                  n={i + 1}
+                  id={c.id}
+                  lead="Order: "
+                  label={c.label}
+                  hidden={c.pc ? ` · ◆ ${c.pc}` : ''}
+                  pc={-(c.pc ?? 0)}
+                  adds={chosen ? 0 : (c.pc ?? 0)}
+                  leaves={chosen || !c.action ? undefined : leavesIf({ orderType: c.action.type })}
+                  rec={c.advisers.length ? advisersLine(c) : undefined}
                   fx={goals ? `${goals}.` : 'No goal moves that we can see.'}
                   fxTone={c.breaks.length + c.hurts.length ? 'risk' : c.helps.length ? 'help' : undefined}
-                  more={[odds, a?.proposed ? 'Your Chief of Staff proposes it: Choose all recommended chooses it.' : ''].filter(Boolean).join(' ')}
+                  more={[c.why ? `"${callWhy(c)}"` : "", odds, a?.proposed ? 'Your Chief of Staff proposes it: Choose all recommended chooses it.' : ''].filter(Boolean).join(' ')}
                   disabled={short ? blockLine(short) : undefined}
                   note={short ? undefined : refused[c.id]}
                   face={short ? `Needs ◆ ${short.need?.need ?? c.pc}` : undefined}
                   chosen={chosen}
-                  onChoose={() => {
+                  onPreview={(on) => setPreview(on ? { key: item.key, id: c.id } : null)}
+                  onChoose={(e) => {
                     if (chosen) return;
+                    const seal = e.currentTarget.querySelector('[data-seal-target]');
                     void chooseMove(item, c).then((r) => {
-                      if (r?.ok) sound.play('stamp');
-                      else if (r && !r.ok) setRefused((m) => ({ ...m, [c.id]: r.block?.reason ?? 'This order needs a confirmation: give it from All orders.' }));
+                      if (r?.ok) {
+                        sound.play('stamp');
+                        if (c.pc) void spendSeals(capitalBank(), seal, { count: Math.min(c.pc, 4) });
+                      } else if (r && !r.ok) {
+                        sound.play('refuse');
+                        setRefused((m) => ({ ...m, [c.id]: r.block?.reason ?? 'This order needs a confirmation: give it from All orders.' }));
+                      }
                     });
                   }}
                   aria={`Order: ${c.label}${c.pc ? `, spends ◆ ${c.pc}` : ''}${c.advisers.length ? `, ${advisersLine(c).toLowerCase()}` : ''}${short ? `. ${blockLine(short)}` : '. Choose'}`}
@@ -642,6 +674,20 @@ function MoveThing({ item }: { item: AgendaItem }) {
           })}
           {item.state !== 'decided' && <SkipCard item={item} />}
         </div>
+        <p className="skipline" data-leave="">
+          If you leave it: <b>no order this month</b> (Free).{' '}
+          <button type="button" className="v5-link sc-allorders" onClick={() => setFocus({ kind: 'catalog' })} data-all-orders="">
+            All orders
+          </button>
+        </p>
+        <SceneNext item={item} />
+        {bgOpen && (
+          <section className="bg sc-bg" id={`${askId}-bg`} aria-label="Background">
+            <h3>Background</h3>
+            <p>Your advisers each propose one move for your mission. The order you choose runs when you execute and spends its capital; the others do not run.</p>
+            {goal && <p>{goal.label}</p>}
+          </section>
+        )}
       </div>
     </article>
   );
@@ -682,12 +728,18 @@ function OrdersThing({ item }: { item: AgendaItem }) {
             return (
               <div key={`${a.label}-${i}`} className="opt-pair">
                 <AnswerCard
-                  title={`Order: ${a.label}${pc ? ` · ◆ ${pc}` : ''}`}
-                  rec={`★ Recommended by your ${who}${why ? `: "${why}"` : ''}`}
+                  n={idx.indexOf(i) + 1}
+                  id={`order-${i}`}
+                  lead="Order: "
+                  label={a.label}
+                  hidden={pc ? ` · ◆ ${pc}` : ''}
+                  pc={-pc}
+                  rec={`Recommended by your ${who}${why ? `: "${why}"` : ''}`}
                   fx={fx ? `Will change: ${fx}` : 'Free of side effects we can see.'}
                   fxTone={a.preview?.missionWarning ? 'risk' : undefined}
                   more={[a.preview?.successChance != null ? `${Math.round(a.preview.successChance <= 1 ? a.preview.successChance * 100 : a.preview.successChance)}% chance.` : '', a.preview?.missionWarning ?? ''].filter(Boolean).join(' ')}
                   chosen={!a.proposed}
+                  leaves={a.proposed ? leavesIf({ orderType: a.type }) : undefined}
                   onChoose={() => {
                     if (a.proposed && approveProposal(i).ok) sound.play('stamp');
                   }}
@@ -733,6 +785,23 @@ function OwnOrdersThing({ item, compact }: { item: AgendaItem; compact: boolean 
   );
 }
 
+/**
+ * First focus (layout.md 3.3): when a scene arrives the focus goes to its first answer, unless the
+ * player is elsewhere (a sheet, a field, the band): only from nothing, the page, or the panel itself.
+ */
+function useFirstAnswer(key: string | undefined) {
+  const last = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!key || key === last.current) return;
+    last.current = key;
+    const a = document.activeElement;
+    const free = !a || a === document.body || !!a.closest('article.thing, [data-map-panel="left"], [data-region="bar"], [data-region="list"]');
+    if (!free) return;
+    const first = document.querySelector<HTMLButtonElement>('article.thing [data-region="answers"] .opt:not(:disabled)');
+    first?.focus({ preventScroll: true });
+  }, [key]);
+}
+
 /** The current thing of the month, by kind. */
 export function Thing({ compact = false }: { compact?: boolean }) {
   const agendaKey = useGameStore((s) => s.agendaKey);
@@ -745,6 +814,7 @@ export function Thing({ compact = false }: { compact?: boolean }) {
   useLayout();
   const items = agendaItems();
   const item = currentItem(items, agendaKey);
+  useFirstAnswer(item?.key);
   if (!item)
     return (
       <article className="thing is-own" data-thing="quiet" aria-label="A quiet month">

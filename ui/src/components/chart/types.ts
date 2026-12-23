@@ -43,8 +43,8 @@ export interface ChartSubject {
 /** pen: if you leave it (dashed); mine: your pick (solid); pre: the answer under the pointer; done: after Execute. */
 export type MarkStyle = 'pen' | 'mine' | 'pre' | 'done';
 export type MarkTone = 'blue' | 'red' | 'green';
-/** arc: a strike; dot: talks and links (dotted); line: any other move. */
-export type MarkShape = 'arc' | 'dot' | 'line';
+/** arc: a strike; dot: talks and covert moves (dotted); line: any other move; pin: a ring on one place (a relations key, a move at home). */
+export type MarkShape = 'arc' | 'dot' | 'line' | 'pin';
 
 /** One line on the chart, from one action or one relations key of one answer (marks.ts). */
 export interface ChartMark {

@@ -1,21 +1,25 @@
 import { type JSX, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useGameStore } from '../../store/gameStore';
+import { countryName, useGameStore } from '../../store/gameStore';
 import { featureId, loadWorld } from '../../scenes/worldGeo';
 import { DUR, EASE, prefersReducedMotion } from '../../lib/motion';
-import { type Box, type View, boxesMeet, fit, kmPerPx, landShapes, midView, project, toScreen, transform, viewBox } from './projection';
-import { EMPTY_INSETS, anchorLonLat, freeRect, measureInsets, subjectBox } from './frame';
-import type { ChartInsets, ChartProps, LonLat } from './types';
+import { type Box as WBox, boxesMeet, fit, kmPerPx, landShapes, midView, project, transform, viewBox } from './projection';
+import { EMPTY_INSETS, cameraFor, freeRect, legendKeys, measureInsets } from './frame';
+import { measure, type Box } from './chips';
+import { placeIndex, placesOf } from './marks';
+import { layoutOverlay } from './overlay';
+import type { ChartChip, ChartInsets, ChartProps, LonLat } from './types';
 import '../../styles/v5.css';
 import './chart.css';
 
 /**
  * The chart (architecture 11.1, the map-first look): one SVG drawn from ui/public/world.geojson on
- * every size, no WebGL. This is its frame: the land with the subject outlined, the war hatched, a
- * quiet graticule, the compass, the legend with its scale and the event pin, and the camera fitted
- * to the free area between the panels. The marks and the chips draw on the same camera.
+ * every size, no WebGL. Its frame (the land with the subject outlined, the war hatched, a quiet
+ * graticule, the compass, the legend with its scale, the event pin), the camera fitted to the free
+ * area between the panels, the marks of each answer, and every label and chip through one
+ * placement pass, with a counted "+n" for what does not fit.
  */
 
-/** A capital or a label point for every country the payload knows (world state). */
+/** A capital for every country the payload knows (world state). */
 function useCapitals(): Record<string, LonLat> {
   const countries = useGameStore((s) => s.worldState?.countries);
   return useMemo(() => {
@@ -25,12 +29,27 @@ function useCapitals(): Record<string, LonLat> {
   }, [countries]);
 }
 
-const WORLD_BOX: Box = [0, 60, 1000, 420];
+const WORLD_BOX: WBox = [0, 60, 1000, 420];
 
-export function Chart({ subject, phase, insets, fly, plate, label, className }: ChartProps): JSX.Element {
+/** A country's name on the chart: the game's name, short when long ("UAE"). */
+function chartName(f: GeoJSON.Feature, id: string): string {
+  const game = countryName(id);
+  const p = (f.properties ?? {}) as Record<string, unknown>;
+  const n = game && game !== id ? game : String(p.NAME ?? id);
+  return (n.length > 13 ? String(p.ABBREV ?? n).replace(/\./g, '') : n).toUpperCase();
+}
+
+/** Home figures grouped by step, for the Home inset. */
+function byStep(chips: ChartChip[]): Array<[number, ChartChip[]]> {
+  const m = new Map<number, ChartChip[]>();
+  for (const c of chips) m.set(c.step ?? 0, [...(m.get(c.step ?? 0) ?? []), c]);
+  return [...m.entries()].sort((a, b) => a[0] - b[0]);
+}
+
+export function Chart({ subject, phase, marks = [], chips = [], insets, fly, plate, onFigures, label, className }: ChartProps): JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
   const camRef = useRef<SVGGElement>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
+  const [size, setSize] = useState({ w: 0, h: 0, rem: 16 });
   const [measured, setMeasured] = useState<ChartInsets>(EMPTY_INSETS);
   const [geo, setGeo] = useState<GeoJSON.FeatureCollection | null>(null);
   const flown = useRef(false);
@@ -52,7 +71,8 @@ export function Chart({ subject, phase, insets, fly, plate, label, className }: 
     if (!el) return;
     const read = () => {
       const r = el.getBoundingClientRect();
-      setSize((s) => (Math.abs(s.w - r.width) < 1 && Math.abs(s.h - r.height) < 1 ? s : { w: r.width, h: r.height }));
+      const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      setSize((s) => (Math.abs(s.w - r.width) < 1 && Math.abs(s.h - r.height) < 1 && s.rem === rem ? s : { w: r.width, h: r.height, rem }));
       if (!insets) {
         const m = measureInsets(el);
         setMeasured((p) => (p.top === m.top && p.left === m.left && p.right === m.right && p.bottom === m.bottom ? p : m));
@@ -63,18 +83,22 @@ export function Chart({ subject, phase, insets, fly, plate, label, className }: 
     ro?.observe(el);
     window.addEventListener('resize', read);
     const t = window.setTimeout(read, 60);
+    const t2 = window.setTimeout(read, 400);
     return () => {
       ro?.disconnect();
       window.removeEventListener('resize', read);
       window.clearTimeout(t);
+      window.clearTimeout(t2);
     };
   }, [insets]);
 
   const ins = insets ?? measured;
   const rect = freeRect(size.w, size.h, ins);
   const small = size.w <= 700 || size.h <= 560;
-  const box = subjectBox(subject, capitals);
-  const view: View = fit(box, rect, small ? 6 : 26);
+  const rem = size.rem;
+  const fp = placesOf(subject.flashpoint);
+  const places = useMemo(() => placeIndex(fp), [fp]);
+  const { box, view } = cameraFor(subject, capitals, rect, small, fp?.frame);
   const shown = viewBox(view, { x: 0, y: 0, w: size.w || 1, h: size.h || 1 });
   const shapes = useMemo(() => (geo ? landShapes(geo, featureId) : []), [geo]);
   const war = new Set(subject.war);
@@ -96,14 +120,80 @@ export function Chart({ subject, phase, insets, fly, plate, label, className }: 
     };
   });
 
-  const pinAt = subject.pin ? anchorLonLat(subject.pin.at, subject, capitals) : null;
-  const pin = pinAt ? toScreen(view, project(pinAt)) : null;
-  const centreLat = (() => {
-    const yMid = box[1] + box[3] / 2;
-    return (Math.atan(Math.sinh(Math.PI * (1 - (2 * yMid) / 1000))) * 180) / Math.PI;
+  // What sits on the chart before the labels: the legend, the compass, the Home inset
+  const homeLL = capitals[subject.home];
+  const homeOff = !homeLL || (() => {
+    const p = project(homeLL);
+    const s = [view.tx + p[0] * view.k, view.ty + p[1] * view.k];
+    return s[0] < rect.x || s[0] > rect.x + rect.w || s[1] < rect.y || s[1] > rect.y + rect.h;
   })();
-  const kmBar = 200;
-  const barPx = kmBar / kmPerPx(view, centreLat);
+  const homeChips = chips.filter((c) => 'home' in c.at);
+  // The legend says what this phase draws (plan: the lines; result: your move and the chips' tones)
+  const keys = legendKeys(phase, subject.war.length > 0);
+  const legendH = (2 + keys.length * 1.2) * rem;
+  const legend: Box = { x: rect.x + 12, y: rect.y + rect.h - 12 - legendH, w: 9.6 * rem, h: legendH };
+  const compass: Box = { x: rect.x + rect.w - 52, y: rect.y + 22, w: 2.4 * rem, h: 2.4 * rem };
+  let inset: Box | null = null;
+  if (!small && homeOff && homeChips.length && rect.w >= 420) {
+    const w = 15 * rem;
+    let rows = 0;
+    for (const [, cs] of byStep(homeChips)) {
+      let line = 1.6 * rem;
+      let n = 1;
+      for (const c of cs) {
+        const m = measure(c.text, 'chip', rem * 0.92, false);
+        if (line + m.w > w - rem) {
+          n++;
+          line = 1.6 * rem;
+        }
+        line += m.w + 4;
+      }
+      rows += n;
+    }
+    inset = { x: rect.x + 12, y: rect.y + 12, w, h: 1.9 * rem + rows * 1.55 * rem };
+  }
+  const names = useMemo(() => {
+    if (!geo) return [];
+    const out: Array<{ id: string; text: string; at: LonLat; war?: boolean; rank: number }> = [];
+    for (const f of geo.features) {
+      const id = featureId(f);
+      const p = (f.properties ?? {}) as Record<string, unknown>;
+      if (typeof p.LABEL_X !== 'number' || typeof p.LABEL_Y !== 'number') continue;
+      const rank = subj.has(id) ? 0 : Number(p.LABELRANK ?? 9);
+      if (rank > 4 && id !== subject.home) continue;
+      out.push({ id, text: chartName(f, id), at: [p.LABEL_X, p.LABEL_Y], war: war.has(id), rank });
+    }
+    return out.sort((a, b) => a.rank - b.rank).slice(0, 40);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [geo, subject.countries.join(), subject.war.join(), subject.home]);
+
+  const plateBox: Box | null = plate && phase === 'result' ? (() => { const w = Math.max(plate.title.length * 0.5 * (small ? 0.95 : 1.3), plate.kicker.length * 0.75 * 0.58) * rem + 1.4 * rem; return { x: rect.x + rect.w / 2 - w / 2, y: rect.y + (small ? 8 : 14), w, h: (small ? 2.1 : 2.6) * rem }; })() : null;
+  const placeLabels = (fp?.places ?? []).filter((p) => p.role !== 'event').map((p) => ({ name: p.name, at: [p.lon, p.lat] as LonLat, sea: p.role === 'sea', small: p.small }));
+  const pinLL = subject.pin ? ('place' in subject.pin.at ? places[subject.pin.at.place] : 'country' in subject.pin.at ? capitals[subject.pin.at.country] : homeLL) : undefined;
+  const ov =
+    size.w > 0
+      ? layoutOverlay({
+          subject,
+          phase,
+          marks,
+          chips,
+          view,
+          free: rect,
+          capitals,
+          places,
+          placeLabels,
+          names,
+          inset,
+          obstacles: [...(small ? [] : [legend, compass]), ...(plateBox ? [plateBox] : [])],
+          small,
+          rem,
+          ticks: !small,
+          pin: pinLL && subject.pin ? { at: pinLL, text: subject.pin.label } : undefined,
+        })
+      : null;
+
+  const centreLat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * (box[1] + box[3] / 2)) / 1000))) * 180) / Math.PI;
+  const barPx = 200 / kmPerPx(view, centreLat);
   const grat: JSX.Element[] = [];
   for (let lon = -180; lon <= 180; lon += 5) {
     const x = ((lon + 180) / 360) * 1000;
@@ -113,6 +203,7 @@ export function Chart({ subject, phase, insets, fly, plate, label, className }: 
     const y = project([0, lat])[1];
     if (y >= shown[1] - 10 && y <= shown[1] + shown[3] + 10) grat.push(<line key={`y${lat}`} className="gr" x1={0} y1={y} x2={1000} y2={y} />);
   }
+  const vb = `0 0 ${Math.max(1, size.w)} ${Math.max(1, size.h)}`;
 
   return (
     <div
@@ -121,7 +212,7 @@ export function Chart({ subject, phase, insets, fly, plate, label, className }: 
       data-chart={phase}
       data-chart-free={`${Math.round(rect.x)} ${Math.round(rect.y)} ${Math.round(rect.w)} ${Math.round(rect.h)}`}
     >
-      <svg className="chart-land" role="img" aria-label={label} viewBox={`0 0 ${Math.max(1, size.w)} ${Math.max(1, size.h)}`}>
+      <svg className="chart-land" role="img" aria-label={label} viewBox={vb}>
         <defs>
           <pattern id="v5-hatch" patternUnits="userSpaceOnUse" width="0.9" height="0.9" patternTransform="rotate(45)">
             <rect width="0.9" height="0.9" fill="rgba(224,72,60,.14)" />
@@ -141,16 +232,37 @@ export function Chart({ subject, phase, insets, fly, plate, label, className }: 
               <path key={`h${s.id}`} className="hatch" d={s.d} />
             ))}
         </g>
-        {pin && (
-          <g className="chart-pin">
-            <circle className="v5-pulse" cx={pin[0]} cy={pin[1]} r={9} />
-            <circle className="dot" cx={pin[0]} cy={pin[1]} r={4.5} />
-          </g>
-        )}
       </svg>
+      {ov && (
+        <svg className="chart-ov" viewBox={vb} aria-hidden="true">
+          {ov.marks.map((m) => (
+            <g key={m.id} className={`mk ${m.style} ${m.tone} ${m.shape}`} data-mark={m.id} data-step={m.step}>
+              {m.shape === 'pin' ? <circle className="ring" cx={m.to[0]} cy={m.to[1]} r={7} /> : <path className="ln" d={m.d} />}
+              {m.shape === 'arc' && !m.edge && <path className="hit" d={`M${m.to[0] - 6} ${m.to[1] - 6}l12 12M${m.to[0] + 6} ${m.to[1] - 6}l-12 12`} />}
+              {m.edge && m.shape !== 'pin' && <circle className="end" cx={m.to[0]} cy={m.to[1]} r={3.5} />}
+              <g className="badge">
+                <circle cx={m.badge[0]} cy={m.badge[1]} r={9} />
+                <text x={m.badge[0]} y={m.badge[1] + 3.6} textAnchor="middle">
+                  {m.step}
+                </text>
+              </g>
+            </g>
+          ))}
+          {ov.dots.map((d) =>
+            d.kind === 'pin' ? (
+              <g key={d.id} className="chart-pin">
+                <circle className="v5-pulse" cx={d.at[0]} cy={d.at[1]} r={9} />
+                <circle className="dot" cx={d.at[0]} cy={d.at[1]} r={4.5} />
+              </g>
+            ) : (
+              <circle key={d.id} className="city" cx={d.at[0]} cy={d.at[1]} r={3} />
+            ),
+          )}
+        </svg>
+      )}
       <div className="chart-frame" aria-hidden="true">
         {!small && (
-          <svg className="chart-compass" viewBox="0 0 40 40" style={{ left: rect.x + rect.w - 52, top: rect.y + 22 }}>
+          <svg className="chart-compass" viewBox="0 0 40 40" style={{ left: compass.x, top: compass.y }}>
             <circle cx="20" cy="20" r="17" fill="rgba(6,18,28,.7)" stroke="#4f7f9b" />
             <path d="M20 5 24 20 20 18 16 20Z" fill="#e8f0f4" />
             <path d="M20 35 24 20 20 22 16 20Z" fill="#4f7f9b" />
@@ -160,39 +272,57 @@ export function Chart({ subject, phase, insets, fly, plate, label, className }: 
           </svg>
         )}
         {!small && (
-          <div className="chart-legend" style={{ left: rect.x + 12, bottom: size.h - (rect.y + rect.h) + 12 }}>
-            <span className="key">
-              <svg viewBox="0 0 34 10">
-                <line x1="1" y1="5" x2="33" y2="5" className="k-pen" />
-              </svg>
-              If you leave it
-            </span>
-            <span className="key">
-              <svg viewBox="0 0 34 10">
-                <line x1="1" y1="5" x2="33" y2="5" className="k-mine" />
-              </svg>
-              Your pick
-            </span>
-            {subject.war.length > 0 && (
-              <span className="key">
+          <div className="chart-legend" data-legend={phase} style={{ left: legend.x, top: legend.y, width: legend.w, height: legend.h }}>
+            {keys.map((k) => (
+              <span key={k.kind} className="key" data-legend-key={k.kind}>
                 <svg viewBox="0 0 34 10">
-                  <rect x="1" y="1" width="32" height="8" className="k-war" />
+                  {k.kind === 'war' ? <rect x="1" y="1" width="32" height="8" className="k-war" /> : k.kind === 'up' || k.kind === 'dn' ? <rect x="4" y="1" width="26" height="8" rx="2" className={`k-${k.kind}`} /> : <line x1="1" y1="5" x2="33" y2="5" className={`k-${k.kind}`} />}
                 </svg>
-                At war with you
+                {k.text}
               </span>
-            )}
+            ))}
             <span className="scale">
-              <i style={{ width: Math.max(12, Math.min(160, barPx)) }} />
-              {kmBar} km
+              <i style={{ width: Math.max(12, Math.min(120, barPx)) }} />
+              200 km
             </span>
           </div>
         )}
-        {pin && subject.pin && (
-          <div className="chart-callout" style={{ left: Math.min(pin[0] + (small ? 18 : 40), rect.x + rect.w - (small ? 120 : 220)), top: Math.min(pin[1] + (small ? 26 : 56), rect.y + rect.h - 30) }}>
-            {subject.pin.kicker && <span className="k">{subject.pin.kicker}</span>}
-            <b>{subject.pin.label}</b>
+        {inset && ov && (
+          <div className="chart-inset" style={{ left: inset.x, top: inset.y, width: inset.w, height: inset.h }} data-chart-inset="">
+            <h3>Home · {countryName(subject.home)}</h3>
+            <ul>
+              {byStep(ov.homeChips).map(([step, cs]) => (
+                <li key={step}>
+                  {step > 0 && <span className="v5-sn">{step}</span>}
+                  {cs.map((c) => (
+                    <span key={c.id} className={`v5-chip${c.tone === 'flat' ? '' : ` ${c.tone}`}${c.style === 'pen' ? ' pen' : ''}`}>
+                      {c.text}
+                    </span>
+                  ))}
+                </li>
+              ))}
+            </ul>
           </div>
         )}
+        {ov?.labels.placed.map((p) => {
+          const style = { left: p.x, top: p.y, width: p.w, height: p.h };
+          if (p.kind === 'chip') {
+            const c = chips.find((x) => `ch:${x.id}` === p.id);
+            return (
+              <span key={p.id} className={`lb v5-chip${c && c.tone !== 'flat' ? ` ${c.tone}` : ''}${c?.style === 'pen' ? ' pen' : ''}`} style={style} data-chip={c?.id}>
+                {p.step !== undefined && <span className="v5-sn">{p.step}</span>}
+                {p.text}
+              </span>
+            );
+          }
+          const m = p.id.startsWith('mk:') ? marks.find((x) => `mk:${x.id}` === p.id) : null;
+          const cls = p.id === 'pin' ? 'mark red' : m ? `mark ${m.tone}${m.style === 'pen' ? ' pen' : ''}` : p.kind === 'name' && names.find((n) => `nm:${n.id}` === p.id)?.war ? 'name war' : p.kind;
+          return (
+            <span key={p.id} className={`lb ${cls}`} style={style}>
+              {p.text}
+            </span>
+          );
+        })}
         {plate && phase === 'result' && (
           <div className="chart-plate" style={{ left: rect.x + rect.w / 2, top: rect.y + (small ? 8 : 14) }}>
             <small>{plate.kicker}</small>
@@ -200,6 +330,18 @@ export function Chart({ subject, phase, insets, fly, plate, label, className }: 
           </div>
         )}
       </div>
+      {ov?.labels.more && (
+        <button
+          type="button"
+          className="lb v5-chip more"
+          style={{ left: ov.labels.more.x, top: ov.labels.more.y, width: ov.labels.more.w, height: ov.labels.more.h }}
+          onClick={onFigures}
+          aria-label={`${ov.labels.folded.length} more figures: All the figures`}
+          data-chip-more={ov.labels.folded.length}
+        >
+          {ov.labels.more.text}
+        </button>
+      )}
     </div>
   );
 }

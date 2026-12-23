@@ -1,6 +1,6 @@
 import { type CallCard, type DecisionOption, type GameState, type Meeting, type PendingDecision, type QueueResult, type YourCall, countryName, orderKey, queueOrder, useGameStore } from '../store/gameStore';
 import { ADVISOR_NAMES } from './format';
-import { type CallSet, approveAll, cabinetPick, callSet, crisisChoices, effectWords, leaveText, meetingAdviser, meetingPick, missionTag, primaryItem, proposalEffects, splitLede } from './month';
+import { type CallSet, approveAll, cabinetPick, callSet, crisisChoices, effectWords, goalName, leaveText, meetingAdviser, meetingPick, missionTag, primaryItem, proposalEffects, splitLede } from './month';
 import { pcCost } from './actions';
 import { goalInSentence } from './goals';
 import { keepLine } from './budget';
@@ -624,4 +624,86 @@ export function unchooseMove(card: CallCard): void {
   useGameStore.setState({
     pendingActions: s.pendingActions.flatMap((a) => (orderKey(a) !== want ? [a] : chief.has(want) ? [{ ...a, proposed: true }] : [])),
   });
+}
+
+/** One scene of the month's sequence: its number on the strip, the chart and the slip. */
+export interface MonthStep {
+  n: number;
+  item: AgendaItem;
+  /** The step's name on the strip, whole words, at most three ("Your first move", "Iran calls"). */
+  name: string;
+  /** The name at 720x450 and on a phone: one word. */
+  short: string;
+}
+
+const MEETING_STEP: Record<Meeting['kind'], [string, string]> = { CALL: ['calls', 'Call'], VISIT: ['visits', 'Visit'], STAFF: ['Staff meeting', 'Meeting'], PRESS: ['Interview', 'Interview'] };
+
+/** A step name of at most three words: the title when it fits, else the kind of thing. */
+function stepName(item: AgendaItem, first: boolean): [string, string] {
+  if (item.kind === 'move') return [first ? 'Your first move' : 'Your move', 'Move'];
+  const m = item.meeting;
+  if (m) {
+    const [verb, short] = MEETING_STEP[m.kind];
+    if ((m.kind === 'CALL' || m.kind === 'VISIT') && m.withCountry) return [`${countryName(m.withCountry)} ${verb}`.split(' ').length <= 3 ? `${countryName(m.withCountry)} ${verb}` : `A ${short.toLowerCase()}`, short];
+    return [verb, short];
+  }
+  const t = item.title.trim();
+  return [t.split(/\s+/).length <= 3 ? t : 'The crisis', 'Crisis'];
+}
+
+/**
+ * The month's sequence (design review 4.6, month rules S1): the big crisis, the mission move, and
+ * at most one more card that is new (a second crisis, else the first meeting that matters); month 1
+ * is the crisis and "Your first move" only. Everything else that needs the player is the folded
+ * stack ("Your ministers take n more"). Rendered from advice.sequence once the engine sends it.
+ */
+export function monthSteps(items: readonly AgendaItem[], state: GameState = useGameStore.getState()): { steps: MonthStep[]; rest: AgendaItem[] } {
+  const turn = state.worldState?.turn ?? 0;
+  const crises = items.filter((x) => x.kind === 'crisis');
+  const move = items.find((x) => x.kind === 'move');
+  const picked: AgendaItem[] = [];
+  if (crises[0]) picked.push(crises[0]);
+  if (move) picked.push(move);
+  if (turn > 0) {
+    const more = crises[1] ?? items.find((x) => x.kind === 'meeting');
+    if (more) picked.push(more);
+  }
+  const keys = new Set(picked.map((x) => x.key));
+  const steps = picked.map((item, i) => {
+    const [name, short] = stepName(item, turn === 0);
+    return { n: i + 1, item, name, short };
+  });
+  return { steps, rest: items.filter((x) => !keys.has(x.key) && x.kind !== 'own' && x.needsYou) };
+}
+
+/**
+ * The folded stack's line and sentences (design review 4.5, B2-d): left alone it costs nothing
+ * ("Your ministers take 4 more · Free"); where a minister's free answer hurts a goal, one sentence
+ * says so, naming the thing and the goal, so no goal is lost unasked (Sam).
+ */
+export function stackLine(rest: readonly AgendaItem[]): string {
+  return rest.length ? `Your ministers take ${rest.length} more · Free` : '';
+}
+
+/** The answer the ministers give a thing of the stack: the cabinet's on a crisis, the default on a meeting. */
+function ministersAnswer(item: AgendaItem, state: GameState): DecisionOption | undefined {
+  if (item.decision) return item.decision.options.find((o) => o.id === state.decisionChoices[item.decision?.id ?? '']) ?? cabinetPick(item.decision);
+  if (item.meeting) return item.meeting.options.find((o) => o.id === item.meeting?.defaultOptionId);
+  return undefined;
+}
+
+export function stackSentences(rest: readonly AgendaItem[], state: GameState = useGameStore.getState()): string[] {
+  const out: string[] = [];
+  for (const it of rest) {
+    if (it.state !== 'todo' && it.state !== 'skipped') continue;
+    const id = it.decision?.id ?? it.meeting?.id;
+    const o = ministersAnswer(it, state);
+    if (!id || !o) continue;
+    const imp = state.missionImpact[id]?.[o.id];
+    const goal = imp?.breaks[0] ?? imp?.hurts[0];
+    if (!goal) continue;
+    const c = state.objectiveStatus.find((x) => x.label === goal);
+    out.push(`On ${it.title}, your ministers' answer hurts ${goalInSentence(c ? goalName(c, c.label) : goal)}.`);
+  }
+  return out;
 }

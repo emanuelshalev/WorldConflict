@@ -2,8 +2,8 @@
  * The chart's frame (B2): the free area between the panels and the world box the camera frames.
  * Pure functions beside Chart.tsx, shared by the marks and the chips.
  */
-import { type Box, type Rect, frameBox, padBox, project } from './projection';
-import type { Anchor, ChartInsets, ChartSubject, LonLat } from './types';
+import { type Box, type Rect, type View, fit, frameBox, padBox, project } from './projection';
+import type { Anchor, ChartInsets, ChartPhase, ChartSubject, LonLat } from './types';
 
 export const EMPTY_INSETS: ChartInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -16,7 +16,7 @@ export function measureInsets(el: HTMLElement): ChartInsets {
   for (const r of at('[data-region="state"]')) if (r.top < c.top + c.height / 2) out.top = Math.max(out.top, r.bottom - c.top);
   for (const r of at('[data-map-panel="left"]')) if (r.height > c.height / 3) out.left = Math.max(out.left, r.right - c.left);
   for (const r of at('[data-map-panel="right"]')) if (r.height > c.height / 3) out.right = Math.max(out.right, c.right - r.left);
-  for (const r of at('[data-region="list"]')) if (r.top > c.top + c.height / 2) out.bottom = Math.max(out.bottom, c.bottom - r.top);
+  for (const r of at('[data-region="list"], [data-region="bar"]')) if (r.top > c.top + c.height / 2) out.bottom = Math.max(out.bottom, c.bottom - r.top);
   return out;
 }
 
@@ -42,4 +42,48 @@ export function subjectBox(subject: ChartSubject, capitals: Record<string, LonLa
 /** The room the camera frames: the chart's box less the panels, with a margin. */
 export function freeRect(w: number, h: number, ins: ChartInsets): Rect {
   return { x: ins.left, y: ins.top, w: Math.max(40, w - ins.left - ins.right), h: Math.max(40, h - ins.top - ins.bottom) };
+}
+
+/** Shrink a world box around its centre (the phone and the short screen frame closer). */
+export function shrinkBox(b: Box, f: number): Box {
+  return [b[0] + (b[2] * (1 - f)) / 2, b[1] + (b[3] * (1 - f)) / 2, b[2] * f, b[3] * f];
+}
+
+/**
+ * The camera for a subject in a free area: its frame (the flashpoint's, else its countries'),
+ * closer on a small screen or a narrow free area, fitted with a margin.
+ */
+export function cameraFor(subject: ChartSubject, capitals: Record<string, LonLat>, rect: Rect, small: boolean, frame?: readonly [number, number, number, number]): { box: Box; view: View } {
+  const framed = subject.frame || !frame ? subject : { ...subject, frame };
+  const full = subjectBox(framed, capitals);
+  const box = small || rect.w < 520 ? shrinkBox(full, 0.72) : full;
+  return { box, view: fit(box, rect, small ? 6 : 26) };
+}
+
+/** One key of the chart's legend: how a line or a chip is drawn, and what it means. */
+export interface LegendKey {
+  /** pen: dashed line, mine: solid line, done: what ran, up / dn: a chip's tone, war: the hatch. */
+  kind: 'pen' | 'mine' | 'done' | 'up' | 'dn' | 'war';
+  text: string;
+}
+
+/**
+ * The legend's keys for the phase on screen: before Execute what the lines mean (left alone,
+ * picked); after it what the result draws (your move, what got better or worse for you). The
+ * hatch for a war in both, when there is one.
+ */
+export function legendKeys(phase: ChartPhase, war: boolean): LegendKey[] {
+  const keys: LegendKey[] =
+    phase === 'result'
+      ? [
+          { kind: 'done', text: 'Your move this month' },
+          { kind: 'up', text: 'Better for you' },
+          { kind: 'dn', text: 'Worse for you' },
+        ]
+      : [
+          { kind: 'pen', text: 'If you leave it' },
+          { kind: 'mine', text: 'Your pick' },
+        ];
+  if (war) keys.push({ kind: 'war', text: 'At war with you' });
+  return keys;
 }
