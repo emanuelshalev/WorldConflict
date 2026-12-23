@@ -137,7 +137,9 @@ export function OrderCard({
   const proposalFx = proposal ? proposalEffects(proposal) : '';
   const off = avail.state === 'unaffordable' || avail.state === 'invalid';
   // The band's preview (layout.md 5.2): what adding this order would leave, while it has the focus or the pointer
-  const leaves = !isQueued && pc > 0 && avail.state !== 'invalid' ? (leavesIf({ orderType: def.type }) ?? undefined) : undefined;
+  // What adding it would leave, for the band's preview; an order you cannot afford leaves nothing to preview
+  const leftIf = !isQueued && pc > 0 && avail.state !== 'invalid' ? leavesIf({ orderType: def.type }) : null;
+  const leaves = leftIf !== null && leftIf >= 0 ? leftIf : undefined;
   const fam = def.family;
   const famWord = FAMILY_WORD[fam];
 

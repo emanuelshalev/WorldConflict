@@ -324,7 +324,11 @@ export function StateBand() {
   const pc = (
     <button
       type="button"
-      className={`sb-s sb-pc sb-cap${pcLeft < 0 ? ' over' : ''}${leaves !== null ? ' is-preview' : ''}`}
+      className="sb-s sb-pc sb-cap"
+      // States as attributes, not classes: pointAt adds is-pointed to this element, and a className
+      // that changed while the pointer previews an order would wipe it (RS-001-2)
+      data-over={pcLeft < 0 ? '' : undefined}
+      data-preview={leaves !== null ? '' : undefined}
       data-point="capital"
       aria-expanded={explain}
       aria-controls="sb-capital"

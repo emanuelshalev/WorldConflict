@@ -18,7 +18,7 @@
 .sb-grp { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem 1.1rem; min-width: 0; }
 .sb-lbl { color: var(--text-3); white-space: nowrap; }
 .sb-s { white-space: nowrap; color: var(--text-2); }
-.sb-s.over, .sb-s.over .sb-v { color: var(--war); }
+.sb-s.over, .sb-s.over .sb-v, .sb-s[data-over], .sb-s[data-over] .sb-v { color: var(--war); }
 .sb-v { color: var(--text-1); font-size: 1rem; font-weight: 700; }
 .sb-pc .sb-v { color: var(--accent); }
 .sb-v { animation: sb-flash 300ms ease-out; }

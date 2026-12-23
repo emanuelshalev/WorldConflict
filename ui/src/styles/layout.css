@@ -588,6 +588,9 @@ html { font-size: clamp(16px, calc(0.42vmin + 11.5px), 22px); }
   background: var(--v5-glass); border: 1px solid var(--v5-line); border-radius: var(--v5-r-lg); box-shadow: var(--v5-shadow-sheet);
 }
 .desk-screen.is-atlas.is-review > .desk-panel { right: var(--pad); width: auto; max-width: 76rem; }
+/* An order view (All orders, an order, the order ideas) takes the chart's width up to the rail: the order cards keep their size */
+.desk-screen.is-atlas.is-wide > .desk-panel { width: auto; right: calc(var(--pad) + clamp(17.5rem, 19vw, 24rem) + var(--gap)); }
+@media (max-width: 1100px) and (min-width: 701px) { .desk-screen.is-atlas.is-wide > .desk-panel { right: calc(.8rem + 17.5rem + var(--gap)); } }
 /* The Plan's rail is the order slip: paper on the chart, the same tokens as the sheet */
 .desk-screen.is-atlas > .plan.f-rail {
   position: absolute; z-index: 5; right: var(--pad); top: var(--gap); bottom: var(--gap);
@@ -652,12 +655,9 @@ button.slip:hover { background: rgba(255, 253, 247, 0.85); }
 .game.is-low .game-strip .mb-where b { font-size: .9375rem; margin-right: .5rem; }
 .game.is-low .game-strip .mb-show { display: none; }
 
-/* ---------- The phone: the chart's band under the pinned line, the scene's picture as its text header ---------- */
+/* ---------- The phone: the chart's band under the pinned line (the scene keeps its own picture until its rewrite) ---------- */
 @media (max-width: 700px) {
   .phone-month .ph-chart { position: relative; height: 186px; overflow: hidden; border-bottom: 1px solid var(--v5-line); background: var(--v5-ocean); }
-  .phone-month.has-chart .ph-body .th-hero { height: auto; min-height: 0; background: var(--surface-1); }
-  .phone-month.has-chart .ph-body .th-hero > :not(.txt) { display: none; }
-  .phone-month.has-chart .ph-body .th-hero .txt { position: static; padding: .6rem .9rem; }
 }
 
 /* ---------- Map mode on the short screen (layout.md 4.3): the one pinned line, the scene card on the

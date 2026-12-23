@@ -74,10 +74,10 @@ function ExecuteBlock({ form }: { form: PlanForm }) {
   useGameStore((s) => s.decisionChoices);
   useGameStore((s) => s.reviewed);
   useGameStore((s) => s.pendingActions);
-  // On the order slip the slips already say what each step sends: the block keeps only the open
-  // calls' sentences (D-84 g) above the capital line and Execute
+  // On the order slip the slips say what each step sends, an open call's included (If you leave it,
+  // with what leaving it does): the block keeps the capital line and Execute (the agreed prototype)
   const all = executeNow();
-  const lines = form === 'rail' ? all.filter((l) => /^(Your call,|You skipped your call,|The Chief of Staff)/.test(l)) : all;
+  const lines = form === 'rail' ? [] : all;
   return (
     <div className={`execb f-${form}`}>
       {lines.length > 0 && <p className="execb-h">If you execute now:</p>}

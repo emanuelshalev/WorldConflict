@@ -158,7 +158,7 @@ export function Desk() {
   const detail = focus.kind === 'catalog' || focus.kind === 'order' || focus.kind === 'suggestions';
   void deskView;
   return (
-    <section className={`desk-screen is-atlas${review ? ' is-review' : ''}${L.low ? ' is-low' : ''}`} aria-label="Your desk" data-cls={L.cls}>
+    <section className={`desk-screen is-atlas${review ? ' is-review' : ''}${detail ? ' is-wide' : ''}${L.low ? ' is-low' : ''}`} aria-label="Your desk" data-cls={L.cls}>
       <div className="desk-chart">
         <StageChart />
       </div>

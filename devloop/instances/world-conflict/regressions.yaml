@@ -1232,6 +1232,12 @@ findings:
     covers: [ui/src/scenes/ResultCard.tsx, ui/src/scenes/result.css, ui/src/lib/layout.ts]
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-00-9.mjs
+  - id: F-05-98
+    title: "At 720x450 the state band is one pinned line, at most 12% of the height, on the desk and in Map mode, with the capital figure and its name on it (it wrapped to four rows, about 185 of 450 px)"
+    source: iteration 5 build, B4's walk at 720x450 (F-05-98, S3); layout.md 4.3, the audit's low-one-pinned-line
+    covers: [ui/src/components/StateBand.tsx, ui/src/styles/state-band.css, ui/src/lib/layout.ts, ui/src/styles/layout.css, ui/src/App.tsx]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-98.mjs
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)

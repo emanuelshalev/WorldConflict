@@ -200,8 +200,7 @@ export function PhoneMonth({ target, setTarget }: { target: string; setTarget: (
   const detail = focus.kind === 'catalog' || focus.kind === 'order' || focus.kind === 'suggestions';
   return (
     <section className={`phone-month${review || detail ? '' : ' has-chart'}`} aria-label="Your desk">
-      {/* The chart's band under the pinned line (the agreed prototype, 186 px): the scene's picture
-          becomes its text header below it (layout.md 4.2, the third step) */}
+      {/* The chart's band under the pinned line (the agreed prototype, 186 px) */}
       {!review && !detail && (
         <div className="ph-chart">
           <StageChart />

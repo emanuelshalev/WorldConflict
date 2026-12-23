@@ -196,7 +196,8 @@ function judge(a, label, { mode, month }) {
   // band, and the Choose all line and If you execute now name what stays open
   if (month === 4 && desk) {
     g.check(/Your calls \d+ open/.test(a.stateText) && /Your call/.test(a.barText), `${at} D-84: the call is marked in the month bar and counted in the state band`);
-    if (a.planForm === 'rail') g.check(/(\d+ of your calls stay open|Your call stays open)\./.test(a.planText) && /Your call, .+, is open: /.test(a.planText), `${at} D-84 (g): the Choose all line and If you execute now name the open calls`);
+    // Iteration 5: on the order slip each open call is its step's slip, saying what leaving it does
+    if (a.planForm === 'rail') g.check(/(\d+ of your calls stay open|Your call stays open)\./.test(a.planText) && /If you leave it/.test(a.planText), `${at} D-84 (g): the Choose all line and the slips name the open calls`);
   }
 }
 
