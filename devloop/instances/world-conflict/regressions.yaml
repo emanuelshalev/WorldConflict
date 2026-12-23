@@ -1232,6 +1232,27 @@ findings:
     covers: [ui/src/scenes/ResultCard.tsx, ui/src/scenes/result.css, ui/src/lib/layout.ts]
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-00-9.mjs
+  - id: F-05-82
+    title: "Generated cards tell the truth about Egypt's region: refugees come only from a neighbour whose war is fought on its own ground (or that collapsed), never from Israel in an air war with Iran, and the camps answer replaces paying a third country; the Rafah card lists Egypt, Israel, the United States and the Palestinian seat in that order, never naming the West Bank; no call says sanctions without an order on the caller, none from a state without a parliament says parliament"
+    source: runs/iter-05 design code-lines.json facts (refugees, rafah, hostile-sanctions, parliament); salma, iteration 5 customer round
+    covers: [src/core/crises.ts, src/core/meetings.ts, src/core/callPools.ts]
+    guards:
+      - vitest: tests/core/facts-code.spec.ts
+        name: "F-05-82"
+  - id: F-05-90
+    title: "The war call is true of any war: the Terms call asks them to stop first, never a withdrawal; the war cabinet and the call about a war with no ground front name no troops, soil, withdrawal or front line"
+    source: runs/iter-05 design code-lines.json facts war-call-terms; design review 8.5
+    covers: [src/core/callPools.ts, src/core/meetings.ts]
+    guards:
+      - vitest: tests/core/facts-code.spec.ts
+        name: "F-05-90"
+  - id: F-05-91
+    title: "In an air war of the player's, a month the player ordered no strike never has anyone gaining the upper hand in the paper: the stall wording, from the same draw so the random stream is unchanged"
+    source: runs/iter-05 design review section 8 (Ruth, the Hormuz month with the pause kept)
+    covers: [src/core/newspaper.ts, src/core/turn.ts]
+    guards:
+      - vitest: tests/core/facts-code.spec.ts
+        name: "F-05-91"
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)

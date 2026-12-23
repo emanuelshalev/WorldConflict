@@ -563,7 +563,18 @@ export class TurnEngine {
     // ------------------------------------------------------------------
     const player = world.countries.find((c) => c.id === world.playerCountryId);
     if (player && before) this.finishReport(world, player, before, events, resolvedActions);
-    const newspaper = generateNewspaper(world, events, warSummaries, governmentChanges, rng);
+    // Did the player's country order a strike this month (its own order or a crisis answer)?
+    const struck = [...playerActions, ...injectedActions].some(
+      (a) => a.type === "MILITARY_AIRSTRIKE" || a.type === "NUCLEAR_STRIKE",
+    );
+    const newspaper = generateNewspaper(
+      world,
+      events,
+      warSummaries,
+      governmentChanges,
+      rng,
+      struck,
+    );
     const lead = player ? playerLead(world, player, report) : null;
     if (lead) newspaper.unshift(lead);
     // The player's own catastrophes and gambles own the front page

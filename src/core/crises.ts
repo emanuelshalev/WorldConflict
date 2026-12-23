@@ -95,6 +95,24 @@ function find(world: WorldState, id: string | undefined): CountryState | undefin
 }
 
 /** Most hostile living rival of the player (historical rival or relation < -30). */
+/**
+ * The rival of a military incident: the worst one the player can meet, across a shared border
+ * or at sea between two coastlines (a landlocked rival with no shared border is never drawn:
+ * Ethiopia's drone never reaches Egypt's airspace across Sudan).
+ */
+function incidentRival(ctx: Ctx): CountryState | undefined {
+  const { world, player } = ctx;
+  return world.countries
+    .filter(
+      (c) =>
+        alive(c) &&
+        c.id !== player.id &&
+        ((player.relations[c.id] ?? 0) < -30 || player.history.historicalRivals.includes(c.id)) &&
+        (areNeighbors(player, c) || encounterAtSea(player, c)),
+    )
+    .sort((a, b) => (player.relations[a.id] ?? 0) - (player.relations[b.id] ?? 0))[0];
+}
+
 function worstRival(ctx: Ctx, maxRelation = -30): CountryState | undefined {
   const { world, player } = ctx;
   return world.countries
@@ -253,9 +271,10 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
   // --- The crossings: who decides what gets into Gaza ---
   {
     id: "gaza_crossings",
+    // The crossings, the famine warnings and the Gaza plan belong to the blockade years (2007 on)
     weight: (ctx) => {
       const g = hot(ctx, "GAZA");
-      if (!g || g.humanitarian < 55) return 0;
+      if (!g || g.humanitarian < 55 || worldYear(ctx.world) < 2007) return 0;
       return [g.occupier, "EGY", "USA"].includes(ctx.player.id) ? 2 : 0;
     },
     build: (ctx) => {
@@ -322,7 +341,8 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
             ask: "How many people do you let through Rafah?",
             situation:
               "Thousands of the wounded and hundreds of aid trucks wait at Rafah. Opening wide risks a flood of refugees into Sinai; keeping it shut shames you across the Arab world.",
-            affectedCountries: [me, g.people, g.occupier],
+            // Rafah is in Gaza: the zone names the card, never the Palestinian seat's West Bank name
+            affectedCountries: [me, g.occupier, "USA", g.people],
             options: [
               opt(
                 "open",
@@ -882,19 +902,31 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
       const w = hot(ctx, "WEST_BANK");
       if (!w) return null;
       const place = ctx.rng.pick(["Jenin", "Tulkarm", "Nur Shams", "Balata"]);
+      // Before the Authority (1994) there is no security coordination and no drone: the uprising
+      const intifada = worldYear(ctx.world) < 1994;
       return {
-        headline: `Third night of Israeli raids in ${place}`,
-        text: "Thousands flee the camp. Your police stay in their barracks.",
+        headline: intifada
+          ? `Curfew and army raids in ${place}`
+          : `Third night of Israeli raids in ${place}`,
+        text: intifada
+          ? "The army holds the camp under curfew. The committees call the street out."
+          : "Thousands flee the camp. Your police stay in their barracks.",
         decision: {
           title: `West Bank: raids in ${place}`,
-          ask: `Israeli raids hit ${place}: do you stop security work with Israel?`,
-          situation: `Israeli troops and drones hit the ${place} camp for the third night and thousands have fled. Your police were told to stay in their barracks. On the street they call your Authority a subcontractor of the occupation.`,
+          ask: intifada
+            ? `Israeli raids hit ${place}: do you call a strike or signal talks?`
+            : `Israeli raids hit ${place}: do you stop security work with Israel?`,
+          situation: intifada
+            ? `Israeli troops raided the ${place} camp for the third night and put it under curfew. The uprising's committees want a general strike; your leadership abroad wants to show the world it can talk.`
+            : `Israeli troops and drones hit the ${place} camp for the third night and thousands have fled. Your police were told to stay in their barracks. On the street they call your Authority a subcontractor of the occupation.`,
           affectedCountries: [ctx.player.id, w.occupier],
           options: [
             opt(
               "suspend",
-              "Suspend security coordination",
-              "The street cheers. Israel and Washington punish you.",
+              intifada ? "Call a general strike" : "Suspend security coordination",
+              intifada
+                ? "The street answers. Israel and Washington harden."
+                : "The street cheers. Israel and Washington punish you.",
               {
                 approval: 6,
                 "hot:WEST_BANK:violence": 8,
@@ -904,8 +936,10 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
             ),
             opt(
               "keep",
-              "Keep coordinating quietly",
-              "The donors stay. Your legitimacy erodes.",
+              intifada ? "Signal you are ready to talk" : "Keep coordinating quietly",
+              intifada
+                ? "Washington listens. The street calls it weakness."
+                : "The donors stay. Your legitimacy erodes.",
               {
                 approval: -4,
                 legitimacy: -2,
@@ -932,9 +966,15 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
   // --- For the Palestinian Authority: a role in Gaza ---
   {
     id: "pa_gaza_role",
+    // The international board and its reform conditions are from 2025
     weight: (ctx) => {
       const g = hot(ctx, "GAZA");
-      return g && ctx.player.id === g.people && g.phase === "CEASEFIRE" ? 1.5 : 0;
+      return g &&
+        ctx.player.id === g.people &&
+        g.phase === "CEASEFIRE" &&
+        worldYear(ctx.world) >= 2025
+        ? 1.5
+        : 0;
     },
     build: (ctx) => {
       const g = hot(ctx, "GAZA");
@@ -1055,21 +1095,19 @@ const TEMPLATES: CrisisTemplate[] = [
   {
     id: "military_incident",
     weight: (ctx) => {
-      const r = worstRival(ctx);
+      const r = incidentRival(ctx);
       return r && !ctx.player.atWarWith.includes(r.id) ? 3 : 0;
     },
     build: (ctx) => {
-      const r = worstRival(ctx);
+      const r = incidentRival(ctx);
       if (!r) return null;
       const border = areNeighbors(ctx.player, r);
       const what = border
         ? `Your border units exchanged fire with ${possessive(r.name)} forces`
-        : encounterAtSea(ctx.player, r)
-          ? `A warship from ${r.name} and one of your patrol aircraft came within meters of collision in international waters`
-          : `A ${worldYear(ctx.world) >= 2000 ? "military drone" : "spy plane"} from ${r.name} was intercepted at the edge of your airspace, and your jets nearly fired`;
+        : `A warship from ${r.name} and one of your patrol aircraft came within meters of collision in international waters`;
       return {
         headline: border
-          ? `Firefight on the ${ctx.player.name}–${r.name} frontier`
+          ? `Firefight on the border with ${withArticle(r.name)}`
           : `${ctx.player.name} and ${r.name} in dangerous military encounter`,
         text: `${what}. ${leaderOf(r)} accuses you of provocation.`,
         decision: {
@@ -1660,8 +1698,8 @@ const TEMPLATES: CrisisTemplate[] = [
             ),
             opt(
               "deal",
-              "Pay a third country to host them",
-              "Expensive and cynical. It works, for now.",
+              "Build camps with UN help",
+              "Expensive, and the camps outlast the war.",
               { gdp: -0.3, approval: 1 },
               { backedBy: ["FINANCE_MINISTER"] },
             ),
@@ -1963,7 +2001,7 @@ const TEMPLATES: CrisisTemplate[] = [
         text: `${leaderOf(p)} wants a mutual defence treaty.`,
         decision: {
           title: `${possessive(p.name)} pact offer`,
-          ask: `Do you sign a defence pact with ${withArticle(p.name)}?`,
+          ask: `Do you sign a defense pact with ${withArticle(p.name)}?`,
           situation: `${leaderOf(p)} proposes a mutual defence treaty: an attack on one is an attack on both.${theirWars ? ` They are at war with ${theirWars}, sign, and their wars can become yours.` : " It would deter your rivals, and bind you to their quarrels."}`,
           affectedCountries: [ctx.player.id, p.id],
           options: [
@@ -2008,7 +2046,7 @@ const TEMPLATES: CrisisTemplate[] = [
         decision: {
           title: `${possessive(p.name)} offer`,
           ask: `Do you sign ${possessive(withArticle(p.name))} big trade deal?`,
-          situation: `${leaderOf(p)} offers a sweeping deal: ports, railways and market access worth billions. Your finance minister is thrilled. Your intelligence chief asks what the fine print says.`,
+          situation: `${leaderOf(p)} offers a sweeping deal: ${worldYear(ctx.world) < 2000 ? "credit, factories" : "ports, railways"} and market access worth billions. Your finance minister is thrilled. Your intelligence chief asks what the fine print says.`,
           affectedCountries: [ctx.player.id, p.id],
           options: [
             opt(
@@ -2046,7 +2084,9 @@ const TEMPLATES: CrisisTemplate[] = [
     weight: () => 0,
     build: (ctx) => {
       const p = tradePartner(ctx, true);
-      if (!p) return null;
+      // A base is asked of a weaker state, never of a peer: an economy three times yours, and you
+      // without the bomb (Japan never asked the United States for a base)
+      if (!p || p.gdp < 3 * ctx.player.gdp || ctx.player.nuclear.status === "ARMED") return null;
       return {
         headline: `${p.name} asks for a naval base in ${ctx.player.name}`,
         text: "The fine print of the trade pact comes due.",
@@ -2258,8 +2298,10 @@ const TEMPLATES: CrisisTemplate[] = [
           options: [
             opt(
               "lockdown",
-              "Lock the country down",
-              "Flattens the curve. Flattens the economy too.",
+              modern ? "Lock the country down" : "Close schools and quarantine the sick",
+              modern
+                ? "Flattens the curve. Flattens the economy too."
+                : "Slows the spread. Slows the economy too.",
               { growth: -0.5, stability: 5, approval: 3 },
               { backedBy: ["DOMESTIC_ADVISOR"] },
             ),
@@ -2464,12 +2506,19 @@ function nuclearRival(ctx: Ctx): CountryState | undefined {
   );
 }
 
+/**
+ * Where refugees come from: a neighbour that has collapsed or is falling apart, or one whose
+ * war is fought on its own ground (an enemy across its land border). A state whose war is fought
+ * only by air or sea sends none (Israel at war with Iran sends Egypt no refugees).
+ */
 function refugeeSource(ctx: Ctx): CountryState | undefined {
+  const groundWar = (c: CountryState) =>
+    c.atWarWith.some((e) => sharesLandBorder(c.id, e) === true);
   return ctx.world.countries.find(
     (c) =>
       c.id !== ctx.player.id &&
       !c.eraStatus &&
-      (c.atWarWith.length > 0 || c.stability < 22 || c.collapsed) &&
+      (groundWar(c) || c.stability < 22 || c.collapsed) &&
       !c.atWarWith.includes(ctx.player.id) &&
       areNeighbors(c, ctx.player),
   );
@@ -2547,6 +2596,8 @@ function tradePartner(ctx: Ctx, any = false): CountryState | undefined {
         alive(c) &&
         c.id !== ctx.player.id &&
         c.gdp > 1.5e12 &&
+        // Never across the era's camps (the pact offer's rule)
+        !opposingCamps(ctx.world, ctx.player.id, c.id) &&
         (any || ((ctx.player.relations[c.id] ?? 0) > -10 && !ctx.player.alliances.includes(c.id))),
     )
     .sort((a, b) => b.gdp - a.gdp)[0];
@@ -2979,3 +3030,10 @@ export function scheduleFollowUp(
 }
 
 export const CRISIS_TEMPLATE_IDS = TEMPLATES.map((t) => t.id);
+
+/** A template's weight on this world (0: the director cannot draw it), for the era checks. */
+export function templateWeight(world: WorldState, id: string, rng: SeededRandom): number {
+  const player = world.countries.find((c) => c.id === world.playerCountryId);
+  const t = TEMPLATES.find((x) => x.id === id);
+  return player && t ? t.weight({ world, player, rng }) : 0;
+}

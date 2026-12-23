@@ -17,7 +17,6 @@ import {
 } from "./callPools.js";
 import { isPresent } from "./era.js";
 import { sharesLandBorder } from "./geography.js";
-import { surnameOf } from "./reactions.js";
 import { combineSeed, SeededRandom } from "./seed.js";
 import { hotspotSummary } from "./systems/hotspots.js";
 import { withArticle } from "./text.js";
@@ -52,15 +51,7 @@ const strongest = (world: WorldState, exclude: string[]) =>
     .filter((c) => GREAT_POWERS.has(c.id) && !exclude.includes(c.id) && isPresent(c))
     .sort((a, b) => b.gdp - a.gdp)[0];
 const leaderOf = (c: CountryState) => `${c.leader.title} ${c.leader.name}`;
-/**
- * The leader as an ask names them: title and surname ("President Macron"), or the full name
- * where the title is long ("Mohammed bin Salman", "Abdel Fattah al-Burhan"), so a filled ask
- * stays within 90 characters.
- */
-const leaderShort = (c: CountryState) =>
-  c.leader.title.split(" ").length <= 2
-    ? `${c.leader.title} ${surnameOf(c.leader.name)}`
-    : c.leader.name;
+
 /** A country at the start of a sentence: "The United States", "Iran". */
 const theName = (name: string) => {
   const s = withArticle(name);
@@ -831,7 +822,7 @@ function visitMeeting(
     withCountry: other.id,
     speaker: leaderOf(other),
     title: `State visit: ${leaderOf(other)}`,
-    ask: `${leaderShort(other)} wants to visit: how do you receive them?`,
+    ask: `The leader of ${withArticle(other.name)} wants to visit: how do you receive them?`,
     situation: `${leaderOf(other)} would like to visit ${player.name} this month. The protocol office needs an answer.`,
     options: [
       opt("state", "Full state visit", "Honour guard, banquet, joint statement.", {
@@ -1054,9 +1045,15 @@ function emergencyMeetings(world: WorldState, player: CountryState): Meeting[] {
         speaker: "Defence Minister",
         title: "War cabinet: day one",
         ask: "The war has begun: how far do you take it?",
-        situation: attacking
-          ? `"Our forces are across the line into ${enemy.name}. The first hours went to plan. Now you decide how far this goes."`
-          : `"${enemy.name} has attacked us. Our forward units are holding, barely. The country wants to hear from you and the generals want orders."`,
+        // A war with no ground front is fought by air and sea: no lines crossed, no units holding
+        situation:
+          sharesLandBorder(player.id, enemy.id) === true
+            ? attacking
+              ? `"Our forces are across the line into ${enemy.name}. The first hours went to plan. Now you decide how far this goes."`
+              : `"${enemy.name} has attacked us. Our forward units are holding, barely. The country wants to hear from you and the generals want orders."`
+            : attacking
+              ? `"Our first strikes on ${enemy.name} went to plan. Now you decide how far this goes."`
+              : `"${enemy.name} has struck us. Our air defences are holding, barely. The country wants to hear from you and the generals want orders."`,
         options: [
           opt(
             "total",
@@ -1093,7 +1090,7 @@ function emergencyMeetings(world: WorldState, player: CountryState): Meeting[] {
           withCountry: power.id,
           speaker: leaderOf(power),
           title: `Phone call: ${leaderOf(power)}`,
-          ask: `${leaderShort(power)} calls about your war: what do you tell them?`,
+          ask: `${theName(power.name)} calls about your war: what do you tell them?`,
           situation: attacking
             ? `"You started this. End it before it spreads, or do not expect us to stand aside."`
             : `"We saw what ${enemy.name} did. Tell us what you need, and what you will not do."`,
@@ -1346,7 +1343,7 @@ function emergencyMeetings(world: WorldState, player: CountryState): Meeting[] {
           withCountry: power.id,
           speaker: leaderOf(power),
           title: `Secure line: ${leaderOf(power)}`,
-          ask: `${leaderShort(power)} demands a ceasefire and inspectors: do you agree?`,
+          ask: `${theName(power.name)} demands a ceasefire and inspectors: do you agree?`,
           situation: `"You have crossed a line no one has crossed in eighty years. The Security Council meets tonight. Agree to a ceasefire and inspectors, or face the consequences."`,
           options: [
             opt(

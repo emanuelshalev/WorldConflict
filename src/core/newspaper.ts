@@ -41,6 +41,8 @@ export function generateNewspaper(
   warSummaries: WarMonthSummary[],
   governmentChanges: GovernmentChange[],
   rng: SeededRandom,
+  /** The player's country ordered a strike this month (an air war line may credit it). */
+  playerStruck = true,
 ): NewspaperEntry[] {
   const entries: NewspaperEntry[] = [];
   const turn = world.turn;
@@ -90,13 +92,20 @@ export function generateNewspaper(
     }
 
     const attackerAdvancing = summary.delta > 1.5;
-    const stalemate = Math.abs(summary.delta) <= 1.5;
     const monthCasualties = summary.attackerCasualties + summary.defenderCasualties;
     // No shared border, no trenches: air and sea campaigns get their own vocabulary
     const ground = sharesLandBorder(attacker.id, defender.id) !== false;
-    const verb = stalemate
-      ? rng.pick(ground ? WAR_VERBS_STALL : AIR_VERBS_STALL)
-      : rng.pick(ground ? WAR_VERBS_ADVANCE : AIR_VERBS_ADVANCE);
+    // An air war of the player's in a month it ordered no strike never has anyone gaining the
+    // upper hand (Ruth kept the pause): the stall wording, from the same draw (the stream holds)
+    const quiet =
+      !ground && !playerStruck && [attacker.id, defender.id].includes(world.playerCountryId);
+    const stalemate = Math.abs(summary.delta) <= 1.5 || quiet;
+    const verb =
+      quiet && Math.abs(summary.delta) > 1.5
+        ? AIR_VERBS_STALL[AIR_VERBS_ADVANCE.indexOf(rng.pick(AIR_VERBS_ADVANCE))]
+        : stalemate
+          ? rng.pick(ground ? WAR_VERBS_STALL : AIR_VERBS_STALL)
+          : rng.pick(ground ? WAR_VERBS_ADVANCE : AIR_VERBS_ADVANCE);
     const leader = attackerAdvancing ? attacker : defender;
     entries.push({
       headline: stalemate
