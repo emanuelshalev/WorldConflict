@@ -1,0 +1,73 @@
+/* The month's strip (B2): the steps by name with their numbers, the folded stack, Back and Next. */
+.v5-strip {
+  flex-wrap: wrap;
+  row-gap: 0.35rem;
+  font-family: var(--v5-f-ui);
+}
+.v5-strip .mb-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v5-strip .mb-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  background: none;
+  color: var(--v5-ink-2);
+  font: 600 0.92rem var(--v5-f-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.v5-strip .mb-step:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--v5-ink);
+}
+.v5-strip .mb-step.now {
+  border-color: var(--v5-line-2);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--v5-ink);
+}
+.v5-strip .mb-step.now .v5-sn {
+  box-shadow: 0 0 0 2px var(--v5-amber);
+}
+.v5-strip .mb-step-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  font: 600 0.72rem var(--v5-f-mono);
+  color: var(--v5-up);
+}
+.v5-strip .mb-exec {
+  color: var(--v5-amber);
+}
+.v5-strip .see-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.v5-strip .mb-stack-say {
+  flex-basis: 100%;
+  order: 10;
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--v5-amber);
+}
+.v5-strip .mb-step:focus-visible,
+.v5-strip .mb-btn:focus-visible {
+  outline: 3px solid var(--v5-amber);
+  outline-offset: 2px;
+}
+@media (max-width: 1100px) {
+  .v5-strip .mb-where {
+    flex-basis: 100%;
+  }
+}

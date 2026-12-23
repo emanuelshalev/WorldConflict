@@ -5,6 +5,7 @@
  * from it); nothing else draws. A country off the chart is reached at the chart's edge, at its
  * bearing, never through the Home inset. Chips before Execute are forecasts, said with "about".
  */
+import { fmtForecast } from '../../lib/numbers';
 import placesData from './places.json';
 import type { Anchor, ChartChip, ChartMark, ChipTone, LonLat, MarkShape, MarkStyle, MarkTone } from './types';
 
@@ -78,12 +79,11 @@ const VERB: Array<[RegExp, string]> = [
 export const toneOf = (type: string): MarkTone => (HOSTILE.test(type) ? 'red' : FRIENDLY.test(type) ? 'green' : 'blue');
 export const shapeOf = (type: string): MarkShape => (STRIKE.test(type) ? 'arc' : QUIET.test(type) ? 'dot' : 'line');
 
-/** The forecast's words before Execute: whole numbers with "about"; under one half, "a little". */
+/** The forecast's words before Execute, through the one formatter (B4): "about +8", "a little up"; growth keeps one decimal. */
 export function aboutText(v: number, key = ''): string {
-  if (key === 'growth') return `about ${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}`;
-  const r = Math.round(v);
-  if (r === 0) return v > 0 ? 'a little up' : 'a little down';
-  return `about ${r > 0 ? '+' : '−'}${Math.abs(r)}`;
+  const t = fmtForecast(v, key === 'growth' ? '%/yr' : undefined);
+  // Math.round(-0.5) is -0, so a change of exactly -0.5 would read "about 0" (reported to B4)
+  return /^about [+−]?0(\.0)?$/.test(t) ? (v > 0 ? 'a little up' : 'a little down') : t;
 }
 
 const HOME_LABEL: Record<string, string> = {

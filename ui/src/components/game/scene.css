@@ -1,0 +1,549 @@
+/*
+ * The decision scene in the map-first look (B2, the prototype's briefing sheet): one paper sheet,
+ * read top to bottom at every size: the picture in its frame with the kicker and the title, the ask,
+ * Background, the answers (key cap, label, the goals it helps and hurts, who recommends it, the cost
+ * seal, "If you leave it" and "How much?" in its foot), then what leaving it does. Tokens from
+ * styles/v5.css; the class names the guards read (.opts, button.opt, .opt-name, .opt-rec, .face,
+ * .skipopt, .sel-badge, .ask, .th-hero) are kept and drawn here.
+ */
+
+.thing.v5-scene {
+  display: flex !important;
+  flex-direction: column;
+  gap: 0;
+  height: auto;
+  border-radius: 0.35rem;
+  padding: 0.75rem 1.1rem 1rem;
+  font-family: var(--v5-f-ui);
+  font-size: 1.0625rem;
+  color: var(--v5-p-ink);
+  animation: v5-rise var(--v5-d-sheet) var(--v5-ease);
+}
+.thing.v5-scene > .th-sit,
+.thing.v5-scene > .th-ans {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* The head: the picture in its frame, the kicker and the title */
+.v5-scene .th-hero.sc-head {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  height: auto !important;
+  aspect-ratio: auto !important;
+  max-height: none !important;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.v5-scene .sc-thumb {
+  position: relative;
+  flex: none;
+  width: 8.4rem;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 4px solid #fbf8f1;
+  background: #050a10;
+  box-shadow: 0 0.2rem 0.5rem rgba(60, 40, 10, 0.35);
+  transform: rotate(-1.2deg);
+}
+.v5-scene .sc-thumb > .scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  filter: saturate(0.7) brightness(0.8) contrast(1.08);
+}
+.thing.v5-scene .th-hero.sc-head .txt {
+  position: static;
+  min-width: 0;
+  padding: 0;
+}
+.thing.v5-scene .th-hero.sc-head {
+  min-height: 0;
+  height: auto !important;
+}
+.v5-scene .th-hero .kick {
+  display: block;
+  font: 700 0.7rem var(--v5-f-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--v5-stamp);
+}
+.v5-scene .th-hero .kick.navy {
+  color: var(--v5-navy);
+}
+.v5-scene .hero-title {
+  margin: 0.1rem 0 0;
+  font: 400 clamp(2rem, 2.5vw, 2.8rem) / 1.02 var(--v5-f-title);
+  color: var(--v5-p-ink);
+  text-wrap: balance;
+}
+.v5-scene .mission-line {
+  margin: 0 0 0.5rem;
+  border-left-color: var(--v5-help);
+  background: rgba(255, 253, 247, 0.6);
+  color: var(--v5-p-ink-2);
+}
+
+/* The ask, the goal line, Background */
+.v5-scene .ask {
+  margin: 0.35rem 0 0;
+  font: 500 1.2rem/1.32 var(--v5-f-body);
+  color: var(--v5-p-ink);
+}
+.v5-scene .sc-goal {
+  margin: 0.35rem 0 0;
+  font: 500 0.95rem/1.3 var(--v5-f-ui);
+  color: var(--v5-p-ink-2);
+}
+.v5-scene .sc-goal b {
+  color: var(--v5-p-ink);
+}
+.v5-scene .sc-bgline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.9rem;
+  margin-top: 0.4rem;
+}
+.v5-scene .sc-bgline .v5-link,
+.v5-scene .ans-flip,
+.v5-scene .sc-bgline .ask-staff,
+.v5-scene .sc-next {
+  min-height: 0;
+  padding: 0.1rem 0;
+  border: 0;
+  background: none;
+  color: var(--v5-navy);
+  font: 600 0.92rem var(--v5-f-ui);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.v5-scene .sc-bgbtn[aria-expanded='true'] {
+  text-decoration-style: double;
+}
+
+/* The answers */
+.thing.v5-scene .th-ans > .opts {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-auto-rows: auto !important;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+  max-height: none !important;
+}
+.v5-scene .opt {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: start;
+  gap: 0.2rem 0.6rem;
+  padding: 0.55rem 0.75rem 0.4rem;
+  border: 1px solid var(--v5-p-line);
+  border-radius: 0.3rem;
+  background: rgba(255, 253, 247, 0.62);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 0.1rem 0.3rem rgba(80, 60, 20, 0.12);
+  color: var(--v5-p-ink);
+  font: inherit;
+  text-align: left;
+  transition:
+    background-color var(--v5-d-quick) var(--v5-ease),
+    border-color var(--v5-d-quick) var(--v5-ease);
+}
+.v5-scene .opt:hover:not(:disabled) {
+  border-color: var(--v5-p-line-2);
+  background: rgba(255, 253, 247, 0.92);
+}
+.v5-scene .opt:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.v5-scene .opt:focus-visible {
+  outline: 3px solid var(--v5-navy);
+  outline-offset: 2px;
+}
+.v5-scene .opt.is-chosen {
+  border-color: var(--v5-stamp);
+  background: rgba(255, 250, 240, 0.92);
+  box-shadow:
+    0 0 0 1px rgba(179, 38, 30, 0.35),
+    0 0.3rem 0.8rem rgba(80, 40, 10, 0.18);
+}
+.v5-scene .opt:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+}
+.v5-scene .opt:disabled .opt-name,
+.v5-scene .opt:disabled .ans-seal {
+  opacity: 0.75;
+}
+.v5-scene .ans-key {
+  grid-column: 1;
+  grid-row: 1;
+  place-self: start;
+  margin-top: 0.05rem;
+}
+.v5-scene .opt-body {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.v5-scene .ans-seal {
+  grid-column: 3;
+  grid-row: 1;
+  margin-top: 0.15rem;
+}
+.v5-scene .opt-name {
+  font: 650 1.1rem/1.22 var(--v5-f-ui);
+  color: var(--v5-p-ink);
+}
+.v5-scene .opt-fx {
+  font-size: 0.88rem;
+  line-height: 1.3;
+  color: var(--v5-p-ink-2);
+}
+.v5-scene .opt-fx .mt-help,
+.v5-scene .opt-fx .mt-bonus {
+  color: var(--v5-help);
+}
+.v5-scene .opt-fx .mt-risk {
+  color: var(--v5-hurt);
+}
+.v5-scene .opt-rec {
+  font-size: 0.8rem;
+  color: var(--v5-navy);
+}
+.v5-scene .opt-rec .rec-why {
+  color: var(--v5-p-ink-3);
+}
+.v5-scene .opt-more {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--v5-p-ink-3);
+}
+.v5-scene .opt-off {
+  font-size: 0.84rem;
+  color: var(--v5-hurt);
+}
+.v5-scene .ans-foot {
+  grid-column: 2 / 4;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.5rem;
+  padding-right: 5.5rem;
+}
+/* "Choose" stays in the button's words (readers, checks); the card shows the stamp once chosen */
+.v5-scene .opt:not(.skipopt) .face:not(.v5-stamp) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.v5-scene .opt .face {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 0.8rem var(--v5-f-ui);
+  color: var(--v5-p-ink-3);
+}
+.v5-scene .opt .face.v5-stamp {
+  padding: 0.22rem 0.45rem;
+  border: 2px solid currentColor;
+  color: var(--v5-stamp);
+  font: 800 0.66rem/1 var(--v5-f-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  animation: v5-stamp-in var(--v5-d-stamp) var(--v5-ease-stamp);
+}
+/* "How much?" sits in its card's foot, right side (it is the button after the card) */
+.v5-scene .opts > .ans-flip,
+.v5-scene .opt-pair > .ans-flip {
+  justify-self: end;
+  position: relative;
+  z-index: 1;
+  margin: calc(-2.05rem - 0.5rem) 0.75rem 0 0;
+  font-size: 0.82rem;
+}
+.v5-scene .opt-pair > .ans-flip {
+  margin-top: -2.05rem;
+}
+
+/* A card the month cannot pay: its reason and the fix under it */
+.v5-scene .opt-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0.3rem;
+}
+.v5-scene .opt-pair > .wc-btn {
+  justify-self: start;
+  min-height: 2rem;
+  border: 0;
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.6rem;
+  background: var(--v5-navy);
+  color: #fff;
+  font: 600 0.82rem var(--v5-f-ui);
+}
+
+/* Skip, what leaving it does, Next, the advisers */
+.v5-scene .skip-wrap .opt-or {
+  margin: 0.2rem 0 0.25rem;
+  font-size: 0.86rem;
+  color: var(--v5-p-ink-3);
+}
+.v5-scene .opt.skipopt {
+  grid-template-columns: minmax(0, 1fr) auto;
+  background: transparent;
+  border-style: dashed;
+  box-shadow: none;
+}
+.v5-scene .opt.skipopt .opt-body {
+  grid-column: 1;
+}
+.v5-scene .opt.skipopt .face {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  color: var(--v5-navy);
+  text-decoration: underline;
+}
+.v5-scene .opt.skipopt .opt-name {
+  font-size: 0.95rem;
+}
+.v5-scene .skip-status {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--v5-p-ink-2);
+}
+.v5-scene .th-ans .sel-badge,
+.v5-scene .skipline {
+  display: block;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: var(--v5-p-ink-2);
+}
+.v5-scene .skipline b {
+  color: var(--v5-p-ink);
+  font-weight: 650;
+}
+.v5-scene .sc-nextrow {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.6rem;
+}
+.v5-scene .sc-nextrow .v5-btn {
+  min-height: 2.5rem;
+}
+.v5-scene .call-guide,
+.v5-scene .move-disagree,
+.v5-scene .move-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.88rem;
+  color: var(--v5-p-ink-2);
+}
+.v5-scene .th-facts {
+  margin-top: 0.7rem;
+  padding: 0.5rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--v5-p-line);
+  border-radius: 0;
+  background: none;
+  color: var(--v5-p-ink-2);
+}
+.v5-scene .th-facts h3,
+.v5-scene .sc-bg h3,
+.v5-scene .th-story h3 {
+  margin: 0 0 0.25rem;
+  font: 700 0.66rem var(--v5-f-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--v5-p-ink-3);
+}
+.v5-scene .th-facts .r {
+  margin: 0.15rem 0;
+  font-size: 0.88rem;
+}
+.v5-scene .th-facts b {
+  color: var(--v5-p-ink);
+}
+.v5-scene .sc-bg {
+  margin-top: 0.8rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--v5-p-line-2);
+  font: 400 1rem/1.45 var(--v5-f-body);
+  color: var(--v5-p-ink-2);
+}
+.v5-scene .sc-bg p {
+  margin: 0 0 0.5rem;
+}
+.v5-scene .sc-bg .th-story,
+.v5-scene .sc-bg .th-facts {
+  margin-top: 0.5rem;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.v5-scene .sc-bg .th-story ol {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+}
+.v5-scene .sc-bg .th-story .when {
+  display: block;
+  font: 700 0.62rem var(--v5-f-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--v5-p-ink-3);
+}
+.v5-scene .coach-bubble {
+  margin-top: 0.5rem;
+}
+
+/* "How much?": over the chart's free area, at most its width (howMuch.ts), or inside its card */
+.ans-fig {
+  position: fixed;
+  z-index: 45;
+  overflow: auto;
+  border-radius: 0.35rem;
+  padding: 0.7rem 0.9rem 0.8rem;
+  font-family: var(--v5-f-ui);
+  color: var(--v5-p-ink);
+  animation: v5-rise var(--v5-d-quick) var(--v5-ease);
+}
+.ans-fig.is-inline {
+  position: static;
+  margin-top: -0.3rem;
+}
+.ans-fig h4 {
+  margin: 0 0 0.15rem;
+  font: 650 1rem/1.25 var(--v5-f-ui);
+}
+.ans-fig .ans-fig-k {
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+  color: var(--v5-p-ink-3);
+}
+.ans-fig ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--v5-p-line);
+}
+.ans-fig li {
+  padding: 0.22rem 0;
+  border-bottom: 1px solid var(--v5-p-line);
+  font: 600 0.9rem var(--v5-f-mono);
+}
+.ans-fig li.up {
+  color: var(--v5-help);
+}
+.ans-fig li.dn {
+  color: var(--v5-hurt);
+}
+.ans-fig p {
+  margin: 0.4rem 0 0;
+  font-size: 0.84rem;
+  color: var(--v5-p-ink-2);
+}
+.ans-fig:focus-visible {
+  outline: 3px solid var(--v5-navy);
+  outline-offset: 2px;
+}
+
+/* The phone and the short screen: the same order, tighter */
+@media (max-width: 700px), (max-height: 560px) {
+  .thing.v5-scene .th-ans > .opts {
+    gap: 0.4rem;
+    margin-top: 0.45rem;
+  }
+  .thing.v5-scene {
+    padding: 0.55rem 0.8rem 0.75rem;
+    font-size: 1rem;
+  }
+  .v5-scene .sc-thumb {
+    width: 5.6rem;
+    border-width: 3px;
+  }
+  .v5-scene .hero-title {
+    font-size: 1.6rem;
+  }
+  .v5-scene .ask {
+    font-size: 1.05rem;
+    margin-top: 0.2rem;
+  }
+  .v5-scene .opts {
+    gap: 0.4rem;
+    margin-top: 0.45rem;
+  }
+  .v5-scene .opt {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 0.45rem 0.55rem 0.3rem;
+  }
+  .v5-scene .ans-key {
+    display: none;
+  }
+  .v5-scene .opt-body,
+  .v5-scene .ans-foot {
+    grid-column: 1;
+  }
+  .v5-scene .ans-seal {
+    grid-column: 2;
+  }
+  .v5-scene .opt-name {
+    font-size: 1rem;
+  }
+  .v5-scene .opt-rec,
+  .v5-scene .opt-more {
+    display: none;
+  }
+}
+@media (max-width: 1100px) and (min-width: 701px) {
+  .thing.v5-scene {
+    padding: 0.6rem 1rem 0.8rem;
+    font-size: 1rem;
+  }
+  .v5-scene .hero-title {
+    font-size: 1.9rem;
+  }
+  .v5-scene .ask {
+    font-size: 1.1rem;
+  }
+  .v5-scene .opt-name {
+    font-size: 1.02rem;
+  }
+}
+
+/* Motion: the sheet's arrival and the stamp, at most 300 ms; a fade with reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .thing.v5-scene,
+  .ans-fig {
+    animation: v5-fade 120ms linear;
+  }
+}

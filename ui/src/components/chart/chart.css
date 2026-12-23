@@ -121,26 +121,6 @@
   border: 1.5px solid var(--v5-ink-2);
   border-top: 0;
 }
-.chart-callout {
-  position: absolute;
-  transform: translate(0, -50%);
-  max-width: 15rem;
-  padding: 0.45rem 0.6rem;
-  border-left: 3px solid var(--v5-war);
-  background: rgba(20, 8, 8, 0.88);
-  border-radius: var(--v5-r-xs);
-}
-.chart-callout .k {
-  display: block;
-  font: 700 0.62rem var(--v5-f-mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--v5-war);
-}
-.chart-callout b {
-  font: 400 1.05rem/1.15 var(--v5-f-title);
-  color: #fff;
-}
 .chart-plate {
   position: absolute;
   z-index: 3;
@@ -160,13 +140,6 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--v5-p-ink-3);
-}
-.chart.is-small .chart-callout {
-  max-width: 8.5rem;
-  padding: 0.25rem 0.4rem;
-}
-.chart.is-small .chart-callout b {
-  font-size: 0.8rem;
 }
 .chart.is-small .chart-plate {
   font-size: 0.95rem;
@@ -371,4 +344,61 @@
   font-size: 0.68rem;
   box-shadow: none;
   padding: 0.08rem 0.4rem;
+}
+
+/* All the figures before Execute: a paper sheet over the chart's free area */
+.chart-figs {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(30rem, calc(100vw - 1rem));
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  border-radius: 0.35rem;
+  padding: 1rem 1.2rem 1.1rem;
+  animation: v5-rise var(--v5-d-sheet) var(--v5-ease);
+}
+.chart-figs h2 {
+  margin: 0 4.5rem 0.4rem 0;
+  font: 400 1.9rem/1.05 var(--v5-f-title);
+}
+.chart-figs p {
+  margin: 0 0 0.6rem;
+  font: 400 1rem/1.45 var(--v5-f-body);
+  color: var(--v5-p-ink-2);
+}
+.chart-figs h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.7rem 0 0.25rem;
+  font: 700 0.66rem var(--v5-f-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--v5-p-ink-3);
+}
+.chart-figs ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--v5-p-line);
+}
+.chart-figs li {
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--v5-p-line);
+  font: 600 0.9rem var(--v5-f-mono);
+  color: var(--v5-p-ink);
+}
+.chart-figs li.up {
+  color: var(--v5-help);
+}
+.chart-figs li.dn {
+  color: var(--v5-hurt);
+}
+.chart-figs-x {
+  position: absolute;
+  right: 0.6rem;
+  top: 0.6rem;
 }

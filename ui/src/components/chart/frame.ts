@@ -16,7 +16,7 @@ export function measureInsets(el: HTMLElement): ChartInsets {
   for (const r of at('[data-region="state"]')) if (r.top < c.top + c.height / 2) out.top = Math.max(out.top, r.bottom - c.top);
   for (const r of at('[data-map-panel="left"]')) if (r.height > c.height / 3) out.left = Math.max(out.left, r.right - c.left);
   for (const r of at('[data-map-panel="right"]')) if (r.height > c.height / 3) out.right = Math.max(out.right, c.right - r.left);
-  for (const r of at('[data-region="list"]')) if (r.top > c.top + c.height / 2) out.bottom = Math.max(out.bottom, c.bottom - r.top);
+  for (const r of at('[data-region="list"], [data-region="bar"]')) if (r.top > c.top + c.height / 2) out.bottom = Math.max(out.bottom, c.bottom - r.top);
   return out;
 }
 
