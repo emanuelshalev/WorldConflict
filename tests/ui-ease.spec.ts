@@ -123,8 +123,10 @@ describe("F-01-4 less at once", () => {
     // never the same picture two months running
     expect(resultScene("cabinet", { verdict: "neutral" }, "cabinet", alternateScene)).not.toBe("cabinet");
     // the result card and the paper share one choice
-    expect(ui("scenes/ResultCard.tsx")).toContain("monthScene(");
-    expect(ui("components/Chronicle.tsx")).toContain("monthScene(");
+    // (iteration 5: the player's own move by its kind leads, else the month's picture)
+    expect(ui("scenes/ResultCard.tsx")).toContain("resultArt(");
+    expect(ui("components/Chronicle.tsx")).toContain("resultArt(");
+    expect(ui("lib/resultChips.ts")).toContain("monthScene(");
   });
 
   it("the result card keeps Next month in view (QA S3-5): the body scrolls inside one screen", () => {

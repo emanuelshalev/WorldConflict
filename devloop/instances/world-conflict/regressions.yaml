@@ -1226,12 +1226,43 @@ findings:
     guards:
       - vitest: tests/regressions/triage-iter4.spec.ts
         name: "QA4R-2"
+  - id: F-05-93
+    title: "One figure for one fact after Execute: the result's big figure, the chart's chips and All the figures show the month-end figure (start of the month to its end, each fact once, each country's view once); an answer's own before and after for a fact the month keeps a total of shows only as the move's part, said with about (\"about +8, from this\"), never as a second pair; the month's approval reads the same on the band, the result card, the mission line and sheet and the paper, and the goal's words agree with its state between 49.5 and 50.49"
+    source: "iteration 5 Design, art director (the Oman answer read Iran's view -100 to -92 and approval 44% to 39% while the month ended at -91 and 42%); architecture 11.3 B4, the same-figure guard"
+    covers: [ui/src/lib/resultChips.ts, ui/src/scenes/ResultCard.tsx, ui/src/lib/numbers.ts, ui/src/lib/goals.ts, ui/src/scenes/debriefParts.tsx, ui/src/scenes/MonthDebrief.tsx, ui/src/components/Chronicle.tsx, ui/src/components/Drawers.tsx]
+    guards:
+      - vitest: tests/ui-same-figure.spec.ts
+    changed: "2026-12-23 B4 (iteration 5): lib/resultChips (monthFigures, monthEndOf, resultChips, bigFigure); the debrief's view facts are the move's share; goalValue reads the goal's figure from the world (the engine sends it at one decimal, so 69.49 arrived as 69.5 and read 70% beside the band's 69%, CO-UKR-MAYA1 month 5)"
+  - id: F-05-96
+    title: "A goal's figure reads the same as the band for the same fact: the engine sends it at one decimal (69.49 arrived as 69.5 and read 70% beside the band's 69%), so the mission line, the mission sheet and the briefing read the player's own stat or view from the world (lib/goals goalValue)"
+    source: "iteration 5 B4 build, found by the same-figure guard (CO-UKR-MAYA1 month 5, one-press policy)"
+    covers: [ui/src/lib/goals.ts, ui/src/components/Drawers.tsx, ui/src/scenes/ResultCard.tsx, src/core/objectives.ts]
+    guards:
+      - vitest: tests/ui-same-figure.spec.ts
+        name: "one figure for one fact on engine months"
+  - id: F-05-88
+    title: "No story line after Execute names a mid-month level of a month stat: the national address's \"Approval climbs to 41\" reads the move's change (\"Approval climbs by 3\") or the month-end level, on the result's pages and the paper's lead"
+    source: iteration 5 Design review (the national address story line's mid-month approval)
+    covers: [ui/src/lib/debrief.ts, ui/src/components/Chronicle.tsx]
+    guards:
+      - vitest: tests/ui-numbers.spec.ts
+        name: "the formatter on the month's surfaces"
+      - vitest: tests/ui-same-figure.spec.ts
+        name: "one figure for one fact on engine months"
+  - id: F-05-81
+    title: "The reveal's approval caption names the month-1 start in its low and high (low never above the start, high never below it)"
+    source: iteration 5 Design review (the approval card's caption said high 58 while the line started at 61)
+    covers: [ui/src/components/reveal/stages.tsx]
+    guards:
+      - vitest: tests/ui-numbers.spec.ts
+        name: "the formatter on the month's surfaces"
   - id: F-04-6
-    title: "The result card's button row (See everything, Read the paper, Next month) is whole and on screen at 1920x1080 in every month: the row is pinned to the bottom of the card and the content gives way (the quote and war line, then the chips, then the details behind their toggle; a scroll only as the last step)"
+    title: "The result card's button row (See everything, Read the paper, Next month) is whole and on screen at 1920x1080 in every month: the row is pinned to the bottom of the card and the content gives way (the chips, then All the figures behind their toggle, then the quote, the war line and the world line; a scroll only as the last step)"
     source: runs/iter-04/triage.md F-04-6 (maya CO-UKR-MAYA1 month 7, ruth, priya); REGRESSED F-00-9, QA1-S3-5, RS-008
     covers: [ui/src/scenes/ResultCard.tsx, ui/src/scenes/result.css, ui/src/lib/layout.ts]
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-00-9.mjs
+    changed: "2026-12-23 B4 (iteration 5, the result as a paper sheet): the figures fold before the voice (the voice is the card's, the figures one tap away); at 720x450 and on the phone Read the paper is pinned beside Next month"
   # ------------------------------------------------------------------------------------------
   # Iteration 5, the facts in the data (B5, content consultant; runs/iter-05/design/words.md 4)
   # ------------------------------------------------------------------------------------------

@@ -246,6 +246,26 @@ const ScriptedCrisisSchema = z.object({
   }),
 });
 
+/**
+ * A dated event (data/events/<scenario>.json): a real event of recent history that comes up as
+ * one decision in an open world (Term or Legacy) in its real month, for the seats it concerns,
+ * scheduled as a flashpoint's scripted crisis is (no draw). Skipped once `requiresWar` is over.
+ */
+export const DatedEventSchema = ScriptedCrisisSchema.omit({ turn: true }).extend({
+  id: z.string(),
+  date: z.string().regex(/^\d{4}-\d{2}$/), // YYYY-MM, the month it comes up
+  seats: z.array(z.string()).min(1), // the player seats that meet it
+  sources: z.array(z.string()).min(2), // two independent sources for every fact on the card
+  reality: z.object({ text: z.string(), sources: z.array(z.string()).min(1) }), // what really happened
+});
+export type DatedEvent = z.infer<typeof DatedEventSchema>;
+
+export const EventsFileSchema = z.object({
+  scenarioId: z.string(),
+  events: z.array(DatedEventSchema).default([]),
+});
+export type EventsFile = z.infer<typeof EventsFileSchema>;
+
 /** A condition read from the player's world for the reveal; the label is optional here. */
 const RevealConditionSchema = ObjectiveConditionSchema.extend({ label: z.string().default("") });
 

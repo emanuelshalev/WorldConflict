@@ -4,6 +4,7 @@ import type { DeclassifiedCard as DeclassifiedData, MomentView, RevealPayload, R
 import { flag } from '../../lib/format';
 import { sound } from '../../lib/sound';
 import { countText, useCountUp } from '../../lib/useCountUp';
+import { fmtLevel } from '../../lib/numbers';
 import { seatName, type StoredRun } from '../../lib/runs';
 import { tierRank } from './sealArt';
 import { GradeBox, VerdictStamp } from './VerdictStamp';
@@ -418,7 +419,8 @@ export function ApprovalCard({ r, animate, ghost }: StageProps) {
       <div className="rv-card-head">
         <div className="rv-caps">Public approval</div>
         <div className="rv-caption num">
-          start {a.start} · low {a.min} · high {a.max} · end {a.end}
+          {/* F-05-81: the low and high take the start in, as the engine's own caption does */}
+          start {fmtLevel(a.start)} · low {fmtLevel(Math.min(a.start, a.min))} · high {fmtLevel(Math.max(a.start, a.max))} · end {fmtLevel(a.end)}
         </div>
       </div>
       {table ? (
@@ -596,7 +598,7 @@ export function NumbersStage({ r, animate }: StageProps) {
           series={series.map((s) => ({ id: s.id, label: `${s.id === 'score' ? 'Score' : s.label}${s.unit === '%' ? ' %' : ''}`, values: s.values, color: seriesColor(s.id) }))}
           xLabels={monthLetters(r)}
           caption="Every measure by month"
-          format={(v) => (Number.isInteger(v) ? String(v) : v.toFixed(1))}
+          format={(v, id) => (id === 'realGrowth' ? fmtLevel(v, '%/yr') : fmtLevel(v))}
         />
       ) : (
         <ul className="rv-minis">
@@ -628,9 +630,9 @@ export function NumbersStage({ r, animate }: StageProps) {
 // ---------------------------------------------------------------------------------------
 
 function big(n: number, unit: string): string {
-  if (unit === '%') return `${Math.round(n)}%`;
-  if (Math.abs(n) >= 10000) return `${Math.round(n / 1000)}k`;
-  return String(Math.round(n));
+  if (unit === '%') return fmtLevel(n, '%');
+  if (Math.abs(n) >= 10000) return `${fmtLevel(n / 1000)}k`;
+  return fmtLevel(n);
 }
 
 export function DeclassifiedCard({ card, animate, order }: { card: DeclassifiedData; animate: boolean; order: number }) {
