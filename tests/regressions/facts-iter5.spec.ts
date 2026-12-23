@@ -65,7 +65,7 @@ const eraStates = (s: Scenario) =>
   });
 
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
-const DASH = /[–—]/;
+const DASH = /[\u2013\u2014]/;
 const BANNED = Object.values(TERMS).flatMap((t) => t.banned);
 const bannedIn = (s: string) => BANNED.filter((re) => re.test(s)).map(String);
 
