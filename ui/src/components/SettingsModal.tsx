@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { TERMS } from '../lib/glossary';
 import { IconCpu, IconX } from '@tabler/icons-react';
 import {
@@ -248,8 +248,19 @@ function Inner({ onClose }: { onClose: () => void }) {
 export function SettingsModal() {
   const activeModal = useGameStore((s) => s.activeModal);
   const closeModal = useGameStore((s) => s.closeModal);
-  const ref = useModalFocus<HTMLDivElement>(activeModal === 'settings');
-  if (activeModal !== 'settings') return null;
+  const open = activeModal === 'settings';
+  const ref = useModalFocus<HTMLDivElement>(open);
+  // Escape or Close returns the focus to what opened Settings (layout guideline): the menu item that
+  // opened it is gone with the menu, so the focus goes back to the band's Menu button (Victor)
+  useEffect(() => {
+    if (!open) return;
+    return () => {
+      requestAnimationFrame(() => {
+        if (!document.activeElement || document.activeElement === document.body) document.querySelector<HTMLElement>('.sb-menu-btn')?.focus({ preventScroll: true });
+      });
+    };
+  }, [open]);
+  if (!open) return null;
   return (
     <div ref={ref} className="overlay" onClick={closeModal} style={{ zIndex: 110 }} role="dialog" aria-modal="true" aria-label="Settings">
       <Inner onClose={closeModal} />
