@@ -368,6 +368,7 @@
         "text": "The Nobel laureate who won the opposition primary, and whose stand-in won the 2024 election by most independent counts after she was barred from the ballot, says she will land at Maiquetía on Sunday. Washington, which has spent the year doing business with you instead, has gone conspicuously quiet.",
         "decision": {
           "title": "Machado comes home",
+          "ask": "What do you do when Machado lands on Sunday?",
           "situation": "Arresting her pleases the colectivos and the generals, and hands Washington a reason to remember who it is dealing with. Letting her rally is the price of looking like a transition. Offering her a ministry is the boldest move: legitimacy for you, a knife at your throat for the hardliners who still run the barracks.",
           "affectedCountries": ["VEN", "USA"],
           "urgency": "URGENT",
@@ -386,6 +387,7 @@
         "text": "The new hydrocarbons law ended PDVSA's monopoly; now the Americans want the prize: long-term rights over the world's largest proven reserves, roughly 300 billion barrels, with US firms as operators. The Chinese ambassador has asked for a meeting the same afternoon.",
         "decision": {
           "title": "The barrels",
+          "ask": "Do you sell the United States thirty-year rights to your oil?",
           "situation": "Signing brings dollars, investment and Washington's protection, and makes you the president who sold the oil Chávez nationalised. Haggling buys dignity and time you may not have. Courting Beijing is leverage, and an insult the White House will take personally.",
           "affectedCountries": ["VEN", "USA", "CHN"],
           "urgency": "URGENT",
@@ -404,6 +406,7 @@
         "text": "Cuba's grid has failed again and Havana's envoy is in your office with a list: two tankers a month, on credit, like old times. The US oil blockade makes anyone who sells to Cuba a target for tariffs. Half your cabinet owes its career to Cuban security advisers.",
         "decision": {
           "title": "Havana's SOS",
+          "ask": "Cuba begs for oil: do you send it despite the US blockade?",
           "situation": "Sending oil secretly honours an old alliance and the men in your own security services who still answer to Havana; if Washington finds out, the sanctions relief ends. Refusing is safe and makes enemies inside your own state. Selling at market price through a Mexican intermediary is clever, and only half-deniable.",
           "affectedCountries": ["VEN", "CUB", "USA", "MEX"],
           "urgency": "URGENT",
@@ -422,6 +425,7 @@
         "text": "The defence and interior ministers, both under sealed US indictments, have asked for a written guarantee that nobody in uniform will be handed to New York the way Maduro was. They did not phrase it as a request. Units around Fuerte Tiuna have cancelled leave.",
         "decision": {
           "title": "Generals' amnesty",
+          "ask": "Do you promise your generals they will never be sent to New York?",
           "situation": "Granting the amnesty buys the barracks' loyalty and tells Washington you are protecting narco-generals. Refusing it is what a democrat would do, and Maduro's fate shows what happens to presidents the army stops protecting. Purging them first is the regime's oldest move: fast, ugly and final, if it works.",
           "affectedCountries": ["VEN", "USA"],
           "urgency": "EXISTENTIAL",
@@ -440,6 +444,7 @@
         "text": "Rodríguez promised elections in September with 'no date set'. Washington now wants one before Christmas, the opposition wants it in six months, and the Party wants it never. The sanctions waiver comes up for renewal next month.",
         "decision": {
           "title": "The election date",
+          "ask": "When do you hold the election?",
           "situation": "Announcing a credible date wins legitimacy and American goodwill, and starts the countdown to losing power. Postponing with a promise keeps you in Miraflores and makes you Maduro with better manners. A snap vote next month catches the opposition unprepared and every observer suspicious.",
           "affectedCountries": ["VEN", "USA"],
           "urgency": "EXISTENTIAL",
@@ -460,6 +465,7 @@
         "text": "The Antonio Guiteras thermal plant, the backbone of a grid starved of fuel since the US oil blockade began in January, has failed for the fourth time this year. Eleven million people are without power. In Morón, where a Party office was burned in March, people are banging pots.",
         "decision": {
           "title": "Lights out",
+          "ask": "The grid has failed again: how do you get the lights back?",
           "situation": "Begging Moscow for a tanker buys a few weeks of light and a fresh row with Washington. Opening the economy to private business and remittances brings dollars in and lets ideology out. Riding it out is what the Party knows how to do; the question is whether the Cubans still do.",
           "affectedCountries": ["CUB", "RUS", "USA"],
           "urgency": "URGENT",
@@ -478,6 +484,7 @@
         "text": "Talks confirmed in March have produced a US offer: a licensed fuel shipment for every 500 political prisoners released and a timetable for multi-party local elections. The Party's old guard says the revolution did not survive sixty years of embargo to sell itself by the barrel.",
         "decision": {
           "title": "Oil for prisoners",
+          "ask": "Do you free political prisoners in return for US fuel?",
           "situation": "Releasing prisoners wins fuel and a sliver of goodwill, and tells every Cuban that pressure works. Demanding the embargo be lifted first is the traditional answer and will be treated as a no. Asking Mexico to mediate buys time and a friendly broker.",
           "affectedCountries": ["CUB", "USA", "MEX"],
           "urgency": "URGENT",
@@ -496,6 +503,7 @@
         "text": "After three weeks of blackouts, protests have spread to a dozen towns. Crowds are chanting for 'food and light' and, in Santiago, for 'libertad'. The Interior Ministry wants authorisation to use the Black Berets. Your security chief reminds you that July 2021 ended with 700 prisoners and no change.",
         "decision": {
           "title": "Streets of the revolution",
+          "ask": "How do you answer the protests for food and light?",
           "situation": "A crackdown restores order and every human-rights report you have spent five years arguing with. Concessions, dollar shops and free farm markets, take the heat out and the ideology with it. Opening the coast, as in Mariel 1980, exports the problem to Florida and makes Washington's crisis yours.",
           "affectedCountries": ["CUB", "USA"],
           "urgency": "EXISTENTIAL",
@@ -514,6 +522,7 @@
         "text": "Washington's indictment of the 95-year-old Raúl Castro has frozen the talks. The historic generals want him protected with every honour; the reformers in the Council of Ministers quietly suggest that a peaceful retirement, abroad, would unlock the fuel.",
         "decision": {
           "title": "The patriarch",
+          "ask": "The United States has charged Raúl Castro: do you protect him?",
           "situation": "Protecting Raúl keeps the army's old guard loyal and the talks dead. Easing him into a quiet retirement abroad is a gift to Washington and a betrayal the historic generation will never forgive. Taking it to the UN General Assembly wins applause and costs nothing except time.",
           "affectedCountries": ["CUB", "USA"],
           "urgency": "URGENT",
@@ -532,6 +541,7 @@
         "text": "China offers 1,000 megawatts of solar parks and a credit line, enough to end the worst blackouts within a year. The price, according to your own intelligence officers, is expanded access for the signals station at Bejucal. Washington has already asked whether the rumours are true.",
         "decision": {
           "title": "The Chinese offer",
+          "ask": "Do you take China's solar parks, at China's price?",
           "situation": "Accepting ends the blackouts and turns Cuba into a front line in someone else's cold war. A Vatican-brokered reform package with Washington, elections in the municipalities and fuel in return, saves the economy and starts dismantling the Party. Refusing both keeps Cuba exactly where it is.",
           "affectedCountries": ["CUB", "CHN", "USA"],
           "urgency": "EXISTENTIAL",
@@ -552,6 +562,7 @@
         "text": "María Corina Machado, the Nobel laureate your administration has kept at arm's length, is flying back to Venezuela. Acting President Rodríguez, your partner on oil and deportation flights, says she will be arrested on arrival. Florida's congressional delegation is on the phone.",
         "decision": {
           "title": "The Nobel problem",
+          "ask": "Venezuela threatens to arrest Machado: who do you support?",
           "situation": "Backing Machado loudly is popular at home and may blow up the oil deal. Backing Rodríguez's 'process' keeps the barrels flowing and makes you the patron of a chavista government. Setting a hard deadline, elections within a year or sanctions snap back, is principled leverage, if you mean it.",
           "affectedCountries": ["USA", "VEN"],
           "urgency": "URGENT",
@@ -570,6 +581,7 @@
         "text": "The new hydrocarbons law has opened Venezuela; now Chevron and Exxon want long-term concessions over the Orinoco belt, with US backing. Caracas will sign if you stop talking about elections. Gasoline is still expensive.",
         "decision": {
           "title": "Barrels or ballots",
+          "ask": "Do you push the oil deal, or tie it to an election date?",
           "situation": "Pushing the deal lowers oil prices and makes your Venezuela policy look like a business plan. Tying it to an election date is principled and slower. Leaving it to the companies keeps your hands clean and your leverage idle.",
           "affectedCountries": ["USA", "VEN"],
           "urgency": "URGENT",
@@ -588,6 +600,7 @@
         "text": "An island-wide blackout has entered its second week. The Coast Guard has intercepted 2,000 Cubans in five days, and Havana is hinting it will stop stopping them. Mexico wants to send fuel on humanitarian grounds; your blockade order says that earns a tariff.",
         "decision": {
           "title": "Rafts in the Straits",
+          "ask": "Do you tighten the blockade on Cuba, or let fuel in?",
           "situation": "Tightening the blockade may finally break the regime, or produce a mass exodus and a humanitarian disaster with your name on it. A humanitarian fuel corridor through Mexico eases the crisis and throws the regime a lifeline. A Coast Guard surge treats the symptoms and nothing else.",
           "affectedCountries": ["USA", "CUB", "MEX"],
           "urgency": "EXISTENTIAL",
@@ -606,6 +619,7 @@
         "text": "Caracas's defence and interior ministers, both under sealed US indictments, want written guarantees they will not follow Maduro to New York. Without them, your embassy warns, they may move against Rodríguez, and nobody knows who comes next.",
         "decision": {
           "title": "Immunity for the generals",
+          "ask": "Do you promise Venezuela's generals immunity from US courts?",
           "situation": "Granting immunity stabilises Caracas and outrages the prosecutors who built the cases. Refusing upholds the law and risks a coup by men who know Washington's methods. Using the sealed indictments as quiet leverage might get you both, or neither.",
           "affectedCountries": ["USA", "VEN"],
           "urgency": "URGENT",
@@ -624,6 +638,7 @@
         "text": "Rodríguez has finally named a date: late 2028, 'once institutions are rebuilt'. The opposition calls it Maduro's calendar. Brazil and Colombia want you to accept it. Some of your advisers want to remind Caracas how January went.",
         "decision": {
           "title": "The election date",
+          "ask": "Venezuela offers an election in 2028: do you accept it?",
           "situation": "Accepting 2028 locks in stability and a chavista government for two more years. Demanding a 2027 vote risks the oil and the partnership. Threatening another raid is the language Caracas understands, and the language that frightens the whole hemisphere.",
           "affectedCountries": ["USA", "VEN", "BRA", "MEX"],
           "urgency": "EXISTENTIAL",

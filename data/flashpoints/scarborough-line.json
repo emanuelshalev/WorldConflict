@@ -253,6 +253,7 @@
         "text": "A China Coast Guard cutter rammed a Philippine Coast Guard vessel at Scarborough Shoal, killing a 24-year-old seaman from Zambales. Hours later satellite imagery showed Chinese dredgers anchoring inside the lagoon. Beijing says the Philippine boat 'deliberately collided'.",
         "decision": {
           "title": "Death at Scarborough",
+          "ask": "A Chinese ship killed one of your sailors: how do you answer?",
           "situation": "Invoking the Mutual Defense Treaty forces Washington to answer the question it has dodged for decades, and risks an answer you will not like. Filing a second arbitration case wins the law and moves at the speed of the law. A back channel to Beijing could get the dredgers paused, and hands the Duterte camp its favourite story.",
           "affectedCountries": ["PHL", "CHN", "USA"],
           "urgency": "EXISTENTIAL",
@@ -271,6 +272,7 @@
         "text": "Japan and Australia have offered to send ships on a 'maritime cooperative activity' with your navy within sight of Scarborough. Beijing warns of 'consequences for outside forces'. Your navy has two serviceable frigates.",
         "decision": {
           "title": "Joint patrol",
+          "ask": "Do you patrol the shoal with Japan and Australia?",
           "situation": "Accepting shows the shoal is everyone's problem and gives Beijing three flags to shout at. Running a solo resupply mission to the fishermen at the shoal is braver and lonelier. Declining keeps the temperature down and the dredgers working.",
           "affectedCountries": ["PHL", "JPN", "AUS", "CHN"],
           "urgency": "URGENT",
@@ -289,6 +291,7 @@
         "text": "The Senate is days from voting on the impeachment of the Vice President. Hundreds of thousands rally in Davao and Manila for her, some carrying Chinese-made 'peace' banners. Your allies in the Senate are counting votes and asking what you want.",
         "decision": {
           "title": "The verdict",
+          "ask": "Do you push the Senate to convict Sara Duterte?",
           "situation": "Pushing for conviction removes your most dangerous rival and risks Mindanao in the streets. Brokering an acquittal in exchange for a truce buys calm and tells everyone the law is negotiable. Letting it drag on keeps everyone angry indefinitely.",
           "affectedCountries": ["PHL", "CHN"],
           "urgency": "EXISTENTIAL",
@@ -307,6 +310,7 @@
         "text": "The Pentagon wants access to two more bases on Luzon's west coast under the Enhanced Defense Cooperation Agreement, within missile range of Scarborough. Beijing says it would make the Philippines 'a frontline of someone else's war'. Local governors are split.",
         "decision": {
           "title": "More American bases",
+          "ask": "Do you give the United States two more bases near the shoal?",
           "situation": "Saying yes binds Washington to the shoal and makes Luzon a target. Offering one site, temporary, pleases nobody fully. Saying no keeps your options open and confirms Beijing's view that pressure works.",
           "affectedCountries": ["PHL", "USA", "CHN"],
           "urgency": "URGENT",
@@ -325,6 +329,7 @@
         "text": "China proposes a joint gas development deal at Reed Bank, which Manila badly needs as the Malampaya field runs dry, if the Philippines drops its arbitration case and stops patrols at Scarborough. The Duterte camp calls it common sense. The US embassy calls it a trap.",
         "decision": {
           "title": "Gas for the shoal",
+          "ask": "Do you share Reed Bank gas with China and drop the shoal?",
           "situation": "Taking the deal secures energy and concedes the shoal in all but name. Demanding the reclamation stop first, with US backing, keeps the principle and the standoff. Taking it to ASEAN buys time and blurs responsibility, which is what ASEAN is for.",
           "affectedCountries": ["PHL", "CHN", "USA"],
           "urgency": "EXISTENTIAL",
@@ -345,6 +350,7 @@
         "text": "A Philippine seaman died when one of your coast guard cutters rammed his boat. Within hours the dredgers your planners had waiting in Hainan were inside the lagoon. Manila is calling Washington. The question is how fast to pour.",
         "decision": {
           "title": "How fast to pour",
+          "ask": "How fast do you build on Scarborough Shoal?",
           "situation": "Full-speed reclamation presents everyone with a fait accompli before Washington decides anything. A slow, deniable 'environmental survey' buys time and lets the anger fade. Pausing and expressing regret for the death might split Manila from Washington, and looks like a retreat.",
           "affectedCountries": ["CHN", "PHL", "USA"],
           "urgency": "URGENT",
@@ -363,6 +369,7 @@
         "text": "After Manila requested consultations, the US Secretary of State repeated that an armed attack on Philippine public vessels anywhere in the South China Sea would trigger the treaty. A US destroyer has been sighted heading north from Subic.",
         "decision": {
           "title": "Testing the treaty",
+          "ask": "The US says its treaty covers the shoal: do you test it?",
           "situation": "Sending maritime militia boats to swarm the shoal tests the treaty below the 'armed attack' threshold. Inviting Washington to talks on 'maritime rules' splits the issue from Manila. Ordering warships to shadow the destroyer is the show of strength the PLA Navy wants and the escalation nobody needs.",
           "affectedCountries": ["CHN", "USA", "PHL"],
           "urgency": "URGENT",
@@ -381,6 +388,7 @@
         "text": "Supporters of the impeached Vice President are filling stadiums, and her allies are calling for talks with Beijing. Your United Front cadres report that money and messaging could help. Your ambassador warns that if it is traced, it will unite Manila against you.",
         "decision": {
           "title": "Playing the Duterte card",
+          "ask": "Do you secretly help the pro-China camp in the Philippines?",
           "situation": "Funding the friendly camp quietly may tip Philippine politics your way, or explode as an interference scandal. A public offer of 'friendship' to whoever wants peace is cheaper and less effective. Staying out of it is the safe choice your hawks will not thank you for.",
           "affectedCountries": ["CHN", "PHL"],
           "urgency": "URGENT",
@@ -399,6 +407,7 @@
         "text": "Commercial imagery published in Washington shows a runway on the new island. Manila calls it an act of aggression; Tokyo and Canberra summon your ambassadors; the US Congress debates sanctions on your dredging companies. The PLA wants hangars next.",
         "decision": {
           "title": "The runway",
+          "ask": "Do you finish the airbase on Scarborough?",
           "situation": "Completing the airbase makes Scarborough a fortress overlooking Manila, and makes the treaty debate in Washington very short. Halting at a 'civilian' facility, a weather station and a fishing harbour, keeps most of the gain. Offering a moratorium in exchange for no new US bases trades concrete for American restraint, if they bite.",
           "affectedCountries": ["CHN", "PHL", "USA", "JPN"],
           "urgency": "EXISTENTIAL",
@@ -417,6 +426,7 @@
         "text": "The Foreign Ministry proposes offering Manila joint gas development at Reed Bank if it drops its arbitration case and stops patrols at Scarborough. The Navy says giving anything away invites more demands. The Philippine energy crunch makes this the moment, if there is one.",
         "decision": {
           "title": "Gas for silence",
+          "ask": "Do you offer the Philippines shared gas for the shoal?",
           "situation": "Making the offer could lock in the shoal by treaty and split Manila from Washington. Demanding Manila accept the island first is maximalism with a short shelf life. Doing nothing keeps the island and the standoff indefinitely.",
           "affectedCountries": ["CHN", "PHL", "USA"],
           "urgency": "URGENT",

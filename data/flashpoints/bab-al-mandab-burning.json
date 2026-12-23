@@ -388,6 +388,7 @@
         "text": "A month after a Houthi missile killed 13 at King Khalid International, investors are rescheduling the Future Investment Initiative and the Houthi spokesman promises 'a long list of targets'. On the coast, the government's brigades have pulled back from the strait to defend Aden.",
         "decision": {
           "title": "After the Riyadh airport strike",
+          "ask": "How do you answer the Houthi missile that killed 13 in Riyadh?",
           "situation": "A massive air campaign on Sanaa satisfies the public's anger and will kill civilians and draw the old outrage. A back channel through Oman, where you already talk to the Houthis, could stop the missiles and looks weak. Inviting American and Israeli strikes outsources the war and ties the kingdom openly to Israel, a step the street is not ready for.",
           "affectedCountries": ["SAU", "YEM", "USA", "ISR", "IRN"],
           "urgency": "URGENT",
@@ -406,6 +407,7 @@
         "text": "The southern separatists who 'dissolved' in January are very much armed. Their commanders in Aden want Emirati money and drones to fight the Houthis on their own terms, under their own flag. Your government allies in the Presidential Leadership Council want them disarmed.",
         "decision": {
           "title": "The southern question",
+          "ask": "Do you bring the southern fighters under your command?",
           "situation": "Absorbing the southern forces into your chain of command makes the counteroffensive coherent and makes Abu Dhabi an adversary. Sharing the south with the UAE keeps the coalition together and the Presidential Council weak. Ignoring it lets the southerners and the PLC fight each other while the Houthis watch.",
           "affectedCountries": ["SAU", "ARE", "YEM"],
           "urgency": "URGENT",
@@ -425,6 +427,7 @@
         "text": "Fifteen drones and two cruise missiles, launched, the Americans believe, from both Yemen and Iraq, have struck the Ras Tanura terminal. Oil exports are cut by a third for at least a month. The Houthis say the next target is the Red Sea pipeline terminal at Yanbu.",
         "decision": {
           "title": "Ras Tanura",
+          "ask": "How do you protect your oil after the Ras Tanura strike?",
           "situation": "Pouring money into air defence and emergency repairs saves the exports and stalls the giga-projects. Escalating with strikes on Iraqi militia bases risks a second front. Accepting Iran's offer to rein in the Houthis in exchange for Saudi neutrality might end the strikes, and Washington will regard it as defection.",
           "affectedCountries": ["SAU", "YEM", "IRN", "IRQ", "USA"],
           "urgency": "EXISTENTIAL",
@@ -444,6 +447,7 @@
         "text": "Intelligence suggests the Houthi garrison on Perim, the volcanic island in the strait whose capture was never independently confirmed, is a few hundred men with anti-ship missiles. An amphibious assault could retake it in days. Nobody has fought an opposed landing in the Red Sea in living memory.",
         "decision": {
           "title": "The island in the strait",
+          "ask": "Do you storm Perim island, or win it another way?",
           "situation": "An assault is the decisive stroke that ends the Houthi grip on the strait, or a bloody failure televised from the beach. Blockading the island starves it slowly and keeps the strait half-closed for months. Offering the island's neutralisation in talks swaps a military prize for a diplomatic one, if the Houthis bite.",
           "affectedCountries": ["SAU", "YEM", "ARE", "EGY"],
           "urgency": "URGENT",
@@ -463,6 +467,7 @@
         "text": "Through Muscat the Houthis have named their terms: a ceasefire, an end to cross-border strikes, and Saudi Arabia paying the salaries of every Yemeni civil servant, including in Sanaa, for two years. The government in Aden calls it a reward for terrorism.",
         "decision": {
           "title": "Paying for peace",
+          "ask": "Do you pay Yemen's public salaries to end the war?",
           "situation": "Paying ends the strikes and funds the movement you went to war to stop. Refusing means another year of war and missiles on your cities. Offering salaries only through UN-supervised accounts, with Perim handed over, is the sound compromise and may be refused.",
           "affectedCountries": ["SAU", "YEM", "USA"],
           "urgency": "EXISTENTIAL",
@@ -480,10 +485,11 @@
         "turn": 0,
         "templateId": "ye_counteroffensive",
         "headline": "Government brigades leave the strait to defend Aden",
-        "text": "The government's brigades have left the strait to defend Aden, and your columns are moving south along the coast. Your fighters hold Mokha and, if the movement's own media are to be believed, Perim island. Ammunition from Iran arrives slowly now; the blockade has seen to that.",
+        "text": "The government's brigades have left the strait to defend Aden, and your columns are moving south along the coast. Your fighters hold Mokha and, if the movement's own media are to be believed, Perim island. Saudi jets can reach every mile of the coast road, and ammunition from Iran arrives slowly now; the blockade has seen to that.",
         "decision": {
           "title": "Holding Mokha",
-          "situation": "Throwing reserves into Mokha holds the prize and burns men you cannot replace. Striking Saudi cities again punishes Riyadh and invites its full air force onto Sanaa. Falling back to the mountains preserves the army and gives up the coast you bled for.",
+          "ask": "Do you fight for Mokha, or fall back to the mountains?",
+          "situation": "Throwing reserves into Mokha holds the coast under Saudi air power and burns men you cannot replace. Striking Saudi cities again punishes Riyadh and invites its full air force onto Sanaa. Falling back to the mountains preserves the army and gives up the coast you bled for.",
           "affectedCountries": ["YEM", "SAU"],
           "urgency": "URGENT",
           "defaultOptionId": "fallback",
@@ -501,6 +507,7 @@
         "text": "With shipping fled and the port of Hodeidah under threat, wheat prices in Sanaa have tripled. The World Food Programme says it can resume deliveries if your forces guarantee convoys and stop seizing aid. Your own commanders have been selling some of it.",
         "decision": {
           "title": "Bread or bullets",
+          "ask": "Do you let the UN's food convoys through safely?",
           "situation": "Guaranteeing aid convoys feeds people and lets international monitors into your territory. Taking a cut of aid for the war effort keeps the front supplied and the UN furious. Blaming the Saudi blockade and doing nothing is the old script, and hunger does not read scripts.",
           "affectedCountries": ["YEM", "SAU", "USA"],
           "urgency": "URGENT",
@@ -519,6 +526,7 @@
         "text": "Iran, desperate to keep Riyadh neutral in its own war, is asking you to stop striking Saudi territory. Its envoy hints that the next shipments of missile parts depend on it. Your commanders say the strikes are the only reason Riyadh is talking at all.",
         "decision": {
           "title": "The leash",
+          "ask": "Iran asks you to stop striking Saudi Arabia: do you obey?",
           "situation": "Obeying keeps the patron's supply line open and throws away your sharpest weapon. Defying Tehran proves the movement is nobody's proxy and may leave you without spare parts. A middle path, ships but not cities, satisfies no one completely and keeps the strait hot.",
           "affectedCountries": ["YEM", "IRN", "SAU"],
           "urgency": "EXISTENTIAL",
@@ -538,6 +546,7 @@
         "text": "Saudi money is flowing to the tribes on your eastern flank, and several sheikhs who fought with you for a decade are now taking calls from Riyadh. Your security service has a list of names.",
         "decision": {
           "title": "Loyalty for sale",
+          "ask": "How do you keep the tribes Saudi Arabia is buying?",
           "situation": "Outbidding the Saudis with money you do not have keeps the tribes and empties the treasury. Arresting the sheikhs sends a message and risks a tribal uprising behind your lines. Offering them seats in your government shares power, which the movement has never done willingly.",
           "affectedCountries": ["YEM", "SAU"],
           "urgency": "URGENT",
@@ -557,6 +566,7 @@
         "text": "Omani mediators bring a Saudi counter-offer: public salaries paid for two years through UN-supervised accounts, in exchange for a ceasefire and the handover of Perim island to a neutral monitor. Your hardliners say the strait is worth more than any salary.",
         "decision": {
           "title": "The strait for salaries",
+          "ask": "Do you trade Perim island for two years of salaries?",
           "situation": "Accepting delivers the movement's oldest demand and gives up the card that brought Riyadh to the table. Holding out for recognition as Yemen's government could get everything, or nothing. Rejecting it to keep the strait keeps you feared and your people hungry.",
           "affectedCountries": ["YEM", "SAU", "IRN"],
           "urgency": "EXISTENTIAL",
@@ -577,6 +587,7 @@
         "text": "The southern separatist leader who fled to the UAE in January says his fighters can take the coast back from the Houthis if Abu Dhabi rearms them. Riyadh has made clear it wants the southern forces under the Presidential Council, not under you.",
         "decision": {
           "title": "The southern card",
+          "ask": "Do you rearm the southern fighters, or hand them to the Saudis?",
           "situation": "Rearming the southerners puts your proxies back in the game and the Saudis on notice. Handing them to the Saudi-led command keeps the alliance and abandons the men who held Aden for you. Quietly funding them through third parties keeps options open and will be found out.",
           "affectedCountries": ["ARE", "SAU", "YEM"],
           "urgency": "URGENT",
@@ -596,6 +607,7 @@
         "text": "An anti-ship missile has struck a DP World-chartered vessel north of the strait, killing two crew. The Houthis call Emirati shipping a 'legitimate target' for your role in Yemen. Jebel Ali's Red Sea services have been suspended.",
         "decision": {
           "title": "Ships under fire",
+          "ask": "How do you protect your ships from Houthi missiles?",
           "situation": "Joining the American naval task force protects your ships and makes you an open belligerent. Paying Houthi intermediaries for safe passage is cheap, effective and, if discovered, scandalous. Rerouting everything around Africa costs time and money and nothing else.",
           "affectedCountries": ["ARE", "YEM", "USA"],
           "urgency": "URGENT",
@@ -614,6 +626,7 @@
         "text": "Saudi forces have arrived on Socotra, the island where the UAE built an airstrip and a quiet presence over a decade, with a Presidential Council order for your personnel to withdraw. Your officers on the island ask whether to comply. Both sides have armed men on the runway.",
         "decision": {
           "title": "Standoff on Socotra",
+          "ask": "Saudi troops tell your soldiers to leave Socotra: do you go?",
           "situation": "Refusing to withdraw defends your investment and risks the first Saudi–Emirati firefight in history. Withdrawing with dignity keeps the alliance and hands Riyadh the island. Calling Washington to mediate is sensible and tells the world the Gulf's two closest allies cannot manage each other.",
           "affectedCountries": ["ARE", "SAU", "USA"],
           "urgency": "EXISTENTIAL",
@@ -632,6 +645,7 @@
         "text": "Saudi negotiators have tied the Yemen file to Sudan, where your support for the RSF is an open secret the UAE denies. Cairo and Riyadh back the Sudanese army. A deal on Yemen's south is on the table if the flights to Darfur stop.",
         "decision": {
           "title": "Yemen for Sudan",
+          "ask": "Do you stop the flights to Darfur for a deal in Yemen?",
           "situation": "Cutting the RSF loose buys a Yemen settlement and abandons an investment in gold and influence. Denying everything keeps both files alive and Riyadh hostile. Offering to join the Quad's humanitarian truce in Sudan is a partial gesture that may satisfy no one.",
           "affectedCountries": ["ARE", "SAU", "SDN", "EGY"],
           "urgency": "URGENT",
@@ -650,6 +664,7 @@
         "text": "With a Saudi–Houthi deal in sight, the question of the south returns: who runs Aden, Mukalla and the island airstrips. Riyadh proposes a Saudi-led reconstruction authority; the Americans want the UAE involved; Beijing has offered to build a container terminal.",
         "decision": {
           "title": "The ports of the south",
+          "ask": "Who should run Aden's port after the war?",
           "situation": "A joint Saudi–Emirati authority shares the spoils and the headaches. Bringing in Chinese money gets the port built fast and alarms Washington. Walking away from the south entirely ends a decade of losses and ambitions in one stroke.",
           "affectedCountries": ["ARE", "SAU", "CHN", "USA"],
           "urgency": "ROUTINE",

@@ -403,6 +403,7 @@
         "text": "US mediators propose demilitarising the unoccupied part of Donetsk oblast, including the fortress belt of Kramatorsk and Sloviansk, as an internationally run economic zone. Moscow calls it 'a basis'. Your generals call it surrender by spreadsheet.",
         "decision": {
           "title": "The free economic zone",
+          "ask": "Do you accept a demilitarised zone in the rest of Donetsk?",
           "situation": "Washington wants an answer before the new Congress sits in January. Accepting in principle keeps the Americans close but hands Moscow the fortress belt without a shot. Demanding a referendum first is constitutionally correct and politically safe, and the White House will read it as a no. Rejecting outright and attacking shows the world Ukraine can still fight, at a cost in men you are running short of.",
           "affectedCountries": ["UKR", "RUS", "USA"],
           "urgency": "URGENT",
@@ -422,6 +423,7 @@
         "text": "A combined drone and missile salvo, the largest of the war, has hit thermal plants and substations across the country. Kyiv has power four hours a day. It is minus twelve outside.",
         "decision": {
           "title": "Blackout winter",
+          "ask": "Russia has knocked out your power: how do you get through winter?",
           "situation": "Your air defence is out of interceptors and the grid is failing. Washington could release more Patriot batteries, but wants quiet in return. Your long-range drones could set Russian refineries ablaze tonight, which Washington has asked you not to do while oil is above $100. Or you can ration power, ask Brussels for generators and let the cold do its work on morale.",
           "affectedCountries": ["UKR", "RUS", "USA"],
           "urgency": "URGENT",
@@ -441,6 +443,7 @@
         "text": "Since the coalition of the willing met in Berlin in November, Jared Kushner has told allies that Moscow is 'comfortable' with a post-war guarantee modelled on NATO's Article 5. Putin says Ukraine has a right to security but that NATO membership and the alliance's guarantees are 'unacceptable', and nobody has said whose soldiers would stand behind the words.",
         "decision": {
           "title": "A guarantee on paper",
+          "ask": "What kind of security guarantee do you ask for?",
           "situation": "The Americans want an answer before the next round. Holding out for a treaty ratified by the US Senate is the only guarantee that survives a change of president, and it may never come. Taking the words now and negotiating the teeth later keeps Washington moving. Or ask for something smaller and harder: arms, training and intelligence written into law, the 'porcupine' instead of a promise.",
           "affectedCountries": ["UKR", "USA", "RUS", "GBR", "FRA", "DEU"],
           "urgency": "URGENT",
@@ -460,6 +463,7 @@
         "text": "Since the Abu Dhabi round of 10-11 November, reports say Washington's envoys have sounded Kyiv out on a bargain: withdraw from the part of Donetsk Russia has failed to take, the fortress belt around Kramatorsk and Sloviansk, in return for a green light on NATO. Moscow rejects any NATO path for Ukraine, and Washington has confirmed nothing in public.",
         "decision": {
           "title": "Land for a promise",
+          "ask": "Do you give up the rest of Donetsk for a path into NATO?",
           "situation": "Your generals say the fortress belt is the best defensive line you have left. Your envoys say the Americans will not wait forever. Refuse and keep the land; explore it quietly and risk the Rada and the street if it leaks; or bind any change of borders to a national referendum after a ceasefire, as you have promised before.",
           "affectedCountries": ["UKR", "USA", "RUS"],
           "urgency": "EXISTENTIAL",
@@ -479,6 +483,7 @@
         "text": "Two mechanised brigades are holding a sector meant for four. Commanders report the Russians are infiltrating in groups of three and four between drone-covered positions, and that the reserve brigades exist mostly on paper.",
         "decision": {
           "title": "The manpower wall",
+          "ask": "Do you lower the draft age to 23, or find another way?",
           "situation": "The army wants the mobilisation age lowered from 25 to 23, the one thing you have refused for three years. The alternative is a fighting withdrawal to the next fortified line, giving up villages the Russians will televise. A third option is to ask London and Paris to put trainers and air-defence crews inside Ukraine, freeing your own men for the front and dragging the coalition closer to the war.",
           "affectedCountries": ["UKR", "RUS", "GBR", "FRA"],
           "urgency": "EXISTENTIAL",
@@ -497,6 +502,7 @@
         "text": "The coalition of the willing has finally put numbers on paper: a multinational brigade, air policing and naval mine-clearance in Odesa, deployable only after a ceasefire. Moscow says foreign troops in Ukraine would be 'legitimate targets'.",
         "decision": {
           "title": "Coalition of the willing",
+          "ask": "Do you accept a European force after the ceasefire, and when?",
           "situation": "A European guarantee is the closest thing to NATO membership on offer. Accepting it publicly now hardens Moscow and annoys Washington, which wants the deal first and the guarantees later. Keeping it in reserve keeps everyone calm and promises nothing. Or trade it: offer a neutrality clause in a future treaty in exchange for the force being written into the ceasefire.",
           "affectedCountries": ["UKR", "GBR", "FRA", "RUS", "USA"],
           "urgency": "URGENT",
@@ -516,6 +522,7 @@
         "text": "Europe's largest nuclear station, held by Russia since March 2022 and in cold shutdown, sits on the talks' list of territorial issues. Washington's 28-point draft of November 2025 had it restarted under IAEA supervision with its power split 50:50 between Russia and Ukraine; Kyiv's later 20-point answer proposed a joint venture with the United States instead. The IAEA says the plant will need a special status in any deal.",
         "decision": {
           "title": "The plant at Enerhodar",
+          "ask": "Who should run the Zaporizhzhia nuclear plant after a ceasefire?",
           "situation": "Engineers warn that restarting the reactors under split control may be impossible in their current state. An American operator under IAEA supervision keeps Washington invested; the 50:50 split is what the Americans first wrote down; refusing any Russian role keeps the principle and leaves your grid short for another winter.",
           "affectedCountries": ["UKR", "USA", "RUS"],
           "urgency": "URGENT",
@@ -535,6 +542,7 @@
         "text": "After eleven months of shuttle diplomacy the Americans have produced a text: a ceasefire on the present contact line, prisoner exchanges, frozen sanctions relief, and the security guarantees in an annex 'to be negotiated'. Moscow has signalled it will sign. Everyone is looking at you.",
         "decision": {
           "title": "The signing table",
+          "ask": "Do you sign a ceasefire on the current front line?",
           "situation": "Sign and the guns may fall silent with a fifth of your country behind the line and your guarantees in an unwritten annex. Refuse and you keep your principles and lose your patron. Put it to a referendum and you share the burden with the nation, and give the Kremlin a month to shape the vote.",
           "affectedCountries": ["UKR", "RUS", "USA"],
           "urgency": "EXISTENTIAL",
@@ -555,6 +563,7 @@
         "text": "The Americans propose that Kyiv withdraw from the rest of Donetsk oblast, to be run as a demilitarised international zone. It is less than all of Donetsk, and more than your army has managed to take in two years.",
         "decision": {
           "title": "The free economic zone",
+          "ask": "Do you accept the zone, or demand all of Donetsk?",
           "situation": "Taking the deal banks the fortress belt without assaulting it, and annoys every hawk on state television who promised Odesa. Holding out for the whole oblast keeps the war going into a winter your economy can barely afford. Stalling while hitting the grid might soften Kyiv, or harden Washington.",
           "affectedCountries": ["RUS", "UKR", "USA"],
           "urgency": "URGENT",
@@ -574,6 +583,7 @@
         "text": "Oil revenue is down, the deficit is up and the central bank's key rate is strangling everyone who is not a defence contractor. The finance minister wants VAT raised again; the generals want another 300,000 contract soldiers at triple the regional wage.",
         "decision": {
           "title": "Guns or butter",
+          "ask": "How do you pay for the war now the reserves are nearly spent?",
           "situation": "Raising taxes keeps the war funded and the regions grumbling. Cutting the signing bonuses saves money and slows recruitment just as the front needs it. Or print the money and let inflation do the taxing, quietly, for now.",
           "affectedCountries": ["RUS"],
           "urgency": "URGENT",
@@ -592,6 +602,7 @@
         "text": "Nineteen Russian drones crossed into Polish airspace overnight; three were shot down over Lublin province. Warsaw has requested NATO consultations. Your general staff says it was electronic warfare 'drift'. Nobody believes them, including you.",
         "decision": {
           "title": "The Suwałki question",
+          "ask": "Your drones fell in Poland: do you apologise, deny, or push harder?",
           "situation": "You can apologise through back channels and lose face with the hawks. You can deny everything and move Iskanders closer to the gap, which will play well at home and terribly in Brussels. Or you can test NATO's nerve with a 'snap exercise' in Belarus, the kind of move that ends careers on one side or the other.",
           "affectedCountries": ["RUS", "POL", "BLR", "USA"],
           "urgency": "EXISTENTIAL",
@@ -610,6 +621,7 @@
         "text": "The army needs a pause to rebuild its armour and train officers. A ceasefire on current lines would give it one. It would also give Kyiv eighteen months to dig, train and import, and it would look a lot like losing.",
         "decision": {
           "title": "Minsk ghosts",
+          "ask": "Do you offer to freeze the front line now?",
           "situation": "Proposing a freeze now trades prestige for time. Pressing on keeps the narrative of inevitable victory alive, and the casualty lists growing. A third path is to offer the freeze through Washington only, so the Americans have to sell it to Kyiv for you.",
           "affectedCountries": ["RUS", "UKR", "USA"],
           "urgency": "URGENT",
@@ -628,6 +640,7 @@
         "text": "Several hundred returning contract soldiers, owed months of bonuses, have blocked the M-4 with trucks and a T-72 they somehow kept. The regional governor wants the Rosgvardia; the FSB wants names; the veterans want money and a television camera.",
         "decision": {
           "title": "Echoes of Prigozhin",
+          "ask": "Unpaid veterans block a highway: do you pay them or crush them?",
           "situation": "Paying them sets a price every unit in the army will notice. Crushing them sends a message and creates martyrs. Giving the cameras to a loyal general and promising a 'commission' buys time and costs nothing, if it works.",
           "affectedCountries": ["RUS"],
           "urgency": "EXISTENTIAL",
@@ -648,6 +661,7 @@
         "text": "Your political team wants a dramatic Ukraine announcement before the new Congress is sworn in on 3 January. The State Department has a ceasefire framework the Russians half-like and the Ukrainians hate. The Pentagon reminds you that you are also running a blockade of Iran.",
         "decision": {
           "title": "Peace by January",
+          "ask": "Do you announce a Ukraine peace plan before the new Congress?",
           "situation": "Announcing the 'free economic zone' as an agreed framework would make headlines and might bounce Kyiv into it. Leaning on Moscow with new sanctions on its oil buyers shows strength, and annoys China, India and the oil price. Or wait for the new Congress and let the diplomats do it properly.",
           "affectedCountries": ["USA", "UKR", "RUS"],
           "urgency": "URGENT",
@@ -667,6 +681,7 @@
         "text": "Russia's largest strike of the war has knocked out 40% of Ukraine's generation. Zelensky wants two more Patriot batteries and interceptors now. The Pentagon says the Gulf, where Iranian drones still fly, needs them more.",
         "decision": {
           "title": "Patriots for Kyiv",
+          "ask": "Do you send Ukraine more Patriot air defence now?",
           "situation": "Sending them saves Ukrainian cities and strips air defence from troops facing Iran. Selling them through Europe, Germany pays and you deliver, keeps the books clean and takes months. Refusing keeps your options open with Moscow and makes you the man who let Kyiv freeze.",
           "affectedCountries": ["USA", "UKR", "RUS", "DEU"],
           "urgency": "URGENT",
@@ -686,6 +701,7 @@
         "text": "In Berlin in November Jared Kushner told the coalition of the willing that Moscow could live with an Article 5-style guarantee for post-war Ukraine, provided it serves American interests and sits in a broader package. Putin still calls NATO's own guarantees 'unacceptable'. Since January a Democratic Senate has had its own view of any commitment it did not vote on.",
         "decision": {
           "title": "The guarantee",
+          "ask": "What security guarantee will the United States give Ukraine?",
           "situation": "Kyiv and the Europeans want a guarantee that outlives your term, which means a treaty the Senate ratifies. A presidential letter is quicker and binds no successor. Or let Europe guarantee and back it from offshore, which costs less and reassures less.",
           "affectedCountries": ["USA", "UKR", "RUS", "DEU", "GBR", "FRA"],
           "urgency": "URGENT",
@@ -704,6 +720,7 @@
         "text": "Nineteen Russian drones crossed into Polish airspace overnight; three were shot down over Lublin province. Warsaw wants a US brigade moved east and a statement that Article 5 is ironclad. Moscow says it was electronic interference.",
         "decision": {
           "title": "Article 4",
+          "ask": "Russian drones flew into Poland: do you send US troops there?",
           "situation": "Surging troops to Poland reassures the alliance and puts American soldiers closer to a war you promised to end. A firm statement without troops costs nothing and convinces no one in Warsaw. Treating it as an accident and calling Moscow keeps the peace talks alive, and makes allies wonder what Article 5 is worth.",
           "affectedCountries": ["USA", "POL", "RUS"],
           "urgency": "EXISTENTIAL",
@@ -722,6 +739,7 @@
         "text": "Zelensky will sign a ceasefire on current lines only if the European reassurance force has an American 'backstop': air cover and intelligence if Russia attacks again. Moscow says any foreign force is a red line. Congress wants to know what 'backstop' means.",
         "decision": {
           "title": "The backstop",
+          "ask": "Do you give Ukraine an American backstop to close the deal?",
           "situation": "Giving the backstop probably closes the deal and makes American credibility the guarantee. Refusing it keeps the US out and probably kills the ceasefire. Offering a cheaper substitute, a minerals partnership with American contractors on the ground, is a guarantee by other means and Moscow may not notice.",
           "affectedCountries": ["USA", "UKR", "RUS", "GBR", "FRA"],
           "urgency": "URGENT",
@@ -741,6 +759,7 @@
         "text": "Since Abu Dhabi, Russian negotiators have tied any ceasefire to talks on NATO's posture in Europe. Medvedev wrote in November that 'no-one needs Europe', and Kushner has asked the Europeans to name a single negotiator. Berlin and Paris want a chair at the table; Moscow wants Europe on the menu.",
         "decision": {
           "title": "Europe's chair",
+          "ask": "Do you give Europe a seat at the peace talks?",
           "situation": "Giving Europe a seat makes the deal theirs as well as yours and slows everything down. Insisting on Ukraine first and Europe's architecture after is the line the allies prefer. Or settle the big questions with Moscow directly and present the result: fast, popular at home, and a wound in the alliance that will not close quickly.",
           "affectedCountries": ["USA", "RUS", "UKR", "DEU", "FRA", "GBR"],
           "urgency": "URGENT",
@@ -760,6 +779,7 @@
         "text": "Your envoys have a text both delegations have initialled: a ceasefire on current lines, a prisoner exchange, sanctions relief in phases. Moscow wants sanctions relief up front. Kyiv wants the guarantees annex signed the same day. The ballroom is booked.",
         "decision": {
           "title": "The ballroom is booked",
+          "ask": "How do you get both sides to sign the ceasefire?",
           "situation": "Lifting sanctions up front gets Putin to the table and outrages Europe and Kyiv. Forcing Kyiv to sign without the annex gets the photo and possibly breaks the coalition. Splitting the difference, phased relief and a signed annex, is sound and may mean no ceremony at all.",
           "affectedCountries": ["USA", "UKR", "RUS"],
           "urgency": "EXISTENTIAL",
