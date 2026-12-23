@@ -1,3 +1,4 @@
+import type { ConditionStatus } from "./objectives.js";
 import { monthlyDefenseBudgetM } from "./systems/military.js";
 import type { Action, ActionType, CountryState, WorldState } from "./types.js";
 
@@ -92,4 +93,47 @@ export function politicalCapitalIncome(world: WorldState, _player: CountryState)
   let pc = world.mode === "FLASHPOINT" ? 3 : 2;
   if (world.difficulty === "ANALYST") pc += 1;
   return pc;
+}
+
+/**
+ * Capital earned by results (the month's rules C2): +1 the first month each goal is met, once
+ * per goal, with next month's income and under the cap. It cannot loop: there are as many
+ * payments as goals, and nothing pays for a level of approval, stability or relations.
+ */
+export const GOAL_PAY = 1;
+
+/**
+ * The goals that earn, as indexes in objectiveStatus order: the primary goals, or the bonus goals
+ * where the mission has no primary one (an electoral Term, a Flashpoint's "Weather the storm").
+ */
+export function earningGoals(world: WorldState): number[] {
+  const o = world.objective;
+  if (!o) return [];
+  const p = o.primary.length;
+  const n = p > 0 ? p : o.bonus.length;
+  return Array.from({ length: n }, (_, i) => (p > 0 ? i : p + i));
+}
+
+/**
+ * The goals that pay this month: earning goals unmet at the month's start and met at its end,
+ * not paid before (a goal met at the start of the game pays only once lost and won back).
+ */
+export function earnedCapital(
+  world: WorldState,
+  metAtStart: boolean[],
+  statusAtEnd: ConditionStatus[],
+): Array<{ goal: number; label: string; amount: number }> {
+  const paid = new Set(world.director.goalsPaid ?? []);
+  return earningGoals(world)
+    .filter((i) => !paid.has(i) && metAtStart[i] === false && statusAtEnd[i]?.met === true)
+    .map((i) => ({
+      goal: i,
+      label: statusAtEnd[i].short ?? statusAtEnd[i].label,
+      amount: GOAL_PAY,
+    }));
+}
+
+/** How many goals still pay +1: earning, not paid yet, not met now and not failed. */
+export function goalsStillPaying(world: WorldState, status: ConditionStatus[]): number {
+  return status.filter((s) => s.pays).length;
 }

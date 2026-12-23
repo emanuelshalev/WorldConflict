@@ -155,7 +155,9 @@ describe("D84-PRICE: the mission side costs PUSH_PC when another answer helps no
     const { world, d } = pricedWorld(2);
     expect(PUSH_PC).toBe(1);
     expect(itemPrices(world, d)).toEqual({ push: 1 });
-    expect(run(world, "push").politicalCapital).toBe(run(world, "calm").politicalCapital - 1);
+    // What the month spent (the report's capital block): a goal the push meets may earn +1 back
+    const spent = (o: string) => run(world, o).turnReport?.capital?.spent ?? Number.NaN;
+    expect(spent("push")).toBe(spent("calm") + 1);
     // The desk's capital left counts it before Execute
     expect(monthStateFor(world, [], [{ decisionId: d.id, optionId: "push" }]).pcLeft).toBe(1);
     // The advice shows the card's full cost and the price

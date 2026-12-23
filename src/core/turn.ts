@@ -1,6 +1,13 @@
 import { actionRules, orderKey, RELATIONS_MAX } from "./availability.js";
 import { recordMonth } from "./chronicle.js";
-import { actionCostM, actionCostPC, MAX_ORDERS, PC_CAP, politicalCapitalIncome } from "./costs.js";
+import {
+  actionCostM,
+  actionCostPC,
+  earnedCapital,
+  MAX_ORDERS,
+  PC_CAP,
+  politicalCapitalIncome,
+} from "./costs.js";
 import { applyEffects, raiseCrisis, runDirector, scheduleFollowUp } from "./crises.js";
 import { applyEraTransitions, eraAbsent, opposingCamps, worldYear } from "./era.js";
 import { EventEngine } from "./events.js";
@@ -9,7 +16,7 @@ import { sharesLandBorder } from "./geography.js";
 import { generateAgenda, MEETING_SLOTS } from "./meetings.js";
 import { impactContext, itemPrices } from "./missionImpact.js";
 import { generateNewspaper } from "./newspaper.js";
-import { computeOutcome, earlyFailure } from "./objectives.js";
+import { computeOutcome, earlyFailure, objectiveStatus } from "./objectives.js";
 import { engineOrderFor } from "./orders.js";
 import { failStory, ledgerEntry, orderFacts, orderStory, snapshot } from "./outcomes.js";
 import {
@@ -148,6 +155,8 @@ export class TurnEngine {
       : null;
     this.report = report;
     this.month = beginMonth(currentState);
+    // Which goals were met as the month began: a goal that turns met this month earns +1 (C2)
+    const metAtStart = objectiveStatus(currentState).map((s) => s.met);
 
     // ------------------------------------------------------------------
     // Phase 0: resolve the player's pending crisis decisions
@@ -576,10 +585,23 @@ export class TurnEngine {
     world.gameOver = gameOver;
     if (gameOver) world.outcome = computeOutcome(world);
     if (player) {
-      world.politicalCapital = Math.min(
-        PC_CAP,
-        world.politicalCapital + politicalCapitalIncome(world, player),
-      );
+      // Next month's capital: the income, +1 for each goal met for the first time this month, up
+      // to the cap (what is over is lost). The report says where the month's capital went.
+      const income = politicalCapitalIncome(world, player);
+      const earned = earnedCapital(world, metAtStart, objectiveStatus(world));
+      for (const e of earned) world.director.goalsPaid.push(e.goal);
+      const left = world.politicalCapital;
+      const total = left + income + earned.reduce((n, e) => n + e.amount, 0);
+      world.politicalCapital = Math.min(PC_CAP, total);
+      report.capital = {
+        start: currentState.politicalCapital,
+        // Net of any capital an answer gave back
+        spent: currentState.politicalCapital - left,
+        income,
+        earned,
+        lost: total - world.politicalCapital,
+        end: world.politicalCapital,
+      };
     }
 
     if (player)

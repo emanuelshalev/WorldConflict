@@ -1564,6 +1564,7 @@ export function monthView(state: GameState = useGameStore.getState()): MonthView
     bank: world?.politicalCapital ?? 0,
     pcIncome: state.pcIncome,
     pcCap: state.pcCap,
+    goalsPay: state.objectiveStatus.filter((s) => s.pays).length,
     ordersUsed: queued.length,
     queuedKeys: queued.map(orderKeyOf),
     queuedCosts: queued.map((a) => pcCost(a.type)),

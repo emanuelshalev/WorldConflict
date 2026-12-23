@@ -1,3 +1,4 @@
+import { earningGoals } from "./costs.js";
 import type { Action, CountryState, ObjectiveCondition, WorldState } from "./types.js";
 
 /**
@@ -144,16 +145,18 @@ export function evaluateCondition(
       );
       if (!war) return status(true); // war ended (ceasefire or victory)
       const fromPlayer = war.attackerId === me.id ? war.frontline : 100 - war.frontline;
-      return status(fromPlayer >= (cond.min ?? 50));
+      return status(Math.round(fromPlayer) >= (cond.min ?? 50));
     }
+    // Every numeric goal tests the figure the player sees, a whole number by Math.round (design
+    // review 4.1): a goal is met exactly when the shown figure reaches its need
     case "STAT_MIN": {
       const value = me[cond.stat ?? "approval"];
-      return status(value >= (cond.min ?? 50));
+      return status(Math.round(value) >= (cond.min ?? 50));
     }
     case "RELATION_MIN":
-      return status((me.relations[cond.targetId ?? ""] ?? 0) >= (cond.min ?? 0));
+      return status(Math.round(me.relations[cond.targetId ?? ""] ?? 0) >= (cond.min ?? 0));
     case "SCORE_PAR":
-      return status(world.score.total >= (cond.min ?? world.objective?.par ?? 100));
+      return status(Math.round(world.score.total) >= (cond.min ?? world.objective?.par ?? 100));
     case "NOT_COLLAPSED":
       return status(!!target && !target.collapsed, !!target?.collapsed);
     case "WAR_ENDED": {
@@ -216,18 +219,23 @@ export function missionValues(world: WorldState): Array<number | null> {
 export function objectiveStatus(world: WorldState): ConditionStatus[] {
   const before = world.turnReport?.missionBefore;
   const monthsLeft = world.maxTurns - world.turn;
+  const earning = new Set(earningGoals(world));
+  const paid = new Set(world.director.goalsPaid ?? []);
   return objectiveConditions(world).map(({ cond, bonus }, i) => {
     const s = evaluateCondition(world, cond, bonus);
     const m = conditionMeasure(world, cond);
     const was = before?.[i];
     const trend =
       m && was !== undefined && was !== null ? Math.round((m.now - was) * 10) / 10 : undefined;
+    // "+1 ◆" on the goal: it earns, has not paid, and meeting it is still ahead
+    const pays = earning.has(i) && !paid.has(i) && !s.met && !s.failed;
     return {
       ...s,
       short: shortLabel(cond),
       ...(m ? { now: Math.round(m.now * 10) / 10, need: m.need, unit: m.unit } : {}),
       ...(trend !== undefined ? { trend } : {}),
       state: objectiveState(s, m, trend, monthsLeft),
+      ...(pays ? { pays: true } : {}),
     };
   });
 }
