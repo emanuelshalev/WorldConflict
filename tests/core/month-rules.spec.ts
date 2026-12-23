@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { crisisOrder } from "../../src/core/advisors.js";
 import { DESK_CRISES, holdBack, mayWait, putBack, TELEGRAPHS } from "../../src/core/desk.js";
-import type { PendingDecision, WorldState } from "../../src/core/types.js";
+import { TurnEngine } from "../../src/core/turn.js";
+import type { Action, PendingDecision, WorldState } from "../../src/core/types.js";
+import { generateDeterministicIntents } from "../../src/agents/fallback.js";
 import { CONTROL_SEEDS, newControlWorld, playControl } from "../fixtures/control.js";
 
 /**
@@ -84,5 +86,57 @@ describe("S4: the desk holds two crises; the third waits a month", () => {
     const again = holdBack(w, order(w));
     expect(again.map((d) => d.templateId)).toEqual(["pact_offer"]);
     expect(w.pendingDecisions.some((d) => d.id === held.id)).toBe(true);
+  });
+});
+
+describe("R1: the player's own bold move leads the month, hit or miss", () => {
+  const engine = new TurnEngine();
+  /** A month on a control seed's opening desk with these orders, the crisis chosen or left. */
+  function month(code: string, orders: Action[], chooseCrisis: boolean) {
+    const w = newControlWorld(code);
+    const d = w.pendingDecisions[0];
+    const pick = d && d.options.find((o) => o.id !== d.defaultOptionId);
+    const decisions = chooseCrisis && d && pick ? [{ decisionId: d.id, optionId: pick.id }] : [];
+    const after = engine.executeTurn(w, orders, generateDeterministicIntents(w), decisions).newState;
+    return { w, report: after.turnReport as NonNullable<WorldState["turnReport"]> };
+  }
+  const RAN = new Set(["DONE", "PARTLY", "FAILED"]);
+
+  // Noah's failed assassination of Iran's leader lost the lead to a crisis answer ("FAILED in
+  // small print"): on this Ukraine seed both attempts fail, with the opening crisis answered
+  it("a failed assassination leads over a crisis answer the player chose", () => {
+    for (const target of ["IRN", "CUB"]) {
+      const { report } = month("CO-UKR-MAYA1", [{ type: "INTEL_ASSASSINATE", targetCountryId: target }], true);
+      const i = report.orders.findIndex((o) => o.type === "INTEL_ASSASSINATE");
+      expect(report.orders[i]?.status, target).toBe("FAILED");
+      expect(report.decisions.some((d) => d.kind === "CRISIS" && d.attended !== false), target).toBe(true);
+      expect(report.yourMove, target).toEqual({ ref: "order", index: i });
+    }
+  });
+
+  it("troops to a border lead over a crisis left on its default, never over one the player chose", () => {
+    let checked = 0;
+    for (const code of CONTROL_SEEDS) {
+      const w = newControlWorld(code);
+      if (!w.pendingDecisions[0]) continue;
+      const target = w.countries.find(
+        (c) => c.id !== w.playerCountryId && !c.collapsed && !c.eraStatus && (w.countries.find((p) => p.id === w.playerCountryId)?.relations[c.id] ?? 0) < 0,
+      );
+      if (!target) continue;
+      const order: Action = { type: "MILITARY_DEPLOY_BORDER", targetCountryId: target.id };
+      const left = month(code, [order], false).report;
+      const i = left.orders.findIndex((o) => o.type === "MILITARY_DEPLOY_BORDER");
+      if (i < 0 || !RAN.has(left.orders[i].status ?? "")) continue;
+      expect(left.yourMove, `${code} left`).toEqual({ ref: "order", index: i });
+      // The same order with the crisis answered: the answer keeps the lead where today's rule
+      // gives it (rank 4 takes no lead from a crisis the player chose)
+      const chosen = month(code, [order], true).report;
+      const ci = chosen.decisions.findIndex((x) => x.kind === "CRISIS" && x.attended !== false);
+      if (ci >= 0 && chosen.yourMove?.ref === "decision") {
+        expect(chosen.yourMove, `${code} chosen`).toEqual({ ref: "decision", index: ci });
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
   });
 });
