@@ -256,7 +256,7 @@ function Decided({ items, folded, compact, onShow }: { items: AgendaItem[]; fold
 
 /** The answer a step sends at Execute and whether the player picked it (the order slip). */
 function slipOf(x: AgendaItem, choices: Record<string, string>, reviewed: Record<string, true>): { ans: string; mine: boolean; cost: number; how: string } {
-  if (x.state === 'skipped') return { ans: skipMeaning(x).short ?? skipMeaning(x).label, mine: false, cost: 0, how: 'Skipped' };
+  if (x.state === 'skipped') return { ans: skipMeaning(x).short ?? skipMeaning(x).label, mine: false, cost: 0, how: 'Skipped: press to undo' };
   if (x.kind === 'move') {
     const done = x.state === 'decided';
     // The move's default names itself (design review 8.3): nothing is ordered unless you order it
@@ -293,7 +293,7 @@ function Slips({ items, compact }: { items: AgendaItem[]; compact: boolean }) {
         const sl = slipOf(x, choices, reviewed);
         return (
           <li key={x.key}>
-            <button type="button" className={`slip${sl.mine ? ' mine' : ''}`} onClick={() => (x.state === 'skipped' ? undoSkip(x) : openItem(x.key))} aria-label={`Step ${i + 1}, ${x.title}: ${sl.ans}. ${sl.how}`}>
+            <button type="button" className={`slip${sl.mine ? ' mine' : ''}`} onClick={() => (x.state === 'skipped' ? undoSkip(x) : openItem(x.key))} aria-label={x.state === 'skipped' ? `Undo: ${x.title}, skipped` : `Step ${i + 1}, ${x.title}: ${sl.ans}. ${sl.how}`}>
               <span className="slip-n" aria-hidden>
                 {i + 1}
               </span>

@@ -81,7 +81,7 @@
 .sb-cap-l { color: var(--text-2); }
 .sb-dia { display: inline-flex; gap: .15rem; align-items: center; }
 .sb-dia .wc-seal.is-preview { opacity: .45; outline: 1.5px dashed var(--accent); outline-offset: -3px; border-radius: 3px; }
-.sb-income { color: var(--text-3); font-size: .875rem; }
+.sb-income { color: var(--text-3); font-size: max(.9375rem, 15px); }
 .sb-cap-to { color: var(--accent); font-weight: 700; }
 @media (prefers-reduced-motion: no-preference) { .sb-cap-to { animation: sb-flash 200ms ease-out; } }
 .sb-cap-panel {
