@@ -313,7 +313,9 @@ type StaffTopic = {
 function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
   const growth = (player.realGrowth ?? player.growthRate) * 100;
   const war = world.wars.find((w) => w.attackerId === player.id || w.defenderId === player.id);
-  const deputy = opt("deputy", "Let them handle it", "Your staff muddle through without you.");
+  // The minister who asked runs it (design review 8.4 c); never "handle"
+  const deputyOf = (speaker: string) =>
+    opt("deputy", `Let the ${speaker} run it`, "Your staff muddle through without you.");
   const topics: StaffTopic[] = [];
   if (war)
     topics.push({
@@ -337,7 +339,7 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
             { relationsAllies: 3, pc: -1 },
           ),
           opt("hold", "Hold the lines as they are", "No new costs, no new strength.", {}),
-          deputy,
+          deputyOf("Defence Minister"),
         ],
       },
     });
@@ -357,7 +359,7 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
         ),
         opt("tour", "Go on a national tour", "Hands shaken, promises made.", { approval: 1 }),
         opt("course", "Hold your course", "Results, not slogans.", {}),
-        deputy,
+        deputyOf("Chief of Staff"),
       ],
     },
   });
@@ -379,7 +381,7 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
           legitimacy: 1,
         }),
         opt("wait", "Wait for the next figures", "Nothing breaks this month.", {}),
-        deputy,
+        deputyOf("Finance Minister"),
       ],
     },
   });
@@ -401,7 +403,7 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
           legitimacy: -3,
         }),
         opt("wait", "Let it burn out", "It might.", { stability: -1 }),
-        deputy,
+        deputyOf("Interior Minister"),
       ],
     },
   });
@@ -419,7 +421,7 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
           relationsRivals: -1,
         }),
         opt("ignore", "Watch and wait", "Knowledge is leverage. So are leaks.", { intel: -3 }),
-        deputy,
+        deputyOf("Intelligence Chief"),
       ],
     },
   });
@@ -439,7 +441,7 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
           relationsAllies: 2,
         }),
         opt("refuse", "Refuse", "Nothing gained, nothing risked.", {}),
-        deputy,
+        deputyOf("Foreign Minister"),
       ],
     },
   });
@@ -460,7 +462,7 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
           legitimacy: -1,
         }),
         opt("ignore", "Let it run", "Stories die. Some do not.", { approval: -1 }),
-        deputy,
+        deputyOf("Chief of Staff"),
       ],
     },
   });
@@ -475,6 +477,7 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
       .filter((h) => !!h)
       .map((h) => hotspotSummary(h))
       .join(" ");
+    const hotSpeaker = player.id === zone.people ? "Prime Minister" : "National Security Adviser";
     const options =
       player.id === zone.occupier
         ? [
@@ -516,7 +519,7 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
                   ),
                 ]
               : []),
-            deputy,
+            deputyOf(hotSpeaker),
           ]
         : player.id === zone.people
           ? [
@@ -548,7 +551,7 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
                   "relations:SAU": 1,
                 },
               ),
-              deputy,
+              deputyOf(hotSpeaker),
             ]
           : [
               opt("aid", "Push more aid through", "Diplomatic capital spent on trucks.", {
@@ -560,13 +563,13 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
                 gdp: -0.05,
               }),
               opt("hold", "Keep the current line", "No new commitments.", {}),
-              deputy,
+              deputyOf(hotSpeaker),
             ];
     topics.push({
       key: "hotzone",
       urgency: hot - 5,
       meeting: {
-        speaker: player.id === zone.people ? "Prime Minister" : "National Security Adviser",
+        speaker: hotSpeaker,
         title: `Staff meeting: ${where}`,
         situation: `"${read} I need a line from you for the month."`,
         options,
@@ -756,10 +759,15 @@ function emergencyMeetings(world: WorldState, player: CountryState): Meeting[] {
             { [`relations:${enemy.id}`]: 4, approval: -1 },
             -3,
           ),
-          opt("allies", "Call in the allies", "Capital spent on the phone; friends answer.", {
-            relationsAllies: 4,
-            pc: -1,
-          }),
+          opt(
+            "allies",
+            "Call in the allies",
+            "Political capital spent on the phone; friends answer.",
+            {
+              relationsAllies: 4,
+              pc: -1,
+            },
+          ),
           opt("deputy", "Let the general staff run it", "The war runs without a political line."),
         ],
       });
@@ -1003,7 +1011,7 @@ function emergencyMeetings(world: WorldState, player: CountryState): Meeting[] {
           ),
           opt(
             "deputy",
-            "Let the spokesperson handle it",
+            "Let the spokesperson answer",
             "Silence, read as defiance.",
             { relationsAllies: -2 },
             2,

@@ -465,7 +465,7 @@ export function computeSuggestions(world: WorldState, limit = 5): Suggestion[] {
             p,
             who: "Chief of Staff",
             label: "National address",
-            why: `Mission: leadership score ${gap}. Approval is its weakest part.`,
+            why: `Mission: score ${gap}. Approval is its weakest part.`,
             action: address,
           });
         else if (weakest === "prestige") {
@@ -481,18 +481,14 @@ export function computeSuggestions(world: WorldState, limit = 5): Suggestion[] {
             .sort((a, b) => b.relationWithPlayer - a.relationWithPlayer)[0];
           if (partner)
             out.push(
-              court(
-                partner.id,
-                p,
-                `Mission: leadership score ${gap}. World standing is its weakest part.`,
-              ),
+              court(partner.id, p, `Mission: score ${gap}. World standing is its weakest part.`),
             );
         } else
           out.push({
             p,
             who: "Interior Minister",
             label: "Reform program",
-            why: `Mission: leadership score ${gap}. A stronger, steadier country lifts it.`,
+            why: `Mission: score ${gap}. A stronger, steadier country lifts it.`,
             action: reform,
           });
       }

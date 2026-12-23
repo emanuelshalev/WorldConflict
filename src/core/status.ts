@@ -114,8 +114,35 @@ export function orderOutcome(o: OrderOutcomeInput): Outcome {
   return { status: "DONE", reason: `Carried out${costNote(facts)}` };
 }
 
+/**
+ * Who took a meeting the player left (design review 8.4 c: the ministers' answers by kind of
+ * meeting, never "handled"): the foreign ministry takes a call, the minister who asked runs a
+ * staff meeting, the foreign minister hosts a visit, a spokesperson gives an interview. `full`
+ * names the meeting's other side, for the month's report headline.
+ */
+export function ministerTook(kind: string | undefined, speaker?: string, full = false): string {
+  switch (kind) {
+    case "CALL":
+      return full && speaker
+        ? `Your foreign ministry took the call from ${speaker}`
+        : "Your foreign ministry took the call";
+    case "VISIT":
+      return full && speaker
+        ? `Your foreign minister hosted ${speaker}`
+        : "Your foreign minister hosted";
+    case "PRESS":
+      return full ? "A spokesperson gave the interview" : "A spokesperson answered";
+    case "STAFF":
+      return speaker ? `Your ${speaker} ran the meeting` : "Your ministers ran the meeting";
+    default:
+      return "Your ministers took it";
+  }
+}
+
 export interface DecisionOutcomeInput {
   kind?: string;
+  /** The meeting's speaker (a leader, or the minister who asked for a staff meeting). */
+  speaker?: string;
   attended?: boolean;
   byDefault?: boolean;
   facts?: StatusFact[];
@@ -135,9 +162,12 @@ export function decisionOutcome(d: DecisionOutcomeInput): Outcome {
   if (facts.length > 0 && facts.every(flat))
     return {
       status: "NO_EFFECT",
-      reason: staff ? "Your staff handled it; nothing moved" : "Nothing measurable moved",
+      reason: staff
+        ? `${ministerTook(d.kind, d.speaker)}; nothing moved`
+        : "Nothing measurable moved",
     };
-  if (staff) return { status: "DONE", reason: `Handled by your staff${costNote(facts)}` };
+  if (staff)
+    return { status: "DONE", reason: `${ministerTook(d.kind, d.speaker)}${costNote(facts)}` };
   if (d.byDefault)
     return {
       status: "DONE",

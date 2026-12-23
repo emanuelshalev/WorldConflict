@@ -1228,7 +1228,8 @@ const TEMPLATES: CrisisTemplate[] = [
               "whip",
               "Whip the votes",
               "Committee seats, pork projects, phone calls at midnight. It works, once.",
-              { coupShield: 5, pc: -2, legitimacy: -2 },
+              // D2: the default costs no capital; its price is legitimacy and approval
+              { coupShield: 5, legitimacy: -3, approval: -2 },
               { backedBy: ["CHIEF_OF_STAFF"] },
             ),
             opt(
@@ -1276,7 +1277,8 @@ const TEMPLATES: CrisisTemplate[] = [
             "buyoff",
             "Buy the generals' loyalty",
             "Promotions, budgets, villas. Expensive, quiet, effective.",
-            { gdp: -0.4, coupShield: 4, pc: -1 },
+            // D2: the default costs no capital; the money is the price
+            { gdp: -0.6, coupShield: 4 },
             { backedBy: ["DEFENSE_MINISTER"] },
           ),
           opt(
@@ -1576,7 +1578,8 @@ const TEMPLATES: CrisisTemplate[] = [
               "diplomacy",
               "Coordinate sanctions and talks",
               "Rally the world for inspections and sanctions. Slow; might be too slow.",
-              { relationsAllies: 5, [`relations:${r.id}`]: -6, pc: -1 },
+              // D2: the default costs no capital; a little approval instead
+              { relationsAllies: 4, [`relations:${r.id}`]: -6, approval: -1 },
               { tensionDelta: -2, backedBy: ["FOREIGN_MINISTER"] },
             ),
           ],
@@ -2102,7 +2105,8 @@ const TEMPLATES: CrisisTemplate[] = [
               "sweep",
               "Counter-intelligence sweep",
               "Roll up their networks at home. Quiet, effective.",
-              { intel: 20, stability: 3, pc: -1 },
+              // D2: the default costs no capital; a little approval instead
+              { intel: 20, stability: 2, approval: -1 },
               { backedBy: ["INTELLIGENCE_CHIEF"] },
             ),
             opt(

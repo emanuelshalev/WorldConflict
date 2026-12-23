@@ -137,7 +137,7 @@ const STAFF: Record<Tone, string[]> = {
     "Your staff move at once. 'Clear orders. That is all we needed.'",
     "The cabinet leaves the room with a plan and a deadline.",
     "The briefing ends early. Everyone knows what to do.",
-    "Your deputies are on the phones within the hour.",
+    "Your ministers are on the phones within the hour.",
     "A rare thing: the whole cabinet agrees, and says so.",
   ],
   cold: [
@@ -235,7 +235,8 @@ const VOICE: Record<string, { who: (ctx: LineCtx) => string; lines: Record<Tone,
       ],
       angry: [
         "The currency slides and rating agencies warn of a downgrade.",
-        "Capital leaves the country and the central bank steps in.",
+        // Money capital, not political capital
+        "Capital leaves the country and the central bank steps in.", // glossary-ok
       ],
       neutral: [
         "Markets shrug. Nothing priced in, nothing priced out.",

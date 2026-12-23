@@ -254,6 +254,23 @@ describe("replay, branch and Saved games (F-02-6)", () => {
     expect(listed.find((s: { id: string }) => s.id === oldId).branchable).toBe(false);
   });
 
+  it("stamps the month's rules on a new game; a save under earlier rules plays on but refuses a branch", async () => {
+    const { gameDb } = await import("../../src/infra/db.js");
+    const { RULES } = await import("../../src/core/replay.js");
+    let p = (await post("/new-game", { scenarioId: "2026", playerCountryId: "USA", mode: "TERM", seed: 11 })).json() as Payload;
+    expect(p.worldState.origin.rules).toBe(RULES);
+    const save = await gameDb.loadGame(p.saveId);
+    if (!save) throw new Error("no save");
+    // A version 1 save: its origin carries no rules version
+    const { rules: _drop, ...origin } = save.worldState.origin ?? ({} as Record<string, unknown>);
+    const oldId = await gameDb.saveGame("v1", { ...save.worldState, origin });
+    p = await playMonth({ ...p, saveId: oldId }, 0, []);
+    expect(p.worldState.turn).toBe(1);
+    const res = await post("/branch", { saveId: oldId, month: 0 });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error).toBe("This game was played under earlier rules: you can play it on, but not branch it.");
+  });
+
   it("Saved games lists an account's games and this browser's guest games together", async () => {
     const guest = (
       await post("/new-game", { scenarioId: "2026", playerCountryId: "FRA", mode: "TERM", seed: 1, playerId: "guest-abc" })

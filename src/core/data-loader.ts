@@ -6,6 +6,7 @@ import { type Codex, CodexFileSchema, SituationSchema as CodexSituationSchema } 
 import { runDirector } from "./crises.js";
 import { generateAgenda } from "./meetings.js";
 import { openingChoices, situationOpening } from "./opening.js";
+import { RULES } from "./replay.js";
 import { combineSeed, createSeed, SeededRandom } from "./seed.js";
 import { generateLeaderName, generatePlayerBackstory } from "./systems/government.js";
 import { updateBeliefs } from "./systems/intelligence.js";
@@ -480,6 +481,7 @@ export class DataLoader {
         ? { whatIf: true }
         : {}),
       ...(chosen && picked ? { opening: picked.id } : {}),
+      rules: RULES,
     };
     world.inputs = [];
     return world;

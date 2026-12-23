@@ -27,7 +27,7 @@ import {
 } from "./reactions.js";
 import { updateScore } from "./scoring.js";
 import { combineSeed, SeededRandom } from "./seed.js";
-import { decisionOutcome, orderOutcome } from "./status.js";
+import { decisionOutcome, ministerTook, orderOutcome } from "./status.js";
 import { covertEvent, resolveCovertOp } from "./systems/covert.js";
 import {
   applyDiplomaticDrift,
@@ -806,7 +806,7 @@ export class TurnEngine {
               },
               seed,
             )
-          : `${meeting.speaker}: handled by your staff`,
+          : ministerTook(meeting.kind, meeting.speaker, true),
         facts,
         reaction,
         watch: watchLine({
@@ -817,7 +817,12 @@ export class TurnEngine {
           deputyAtWar: !!them && player.atWarWith.includes(them.id),
           staffHold: meeting.kind === "STAFF" && /^(hold|deputy|course|wait)$/.test(option.id),
         }),
-        ...decisionOutcome({ kind: meeting.kind, attended: attendedIt, facts }),
+        ...decisionOutcome({
+          kind: meeting.kind,
+          speaker: meeting.speaker,
+          attended: attendedIt,
+          facts,
+        }),
       });
     }
     world.agenda = [];
