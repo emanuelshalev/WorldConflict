@@ -391,6 +391,7 @@
         "text": "An IRGC fast-attack boat has hit a Greek-flagged tanker with an anti-ship missile outside the strait. Oil is back above $100. You paused strikes for the midterms and have not resumed them; the new Congress sits on 3 January. Tehran is also, at last, answering the Vice President's letter.",
         "decision": {
           "title": "The January clock",
+          "ask": "Iran hit a tanker: do you end your pause on strikes?",
           "situation": "Striking now shows strength, ends your own pause and hands the new Congress a fresh war before it is sworn in. Escorting tankers with more destroyers is safe and slow and does nothing about the price at the pump. Or answer Tehran's 'positive step' through Oman and gamble that a quiet channel survives the weekend.",
           "affectedCountries": ["USA", "IRN", "ARE"],
           "urgency": "URGENT",
@@ -409,6 +410,7 @@
         "text": "A very large crude carrier has struck a mine inside the traffic separation scheme. Navy minehunters are three days away. Lloyd's has suspended cover for the strait. Twenty more tankers are anchored off Fujairah, waiting to see what you do.",
         "decision": {
           "title": "Tanker hit in the strait",
+          "ask": "Do you escort tankers through the mined strait, or strike Iran?",
           "situation": "Expanding convoy escorts restores some traffic and commits more ships to a narrow, crowded sea. Striking the IRGC naval bases punishes the mining and invites Iranian missiles on Gulf hosts. A quiet signal through Oman might calm the strait and will be read in Congress as weakness.",
           "affectedCountries": ["USA", "IRN", "ARE", "SAU"],
           "urgency": "URGENT",
@@ -427,6 +429,7 @@
         "text": "Doha has revived its framework: the US blockade lifted in phases in exchange for IAEA access to Fordow, Natanz and the Isfahan tunnels, and a freeze on enrichment. Tehran has not said no. Jerusalem has said nothing printable.",
         "decision": {
           "title": "The Qatari text",
+          "ask": "Do you lift the blockade if inspectors return to Iran?",
           "situation": "Accepting gets inspectors back and ships moving, lets Iran keep a bruised regime and its know-how, and infuriates Israel. Countering with 'zero enrichment' is the safe Washington answer and probably kills the deal. Walking away keeps the blockade, the war and the oil price.",
           "affectedCountries": ["USA", "IRN", "ISR", "ARE"],
           "urgency": "URGENT",
@@ -445,6 +448,7 @@
         "text": "Overhead imagery shows heavy trucks entering and leaving the tunnel complex where the IAEA believes Iran's 60% uranium is stored. Analysts are split: dispersal, a breakout, or a decoy. Israel says it will act alone if you do not.",
         "decision": {
           "title": "Isfahan's tunnels",
+          "ask": "Trucks are moving at Iran's uranium tunnels: do you act?",
           "situation": "A bunker-buster strike may set the programme back and will certainly kill people and end any talks. A special-forces seizure raid could end the question for good, or become the hostage crisis that ends your presidency. Relying on monitoring keeps your options open while the trucks keep moving.",
           "affectedCountries": ["USA", "IRN", "ISR"],
           "urgency": "EXISTENTIAL",
@@ -463,6 +467,7 @@
         "text": "Pakistan's army chief has flown to Washington with an Iranian offer: the 60% stockpile diluted under IAEA seals, the blockade lifted, and US forces drawn down from three Gulf bases. Israel calls it 'Munich on the Gulf'. Gas is $4.60 a gallon.",
         "decision": {
           "title": "The grand bargain",
+          "ask": "Do you take Iran's offer to end the war?",
           "situation": "Taking it ends the war, lowers the oil price and trades away forward bases your generals spent twenty years building. Pocketing the stockpile offer while refusing the drawdown may get you half a deal, or none. Rejecting it keeps maximal pressure and the war that comes with it into a second year.",
           "affectedCountries": ["USA", "IRN", "ISR", "PAK", "ARE"],
           "urgency": "EXISTENTIAL",
@@ -483,6 +488,7 @@
         "text": "The American vice president has written to a veteran IRGC commander rather than to the government, a calculated snub and a calculated opening. Tehran calls it 'a positive step' and plans no meeting. The Guards' naval commanders want to answer with another tanker.",
         "decision": {
           "title": "Answering Washington",
+          "ask": "How do you answer the American letter?",
           "situation": "Engaging through Oman could lift the blockade and will be read by the hardliners as fear. Answering with fire in the strait reminds the world what Hormuz costs and invites the next American salvo. Saying nothing while hitting shipping through deniable proxies keeps everyone guessing, including your own people.",
           "affectedCountries": ["IRN", "USA", "ARE"],
           "urgency": "URGENT",
@@ -501,6 +507,7 @@
         "text": "The Tehran bazaar has shut its shutters for the third day. Truck drivers in Isfahan have joined. The blockade has cut fuel imports and the rationing cards do not cover diesel. The Basij commanders ask for orders.",
         "decision": {
           "title": "The bazaar strikes",
+          "ask": "How do you end the bazaar strike?",
           "situation": "Paying off the bazaar with hard currency you do not have buys a month of quiet. Crushing the strike sends the January message again and feeds the next uprising. Blaming the blockade and opening the strategic reserves turns anger outward, for as long as the reserves last.",
           "affectedCountries": ["IRN"],
           "urgency": "EXISTENTIAL",
@@ -519,6 +526,7 @@
         "text": "Opposition channels claim Mojtaba Khamenei is incapacitated; a grainy video of him at prayer is dismissed as old footage. Senior clerics in Qom are quietly asking the Assembly of Experts about 'contingencies'. The Guards' commanders are asking each other the same thing.",
         "decision": {
           "title": "Who rules in Tehran?",
+          "ask": "Rumours say the Supreme Leader is ill: who holds power now?",
           "situation": "Staging a public appearance risks exposing exactly what the rumours say. Handing day-to-day power to an IRGC council steadies the security forces and turns the theocracy into a garrison state. Letting the Assembly of Experts debate a leadership council is constitutionally tidy and might start a succession fight in the middle of a war.",
           "affectedCountries": ["IRN"],
           "urgency": "EXISTENTIAL",
@@ -537,6 +545,7 @@
         "text": "The surviving heads of the programme report that the 60% stockpile in the tunnels is intact and that a crude device could be ready within weeks. Israeli jets have been probing the western air defences every night. A test would be seen from space and felt in every capital.",
         "decision": {
           "title": "The weapon in the tunnels",
+          "ask": "Do you order your scientists to build a bomb?",
           "situation": "Ordering a crash programme may give you the only guarantee of survival the North Koreans ever found, and invites the strike that ends the regime first. Offering the stockpile under seals for the blockade trades your last card for oxygen. Keeping ambiguity, neither dash nor deal, is the comfortable choice, until the next satellite photo.",
           "affectedCountries": ["IRN", "USA", "ISR"],
           "urgency": "EXISTENTIAL",
@@ -555,6 +564,7 @@
         "text": "China's special envoy proposes discounted oil purchases through Chinese-flagged tankers that the US Navy may hesitate to stop, plus a 25-year port concession at Jask. The Revolutionary Guards call it a sell-out; the finance ministry calls it payroll.",
         "decision": {
           "title": "The Chinese lifeline",
+          "ask": "Do you give China a port in return for oil money?",
           "situation": "Accepting brings money and a protector of sorts, and gives Beijing a naval foothold on your coast. Bargaining for better terms may lose the offer. Refusing preserves the revolution's independence and leaves the treasury empty for the winter.",
           "affectedCountries": ["IRN", "CHN", "USA"],
           "urgency": "URGENT",
@@ -575,6 +585,7 @@
         "text": "A swarm of Iranian-made drones, launched from the sea, has hit storage tanks at Fujairah, the outlet built so Emirati oil could bypass Hormuz. No group has claimed it. Washington wants to base more fighters at Al Dhafra; Tehran's ambassador has asked for a meeting.",
         "decision": {
           "title": "Fire at Fujairah",
+          "ask": "How do you answer the drone strike on Fujairah?",
           "situation": "Opening Al Dhafra wider for the Americans gets you more protection and makes you a bigger target. Taking the Iranian ambassador's meeting keeps a channel open and annoys Washington and Jerusalem. Quietly retaliating with your own strike would restore deterrence and make you a co-belligerent in name as well as rumour.",
           "affectedCountries": ["ARE", "IRN", "USA", "ISR"],
           "urgency": "URGENT",
@@ -593,6 +604,7 @@
         "text": "War-risk premiums have made the Gulf uninsurable for half the world's fleet. Container lines are diverting to Red Sea and Indian ports. Dubai's property market, the national mood ring, is falling for the first time in four years.",
         "decision": {
           "title": "The insurance war",
+          "ask": "Insurers have fled the Gulf: how do you keep ships coming?",
           "situation": "A sovereign guarantee of shipping losses keeps the port busy and puts the state balance sheet behind every hull. Asking Washington to reflag tankers under the US flag repeats 1987 and binds you tighter to the war. Riding it out preserves the reserves and the port's customers may not come back.",
           "affectedCountries": ["ARE", "USA"],
           "urgency": "URGENT",
@@ -611,6 +623,7 @@
         "text": "An Iranian ballistic missile got through the air defences and struck the Taweelah desalination complex. Water pressure has dropped across the capital. Tehran claims it was aimed at Al Dhafra and 'deviated'. The Israelis are offering more air-defence batteries, and their crews.",
         "decision": {
           "title": "Water under fire",
+          "ask": "How do you protect your water after the missile strike?",
           "situation": "Accepting Israeli batteries and crews protects the water and makes the Abraham Accords a military alliance in all but name. Asking Washington for a public guarantee may produce a tweet rather than a battery. Offering Tehran a non-aggression understanding through Oman could stop the missiles and would infuriate every partner you have.",
           "affectedCountries": ["ARE", "IRN", "ISR", "USA"],
           "urgency": "EXISTENTIAL",
@@ -629,6 +642,7 @@
         "text": "Iranian marines have reinforced Abu Musa and the Tunbs, islands the UAE has claimed since 1971, and declared a 'security zone' around them. Saudi Arabia offers diplomatic support; Washington offers a carrier, briefly. The Emirati public, rarely political, is angry.",
         "decision": {
           "title": "The islands",
+          "ask": "Iran's marines hold islands you claim: how do you answer?",
           "situation": "Taking the case to the Security Council is lawful and slow, and Russia and China will see to the rest. Probing the security zone with your navy shows resolve and could start the war you have spent a year avoiding. Swallowing it quietly keeps the peace and costs you something every Emirati will remember.",
           "affectedCountries": ["ARE", "IRN", "SAU", "USA"],
           "urgency": "URGENT",
@@ -647,6 +661,7 @@
         "text": "With a settlement in the air, Western banks and Chinese builders are already lining up for post-war Iran, and Dubai is the obvious hub. Washington wants you to commit to its reconstruction terms; Tehran's merchants want Dubai's free zones open again.",
         "decision": {
           "title": "The day after",
+          "ask": "Do you sign up to America's terms for rebuilding Iran?",
           "situation": "Committing to Washington's terms locks in the alliance and locks you out of Tehran's market. Reopening the free zones to Iranian traders now makes Dubai rich again and sanctions-busters again. Waiting keeps both doors ajar and neither side grateful.",
           "affectedCountries": ["ARE", "USA", "IRN", "CHN"],
           "urgency": "ROUTINE",

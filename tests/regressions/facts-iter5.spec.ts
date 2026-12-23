@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { TERMS } from "../../ui/src/lib/glossary.js";
+import { EventsFileSchema } from "../../src/core/data-loader.js";
 
 /**
  * The facts in the data, iteration 5 (the content consultant's package, B5): the flagged facts
@@ -160,6 +161,23 @@ describe("the scripted answers' result lines (the result card leads with the pla
   }
 });
 
+describe("the scripted asks (the card opens on one plain question)", () => {
+  const files = readdirSync(join(root, "data", "flashpoints")).filter((x) => x.endsWith(".json"));
+  const decisions = (f: string) =>
+    Object.values((readJson("data", "flashpoints", f) as Flashpoint).scripted)
+      .flat()
+      .filter((it) => it.decision);
+  for (const f of files) {
+    it(`${f}: every scripted decision opens on its ask, 5 to 14 words, at most 90 characters`, () => {
+      const problems = decisions(f).flatMap((it) => askProblems(it.decision?.ask).map((p) => `${it.templateId} ${p}`));
+      expect(problems).toEqual([]);
+    });
+  }
+  it("all 112 scripted decisions of the eight flashpoints carry one", () => {
+    expect(files.flatMap(decisions).filter((it) => it.decision?.ask).length).toBe(112);
+  });
+});
+
 describe("every era country carries its own debt ratio, with a source", () => {
   for (const id of ["1960", "1990"]) {
     it(`${id}: each state of the era sets debtGdpRatio and names its source`, () => {
@@ -194,6 +212,11 @@ describe("dated events: the data check", () => {
   it("ships the recent history events for the 2025 and 2026 worlds", () => {
     expect(files.sort()).toEqual(expect.arrayContaining(["2025.json", "2026.json"]));
   });
+
+  for (const f of files)
+    it(`${f} parses with the dated event schema of the engine`, () => {
+      expect(EventsFileSchema.safeParse(readJson("data", "events", f)).success).toBe(true);
+    });
 
   for (const f of files) {
     const file = readJson("data", "events", f) as {
