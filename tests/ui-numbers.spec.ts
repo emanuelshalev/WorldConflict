@@ -6,7 +6,25 @@ vi.hoisted(() => {
 });
 import { readFileSync } from "node:fs";
 import { buildPages } from "../ui/src/lib/debrief.js";
-import { factTone, fmtValue, isMonthStat, shareFacts, shownDelta, splitMonth } from "../ui/src/lib/numbers.js";
+import {
+  factTone,
+  fmtChange,
+  fmtEffect,
+  fmtForecast,
+  fmtGap,
+  fmtLevel,
+  fmtPair,
+  fmtRate,
+  fmtSigned,
+  fmtValue,
+  isMonthStat,
+  levelChange,
+  MINUS,
+  shareFacts,
+  shownDelta,
+  shownValue,
+  splitMonth,
+} from "../ui/src/lib/numbers.js";
 import { defaultSide } from "../ui/src/lib/sides.js";
 import { goalsLine, missionSummary } from "../ui/src/lib/goals.js";
 import { cardData, endScene, kindRank, placeAxisLabels, rankHeadline, rankLines } from "../ui/src/components/reveal/model.js";
@@ -100,6 +118,64 @@ describe("one source for the month's numbers", () => {
     expect(card?.facts[0].label).toMatch(/this month$/);
     const mine = card?.facts.find((f) => f.share);
     expect(mine && factTone(mine)).toBe("good");
+  });
+});
+
+// Iteration 5, the design review 4.1 and 8.3 B4-a: one formatter for every figure the player sees.
+// Sam: "decimals next to whole numbers look like raw engine output"; Olivia: "hide the decimals";
+// Maya's 49.96 read 50% beside a goal "needs 50%" that was Off track.
+describe("the formatter: a level, a change, a forecast, a rate", () => {
+  it("a level is a whole number by Math.round, with a real minus sign", () => {
+    expect(fmtLevel(54.4, "%")).toBe("54%");
+    expect(fmtLevel(49.5, "%")).toBe("50%");
+    expect(fmtLevel(49.49, "%")).toBe("49%");
+    expect(fmtLevel(-91.2)).toBe(`${MINUS}91`);
+    expect(fmtLevel(-0.4)).toBe("0");
+    expect(fmtLevel(12000, "troops")).toBe("12,000");
+    expect(fmtLevel(1204.4, "$B")).toBe("$1,204B");
+    expect(shownValue(49.96)).toBe(50);
+    expect(Object.is(shownValue(-0.2), -0)).toBe(false);
+  });
+
+  it("a change is the difference of the two shown figures, never of the raw values", () => {
+    expect(levelChange(74, 70.4)).toBe(-4);
+    expect(levelChange(49.4, 50.6)).toBe(2);
+    expect(fmtChange(50.4, 57.4)).toBe("+7");
+    expect(fmtChange(74, 70.4)).toBe(`${MINUS}4`);
+    expect(fmtChange(50.2, 49.8)).toBe("0");
+    expect(fmtPair(-100, -91.2)).toBe(`${MINUS}100 → ${MINUS}91`);
+    expect(fmtPair(50.4, 57.4, "%")).toBe("50% → 57%");
+    expect(fmtSigned(3)).toBe("+3");
+  });
+
+  it("a forecast says about, and a change under one half reads in words, never about 0 or +0", () => {
+    expect(fmtForecast(8.2)).toBe("about +8");
+    expect(fmtForecast(-2.6)).toBe(`about ${MINUS}3`);
+    expect(fmtForecast(0.4)).toBe("a little up");
+    expect(fmtForecast(-0.3)).toBe("a little down");
+    expect(fmtForecast(0)).toBe("no change");
+    for (const d of [0.49, -0.49, 0.1, -0.01]) expect(fmtForecast(d)).not.toMatch(/about [+−-]?0\b|\+0\b/);
+    expect(fmtEffect(5.4)).toBe("+5");
+    expect(fmtEffect(0.2)).toBe("a little up");
+    expect(fmtEffect(-0.2)).toBe("a little down");
+  });
+
+  it("one decimal only on a rate and on the verdict's gap", () => {
+    expect(fmtRate(1.234)).toBe("+1.2");
+    expect(fmtRate(-0.44)).toBe(`${MINUS}0.4`);
+    expect(fmtRate(0)).toBe("0.0");
+    expect(fmtLevel(3.44, "% of GDP")).toBe("3.4");
+    expect(fmtForecast(0.04, "%/yr")).toBe("a little up");
+    expect(fmtForecast(0.4, "%/yr")).toBe("about +0.4");
+    expect(fmtChange(1.21, 1.64, "%/yr")).toBe("+0.4");
+    expect(fmtGap(55.24)).toBe("55.2");
+    // Every other figure is whole
+    for (const v of [0.3, 12.5, 49.96, -12.5, 99.6]) expect(fmtLevel(v)).not.toContain(".");
+  });
+
+  it("no figure carries the hyphen as its minus", () => {
+    for (const s of [fmtLevel(-3), fmtChange(5, 1), fmtForecast(-4), fmtEffect(-4), fmtRate(-1), fmtGap(-0.5), fmtPair(-3, -9)])
+      expect(s).not.toContain("-");
   });
 });
 
