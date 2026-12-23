@@ -1,0 +1,1796 @@
+{
+  "about": "The ask line of every scripted situation (data/flashpoints, 112), every generated crisis (src/core/crises.ts), every One Term opening (src/core/opening.ts) and every meeting (src/core/meetings.ts), drafted in Design for iteration 5 by the content consultant (work package P5-4). Rules and lengths: words.md beside this file. 'from' is the background sentence the ask comes from, quoted from the situation's event text or decision situation (en dashes shown as hyphens); for generated items it is the template's text with its variables in braces. 'factFlag' marks a fact wrong or stale as of the situation's month: listed, not fixed here.",
+  "apply": "Build (the month's rules package) adds an optional 'ask' to the scripted crisis schema and the pending decision, copies each scripted ask into its flashpoint file by templateId, and sets the generated, opening and meeting asks in code with the same placeholders the titles use. The interface shows 'ask' as the scene's question and falls back to the title when it is missing, so older saves load and show.",
+  "placeholders": "{player} the player's country; {rival} worstRival or the template's r; {rivalLeader}/{partnerLeader} leaderOf(...); {ally}, {enemy} losingAlly; {target} hostageTaker or sanctionsTarget; {partner} pactSuitor or tradePartner; {source} refugeeSource; {place}, {where}, {kind}, {reason} the template's own; {leader} the meeting's caller; {foe}, {friend} opening.ts; {other}, {otherLeader} the emergency's other country. A country is written with withArticle(), a possessive with possessive().",
+  "counts": {
+    "scripted": 112,
+    "generated": 45,
+    "openings": 7,
+    "meetings": 33,
+    "flagged": 15,
+    "wordsMedian": 10,
+    "wordsMax": 13
+  },
+  "scripted": {
+    "sa_riyadh_airport": {
+      "flashpoint": "bab-al-mandab-burning",
+      "seat": "SAU",
+      "turn": 0,
+      "month": "2026-11",
+      "title": "After the Riyadh airport strike",
+      "ask": "How do you answer the Houthi missile that killed 13 in Riyadh?",
+      "words": 12,
+      "from": "Three weeks after a Houthi missile killed 13 at King Khalid International, investors are rescheduling the Future Investment Initiative and the Houthi spokesman promises 'a long list of targets'.",
+      "fromField": "text",
+      "factFlag": "Stale as of November 2026: 'the counteroffensive on the coast is moving, slowly' while reports had government forces withdrawing from the strait toward Aden (see ye_counteroffensive)."
+    },
+    "sa_southern_question": {
+      "flashpoint": "bab-al-mandab-burning",
+      "seat": "SAU",
+      "turn": 3,
+      "month": "2027-02",
+      "title": "The southern question",
+      "ask": "Do you bring the southern fighters under your command?",
+      "words": 9,
+      "from": "Their commanders in Aden want Emirati money and drones to fight the Houthis on their own terms, under their own flag.",
+      "fromField": "text"
+    },
+    "sa_ras_tanura": {
+      "flashpoint": "bab-al-mandab-burning",
+      "seat": "SAU",
+      "turn": 5,
+      "month": "2027-04",
+      "title": "Ras Tanura",
+      "ask": "How do you protect your oil after the Ras Tanura strike?",
+      "words": 11,
+      "from": "Oil exports are cut by a third for at least a month.",
+      "fromField": "text"
+    },
+    "sa_perim": {
+      "flashpoint": "bab-al-mandab-burning",
+      "seat": "SAU",
+      "turn": 7,
+      "month": "2027-06",
+      "title": "The island in the strait",
+      "ask": "Do you storm Perim island, or win it another way?",
+      "words": 10,
+      "from": "An amphibious assault could retake it in days.",
+      "fromField": "text"
+    },
+    "sa_salaries": {
+      "flashpoint": "bab-al-mandab-burning",
+      "seat": "SAU",
+      "turn": 10,
+      "month": "2027-09",
+      "title": "Paying for peace",
+      "ask": "Do you pay Yemen's public salaries to end the war?",
+      "words": 10,
+      "from": "Through Muscat the Houthis have named their terms: a ceasefire, an end to cross-border strikes, and Saudi Arabia paying the salaries of every Yemeni civil servant, including in Sanaa, for two years.",
+      "fromField": "text"
+    },
+    "ye_counteroffensive": {
+      "flashpoint": "bab-al-mandab-burning",
+      "seat": "YEM",
+      "turn": 0,
+      "month": "2026-11",
+      "title": "Holding Mokha",
+      "ask": "Do you fight for Mokha, or fall back to the mountains?",
+      "words": 11,
+      "from": "Your fighters hold the port and, if the movement's own media are to be believed, Perim island.",
+      "fromField": "text",
+      "factFlag": "Stale as of November 2026: the Yemeni government reported retaking Mokha on 5 October, and by 15 to 17 November its forces had left the strait area to defend Aden while the Houthis advanced toward it (Al Jazeera, 16 and 17 November 2026; reports not independently confirmed). This month-1 text still has the government closing on a Houthi-held Mokha. The 2026 briefing line on the Red Sea and the flashpoint's hook need the same check."
+    },
+    "ye_hunger": {
+      "flashpoint": "bab-al-mandab-burning",
+      "seat": "YEM",
+      "turn": 2,
+      "month": "2027-01",
+      "title": "Bread or bullets",
+      "ask": "Do you let the UN's food convoys through safely?",
+      "words": 9,
+      "from": "The World Food Programme says it can resume deliveries if your forces guarantee convoys and stop seizing aid.",
+      "fromField": "text"
+    },
+    "ye_tehran_leash": {
+      "flashpoint": "bab-al-mandab-burning",
+      "seat": "YEM",
+      "turn": 5,
+      "month": "2027-04",
+      "title": "The leash",
+      "ask": "Iran asks you to stop striking Saudi Arabia: do you obey?",
+      "words": 11,
+      "from": "Iran, desperate to keep Riyadh neutral in its own war, is asking you to stop striking Saudi territory.",
+      "fromField": "text"
+    },
+    "ye_tribes": {
+      "flashpoint": "bab-al-mandab-burning",
+      "seat": "YEM",
+      "turn": 7,
+      "month": "2027-06",
+      "title": "Loyalty for sale",
+      "ask": "How do you keep the tribes Saudi Arabia is buying?",
+      "words": 10,
+      "from": "Saudi money is flowing to the tribes on your eastern flank, and several sheikhs who fought with you for a decade are now taking calls from Riyadh.",
+      "fromField": "text"
+    },
+    "ye_salaries_deal": {
+      "flashpoint": "bab-al-mandab-burning",
+      "seat": "YEM",
+      "turn": 10,
+      "month": "2027-09",
+      "title": "The strait for salaries",
+      "ask": "Do you trade Perim island for two years of salaries?",
+      "words": 10,
+      "from": "Omani mediators bring a Saudi counter-offer: public salaries paid for two years through UN-supervised accounts, in exchange for a ceasefire and the handover of Perim island to a neutral monitor.",
+      "fromField": "text"
+    },
+    "ae_stc_plea": {
+      "flashpoint": "bab-al-mandab-burning",
+      "seat": "ARE",
+      "turn": 0,
+      "month": "2026-11",
+      "title": "The southern card",
+      "ask": "Do you rearm the southern fighters, or hand them to the Saudis?",
+      "words": 12,
+      "from": "The southern separatist leader who fled to the UAE in January says his fighters can take the coast back from the Houthis if Abu Dhabi rearms them.",
+      "fromField": "text"
+    },
+    "ae_ships": {
+      "flashpoint": "bab-al-mandab-burning",
+      "seat": "ARE",
+      "turn": 3,
+      "month": "2027-02",
+      "title": "Ships under fire",
+      "ask": "How do you protect your ships from Houthi missiles?",
+      "words": 9,
+      "from": "An anti-ship missile has struck a DP World-chartered vessel north of the strait, killing two crew.",
+      "fromField": "text"
+    },
+    "ae_socotra": {
+      "flashpoint": "bab-al-mandab-burning",
+      "seat": "ARE",
+      "turn": 6,
+      "month": "2027-05",
+      "title": "Standoff on Socotra",
+      "ask": "Saudi troops tell your soldiers to leave Socotra: do you go?",
+      "words": 11,
+      "from": "Saudi forces have arrived on Socotra, the island where the UAE built an airstrip and a quiet presence over a decade, with a Presidential Council order for your personnel to withdraw.",
+      "fromField": "text"
+    },
+    "ae_sudan_link": {
+      "flashpoint": "bab-al-mandab-burning",
+      "seat": "ARE",
+      "turn": 8,
+      "month": "2027-07",
+      "title": "Yemen for Sudan",
+      "ask": "Do you stop the flights to Darfur for a deal in Yemen?",
+      "words": 12,
+      "from": "A deal on Yemen's south is on the table if the flights to Darfur stop.",
+      "fromField": "text"
+    },
+    "ae_ports_deal": {
+      "flashpoint": "bab-al-mandab-burning",
+      "seat": "ARE",
+      "turn": 10,
+      "month": "2027-09",
+      "title": "The ports of the south",
+      "ask": "Who should run Aden's port after the war?",
+      "words": 8,
+      "from": "With a Saudi-Houthi deal in sight, the question of the south returns: who runs Aden, Mukalla and the island airstrips.",
+      "fromField": "text"
+    },
+    "ve_machado": {
+      "flashpoint": "caracas-after-maduro",
+      "seat": "VEN",
+      "turn": 0,
+      "month": "2026-11",
+      "title": "Machado comes home",
+      "ask": "What do you do when Machado lands on Sunday?",
+      "words": 9,
+      "from": "The Nobel laureate who won the opposition primary, and by most independent counts the 2024 election, says she will land at Maiquetía on Sunday.",
+      "fromField": "text",
+      "factFlag": "Wrong: Machado did not win the 2024 election; she was barred from running and her stand-in, Edmundo González, won by the opposition's and most independent tallies. Say 'whose stand-in won the 2024 election by most independent counts'."
+    },
+    "ve_barrels": {
+      "flashpoint": "caracas-after-maduro",
+      "seat": "VEN",
+      "turn": 3,
+      "month": "2027-02",
+      "title": "The barrels",
+      "ask": "Do you sell the United States thirty-year rights to your oil?",
+      "words": 11,
+      "from": "The new hydrocarbons law ended PDVSA's monopoly; now the Americans want the prize: long-term rights over the world's largest proven reserves, roughly 300 billion barrels, with US firms as operators.",
+      "fromField": "text"
+    },
+    "ve_havana_sos": {
+      "flashpoint": "caracas-after-maduro",
+      "seat": "VEN",
+      "turn": 5,
+      "month": "2027-04",
+      "title": "Havana's SOS",
+      "ask": "Cuba begs for oil: do you send it despite the US blockade?",
+      "words": 12,
+      "from": "Cuba's grid has failed again and Havana's envoy is in your office with a list: two tankers a month, on credit, like old times.",
+      "fromField": "text"
+    },
+    "ve_amnesty": {
+      "flashpoint": "caracas-after-maduro",
+      "seat": "VEN",
+      "turn": 7,
+      "month": "2027-06",
+      "title": "Generals' amnesty",
+      "ask": "Do you promise your generals they will never be sent to New York?",
+      "words": 13,
+      "from": "The defence and interior ministers, both under sealed US indictments, have asked for a written guarantee that nobody in uniform will be handed to New York the way Maduro was.",
+      "fromField": "text"
+    },
+    "ve_election": {
+      "flashpoint": "caracas-after-maduro",
+      "seat": "VEN",
+      "turn": 10,
+      "month": "2027-09",
+      "title": "The election date",
+      "ask": "When do you hold the election?",
+      "words": 6,
+      "from": "Washington now wants one before Christmas, the opposition wants it in six months, and the Party wants it never.",
+      "fromField": "text"
+    },
+    "cu_blackout": {
+      "flashpoint": "caracas-after-maduro",
+      "seat": "CUB",
+      "turn": 0,
+      "month": "2026-11",
+      "title": "Lights out",
+      "ask": "The grid has failed again: how do you get the lights back?",
+      "words": 12,
+      "from": "The Antonio Guiteras thermal plant, the backbone of a grid starved of fuel since the US oil blockade began in January, has failed for the fourth time this year.",
+      "fromField": "text"
+    },
+    "cu_talks": {
+      "flashpoint": "caracas-after-maduro",
+      "seat": "CUB",
+      "turn": 3,
+      "month": "2027-02",
+      "title": "Oil for prisoners",
+      "ask": "Do you free political prisoners in return for US fuel?",
+      "words": 10,
+      "from": "Talks confirmed in March have produced a US offer: a licensed fuel shipment for every 500 political prisoners released and a timetable for multi-party local elections.",
+      "fromField": "text"
+    },
+    "cu_moron": {
+      "flashpoint": "caracas-after-maduro",
+      "seat": "CUB",
+      "turn": 5,
+      "month": "2027-04",
+      "title": "Streets of the revolution",
+      "ask": "How do you answer the protests for food and light?",
+      "words": 10,
+      "from": "After three weeks of blackouts, protests have spread to a dozen towns.",
+      "fromField": "text"
+    },
+    "cu_raul": {
+      "flashpoint": "caracas-after-maduro",
+      "seat": "CUB",
+      "turn": 7,
+      "month": "2027-06",
+      "title": "The patriarch",
+      "ask": "The United States has charged Raúl Castro: do you protect him?",
+      "words": 11,
+      "from": "Washington's indictment of the 95-year-old Raúl Castro has frozen the talks.",
+      "fromField": "text"
+    },
+    "cu_beijing": {
+      "flashpoint": "caracas-after-maduro",
+      "seat": "CUB",
+      "turn": 10,
+      "month": "2027-09",
+      "title": "The Chinese offer",
+      "ask": "Do you take China's solar parks, at China's price?",
+      "words": 9,
+      "from": "China offers 1,000 megawatts of solar parks and a credit line, enough to end the worst blackouts within a year.",
+      "fromField": "text"
+    },
+    "us_machado": {
+      "flashpoint": "caracas-after-maduro",
+      "seat": "USA",
+      "turn": 0,
+      "month": "2026-11",
+      "title": "The Nobel problem",
+      "ask": "Venezuela threatens to arrest Machado: who do you support?",
+      "words": 9,
+      "from": "Acting President Rodríguez, your partner on oil and deportation flights, says she will be arrested on arrival.",
+      "fromField": "text"
+    },
+    "us_barrels": {
+      "flashpoint": "caracas-after-maduro",
+      "seat": "USA",
+      "turn": 3,
+      "month": "2027-02",
+      "title": "Barrels or ballots",
+      "ask": "Do you push the oil deal, or tie it to an election date?",
+      "words": 13,
+      "from": "Caracas will sign if you stop talking about elections.",
+      "fromField": "text"
+    },
+    "us_rafts": {
+      "flashpoint": "caracas-after-maduro",
+      "seat": "USA",
+      "turn": 5,
+      "month": "2027-04",
+      "title": "Rafts in the Straits",
+      "ask": "Do you tighten the blockade on Cuba, or let fuel in?",
+      "words": 11,
+      "from": "Mexico wants to send fuel on humanitarian grounds; your blockade order says that earns a tariff.",
+      "fromField": "text"
+    },
+    "us_generals": {
+      "flashpoint": "caracas-after-maduro",
+      "seat": "USA",
+      "turn": 7,
+      "month": "2027-06",
+      "title": "Immunity for the generals",
+      "ask": "Do you promise Venezuela's generals immunity from US courts?",
+      "words": 9,
+      "from": "Caracas's defence and interior ministers, both under sealed US indictments, want written guarantees they will not follow Maduro to New York.",
+      "fromField": "text"
+    },
+    "us_date": {
+      "flashpoint": "caracas-after-maduro",
+      "seat": "USA",
+      "turn": 10,
+      "month": "2027-09",
+      "title": "The election date",
+      "ask": "Venezuela offers an election in 2028: do you accept it?",
+      "words": 10,
+      "from": "Rodríguez has finally named a date: late 2028, 'once institutions are rebuilt'.",
+      "fromField": "text"
+    },
+    "ua_free_zone": {
+      "flashpoint": "ceasefire-or-collapse",
+      "seat": "UKR",
+      "turn": 0,
+      "month": "2026-11",
+      "title": "The free economic zone",
+      "ask": "Do you accept a demilitarised zone in the rest of Donetsk?",
+      "words": 11,
+      "from": "US mediators propose demilitarising the unoccupied part of Donetsk oblast, including the fortress belt of Kramatorsk and Sloviansk, as an internationally run economic zone.",
+      "fromField": "text"
+    },
+    "ua_blackout": {
+      "flashpoint": "ceasefire-or-collapse",
+      "seat": "UKR",
+      "turn": 2,
+      "month": "2027-01",
+      "title": "Blackout winter",
+      "ask": "Russia has knocked out your power: how do you get through winter?",
+      "words": 12,
+      "from": "Kyiv has power four hours a day.",
+      "fromField": "text"
+    },
+    "ua_article5_like": {
+      "flashpoint": "ceasefire-or-collapse",
+      "seat": "UKR",
+      "turn": 3,
+      "month": "2027-02",
+      "title": "A guarantee on paper",
+      "ask": "What kind of security guarantee do you ask for?",
+      "words": 9,
+      "from": "Since the coalition of the willing met in Berlin in November, Jared Kushner has told allies that Moscow is 'comfortable' with a post-war guarantee modelled on NATO's Article 5.",
+      "fromField": "text",
+      "factFlag": "Date: the Berlin meeting where Kushner spoke of an 'Article 5-like' guarantee was in December 2025, not November. Set in this game's timeline the line reads as November 2026."
+    },
+    "ua_donbas_for_nato": {
+      "flashpoint": "ceasefire-or-collapse",
+      "seat": "UKR",
+      "turn": 4,
+      "month": "2027-03",
+      "title": "Land for a promise",
+      "ask": "Do you give up the rest of Donetsk for a path into NATO?",
+      "words": 13,
+      "from": "Since the Abu Dhabi round of 10-11 November, reports say Washington's envoys have sounded Kyiv out on a bargain: withdraw from the part of Donetsk Russia has failed to take, the fortress belt around Kramatorsk and Sloviansk, in return for a green light on NATO.",
+      "fromField": "text"
+    },
+    "ua_manpower": {
+      "flashpoint": "ceasefire-or-collapse",
+      "seat": "UKR",
+      "turn": 5,
+      "month": "2027-04",
+      "title": "The manpower wall",
+      "ask": "Do you lower the draft age to 23, or find another way?",
+      "words": 12,
+      "from": "Two mechanised brigades are holding a sector meant for four.",
+      "fromField": "text"
+    },
+    "ua_coalition": {
+      "flashpoint": "ceasefire-or-collapse",
+      "seat": "UKR",
+      "turn": 7,
+      "month": "2027-06",
+      "title": "Coalition of the willing",
+      "ask": "Do you accept a European force after the ceasefire, and when?",
+      "words": 11,
+      "from": "The coalition of the willing has finally put numbers on paper: a multinational brigade, air policing and naval mine-clearance in Odesa, deployable only after a ceasefire.",
+      "fromField": "text"
+    },
+    "ua_znpp": {
+      "flashpoint": "ceasefire-or-collapse",
+      "seat": "UKR",
+      "turn": 8,
+      "month": "2027-07",
+      "title": "The plant at Enerhodar",
+      "ask": "Who should run the Zaporizhzhia nuclear plant after a ceasefire?",
+      "words": 10,
+      "from": "Europe's largest nuclear station, held by Russia since March 2022 and in cold shutdown, sits on the talks' list of territorial issues.",
+      "fromField": "text"
+    },
+    "ua_signing_table": {
+      "flashpoint": "ceasefire-or-collapse",
+      "seat": "UKR",
+      "turn": 10,
+      "month": "2027-09",
+      "title": "The signing table",
+      "ask": "Do you sign a ceasefire on the current front line?",
+      "words": 10,
+      "from": "After eleven months of shuttle diplomacy the Americans have produced a text: a ceasefire on the present contact line, prisoner exchanges, frozen sanctions relief, and the security guarantees in an annex 'to be negotiated'.",
+      "fromField": "text"
+    },
+    "ru_abu_dhabi": {
+      "flashpoint": "ceasefire-or-collapse",
+      "seat": "RUS",
+      "turn": 0,
+      "month": "2026-11",
+      "title": "The free economic zone",
+      "ask": "Do you accept the zone, or demand all of Donetsk?",
+      "words": 10,
+      "from": "The Americans propose that Kyiv withdraw from the rest of Donetsk oblast, to be run as a demilitarised international zone.",
+      "fromField": "text"
+    },
+    "ru_budget": {
+      "flashpoint": "ceasefire-or-collapse",
+      "seat": "RUS",
+      "turn": 3,
+      "month": "2027-02",
+      "title": "Guns or butter",
+      "ask": "How do you pay for the war now the reserves are nearly spent?",
+      "words": 13,
+      "from": "Oil revenue is down, the deficit is up and the central bank's key rate is strangling everyone who is not a defence contractor.",
+      "fromField": "text"
+    },
+    "ru_suwalki": {
+      "flashpoint": "ceasefire-or-collapse",
+      "seat": "RUS",
+      "turn": 5,
+      "month": "2027-04",
+      "title": "The Suwałki question",
+      "ask": "Your drones fell in Poland: do you apologise, deny, or push harder?",
+      "words": 12,
+      "from": "Nineteen Russian drones crossed into Polish airspace overnight; three were shot down over Lublin province.",
+      "fromField": "text"
+    },
+    "ru_minsk_ghosts": {
+      "flashpoint": "ceasefire-or-collapse",
+      "seat": "RUS",
+      "turn": 7,
+      "month": "2027-06",
+      "title": "Minsk ghosts",
+      "ask": "Do you offer to freeze the front line now?",
+      "words": 9,
+      "from": "A ceasefire on current lines would give it one.",
+      "fromField": "text"
+    },
+    "ru_mutiny": {
+      "flashpoint": "ceasefire-or-collapse",
+      "seat": "RUS",
+      "turn": 10,
+      "month": "2027-09",
+      "title": "Echoes of Prigozhin",
+      "ask": "Unpaid veterans block a highway: do you pay them or crush them?",
+      "words": 12,
+      "from": "Several hundred returning contract soldiers, owed months of bonuses, have blocked the M-4 with trucks and a T-72 they somehow kept.",
+      "fromField": "text"
+    },
+    "us_midterm_peace": {
+      "flashpoint": "ceasefire-or-collapse",
+      "seat": "USA",
+      "turn": 0,
+      "month": "2026-11",
+      "title": "Peace by January",
+      "ask": "Do you announce a Ukraine peace plan before the new Congress?",
+      "words": 11,
+      "from": "Your political team wants a dramatic Ukraine announcement before the new Congress is sworn in on 3 January.",
+      "fromField": "text"
+    },
+    "us_patriots": {
+      "flashpoint": "ceasefire-or-collapse",
+      "seat": "USA",
+      "turn": 2,
+      "month": "2027-01",
+      "title": "Patriots for Kyiv",
+      "ask": "Do you send Ukraine more Patriot air defence now?",
+      "words": 9,
+      "from": "Zelensky wants two more Patriot batteries and interceptors now.",
+      "fromField": "text"
+    },
+    "us_article5_like": {
+      "flashpoint": "ceasefire-or-collapse",
+      "seat": "USA",
+      "turn": 3,
+      "month": "2027-02",
+      "title": "The guarantee",
+      "ask": "What security guarantee will the United States give Ukraine?",
+      "words": 9,
+      "from": "In Berlin in November Jared Kushner told the coalition of the willing that Moscow could live with an Article 5-style guarantee for post-war Ukraine, provided it serves American interests and sits in a broader package.",
+      "fromField": "text",
+      "factFlag": "Date: as ua_article5_like, the Berlin talks were in December 2025. The 'Democratic Senate since January' is right: Democrats won the Senate in the 3 November 2026 midterms."
+    },
+    "us_article4": {
+      "flashpoint": "ceasefire-or-collapse",
+      "seat": "USA",
+      "turn": 5,
+      "month": "2027-04",
+      "title": "Article 4",
+      "ask": "Russian drones flew into Poland: do you send US troops there?",
+      "words": 11,
+      "from": "Warsaw wants a US brigade moved east and a statement that Article 5 is ironclad.",
+      "fromField": "text"
+    },
+    "us_guarantee": {
+      "flashpoint": "ceasefire-or-collapse",
+      "seat": "USA",
+      "turn": 7,
+      "month": "2027-06",
+      "title": "The backstop",
+      "ask": "Do you give Ukraine an American backstop to close the deal?",
+      "words": 11,
+      "from": "Zelensky will sign a ceasefire on current lines only if the European reassurance force has an American 'backstop': air cover and intelligence if Russia attacks again.",
+      "fromField": "text"
+    },
+    "us_europe_seat": {
+      "flashpoint": "ceasefire-or-collapse",
+      "seat": "USA",
+      "turn": 8,
+      "month": "2027-07",
+      "title": "Europe's chair",
+      "ask": "Do you give Europe a seat at the peace talks?",
+      "words": 10,
+      "from": "Berlin and Paris want a chair at the table; Moscow wants Europe on the menu.",
+      "fromField": "text"
+    },
+    "us_nobel": {
+      "flashpoint": "ceasefire-or-collapse",
+      "seat": "USA",
+      "turn": 10,
+      "month": "2027-09",
+      "title": "The ballroom is booked",
+      "ask": "How do you get both sides to sign the ceasefire?",
+      "words": 10,
+      "from": "Your envoys have a text both delegations have initialled: a ceasefire on current lines, a prisoner exchange, sanctions relief in phases.",
+      "fromField": "text"
+    },
+    "sd_quad_truce": {
+      "flashpoint": "fire-on-the-nile",
+      "seat": "SDN",
+      "turn": 0,
+      "month": "2026-11",
+      "title": "The Quad truce",
+      "ask": "Do you accept a three-month truce for Kordofan and Darfur?",
+      "words": 10,
+      "from": "Washington, Riyadh, Cairo and Abu Dhabi have put a three-month humanitarian truce on the table: aid corridors into Kordofan and Darfur, a freeze on offensives, and talks in Jeddah.",
+      "fromField": "text"
+    },
+    "sd_port_drones": {
+      "flashpoint": "fire-on-the-nile",
+      "seat": "SDN",
+      "turn": 2,
+      "month": "2027-01",
+      "title": "A port for arms",
+      "ask": "Do you give Russia a naval base in return for drones?",
+      "words": 11,
+      "from": "Russia has revived its long-stalled request for a naval logistics base on the Red Sea coast, now with a sweetener: attack drones, electronic-warfare kits and instructors, delivered within weeks.",
+      "fromField": "text"
+    },
+    "sd_el_obeid": {
+      "flashpoint": "fire-on-the-nile",
+      "seat": "SDN",
+      "turn": 4,
+      "month": "2027-03",
+      "title": "The siege of El Obeid",
+      "ask": "El Obeid is cut off: how do you save the city?",
+      "words": 11,
+      "from": "RSF units have cut the road from Kosti, the last supply route into El Obeid.",
+      "fromField": "text"
+    },
+    "sd_abu_dhabi": {
+      "flashpoint": "fire-on-the-nile",
+      "seat": "SDN",
+      "turn": 6,
+      "month": "2027-05",
+      "title": "Confront Abu Dhabi",
+      "ask": "A UN report links RSF weapons to the UAE: how do you answer?",
+      "words": 13,
+      "from": "A UN panel of experts reports that drones and munitions used by the RSF arrived via airstrips in Chad and Libya on flights linked to the UAE, which denies supplying either side.",
+      "fromField": "text"
+    },
+    "sd_famine": {
+      "flashpoint": "fire-on-the-nile",
+      "seat": "SDN",
+      "turn": 8,
+      "month": "2027-07",
+      "title": "Famine",
+      "ask": "Famine is confirmed: do you let aid through every crossing?",
+      "words": 10,
+      "from": "Washington and Brussels want access through every crossing, including areas the RSF holds.",
+      "fromField": "text"
+    },
+    "sd_two_sudans": {
+      "flashpoint": "fire-on-the-nile",
+      "seat": "SDN",
+      "turn": 10,
+      "month": "2027-09",
+      "title": "Two Sudans",
+      "ask": "How do you stop Sudan from splitting in two?",
+      "words": 9,
+      "from": "The RSF's 'Tasis' government in Nyala has issued passports, printed currency and asked foreign capitals for recognition.",
+      "fromField": "text"
+    },
+    "eg_burhan_sos": {
+      "flashpoint": "fire-on-the-nile",
+      "seat": "EGY",
+      "turn": 0,
+      "month": "2026-11",
+      "title": "Air cover for Burhan",
+      "ask": "Sudan's army asks for your jets: do you help, and how?",
+      "words": 11,
+      "from": "Sudan's army chief wants Egyptian jets to hit RSF supply convoys crossing from Libya and Chad, as Cairo reportedly did, deniably, before.",
+      "fromField": "text"
+    },
+    "eg_suez_empty": {
+      "flashpoint": "fire-on-the-nile",
+      "seat": "EGY",
+      "turn": 2,
+      "month": "2027-01",
+      "title": "The empty canal",
+      "ask": "Canal money has collapsed: how do you pay the bills?",
+      "words": 10,
+      "from": "Canal revenue has collapsed for the third year running, and the IMF wants fuel and bread subsidies cut before the next tranche.",
+      "fromField": "text"
+    },
+    "eg_gerd": {
+      "flashpoint": "fire-on-the-nile",
+      "seat": "EGY",
+      "turn": 5,
+      "month": "2027-04",
+      "title": "The Nile red line",
+      "ask": "The Nile runs low behind Ethiopia's dam: how do you answer?",
+      "words": 11,
+      "from": "A dry season upstream and the Grand Ethiopian Renaissance Dam's reservoir operations have cut flows into Lake Nasser.",
+      "fromField": "text"
+    },
+    "eg_aswan": {
+      "flashpoint": "fire-on-the-nile",
+      "seat": "EGY",
+      "turn": 7,
+      "month": "2027-06",
+      "title": "Refugees at Aswan",
+      "ask": "Sudanese refugees reach Aswan: do you keep the border open?",
+      "words": 10,
+      "from": "Fighting around El Obeid and famine in Kordofan have sent a new wave of Sudanese north; aid agencies estimate Egypt already hosts more than a million who fled since 2023.",
+      "fromField": "text"
+    },
+    "eg_gulf_gold": {
+      "flashpoint": "fire-on-the-nile",
+      "seat": "EGY",
+      "turn": 10,
+      "month": "2027-09",
+      "title": "Gold, guns and Abu Dhabi",
+      "ask": "The UAE offers billions if you change your Sudan policy: do you accept?",
+      "words": 13,
+      "from": "The unwritten condition, according to your intelligence chief, is that Cairo stops helping Burhan's offensive and backs a ceasefire 'on current lines', which would leave the RSF holding Darfur.",
+      "fromField": "text"
+    },
+    "us_midterm_clock": {
+      "flashpoint": "hormuz-convoy",
+      "seat": "USA",
+      "turn": 0,
+      "month": "2026-11",
+      "title": "The January clock",
+      "ask": "Iran hit a tanker: do you end your pause on strikes?",
+      "words": 11,
+      "from": "An IRGC fast-attack boat has hit a Greek-flagged tanker with an anti-ship missile outside the strait.",
+      "fromField": "text"
+    },
+    "us_mine": {
+      "flashpoint": "hormuz-convoy",
+      "seat": "USA",
+      "turn": 2,
+      "month": "2027-01",
+      "title": "Tanker hit in the strait",
+      "ask": "Do you escort tankers through the mined strait, or strike Iran?",
+      "words": 11,
+      "from": "A very large crude carrier has struck a mine inside the traffic separation scheme.",
+      "fromField": "text"
+    },
+    "us_qatari_text": {
+      "flashpoint": "hormuz-convoy",
+      "seat": "USA",
+      "turn": 4,
+      "month": "2027-03",
+      "title": "The Qatari text",
+      "ask": "Do you lift the blockade if inspectors return to Iran?",
+      "words": 10,
+      "from": "Doha has revived its framework: the US blockade lifted in phases in exchange for IAEA access to Fordow, Natanz and the Isfahan tunnels, and a freeze on enrichment.",
+      "fromField": "text"
+    },
+    "us_isfahan": {
+      "flashpoint": "hormuz-convoy",
+      "seat": "USA",
+      "turn": 6,
+      "month": "2027-05",
+      "title": "Isfahan's tunnels",
+      "ask": "Trucks are moving at Iran's uranium tunnels: do you act?",
+      "words": 10,
+      "from": "Overhead imagery shows heavy trucks entering and leaving the tunnel complex where the IAEA believes Iran's 60% uranium is stored.",
+      "fromField": "text"
+    },
+    "us_last_offer": {
+      "flashpoint": "hormuz-convoy",
+      "seat": "USA",
+      "turn": 9,
+      "month": "2027-08",
+      "title": "The grand bargain",
+      "ask": "Do you take Iran's offer to end the war?",
+      "words": 9,
+      "from": "Pakistan's army chief has flown to Washington with an Iranian offer: the 60% stockpile diluted under IAEA seals, the blockade lifted, and US forces drawn down from three Gulf bases.",
+      "fromField": "text"
+    },
+    "ir_vance_letter": {
+      "flashpoint": "hormuz-convoy",
+      "seat": "IRN",
+      "turn": 0,
+      "month": "2026-11",
+      "title": "Answering Washington",
+      "ask": "How do you answer the American letter?",
+      "words": 7,
+      "from": "The American vice president has written to a veteran IRGC commander rather than to the government, a calculated snub and a calculated opening.",
+      "fromField": "text"
+    },
+    "ir_rial": {
+      "flashpoint": "hormuz-convoy",
+      "seat": "IRN",
+      "turn": 2,
+      "month": "2027-01",
+      "title": "The bazaar strikes",
+      "ask": "How do you end the bazaar strike?",
+      "words": 7,
+      "from": "The Tehran bazaar has shut its shutters for the third day.",
+      "fromField": "text",
+      "factFlag": "Stale figure: the rial first passed a million to the dollar in spring 2025 and stood near 1.4 million in January 2026, so 'collapses past a million' is not news in late 2026; name a new low or drop the figure."
+    },
+    "ir_leader_health": {
+      "flashpoint": "hormuz-convoy",
+      "seat": "IRN",
+      "turn": 5,
+      "month": "2027-04",
+      "title": "Who rules in Tehran?",
+      "ask": "Rumours say the Supreme Leader is ill: who holds power now?",
+      "words": 11,
+      "from": "Opposition channels claim Mojtaba Khamenei is incapacitated; a grainy video of him at prayer is dismissed as old footage.",
+      "fromField": "text"
+    },
+    "ir_breakout": {
+      "flashpoint": "hormuz-convoy",
+      "seat": "IRN",
+      "turn": 7,
+      "month": "2027-06",
+      "title": "The weapon in the tunnels",
+      "ask": "Do you order your scientists to build a bomb?",
+      "words": 9,
+      "from": "The surviving heads of the programme report that the 60% stockpile in the tunnels is intact and that a crude device could be ready within weeks.",
+      "fromField": "text"
+    },
+    "ir_china_lifeline": {
+      "flashpoint": "hormuz-convoy",
+      "seat": "IRN",
+      "turn": 10,
+      "month": "2027-09",
+      "title": "The Chinese lifeline",
+      "ask": "Do you give China a port in return for oil money?",
+      "words": 11,
+      "from": "China's special envoy proposes discounted oil purchases through Chinese-flagged tankers that the US Navy may hesitate to stop, plus a 25-year port concession at Jask.",
+      "fromField": "text"
+    },
+    "ae_fujairah": {
+      "flashpoint": "hormuz-convoy",
+      "seat": "ARE",
+      "turn": 0,
+      "month": "2026-11",
+      "title": "Fire at Fujairah",
+      "ask": "How do you answer the drone strike on Fujairah?",
+      "words": 9,
+      "from": "A swarm of Iranian-made drones, launched from the sea, has hit storage tanks at Fujairah, the outlet built so Emirati oil could bypass Hormuz.",
+      "fromField": "text"
+    },
+    "ae_insurers": {
+      "flashpoint": "hormuz-convoy",
+      "seat": "ARE",
+      "turn": 3,
+      "month": "2027-02",
+      "title": "The insurance war",
+      "ask": "Insurers have fled the Gulf: how do you keep ships coming?",
+      "words": 11,
+      "from": "War-risk premiums have made the Gulf uninsurable for half the world's fleet.",
+      "fromField": "text"
+    },
+    "ae_desal": {
+      "flashpoint": "hormuz-convoy",
+      "seat": "ARE",
+      "turn": 6,
+      "month": "2027-05",
+      "title": "Water under fire",
+      "ask": "How do you protect your water after the missile strike?",
+      "words": 10,
+      "from": "An Iranian ballistic missile got through the air defences and struck the Taweelah desalination complex.",
+      "fromField": "text"
+    },
+    "ae_islands": {
+      "flashpoint": "hormuz-convoy",
+      "seat": "ARE",
+      "turn": 8,
+      "month": "2027-07",
+      "title": "The islands",
+      "ask": "Iran's marines hold islands you claim: how do you answer?",
+      "words": 10,
+      "from": "Iranian marines have reinforced Abu Musa and the Tunbs, islands the UAE has claimed since 1971, and declared a 'security zone' around them.",
+      "fromField": "text"
+    },
+    "ae_day_after": {
+      "flashpoint": "hormuz-convoy",
+      "seat": "ARE",
+      "turn": 10,
+      "month": "2027-09",
+      "title": "The day after",
+      "ask": "Do you sign up to America's terms for rebuilding Iran?",
+      "words": 10,
+      "from": "Washington wants you to commit to its reconstruction terms; Tehran's merchants want Dubai's free zones open again.",
+      "fromField": "text"
+    },
+    "tw_penghu_boarding": {
+      "flashpoint": "quarantine",
+      "seat": "TWN",
+      "turn": 0,
+      "month": "2026-12",
+      "title": "Boarding at Penghu",
+      "ask": "China's coast guard boarded your tanker: how do you answer?",
+      "words": 10,
+      "from": "Armed coast guard officers have boarded an LNG carrier bound for Taichung under Beijing's new 'customs inspection' regulations, held it for nine hours and released it with a stamped manifest.",
+      "fromField": "text"
+    },
+    "tw_lng_reserves": {
+      "flashpoint": "quarantine",
+      "seat": "TWN",
+      "turn": 2,
+      "month": "2027-02",
+      "title": "Keeping the lights on",
+      "ask": "You have eight days of gas left: how do you keep power on?",
+      "words": 13,
+      "from": "Taipower reports gas stocks at eight days.",
+      "fromField": "text"
+    },
+    "tw_article9": {
+      "flashpoint": "quarantine",
+      "seat": "TWN",
+      "turn": 4,
+      "month": "2027-04",
+      "title": "The Article 9 moment",
+      "ask": "Do you ask Japan to say a Taiwan crisis threatens its survival?",
+      "words": 12,
+      "from": "Now Taipei must decide whether to ask her to say it again, officially, with the legal consequences that implies.",
+      "fromField": "text"
+    },
+    "tw_budget_war": {
+      "flashpoint": "quarantine",
+      "seat": "TWN",
+      "turn": 6,
+      "month": "2027-06",
+      "title": "The emergency budget",
+      "ask": "The legislature killed your defence budget: do you force it through?",
+      "words": 11,
+      "from": "The opposition majority has voted down the emergency defence and energy package for the second time, calling it 'provocation financed by debt'.",
+      "fromField": "text"
+    },
+    "tw_warning_shots": {
+      "flashpoint": "quarantine",
+      "seat": "TWN",
+      "turn": 8,
+      "month": "2027-08",
+      "title": "The first shot",
+      "ask": "A Chinese cutter fired warning shots: do you fire back?",
+      "words": 10,
+      "from": "Your captain requests permission to respond in kind.",
+      "fromField": "text"
+    },
+    "tw_beijing_offer": {
+      "flashpoint": "quarantine",
+      "seat": "TWN",
+      "turn": 10,
+      "month": "2027-10",
+      "title": "Annexation by paperwork",
+      "ask": "Do you file your ships' papers with China's customs?",
+      "words": 9,
+      "from": "The Taiwan Affairs Office proposes a fast lane: ships that file manifests with mainland customs in advance will be waved through within hours.",
+      "fromField": "text"
+    },
+    "cn_inspection_regime": {
+      "flashpoint": "quarantine",
+      "seat": "CHN",
+      "turn": 0,
+      "month": "2026-12",
+      "title": "How tight a squeeze?",
+      "ask": "How many ships bound for Taiwan do you stop and inspect?",
+      "words": 11,
+      "from": "The regulations are published, the cutters are at sea and the first tanker has been boarded off Penghu.",
+      "fromField": "text"
+    },
+    "cn_cmc_purge": {
+      "flashpoint": "quarantine",
+      "seat": "CHN",
+      "turn": 3,
+      "month": "2027-03",
+      "title": "Who commands the Strait?",
+      "ask": "Commanders for Taiwan have vanished: who do you put in charge?",
+      "words": 11,
+      "from": "Foreign intelligence services report, and Party media do not deny, that several senior officers responsible for Taiwan operations have not been seen in weeks.",
+      "fromField": "text"
+    },
+    "cn_tokyo_declaration": {
+      "flashpoint": "quarantine",
+      "seat": "CHN",
+      "turn": 5,
+      "month": "2027-05",
+      "title": "Deterring Tokyo",
+      "ask": "How do you stop Japan from joining the escorts?",
+      "words": 9,
+      "from": "Prime Minister Takaichi's cabinet is reportedly drafting a determination that would let Japan's forces escort Taiwan-bound shipping.",
+      "fromField": "text"
+    },
+    "cn_convoy": {
+      "flashpoint": "quarantine",
+      "seat": "CHN",
+      "turn": 7,
+      "month": "2027-07",
+      "title": "The convoy",
+      "ask": "A US and Japanese convoy will not stop: do you block it?",
+      "words": 12,
+      "from": "Three tankers, two American destroyers and a Japanese escort ship are steaming for Kaohsiung and have announced they will not stop for inspection.",
+      "fromField": "text"
+    },
+    "cn_kmt_offer": {
+      "flashpoint": "quarantine",
+      "seat": "CHN",
+      "turn": 10,
+      "month": "2027-10",
+      "title": "The opposition's offer",
+      "ask": "Taiwan's opposition offers talks: do you end the inspections?",
+      "words": 9,
+      "from": "A delegation of Taiwan's opposition lawmakers has arrived in Xiamen with an offer: cross-strait talks on shipping and energy, in exchange for an end to the inspections.",
+      "fromField": "text"
+    },
+    "us_ambiguity": {
+      "flashpoint": "quarantine",
+      "seat": "USA",
+      "turn": 0,
+      "month": "2026-12",
+      "title": "Washington's ambiguity",
+      "ask": "Do you send the US Navy to escort Taiwan's tankers?",
+      "words": 10,
+      "from": "Taipei asks for escorts, Tokyo asks what you will do, and Beijing reminds you of the trade truce you extended in May.",
+      "fromField": "text"
+    },
+    "us_soybeans": {
+      "flashpoint": "quarantine",
+      "seat": "USA",
+      "turn": 2,
+      "month": "2027-02",
+      "title": "Soybeans for silence",
+      "ask": "Do you take China's soybean deal and stay quiet on Taiwan?",
+      "words": 11,
+      "from": "China's commerce ministry announces it will buy American soybeans and Boeing jets in record volumes, and hopes Washington will 'respect China's internal affairs' in the Strait.",
+      "fromField": "text"
+    },
+    "us_two_oceans": {
+      "flashpoint": "quarantine",
+      "seat": "USA",
+      "turn": 5,
+      "month": "2027-05",
+      "title": "Two oceans, one Navy",
+      "ask": "Do you move a carrier from the Gulf to the Pacific?",
+      "words": 11,
+      "from": "The Chief of Naval Operations tells you, in writing, that the fleet cannot hold the Iran blockade and surge to the Western Pacific at the same time.",
+      "fromField": "text"
+    },
+    "us_convoy": {
+      "flashpoint": "quarantine",
+      "seat": "USA",
+      "turn": 7,
+      "month": "2027-07",
+      "title": "Run the gauntlet",
+      "ask": "Do you send warships with the tankers to Taiwan?",
+      "words": 9,
+      "from": "A US-Japanese escort group is ready to take three tankers into Kaohsiung without stopping for inspection.",
+      "fromField": "text"
+    },
+    "us_summit": {
+      "flashpoint": "quarantine",
+      "seat": "USA",
+      "turn": 10,
+      "month": "2027-10",
+      "title": "Summit or standoff",
+      "ask": "Xi offers a summit to end the crisis: do you go?",
+      "words": 11,
+      "from": "Beijing offers a summit within weeks: the quarantine 'eased' in exchange for a US statement opposing Taiwan independence and a freeze on new arms sales.",
+      "fromField": "text"
+    },
+    "ph_sailor_killed": {
+      "flashpoint": "scarborough-line",
+      "seat": "PHL",
+      "turn": 0,
+      "month": "2026-11",
+      "title": "Death at Scarborough",
+      "ask": "A Chinese ship killed one of your sailors: how do you answer?",
+      "words": 12,
+      "from": "A China Coast Guard cutter rammed a Philippine Coast Guard vessel at Scarborough Shoal, killing a 24-year-old seaman from Zambales.",
+      "fromField": "text"
+    },
+    "ph_joint_patrol": {
+      "flashpoint": "scarborough-line",
+      "seat": "PHL",
+      "turn": 3,
+      "month": "2027-02",
+      "title": "Joint patrol",
+      "ask": "Do you patrol the shoal with Japan and Australia?",
+      "words": 9,
+      "from": "Japan and Australia have offered to send ships on a 'maritime cooperative activity' with your navy within sight of Scarborough.",
+      "fromField": "text"
+    },
+    "ph_duterte_trial": {
+      "flashpoint": "scarborough-line",
+      "seat": "PHL",
+      "turn": 5,
+      "month": "2027-04",
+      "title": "The verdict",
+      "ask": "Do you push the Senate to convict Sara Duterte?",
+      "words": 9,
+      "from": "The Senate is days from voting on the impeachment of the Vice President.",
+      "fromField": "text"
+    },
+    "ph_edca": {
+      "flashpoint": "scarborough-line",
+      "seat": "PHL",
+      "turn": 7,
+      "month": "2027-06",
+      "title": "More American bases",
+      "ask": "Do you give the United States two more bases near the shoal?",
+      "words": 12,
+      "from": "The Pentagon wants access to two more bases on Luzon's west coast under the Enhanced Defense Cooperation Agreement, within missile range of Scarborough.",
+      "fromField": "text"
+    },
+    "ph_joint_development": {
+      "flashpoint": "scarborough-line",
+      "seat": "PHL",
+      "turn": 10,
+      "month": "2027-09",
+      "title": "Gas for the shoal",
+      "ask": "Do you share Reed Bank gas with China and drop the shoal?",
+      "words": 12,
+      "from": "China proposes a joint gas development deal at Reed Bank, which Manila badly needs as the Malampaya field runs dry, if the Philippines drops its arbitration case and stops patrols at Scarborough.",
+      "fromField": "text"
+    },
+    "cn_scarborough_dredgers": {
+      "flashpoint": "scarborough-line",
+      "seat": "CHN",
+      "turn": 0,
+      "month": "2026-11",
+      "title": "How fast to pour",
+      "ask": "How fast do you build on Scarborough Shoal?",
+      "words": 8,
+      "from": "Within hours the dredgers your planners had waiting in Hainan were inside the lagoon.",
+      "fromField": "text"
+    },
+    "cn_treaty_consult": {
+      "flashpoint": "scarborough-line",
+      "seat": "CHN",
+      "turn": 3,
+      "month": "2027-02",
+      "title": "Testing the treaty",
+      "ask": "The US says its treaty covers the shoal: do you test it?",
+      "words": 12,
+      "from": "After Manila requested consultations, the US Secretary of State repeated that an armed attack on Philippine public vessels anywhere in the South China Sea would trigger the treaty.",
+      "fromField": "text"
+    },
+    "cn_duterte_card": {
+      "flashpoint": "scarborough-line",
+      "seat": "CHN",
+      "turn": 5,
+      "month": "2027-04",
+      "title": "Playing the Duterte card",
+      "ask": "Do you secretly help the pro-China camp in the Philippines?",
+      "words": 10,
+      "from": "Your United Front cadres report that money and messaging could help.",
+      "fromField": "text"
+    },
+    "cn_runway": {
+      "flashpoint": "scarborough-line",
+      "seat": "CHN",
+      "turn": 7,
+      "month": "2027-06",
+      "title": "The runway",
+      "ask": "Do you finish the airbase on Scarborough?",
+      "words": 7,
+      "from": "Commercial imagery published in Washington shows a runway on the new island.",
+      "fromField": "text"
+    },
+    "cn_reed_bank": {
+      "flashpoint": "scarborough-line",
+      "seat": "CHN",
+      "turn": 10,
+      "month": "2027-09",
+      "title": "Gas for silence",
+      "ask": "Do you offer the Philippines shared gas for the shoal?",
+      "words": 10,
+      "from": "The Foreign Ministry proposes offering Manila joint gas development at Reed Bank if it drops its arbitration case and stops patrols at Scarborough.",
+      "fromField": "text"
+    },
+    "in_jammu": {
+      "flashpoint": "water-war",
+      "seat": "IND",
+      "turn": 0,
+      "month": "2026-11",
+      "title": "The answer to Jammu",
+      "ask": "How do you answer the killing of 30 pilgrims?",
+      "words": 9,
+      "from": "Gunmen opened fire on a bus of pilgrims near Jammu, killing thirty.",
+      "fromField": "text"
+    },
+    "in_gates": {
+      "flashpoint": "water-war",
+      "seat": "IND",
+      "turn": 2,
+      "month": "2027-01",
+      "title": "Close the gates",
+      "ask": "Do you hold back the river water Pakistan needs?",
+      "words": 9,
+      "from": "With the treaty in abeyance, the water ministry can flush and refill the Chenab reservoirs on India's schedule, not Pakistan's, just as Punjab's wheat needs irrigation.",
+      "fromField": "text"
+    },
+    "in_drones": {
+      "flashpoint": "water-war",
+      "seat": "IND",
+      "turn": 4,
+      "month": "2027-03",
+      "title": "Escalation dominance",
+      "ask": "Do you strike back harder, or call Pakistan's generals?",
+      "words": 9,
+      "from": "Overnight, waves of drones struck an Indian air base and a railway yard in Punjab.",
+      "fromField": "text"
+    },
+    "in_china": {
+      "flashpoint": "water-war",
+      "seat": "IND",
+      "turn": 6,
+      "month": "2027-05",
+      "title": "The second front",
+      "ask": "China's troops push into Ladakh: how do you answer?",
+      "words": 9,
+      "from": "Chinese patrols have pushed into two friction points along the Line of Actual Control, and Beijing's foreign ministry has said that upstream states 'must not weaponise rivers'.",
+      "fromField": "text"
+    },
+    "in_riyadh": {
+      "flashpoint": "water-war",
+      "seat": "IND",
+      "turn": 8,
+      "month": "2027-07",
+      "title": "Riyadh calls",
+      "ask": "Do you accept the ceasefire text, with its talks on water?",
+      "words": 11,
+      "from": "Saudi and American envoys, working the phones as they did in May 2025, have produced a one-page text: both sides stop strikes, India resumes 'consultations' on the western rivers, Pakistan acts against the named group.",
+      "fromField": "text"
+    },
+    "pk_jammu": {
+      "flashpoint": "water-war",
+      "seat": "PAK",
+      "turn": 0,
+      "month": "2026-11",
+      "title": "Before the strike",
+      "ask": "India will strike soon: how do you prepare?",
+      "words": 8,
+      "from": "Indian television is counting down.",
+      "fromField": "text"
+    },
+    "pk_chenab": {
+      "flashpoint": "water-war",
+      "seat": "PAK",
+      "turn": 2,
+      "month": "2027-01",
+      "title": "The river is the red line",
+      "ask": "India has cut the Chenab's flow: how do you answer?",
+      "words": 10,
+      "from": "Flows at Marala are a third below normal for the season, and Punjab's farmers are watching the canals.",
+      "fromField": "text"
+    },
+    "pk_two_fronts": {
+      "flashpoint": "water-war",
+      "seat": "PAK",
+      "turn": 4,
+      "month": "2027-03",
+      "title": "Full spectrum",
+      "ask": "Attacked on two borders: where do you send your reserves?",
+      "words": 10,
+      "from": "Corps commanders are asking which front gets the reserves.",
+      "fromField": "text"
+    },
+    "pk_imf": {
+      "flashpoint": "water-war",
+      "seat": "PAK",
+      "turn": 6,
+      "month": "2027-05",
+      "title": "Who pays for the crisis",
+      "ask": "Your reserves are almost gone: whose money do you take?",
+      "words": 10,
+      "from": "War costs, an oil shock and capital flight have pushed reserves to the floor.",
+      "fromField": "text"
+    },
+    "pk_riyadh": {
+      "flashpoint": "water-war",
+      "seat": "PAK",
+      "turn": 8,
+      "month": "2027-07",
+      "title": "Riyadh calls",
+      "ask": "Do you accept the ceasefire text, and the arrests it asks for?",
+      "words": 12,
+      "from": "Saudi and American envoys have a one-page text: both sides stop strikes, India resumes 'consultations' on the western rivers, Pakistan acts against the group India named.",
+      "fromField": "text"
+    }
+  },
+  "generated": {
+    "gaza_flare": {
+      "title": "Gaza: the ceasefire is breached",
+      "ask": "Gunmen broke the Gaza ceasefire: how do you answer?",
+      "words": 9,
+      "from": "{what}. Hamas denies ordering it."
+    },
+    "gaza_world_reacts": {
+      "title": "Gaza: the world reacts",
+      "ask": "The world condemns your Gaza offensive: do you stop?",
+      "words": 9,
+      "from": "headline: The world turns on the Gaza offensive"
+    },
+    "gaza_crossings:occupier": {
+      "title": "Gaza: the crossings",
+      "ask": "Do you open the Gaza crossings to more aid?",
+      "words": 9,
+      "from": "Aid agencies blame inspections at the crossings."
+    },
+    "gaza_crossings:EGY": {
+      "title": "Rafah: who gets through",
+      "ask": "How many people do you let through Rafah?",
+      "words": 8,
+      "from": "headline: Crowds of the wounded wait at Rafah",
+      "factFlag": "The decision's affected countries include the Palestinian seat, whose name on the map and in the kicker is 'West Bank': Rafah is in Gaza (Salma)."
+    },
+    "gaza_crossings:USA": {
+      "title": "Gaza: famine warnings",
+      "ask": "Gaza nears famine: do you press Israel to let aid in?",
+      "words": 11,
+      "from": "headline: Aid agencies say the Gaza plan is failing at the crossings"
+    },
+    "gaza_isf:occupier": {
+      "title": "Gaza: the stabilization force wants Rafah",
+      "ask": "Do you pull back and let the force into Rafah?",
+      "words": 10,
+      "from": "headline: Stabilization force asks Israel to pull back in Rafah"
+    },
+    "gaza_isf:USA": {
+      "title": "Who will police Gaza?",
+      "ask": "How much do you put into the Gaza force?",
+      "words": 9,
+      "from": "headline: Gaza stabilization force short of troops"
+    },
+    "gaza_isf:contributor": {
+      "title": "Soldiers for Gaza?",
+      "ask": "Do you send soldiers to the Gaza force?",
+      "words": 8,
+      "from": "headline: Washington asks for troops for Gaza"
+    },
+    "gaza_isf_casualties": {
+      "title": "Gaza: your peacekeepers are hit",
+      "ask": "Your peacekeepers in Gaza were hit: do you bring them home?",
+      "words": 11,
+      "from": "headline: Peacekeepers from {player} come under fire in Gaza"
+    },
+    "gaza_disarm:occupier": {
+      "title": "Gaza: Hamas will not disarm",
+      "ask": "Hamas refuses to disarm: how do you make it happen?",
+      "words": 10,
+      "from": "headline: Hamas rejects disarmament"
+    },
+    "gaza_disarm:USA": {
+      "title": "Gaza: Hamas will not disarm",
+      "ask": "Israel wants to resume the war: do you let it?",
+      "words": 10,
+      "from": "headline: Israel threatens to resume the Gaza war over disarmament"
+    },
+    "gaza_reconstruction": {
+      "title": "Gaza: the reconstruction conference",
+      "ask": "How much do you pledge to rebuild Gaza?",
+      "words": 8,
+      "from": "headline: Donors meet in Cairo to rebuild Gaza"
+    },
+    "westbank_settlers": {
+      "title": "West Bank: a settler rampage",
+      "ask": "Settlers burned a village: do you arrest the ringleaders?",
+      "words": 9,
+      "from": "headline: Settlers torch a village near {place}"
+    },
+    "westbank_annexation": {
+      "title": "West Bank: the sovereignty bill",
+      "ask": "Do you pass the bill to annex the West Bank?",
+      "words": 10,
+      "from": "headline: Sovereignty bill tabled for the West Bank"
+    },
+    "westbank_raid": {
+      "title": "West Bank: raids in {place}",
+      "ask": "Israeli raids hit {place}: do you stop security work with Israel?",
+      "words": 11,
+      "from": "headline: Third night of Israeli raids in {place}"
+    },
+    "pa_gaza_role": {
+      "title": "Gaza: a role for your Authority",
+      "ask": "Do you accept reforms to win a role in Gaza?",
+      "words": 10,
+      "from": "headline: Palestinian Authority offered a role in Gaza, on conditions"
+    },
+    "gaza_un_vote": {
+      "title": "Gaza: the UN vote",
+      "ask": "How do you vote on Gaza at the UN?",
+      "words": 9,
+      "from": "headline: General Assembly votes on Gaza"
+    },
+    "military_incident": {
+      "title": "Incident with {rival}",
+      "ask": "How do you answer the incident with {rival}?",
+      "words": 8,
+      "from": "{what}. {rivalLeader} blames you publicly.",
+      "factFlag": "With no shared border and a landlocked rival, the text says a drone from the rival reached 'the edge of your airspace' (Ethiopia to Egypt, with Sudan between them: Salma)."
+    },
+    "standoff_escalates": {
+      "title": "The standoff with {rival}",
+      "ask": "How do you stop the standoff with {rival} becoming a war?",
+      "words": 11,
+      "from": "One wrong move by a junior officer could start a war nobody planned."
+    },
+    "corruption_scandal": {
+      "title": "Corruption scandal",
+      "ask": "Your inner circle is accused of theft: how do you answer?",
+      "words": 11,
+      "from": "Documents leaked to the press implicate your inner circle in large-scale embezzlement."
+    },
+    "scandal_second_leak": {
+      "title": "The second leak",
+      "ask": "A second leak contradicts your denials: what do you do?",
+      "words": 10,
+      "from": "headline: Second leak contradicts {leader}'s denials"
+    },
+    "ouster_vote": {
+      "title": "Impeachment looms / A vote of no confidence",
+      "ask": "A vote to remove you is coming: how do you survive it?",
+      "words": 12,
+      "from": "Lose the vote and you are out."
+    },
+    "coup_plot": {
+      "title": "Coup plot uncovered",
+      "ask": "Officers are plotting a coup: how do you stop them?",
+      "words": 10,
+      "from": "Your intelligence chief lays out the evidence: a group of senior officers has been meeting in secret."
+    },
+    "streets_boiling": {
+      "title": "The streets are boiling",
+      "ask": "Huge crowds fill the capital: do you give way or clear them?",
+      "words": 12,
+      "from": "The largest protests in a generation fill the capital."
+    },
+    "crackdown_aftermath": {
+      "title": "Aftermath of the crackdown",
+      "ask": "The world has seen your crackdown: do you hold an inquiry?",
+      "words": 11,
+      "from": "headline: Footage of {player} crackdown circulates worldwide"
+    },
+    "rival_ultimatum": {
+      "title": "Ultimatum from {rival}",
+      "ask": "{rival} demands you cut ties with your allies: what do you answer?",
+      "words": 12,
+      "from": "{rivalLeader} demands that you cut military cooperation with your allies and expel their advisors within 30 days."
+    },
+    "ultimatum_expires": {
+      "title": "{rival} is massing troops",
+      "ask": "{rival} is massing troops: do you mobilize, talk, or strike?",
+      "words": 10,
+      "from": "The deadline passed and {rival} did not blink: satellite photos show armored divisions moving toward you."
+    },
+    "ally_plea": {
+      "title": "{ally} asks for help",
+      "ask": "{ally} asks for your help against {enemy}: how far do you go?",
+      "words": 12,
+      "from": "They want weapons now, and your army if it comes to that."
+    },
+    "nuclear_threshold": {
+      "title": "{rival} nears the threshold",
+      "ask": "{rival} is close to a bomb: how do you stop it?",
+      "words": 11,
+      "from": "Once they test, no airstrike can undo it."
+    },
+    "refugee_wave": {
+      "title": "Refugees from {source}",
+      "ask": "Refugees from {source} reach your border: do you let them in?",
+      "words": 11,
+      "from": "{War or Chaos} in {source} has sent hundreds of thousands fleeing toward your borders.",
+      "factFlag": "Names the state at war, not the people fleeing: Egypt gets 'Refugees from Israel', with no word of Gaza or Palestinians (Salma, months 2 and 11). One answer is to pay another country to take them."
+    },
+    "energy_shock": {
+      "title": "Energy price shock",
+      "ask": "Fuel prices hit a record: how do you protect people?",
+      "words": 10,
+      "from": "headline: Fuel prices hit record high in {player}"
+    },
+    "hostage_crisis": {
+      "title": "Hostages in {target}",
+      "ask": "Your citizens are hostages in {target}: how do you free them?",
+      "words": 11,
+      "from": "Militants with ties to {target}'s security services have seized 30 of your citizens, including diplomats."
+    },
+    "sanctions_vote": {
+      "title": "Sanctions on {target}",
+      "ask": "How do you vote on sanctions against {target}?",
+      "words": 8,
+      "from": "A resolution to sanction {target} over {reason} comes to a vote."
+    },
+    "assassination_attempt": {
+      "title": "You survived an assassination attempt",
+      "ask": "You survived a bomb: how do you answer?",
+      "words": 8,
+      "from": "A roadside bomb detonated seconds after your motorcade passed."
+    },
+    "general_strike": {
+      "title": "General strike",
+      "ask": "A general strike stops the country: how do you end it?",
+      "words": 11,
+      "from": "headline: General strike paralyses {player}"
+    },
+    "pact_offer": {
+      "title": "{partner}'s pact offer",
+      "ask": "Do you sign a defence pact with {partner}?",
+      "words": 8,
+      "from": "{partnerLeader} proposes a mutual defence treaty: an attack on one is an attack on both."
+    },
+    "trade_offer": {
+      "title": "{partner}'s offer",
+      "ask": "Do you sign {partner}'s big trade deal?",
+      "words": 7,
+      "from": "{partnerLeader} offers a sweeping deal: ports, railways and market access worth billions."
+    },
+    "deal_strings": {
+      "title": "The fine print",
+      "ask": "{partner} wants a naval base in your country: do you agree?",
+      "words": 11,
+      "from": "{partner} now asks for \"logistics access\" at one of your ports, a naval base in all but name.",
+      "factFlag": "Asked regardless of who is the stronger power: Japan asks the United States for a naval base on American soil in 1990 (Marcus)."
+    },
+    "cyberattack": {
+      "title": "Grid down",
+      "ask": "{rival} is blamed for the grid attack: how do you answer?",
+      "words": 11,
+      "from": "Your agencies trace it, with moderate confidence, to units linked to {rival}."
+    },
+    "foreign_interference": {
+      "title": "Foreign interference",
+      "ask": "Foreign money and agents feed the unrest: what do you do?",
+      "words": 11,
+      "from": "Every month this continues, the country gets harder to govern."
+    },
+    "shock_market_crash": {
+      "title": "Black Monday",
+      "ask": "Markets are crashing: who do you save first?",
+      "words": 8,
+      "from": "headline: BLACK MONDAY: {player}'s markets in free fall"
+    },
+    "shock_pandemic": {
+      "title": "Outbreak",
+      "ask": "An outbreak is spreading: do you lock the country down?",
+      "words": 10,
+      "from": "Hospitals in three cities are at capacity and your health minister wants a decision tonight.",
+      "askBefore2000": "A deadly flu is spreading: do you close the country?",
+      "factFlag": "Before 2000 the situation is worded for the era but the answer is still 'Lock the country down', a 2020 word (Marcus, 1990)."
+    },
+    "shock_terror": {
+      "title": "Terror in the capital",
+      "ask": "Terror struck your capital: how do you answer?",
+      "words": 8,
+      "from": "Coordinated gunmen and bombs hit a stadium and a metro station."
+    },
+    "shock_disaster": {
+      "title": "National disaster",
+      "ask": "{kind} has struck: how do you respond?",
+      "words": 7,
+      "from": "Thousands are dead or missing and whole districts are cut off."
+    },
+    "election_campaign": {
+      "title": "Campaign endgame",
+      "ask": "The election is weeks away: what do you run on?",
+      "words": 10,
+      "from": "Your approval is {approval}%; you need roughly 45 to survive."
+    },
+    "rescue_outcome": {
+      "title": null,
+      "ask": null,
+      "note": "Outcome only: no decision, no ask."
+    },
+    "hostage_talks": {
+      "title": null,
+      "ask": null,
+      "note": "Outcome only: no decision, no ask."
+    },
+    "shock_second_wave": {
+      "title": null,
+      "ask": null,
+      "note": "Outcome only: no decision, no ask."
+    }
+  },
+  "openings": {
+    "side_internal": {
+      "title": "{situation}",
+      "ask": "Do you send more troops, open talks, or hold on?",
+      "words": 10,
+      "from": "The generals want more troops, the treasury wants the cost capped, and the street wants it over."
+    },
+    "side_at_war": {
+      "title": "{situation}: the war you inherit",
+      "ask": "Do you press the war with {foe}, or offer a ceasefire?",
+      "words": 11,
+      "from": "The war with {foe} is yours now."
+    },
+    "side_standoff": {
+      "title": "{situation}: the standoff with {foe}",
+      "ask": "How do you answer {foe} in your first days?",
+      "words": 9,
+      "from": "{Foe} is watching how the new leader reacts."
+    },
+    "outsider_far": {
+      "title": "{situation}",
+      "ask": "Do you speak up on this, or stay out?",
+      "words": 9,
+      "from": "It is far from your borders, but your allies want to know where you stand."
+    },
+    "outsider_two_sides": {
+      "title": "{situation}",
+      "ask": "Do you back {friend}, mediate, or stay out?",
+      "words": 8,
+      "from": "{Friend} and {foe} both want to know where {player} stands."
+    },
+    "outsider_civil_war": {
+      "title": "{situation}",
+      "ask": "Do you send aid to {friend}, push for talks, or stay out?",
+      "words": 12,
+      "from": "The world is watching what you say."
+    },
+    "outsider_upheaval": {
+      "title": "{situation}",
+      "ask": "Do you speak out about {friend}, or engage quietly?",
+      "words": 9,
+      "from": "The world is watching what you say."
+    }
+  },
+  "meetings": {
+    "call:war_again": {
+      "title": "Secure line again: {leader}",
+      "ask": "{leader} calls again about the war: do you talk?",
+      "words": 9,
+      "from": "\"The front has moved since we last spoke.\" (or the line on what has been said)"
+    },
+    "call:war:terms": {
+      "title": "Secure line: {leader}",
+      "ask": "{leader} asks for your terms to end the war: do you talk?",
+      "words": 12,
+      "from": "\"Every week this war costs us both. Name your terms, and let us see if there is a deal.\""
+    },
+    "call:war:winter": {
+      "title": "Secure line: {leader}",
+      "ask": "{leader} says they can fight for years: do you offer talks?",
+      "words": 11,
+      "from": "\"My generals tell me we can hold for years. Can you?\""
+    },
+    "call:hostile:troops": {
+      "title": "Phone call: {leader}",
+      "ask": "{leader} wants your troops off the border: how do you answer?",
+      "words": 11,
+      "from": "\"Your troops on our border are a provocation.\""
+    },
+    "call:hostile:sanctions": {
+      "title": "Phone call: {leader}",
+      "ask": "{leader} asks what you want from them: how do you answer?",
+      "words": 11,
+      "from": "\"Your speeches and your sanctions are pushing us into a corner. What exactly do you want from us?\"",
+      "factFlag": "Said by leaders the player has not sanctioned: Abiy Ahmed to Egypt, while the real quarrel is the dam (Salma). Say it only when sanctions exist, else 'Your speeches are pushing us into a corner'."
+    },
+    "call:hostile:ministers": {
+      "title": "Phone call: {leader}",
+      "ask": "{leader} asks if your ministers speak for you: how do you answer?",
+      "words": 12,
+      "from": "\"We read what your ministers say about us. Do you speak for them, or should I stop listening?\""
+    },
+    "call:friendly:vote": {
+      "title": "Phone call: {leader}",
+      "ask": "{leader} wants your vote at the UN: do you promise it?",
+      "words": 11,
+      "from": "\"We need you with us at the vote in New York next week. Can we count on you?\""
+    },
+    "call:friendly:sign": {
+      "title": "Phone call: {leader}",
+      "ask": "{leader} asks for a public sign of support: do you give it?",
+      "words": 12,
+      "from": "\"Our parliament wants a sign that your commitment is real.\"",
+      "factFlag": "Said by rulers with no elected parliament: Mohammed bin Salman speaks of 'our parliament' (Salma); the Soviet General Secretary in 1990. Use 'My government' or 'My people' for a monarchy or a one-party state."
+    },
+    "call:friendly:rivals": {
+      "title": "Phone call: {leader}",
+      "ask": "{leader} asks if you are dealing with their rivals: what do you say?",
+      "words": 13,
+      "from": "\"There is talk in your capital of a deal with our rivals. Tell me it is just talk.\""
+    },
+    "call:neutral:trade": {
+      "title": "Phone call: {leader}",
+      "ask": "{leader} offers energy for market access: do you make a deal?",
+      "words": 11,
+      "from": "\"Our companies want a bigger share of your market. In return, we can talk about energy.\""
+    },
+    "call:neutral:paper": {
+      "title": "Phone call: {leader}",
+      "ask": "{leader} wants peace with you on paper: do you agree?",
+      "words": 10,
+      "from": "\"We have no quarrel with you, and I would like to keep it that way. Shall we put that on paper?\"",
+      "note": "The answers to this line are a trade deal, holding out, or declining: they answer the other line. The ask says what this caller wants; the answers should match it (game designer)."
+    },
+    "staff:front": {
+      "title": "Staff meeting: the front",
+      "ask": "Do you call up more reservists, or ask your allies?",
+      "words": 10,
+      "from": "\"The front is stretched and the reserves are tired.\""
+    },
+    "staff:polls": {
+      "title": "Staff meeting: the polls",
+      "ask": "Your approval is low: how do you win people back?",
+      "words": 10,
+      "from": "\"Approval is at {approval}%.\""
+    },
+    "staff:economy": {
+      "title": "Staff meeting: the economy",
+      "ask": "Do you spend to lift growth, or cut the budget?",
+      "words": 10,
+      "from": "\"Growth is at {growth}% and the markets want a plan.\""
+    },
+    "staff:unrest": {
+      "title": "Staff meeting: unrest",
+      "ask": "Do you talk to the protesters, or clear the squares?",
+      "words": 10,
+      "from": "\"Three cities had protests this week.\""
+    },
+    "staff:intel": {
+      "title": "Staff meeting: intelligence",
+      "ask": "Foreign spies are in two ministries: do you arrest them or use them?",
+      "words": 13,
+      "from": "\"We picked up foreign activity inside two ministries.\""
+    },
+    "staff:backchannel": {
+      "title": "Staff meeting: a back channel",
+      "ask": "Do you open a secret channel to a rival?",
+      "words": 9,
+      "from": "\"An old contact offers a quiet channel to one of our rivals.\""
+    },
+    "staff:leak": {
+      "title": "Staff meeting: a leak",
+      "ask": "A minister is briefing reporters against you: what do you do?",
+      "words": 11,
+      "from": "\"A minister has been briefing reporters against you.\""
+    },
+    "staff:hotzone:occupier": {
+      "title": "Staff meeting: {where}",
+      "ask": "Do you tighten control in {where}, or ease it?",
+      "words": 9,
+      "from": "\"{read} I need a line from you for the month.\""
+    },
+    "staff:hotzone:people": {
+      "title": "Staff meeting: {where}",
+      "ask": "Where does your Authority's money go first?",
+      "words": 7,
+      "from": "\"{read} I need a line from you for the month.\"",
+      "factFlag": "In 1990 the Palestinian seat is led by the PLO's chairman; the Palestinian Authority and its police exist only from 1994."
+    },
+    "staff:hotzone:outsider": {
+      "title": "Staff meeting: {where}",
+      "ask": "How much do you do for {where} this month?",
+      "words": 9,
+      "from": "\"{read} I need a line from you for the month.\"",
+      "factFlag": "Offers 'Back the stabilization force' in any era: the force is a 2025 idea, and it reaches 1990 (Marcus)."
+    },
+    "visit": {
+      "title": "State visit: {leader}",
+      "ask": "{leader} wants to visit: how do you receive them?",
+      "words": 9,
+      "from": "{leader} would like to visit {player} this month."
+    },
+    "press": {
+      "title": "Interview: the evening news",
+      "ask": "The anchor asks if you are in control: how do you answer?",
+      "words": 12,
+      "from": "\"The country wants to know: are you in control?\""
+    },
+    "war_cabinet:day_one": {
+      "title": "War cabinet: day one",
+      "ask": "The war has begun: how far do you take it?",
+      "words": 10,
+      "from": "\"Now you decide how far this goes.\" (attacking; the defending line differs)"
+    },
+    "call:war_power": {
+      "title": "Phone call: {leader}",
+      "ask": "{leader} calls about your war: what do you tell them?",
+      "words": 10,
+      "from": "\"You started this. End it before it spreads...\" (attacking; the defending line asks for help)"
+    },
+    "emergency:ally_lost": {
+      "title": "Emergency cabinet: we have lost {other}",
+      "ask": "Your ally is gone: how do you steady your partners?",
+      "words": 10,
+      "from": "\"Every partner we have left is asking whether they are next.\""
+    },
+    "call:ally_lost": {
+      "title": "Phone call: {leader}",
+      "ask": "Your former ally calls to stay friends: do you agree?",
+      "words": 10,
+      "from": "\"The pact is over, but our countries do not have to be enemies.\""
+    },
+    "emergency:collapse": {
+      "title": "Emergency cabinet: {other} has collapsed",
+      "ask": "{other} has collapsed: what do you do first?",
+      "words": 8,
+      "from": "(the neighbour and far versions of the line)"
+    },
+    "emergency:regime_change": {
+      "title": "Emergency cabinet: power changes hands in {other}",
+      "ask": "Do you recognise {otherLeader} as the new leader of {other}?",
+      "words": 10,
+      "from": "\"Everyone is waiting to see whether we recognise them.\""
+    },
+    "emergency:day_after": {
+      "title": "Emergency cabinet: the day after",
+      "ask": "The world saw your nuclear strike: what do you say now?",
+      "words": 11,
+      "from": "\"Our allies are asking whether you will do it again. We need a line, today.\""
+    },
+    "call:after_nuclear": {
+      "title": "Secure line: {leader}",
+      "ask": "{leader} demands a ceasefire and inspectors: do you agree?",
+      "words": 9,
+      "from": "\"Agree to a ceasefire and inspectors, or face the consequences.\""
+    },
+    "emergency:hit": {
+      "title": "Emergency cabinet: we have been hit",
+      "ask": "A nuclear weapon hit your country: what do you do?",
+      "words": 10,
+      "from": "\"The country is looking to you.\""
+    },
+    "emergency:nuclear_used": {
+      "title": "Emergency cabinet: a nuclear weapon has been used",
+      "ask": "A nuclear weapon was used: where do you stand?",
+      "words": 9,
+      "from": "\"Everyone is asking where we stand.\""
+    }
+  }
+}
