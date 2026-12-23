@@ -197,3 +197,102 @@ The director may resolve two or three items in one Flashpoint month when a scrip
 ## 10. Resources searched
 
 Searched Genesis's catalogue in Plan (the resources guideline): "motion and animation for a game interface" (Game UI: the user interface wiki on easing, exit timing and reduced motion; review, nothing to adopt) and "clickable prototype of a screen" (a prototyping skill that prefers variants inside the real page over an empty route; its point, real content and real density, is taken into section 6 as the shared real fixture and the game's own art, reviewed and not adopted). The game's own means come first: the motion helpers, the scene art, the SVG maps, MapLibre, the synth. Nothing needs the owner's approval for this plan.
+
+## 11. The build split, revised for the designs and the map-first look (Design, P5-9)
+
+Written in Design after the month's rules, the layout, the words, the concept test (D-127: direction B, the map-first look) and the customer advocate's design forecast; the reasons are in `design-review.md`. Sections 7 and 8 stay as the Plan's record; where they differ, this section holds.
+
+### 11.1 What changed since section 7
+
+- **The chart is the decision scene's stage.** It is one SVG drawn from `ui/public/world.geojson` on every size (no WebGL, so the phone gets it too), so it moves from B4's maps to B2. B4 keeps the result and draws the chart's end view through B2's component.
+- **Map mode** (MapLibre, `MapMonth.tsx`, `MapView.tsx`) is the frame's other mode: it moves to B3, which adapts it to the new scene's compact form and the 720x450 rule.
+- **`ui/src/lib/availability.ts` moves to B1**: its engine twin changes (the refill line names earned capital), and the twins change in one commit.
+- **Places and option scenes are interface data** (B2): a `places` list per flashpoint for the chart and a scene per option in `scenes/kinds.ts`. No schema, no save, no fingerprint. The flashpoint's hook comes from `/api/scenarios`, cached in the client: no payload change.
+- **A fifth package, B5, the facts in the data**, owned by the content consultant in data files only (the advocate's second change). B1 keeps the facts that live in engine code.
+- **B3 builds the three audit checks and runs them on B's decision scenes** (the advocate's third change), with Background and "How much?" open, at 720x450, 1024x768, 390x844 and 1440x900.
+- **B4's formatter merges on day one**: B2's chips and B3's band read it.
+- Sound on a pick and on Execute with the existing synth, in B2.
+
+### 11.2 First commits, merged at once
+
+| Commit | What | Why first |
+|---|---|---|
+| B1-1 | Types and terms, in `types.ts` and `gameStore.ts` together: `ask` (pending decision, meeting, the flashpoint schema), `askKind`, `director.held`, `director.goalsPaid`, `report.capital`, `origin.rules`, `origin.events`, `advice.sequence`, `pays` on a goal's status, the dated event schema; the glossary: Background, the capital definition with the earning line, the score part's name | B2, B3, B4 and B5 build against them |
+| B2-1 | `styles/v5.css` (the direction's tokens: chart, panel, seal, focus ring, keyframes) and the chart contract (`components/chart/types.ts`: subject, marks, chips, phase plan or result; a Chart that renders its frame) | B3's grid places the chart; B4's end view draws it |
+| B4-1 | The formatter in `lib/numbers.ts` (a level, a change, a forecast, a rate; `Math.round`, a real minus) with its spec | B2's chips and B3's band print figures with it |
+
+### 11.3 The five packages
+
+**B1 The month's rules** (Tomas's rules, the asks in code, the dated events loader, the rules version, the code facts, the benchmarks).
+
+- **Files (owned)**: `src/core/meetings.ts`, `advisors.ts`, `crises.ts`, `missionImpact.ts`, `costs.ts`, `objectives.ts` (the goal tests the rounded figure), `turn.ts` (the default unpriced, the income phase's call, the own move's rank), new `src/core/desk.ts`, `replay.ts`, `types.ts`, `data-loader.ts` (the events loader, the schema fields), `opening.ts`, `availability.ts` and its twin `ui/src/lib/availability.ts`, `ui/src/store/gameStore.ts` (types), `ui/src/lib/glossary.ts`, `docs/GAMEPLAY.md`, `docs/ARCHITECTURE.md`, `CLAUDE.md` (the capital rule, the calendar), `scripts/policies.ts`, `scripts/simulate.ts`, `src/infra/benchmarks.ts`, `data/benchmarks/`, `tests/core/*`, `tests/api/seats-replay.spec.ts`. Never a data file of B5's.
+- **Commits**: (1) types and terms; (2) free defaults with Hana's descriptions; (3) the generated, opening and meeting asks in code with their data check; (4) earned capital and the rounded goal test; (5) the calendar and the calls by ask, with the pools; (6) the third crisis held (`desk.ts`); (7) the move leads; (8) the sequence in the advice, and the policies meaning what the screen does (`none` sends the defaults, `staff` is Choose all recommended, `guided` adds the Chief's picks); (9) the dated events loader and `origin.events`; (10) the code facts (the generated crises, the calls, the 1990 era rules), each with a guard; then the fingerprint widened (`meetings.ts`, `advisors.ts`, `crises.ts`, `desk.ts`, `data/events/`), the harness at 36 games (design review 2.4), `npm run bench:reveal`, the docs. If the paper's "upper hand in the air war" in a month with no strike (Ruth) comes from one headline template, it is fixed here with a guard; otherwise it is a finding for the next Plan.
+- **Waits on**: this review; Tomas's answers with effects and Hana's call pools for commit 5 only; B5's events on dev before the benchmarks. Not on the prototype.
+- **Tests and guards**: determinism; the new month-rules spec (24 months, three modes, three seeds, `guided` and `none`, under 30 seconds); the new capital-earned spec; the content tests (every default free, every ask in code valid); seats-replay with a version 1 save refused and a held crisis branching equal; the benchmarks spec; your-call; the meeting, call, repetition, drama, aftermath, crisis-fit, consistency, era-filter and history-fixes specs rewritten where they pin today's counts, each still checking its finding; `ui-availability` and `ui-orders-parity` with unchanged results and the new default-cost parity test; the glossary and repo style tests; the bands at 36 games.
+- **Selectors**: none on screen. The payload the screen reads today (`advice.calls`, `routine`, `chief`, `prices`, `meetingPicks`) only gains fields.
+- **Estimate**: about 9 hours (engine 4.5, the code facts 1, the content applied 1, the harness at 36 about 1.5 of waiting, the benchmarks 0.25, the docs 0.5). The call pools arriving late delay commit 5 only.
+
+**B2 The decision scene and the month's sequence, on the chart.**
+
+- **Files (owned)**: new `components/chart/` (`Chart.tsx`, the projection and the frame, `marks.ts`, `chips.ts`, `places.json`, `chart.css`); `components/desk/YourMove.tsx` (split into scene files under `components/desk/`), `AgendaList.tsx` and `MonthBar.tsx` (the strip), `Coach.tsx`, `AdvisorList.tsx`, `Detail.tsx`, `Segments.tsx`; `lib/agenda.ts` (renders `advice.sequence`), `lib/month.ts`, `lib/staff.ts`, `lib/ease.ts`, `lib/coach.ts`, `lib/useStaffPicks.ts`; `components/game/*` (the card frame, the seal and `CardCost`, the seal flight, the stamp); `scenes/SceneFrame.tsx`, `scenes/kinds.ts` (scenes by order type and per option), `scenes/art/*` (the naval escort, the back channel, the assassination if the art director draws one); `lib/motion.ts`, `lib/sound.ts`; `styles/month.css`, `styles/v5.css`; the reading guards (inside RS-008-1's page visits, or a new script with its measured time).
+- **Builds**: the scene (kicker and title as the lead's caption, the ask with the title as fallback, Background in the same place, remembered per save, with "Wait a month" in a crisis's first month; three answers, each with its seal or "Free", helps and hurts naming the goals, "Recommended by {role}", and "If you leave it" on the default); the mission move with the shared `OrderCard` (read only from `orders/`) and the line "If you leave it: no order this month"; the one more card with a silhouette and flag, or a minister's portrait; the strip; the stack with its count, its cost, "Choose all recommended (n)" and its sentence when capital is short or a pick hurts a goal; the calendar line with a button per meeting; the chart (the camera to the subject's frame, 280 ms once per load; the event pin pulsing three times; marks from each answer's actions and relations keys, ending on places or capitals, never on an inset; the default pencilled, the pick solid; chips as forecasts, placed without overlap with a counted rest); one loop on screen; motion at or under 300 ms; sound on a pick and on Execute (the existing synth); key caps where a keyboard is in use; the first focus on the answers; `[data-region="answers"]` and `[data-step="execute"]`; the states the audit needs (Background open, "How much?" open).
+- **Waits on**: the agreed prototype (part 2 of the design review); B1-1; B4-1.
+- **Tests and guards**: `ui-staff-picks`, `triage-iter4` (the scene's parts), `design-review-int`, `ui-month`, `ui-newcomers`, `ui-ease`, the glossary test; the 15 guard scripts `YourMove.tsx` triggers today, each rewritten to the new markup where it clicks it and still checking its finding; the smoke's path (Take office, Next until Review on the phone, Choose all recommended, Execute month); the bundle-split guard (the chart and new art lazy, the main chunk at most 50 kB larger); a unit test of `marks.ts` (an answer's marks are exactly its actions and relations keys, and no end is an inset); the text budget (25 words) and whole-sentence guards, with the longest filled ask; the cost parity test (a mission move card, the same order in All orders, and Execute agree); the phone at a 4x CPU slowdown (the first answer focused within 1 second, no task over 200 ms in the flight).
+- **Selectors to keep, or rewrite with their guards in this package**: `.thing` and `article.thing[aria-label=<title>]` on the scene, `[data-thing]`, `[data-sel]`, `[data-agenda]`, `[data-agenda-item="own"]`, `[data-region="list"]` on the strip with `.lrow .lrow-t` on its steps, `.see-all` with a count on the stack, `[data-region="item"]`, `[data-rec]`, `[data-mt-*]`, `[data-staff-picks]`, `[data-choose-all]`, `.coach-bubble`, `.wc-card-hit`, `[data-map-panel="left|right"]` on the panels (the chart's camera fits the free area between them, as `globeFit` does for the globe), `[data-show-desk]` with "Show the whole desk" and "Back to the month", the buttons "Choose all recommended (n)" and "Your call".
+- **Estimate**: about 10 hours (the chart 3.5, the scene and its three kinds 3, the strip, stack and sequence 1.5, the guards rewritten 1.5, art and sound 0.5 with the art director's SVG).
+
+**B3 The frame: capital, the layout per size, the keyboard, the audit, Map mode.**
+
+- **Files (owned)**: `components/StateBand.tsx` and `styles/state-band.css` (the diamonds with the figure, the income, the preview "3 → 1", the capital panel with the earning row, one pinned line at 720x450 and on the phone); `lib/budget.ts`; `components/desk/Plan.tsx`, `ReviewPage.tsx`, `PhoneMonth.tsx`; `components/Desk.tsx` (the grid: the chart's stage, the panel, the rail); `App.tsx` (layout); `styles/layout.css`, `desk-stage.css`, `ease.css`, `game.css` (the scroll padding, the ring on the frame's controls); `lib/layout.ts` (the `low` class, 560 px tall or less); `components/orders/*` and `styles/orders.css` (the seal on the order card, from `game/`); `components/desk/MapMonth.tsx`, `components/MapView.tsx`, `lib/globeFit.ts`, `MapKey`, `MapGuide`, `MapActionMenu`; the sheets' Escape and focus return (`SettingsModal.tsx`, the band's panels); `devloop/kit/layout-audit.mjs` (`pinned-height`, `first-focus`, `focus-path`) with `tests/devloop/layout-audit.spec.ts`; `layout-audit.config.mjs` (720x450, the `answers` region, the rules of the layout design 8.2, the debrief and paper roots with B4's selectors, the decision states with Background and "How much?" open).
+- **Waits on**: B2-1 (the tokens, the chart contract); B1-1 and B1's commit 4 for earned capital's real figures (it builds on the types first); the agreed prototype for the band's look. The kit checks, their tests and the config start at once.
+- **Tests and guards**: `ui-staff-picks` (the band's count, the Plan's attributes); `triage-iter4` (the capital line, its test and the glossary together if the words change); `ui-availability` and `ui-orders-parity` unchanged; the audit at the nine viewports with exit 0 and no exemption; **the three checks run on B's decision scenes, with Background and "How much?" open, and on the result, at 720x450, 1024x768, 390x844 and 1440x900**, and 390x700 by hand with screenshots; RS-008, RS-008-1, RS-008-2, F-00-4, F-00-9, DR-OC-6, the phone guards; DR-INT-5, DR-MS-2 and the world map acceptance in `--full` (fps not below 55, the era switch within 1,060 ms), since `MapView` is here now; the smoke's phone path.
+- **Selectors**: `[data-region="state|bar|plan"]`, `[data-form]`, `.execute-btn`, `[data-point="capital"]`, `[data-capital-line]`, `[data-order-catalog]`, `[data-confirm-go]`, `.ord-wrap`, `.ord-act`, `.game`, `.game-top`, `.ph-bottom .ph-next`, `.ph-sheet`, `.mode-seg`, `.pbar-review`; the buttons "Execute month N", "Review n recommended", "Check and execute" or "Review your month", "Take office"; the band's "Political capital left ◆ n of 6".
+- **Estimate**: about 7.5 hours (the band and capital 2, the layouts at the five classes and 720x450 2, the keyboard and focus 1, the kit checks with their tests 1, the audit config and its runs 1, Map mode 0.5).
+
+**B4 The result, the chart's end view, one figure.**
+
+- **Files (owned)**: `lib/numbers.ts` (first commit), `lib/debrief.ts`, `lib/moments.ts`, `lib/goals.ts`, `lib/shareCard.ts`, new `lib/resultChips.ts`; `components/Chronicle.tsx`, `BigMoment.tsx`, `scenes/ResultCard.tsx`, `MonthDebrief.tsx`, `OutcomeCard.tsx`, `debriefParts.tsx`, `scenes/result.css`, `debrief.css`, `styles/bigmoment.css`; `components/desk/MissionLine.tsx`, `components/Drawers.tsx` (the mission sheet), `components/ScoreWhy.tsx`, `components/reveal/*` (the score part's name, the approval caption with the start); `scenes/ContextMap.tsx`, `OutcomeMap.tsx`, `worldGeo.ts` (the pair estimate; B2 imports `loadWorld` and `featureId` only), `lib/mapEffect.ts`. `lib/outcome.ts` is read, not changed.
+- **Builds**: the formatter on every surface (whole numbers, a real minus; forecasts as "about"; after Execute a chip shows only what happened); the result card led by the player's own move with art by its kind, one plain line first, who and the status kept apart, each country's view once, the capital line ("◆ 1 left. Next month +3, and +1: goal met"), the seal flight from a goal to the bank; the end view on the chart (the lines solid, the chips before and after); the result, the debrief and the paper using 0.85 of the width from 1920, in columns at 3440.
+- **Waits on**: B1-1 (`report.capital`); B1's commit 7 for the engine's lead (it builds on today's `report.yourMove` first); B2's chart for the end view and `kinds.ts` art by order type.
+- **Tests and guards**: `ui-outcomes`, `ui-numbers`, `outcome-status`, the reveal step; the new same-figure guard (the month's approval reads the same on the band, the result card, the mission line, the sheet and the paper, and agrees with the goal's state at 49.5 to 50.49); the locator pair guard (the pair stays in the two countries' region); the result card's scene table (the month's rules 6.1) as a UI spec; F-00-9 and RS-008's result rules; the audit's result, debrief and paper roots at 0.85 from 1920 (today's result card measured at 1920 first).
+- **Selectors**: `.result-card .rc-next`, `.result-overlay`, `.rv-root`; the buttons "Next month", "Read the paper", "Main menu".
+- **Estimate**: about 6 hours.
+
+**B5 The facts in the data** (owned by the content consultant, data files only; the advocate's second change).
+
+- **Files (owned, no other package writes them)**: `data/flashpoints/*.json` (the 112 scripted asks copied by `templateId`, and the fact fixes: Caracas, Bab al-Mandab's month 1, the Berlin talks' date, the rial), `data/scenarios/2026.json` (the Red Sea briefing line), `data/scenarios/1960.json` and `1990.json` (each country's own debt ratio), `data/events/2026.json` and `2025.json` (the three dated events), and its own spec beside `tests/regressions/flashpoint-facts.spec.ts` (for example `tests/regressions/facts-iter5.spec.ts`).
+- **Never touches** (B1's): `src/**`, `ui/**`, `scripts/**`, `data/benchmarks/`, `tests/core/*`, `tests/regressions/flashpoint-facts.spec.ts`. Facts that live in engine code (the generated crises, the calls, the 1990 era rules) are B1's commit 10, from Hana's text.
+- **Waits on**: B1-1 (the `ask` field in the flashpoint schema, the events schema); the loader (B1 commit 9) only to see the events play, not to merge the data.
+- **Tests and guards**: the scripted asks' data check (5 to 14 words, at most 90 characters, a question, no em or en dash, the glossary); a guard per fixed fact (the fact as it stands at its situation's month; every era country with its own debt ratio); the events data check (two sources, a date inside the world's window, seats that are states in that era, the ask rules); the harness at 12 games on the events' receiving seats and on the 1990 Term seats after the debt change (36 near a band edge); determinism unchanged.
+- **Estimate**: about 6 hours (the asks copied 1, the flashpoint fixes 1, the debt ratios with sources 2, the events 1.5, the checks 0.5).
+
+**Integration**, about 2 hours: the Windows baselines regenerated once after the last merge with every picture looked at and the new ones added (720x450 desk month 1 and a call month, the mission move at 1920, the debrief at 3440, the chart month at 390); one full verify on dev with its time read (estimate about 23 minutes 15 of 25); the Linux set named as stale; then the integrated design review.
+
+### 11.4 Shared files, one owner each
+
+| File | Owner | Others |
+|---|---|---|
+| `types.ts`, `gameStore.ts`, `glossary.ts`, `GAMEPLAY.md`, `ui/src/lib/availability.ts` | B1 | read; a new term or field is asked of B1 or added after B1 merges |
+| `data/flashpoints/*.json`, `data/scenarios/*.json`, `data/events/*` | B5 | B1 reads through the loader |
+| `styles/v5.css`, `components/game/*`, `components/chart/*`, `scenes/kinds.ts`, `scenes/art/*` | B2 | read |
+| `lib/numbers.ts`, `worldGeo.ts` | B4 | read |
+| `App.tsx`, `Desk.tsx`, `orders/*`, `MapView.tsx`, `MapMonth.tsx`, `layout-audit.config.mjs`, `devloop/kit/layout-audit.mjs` | B3 | read |
+| `styles/wc.css` | nobody | unchanged |
+
+### 11.5 Merge order and the gate
+
+B1-1, B2-1 and B4-1 at once, each on `VERIFY_BASE=origin/dev npm run verify -- --changed`; then B1, B2, B3, B4 and B5 in the order they finish, each on a green gate on top of those merged before; B5's events before B1's benchmarks; then the integration commit and the integrated design review. Critical path: the agreed prototype, then B2 (about 10 hours), then integration. In all about 40.5 hours of building across the five, low confidence.
+
+### 11.6 Risks the designs add
+
+| Risk | What keeps it small |
+|---|---|
+| The chart on a phone (projection, many paths) | Only the countries in the frame, simplified and cached; measured at a 4x CPU slowdown (B2) |
+| Chips and labels crowd at 720x450 and on the phone | Placed without overlap with a counted rest; the audit's occlusion rule on the decision states |
+| The call pools arrive late | Only B1's commit 5 waits; a short pool removes calls, never repeats one |
+| The tension median sits on its floor (45) | B1's run at 36 games; a fall below holds B1's merge |
+| The default read as advice | "If you leave it" and "Recommended by {role}" kept apart (design review 4.3) |
+| The title pushes the 720x450 budget | The kicker and title are the lead's caption, in the chart column |
+| Fifteen guard scripts rewritten at once | The selector contract above; `verify -- --changed` while building |
+| The gate nears its ceiling (about 23 minutes 15 of 25) | New browser checks ride existing page visits; the time read on the integration verify |
+| Two writers on a data file | B5 owns the data files, B1 the code (11.4) |
