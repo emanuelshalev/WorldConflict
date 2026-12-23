@@ -8,6 +8,7 @@ How to read it:
 - State in round 4: **holds** (liked again, no new complaint that undoes it), **weakened** (liked before, now a complaint about it), **lost** (gone), **not seen in round 4** (not mentioned; this is not the same as lost).
 - Entry rule (method): two or more customers, or one customer in two rounds, or a real person. The CEO's real signals outrank the panel. Where the CEO named a thing as good, the row says so; where the CEO only demanded it, the row says "demand".
 - Round 4 was played on two builds (2083597 and 876ea58) and 4 of 9 customers reached an end screen, so rows about the ending rest on fewer voices.
+- **Updated in iteration 5 Design (Dec 23) with the concept test** of two visual directions (Sam, Olivia and Ruth played mockups of one month; `runs/iter-05/concept/`). The entry rule is the same. Rows that enter from it say "concept test" under Since and "mockup only" in their state: they were liked on a mockup, not in the game, so their strength says less than a round's. Its evidence on existing rows is in its own section below; the "State in round 4" column is not changed by it. The baseline round of iteration 5 enters in its Triage.
 
 ## Keep
 
@@ -34,7 +35,11 @@ How to read it:
 | K-19 | Illustrated, animated scene art on crisis cards | Maya, Noah, Sam | 0.37 | light | round 0 | not seen in round 4 | r0 Maya "illustrations feel like a real game"; r2 Noah "Animated scene art on each crisis"; r1 Sam scene art on the desk |
 | K-20 | Moments screen, "How you were seen", approval graph | Maya, Noah, Sam | 0.37 | light | round 1 | holds (Maya only) | r4 Maya "the 'why I won' I wanted"; r4 Maya "The country came round: 56% to 78%"; r1 Noah approval graph; r2 Sam moments timeline |
 | K-21 | The fog lifts: your estimate crossed out against the real figure | Leo, Noah, Maya | 0.37 | light | round 1 | not seen in round 4 | r1 Leo and Noah "The fog lifts"; r3 Maya "The truth stage: your estimate crossed out" |
+| K-28 | The map reacts to each pick before Execute: the pick draws its route on the map (dashed while pencilled in, solid when picked) and pins its effects on the countries they touch; after Execute the same map shows before and after (direction B, the Atlas) | Sam, Olivia, Ruth | 0.35 | strong (the reason each of the three chose B) | concept test, iteration 5 | mockup only: in the chosen direction, not yet in the game | concept Sam "see the consequence on the board before you commit"; concept Olivia "my 'something happened because of me' moment"; concept Ruth "That is the 'what would happen if' I came for" |
+| K-29 | The cost on every answer (a seal or diamond with its number, or "Free") and the running capital tally beside the plan (now, placed, left after Execute, next month) | Sam, Olivia, Ruth | 0.35 | medium | concept test, iteration 5 | mockup only: in both directions; the game shows cost on order cards today, not on every answer | concept Sam "Cost is clear in both"; concept Olivia "the little coin with '1' or 'Free' on every answer is clear"; concept Ruth "the 'What will happen' tally ... I relied on it" |
+| K-31 | The desk look's paper craft (direction A): paper cards, serif headline, the clipped dossier, the rubber stamp | Sam, Olivia, Ruth | 0.35 | light (all three chose the other direction) | concept test, iteration 5 | mockup only: its stamp, paper and goal cards are being carried into B's panel | concept Sam "somebody art-directed this", A "the prettier object"; concept Olivia "Pretty, like a folder with a paperclip"; concept Ruth "I do miss A's paper and its warmth" |
 | K-22 | Forecast and success chance on orders before you commit ("73% chance", cost, what it breaks) | Dan, Marcus, Priya | 0.28 | strong | round 0 | holds | r3 Dan "Forecast on the order menu says '73% chance'"; r4 Dan "Forecast on order cards matched what happened"; r2 Priya "a stated 12% chance" |
+| K-30 | "How much?" on an answer opens the engine's sizes as numbers (was W-4) | Dan, Ruth | 0.23 | light | round 2 | holds in mockup B for Ruth; in A it replaced the answer until "Back to the card" (Sam, Olivia); in B it shrank the picture to a sliver (Sam) and on the phone its numbers slid under the bottom bar (Olivia) | r2 Dan "How much? chips showing numeric sizes"; concept Ruth "a 'How much?' button that opens the actual figures" |
 | K-23 | Order search with typed targets and previews | Dan, Leo | 0.19 | light | round 0 | not seen in round 4 (orders now reach players by card and map) | r0 Leo "Order search with real verbs is quick"; r0 Dan "Order search with typed targets and previews"; r1 Ruth quit in the All orders panel |
 | K-24 | Danger confirmation: "NO UNDO", "This ends your mission", names the exact goal it breaks | Leo, Dan | 0.19 | strong | round 1 | holds | r3 Leo "Exactly the clip"; r1 Leo "There is no undo"; r4 Leo NO UNDO screen; r3 Dan warns the strike costs the bonus star |
 | K-25 | Era-correct worlds: era names, leaders, globe recolour | Marcus, Dan | 0.18 | medium | round 1 | weakened for 1990 events and flag (Marcus: "drifts quickly into fiction"; F-01-7); names liked in r3 | r3 Marcus "the era names are right"; r2 Dan "1990 era globe truly shows the Soviet Union"; r4 Marcus "why is the Soviet Union flying a Russian flag" |
@@ -50,13 +55,30 @@ Single mentions. Not yet on the keep list.
 | W-1 | "15 MIN" tab on the title screen | Maya | 0.18 | light | round 0 | not seen | r0 Maya "knew where to tap in a second" |
 | W-2 | Map order cards with icons, more characterful than the desk cards | Sam | 0.09 | light | round 4 | holds | r4 Sam "more characterful than the desk's text cards"; CEO RS-007 says the cards are dark and the icons unclear |
 | W-3 | Review recommended list in Map mode | Maya | 0.18 | light | round 3 | not seen | r3 Maya "Review recommended list in Map mode is clear" |
-| W-4 | "How much?" chips with numeric sizes | Dan | 0.10 | light | round 2 | not seen (Dan r4 asks for the capital cost as a number on every card) | r2 Dan "How much? chips showing numeric sizes" |
 | W-5 | World drawer: fronts, exhaustion, alliance strengths | Dan | 0.10 | light | round 1 | not seen | r1 Dan "World drawer with fronts, exhaustion and alliance strengths" |
 | W-6 | Meeting limit "Your calendar is full" | Dan | 0.10 | light | round 4 | holds | r4 Dan "Meeting limit with 'Your calendar is full'" |
 | W-7 | Report line "Approval +2.4, smaller each time" | Dan | 0.10 | light | round 4 | holds | r4 Dan National address report line |
 | W-8 | Diplomacy page ("See everything") explains cause and effect | Marcus | 0.08 | light | round 3 | not seen | r3 Marcus "Diplomacy page explains cause and effect well" |
 | W-9 | Countries picker with relation labels | Priya | 0.10 | light | round 2 | not seen | r2 Priya "The countries picker with relation labels" |
 | W-10 | Large legible text, no timers, touch works on the tablet | Ruth | 0.13 | light | round 2 | not seen (Ruth played the desk in r4) | r2 Ruth "Large legible text, no timers, tablet touch worked" |
+| W-11 | A plain question as the first line of each decision ("Do you strike back, guard the tankers, or answer Tehran quietly?") | Olivia | 0.13 | medium | concept test, iteration 5 | mockup only | concept Olivia, with Helps and Hurts: "That is the best thing in both. I never had to read a paragraph to choose." |
+| W-12 | One button from the briefing straight to the first decision ("To the January clock") | Olivia | 0.13 | light | concept test, iteration 5 | mockup only | concept Olivia "saved it: one tap and I had three choices"; Ruth noted the same button without a judgement |
+
+W-4 ("How much?" with numbers) moved to the keep list as K-30 in iteration 5 Design: Ruth named it in the concept test, a second customer after Dan in round 2.
+
+## Concept test, iteration 5 Design: evidence on existing rows
+
+Three customers (Sam, Olivia, Ruth) played mockups of one month in two directions (A, the desk; B, the map) before Build; notes in `runs/iter-05/concept/`. What they said about rows already on the list. It does not change the "State in round 4" column, which is about the game.
+
+| Row | For | Against |
+|---|---|---|
+| K-1 result card | Olivia (B): the result "opens with a picture and a DONE stamp"; Ruth: the result screen and the paper are "the best part of each" | Olivia (B): after the picture it turns into a table of decimals, "I feel told off by a spreadsheet"; Sam (B): the result picture looks borrowed from the other direction |
+| K-2 the paper | Ruth: among the best part of both | Ruth: the second story tells of an air war in a month she struck nothing; she wants a line on what really happened beside it |
+| K-5 helps and hurts | Olivia: the plain question with Helps and Hurts under each answer is "the best thing in both"; Ruth: Helps and Hurts "in words I use" | none |
+| K-10 mission goals | Olivia: A's five goals "as tidy little cards"; Ruth: B's five goals listed in full | Ruth (A): the goal slips cut off at the screen's edge |
+| K-11 stamps | Olivia: A's YOUR PICK stamp, "I would steal that stamp" | Sam and Ruth (A): the stamp lands on the line under it |
+| K-18 briefing | Ruth: "The 'Full story' background is exactly right ... More of that, please." | Olivia (B): the opening paragraph's terms (IRGC, lame-duck, Fujairah), skipped |
+| K-19 scene art | Olivia (B): the war-room picture on opening | Sam (B): a naval escort shown as tanks in a desert |
 
 ## Lost or weakened
 
