@@ -34,7 +34,7 @@ Sam (1920x1080), Olivia (390x844 phone) and Ruth (1024x768 tablet) all chose B. 
 - **A Term month** (48 months) is shown as a sample band in the notes view, with what differs.
 - **Addresses for review and the audit**: `#crisis`, `#crisis+bg`, `#crisis+how`, `#move`, `#call`, `#result`.
 
-The design system of B (colours, type, spacing, components) is written up as its own page for the build to turn into `styles/v5.css`.
+The design system of B (colours, type, spacing, radius, shadows, motion, words and five components with previews) is a Design System artifact, "The Atlas"; its source is in `direction-b/design-system/` for the build to turn into the game's stylesheet.
 
 ## What both keep from the keep list
 

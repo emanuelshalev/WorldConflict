@@ -1,0 +1,45 @@
+<!-- @dsCard group="Result" height=460 subtitle="Led by your move, one figure" -->
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Geist+Mono:wght@400..800&family=Instrument+Serif&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap"><style>
+/* fallbacks only: the system's tokens.css wins when it is loaded */
+:where(html) { --ocean: #061420; --ocean-2: #0a1e2d; --land: #15232c; --coast: #4f7f9b; --glass: rgba(4, 12, 19, 0.92); --line: rgba(130, 180, 210, 0.2); --line-2: rgba(130, 180, 210, 0.38); --ink: #e8f0f4; --ink-2: #aabdca; --ink-3: #7b93a3; --amber: #f2a93b; --amber-ink: #1b1204; --war: #ff6b5e; --up: #5fd49a; --dn: #ff7a6e; --blue: #6cbcff; --blue-2: #2f86d6; --paper: #efe6d2; --paper-2: #f7f1e4; --paper-3: #e4d8bd; --p-ink: #1f1b16; --p-ink-2: #4a4237; --p-ink-3: #6f6454; --p-line: #cdbf9f; --p-line-2: #b3a37f; --stamp: #b3261e; --help: #1d6b43; --hurt: #a3221b; --brass: #8a5a00; --navy: #1d3b57; --leave: #4f6376; --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --radius-xs: 2.4px; --radius-sm: 4px; --radius-md: 4.8px; --radius-lg: 7.2px; --radius-pill: 999px; --shadow-sheet: 0 19px 42px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.25); --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 2px 5px rgba(80, 60, 20, 0.12); --shadow-chip: 0 3px 10px rgba(0, 0, 0, 0.4); --shadow-execute: 0 6px 19px rgba(242, 169, 59, 0.3); --font-ui: Geist, system-ui, sans-serif; --font-mono: "Geist Mono", ui-monospace, monospace; --font-title: "Instrument Serif", Georgia, serif; --font-body: Newsreader, Georgia, serif; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 400 15px/1.4 var(--font-ui); color: var(--p-ink); -webkit-font-smoothing: antialiased; }
+.paper { background-color: var(--paper); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .33 0 0 0 0 .27 0 0 0 0 .17 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(180deg, var(--paper-2), var(--paper) 40%); }
+.night { background: var(--ocean); color: var(--ink); }
+.k { font: 700 .68rem/1.2 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--p-ink-3); }
+.stamp { display: inline-block; font: 800 .66rem/1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; padding: .22rem .45rem; border: 2px solid currentColor; border-radius: var(--radius-xs); transform: rotate(-3deg); }
+.stamp.mine { color: var(--stamp); background: rgba(179,38,30,.06); }
+.stamp.leave { color: var(--leave); border-style: dashed; transform: none; letter-spacing: .08em; }
+.seal { font: 700 .82rem var(--font-mono); color: var(--brass); display: inline-flex; align-items: center; gap: .15rem; white-space: nowrap; }
+.seal.free { color: var(--p-ink-3); font: 600 .84rem var(--font-ui); }
+.seal svg { width: 1rem; height: 1rem; }
+.btn { font: 600 .9rem var(--font-ui); border-radius: 6.4px; padding: .5rem .9rem; border: 1px solid var(--p-line-2); background: rgba(255,255,255,.55); color: var(--p-ink); cursor: pointer; }
+.btn.brass { background: var(--amber); color: var(--amber-ink); border-color: #c98a22; }
+.link { background: none; border: 0; padding: 0; font: 600 .84rem var(--font-ui); color: var(--navy); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+body { padding: 16px; background: var(--ocean); }
+.card { max-width: 34rem; border: 1px solid var(--p-line); border-radius: var(--radius-lg); box-shadow: var(--shadow-sheet); padding: 1rem 1.2rem 1.1rem; display: flex; flex-direction: column; gap: .45rem; }
+h2 { margin: 0; font: 400 2.4rem/1.04 var(--font-title); }
+.status { font: 600 .98rem/1.3 var(--font-ui); color: var(--p-ink-2); }
+.status b { color: var(--stamp); letter-spacing: .08em; font: 800 .8rem var(--font-mono); margin-right: .35rem; text-transform: uppercase; }
+.big { display: grid; grid-template-columns: auto minmax(0,1fr); gap: .1rem .8rem; align-items: center; border-top: 1px solid var(--p-line); border-bottom: 1px solid var(--p-line); padding: .45rem 0; }
+.big .n { font: 400 3rem/1 var(--font-title); color: var(--help); grid-row: 1 / span 2; }
+.big .w { font: 650 .98rem/1.25 var(--font-ui); }
+.big .g { font-size: .86rem; color: var(--help); }
+q { font: italic 400 1.05rem/1.35 var(--font-body); quotes: "\201C" "\201D"; }
+.who { font: 700 .62rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--p-ink-3); }
+p { margin: 0; font-size: .95rem; color: var(--p-ink-2); }
+p b { color: var(--p-ink); }
+.acts { display: flex; gap: .5rem; margin-top: .3rem; }
+</style></head><body class="night"><div class="card paper">
+<span class="k">November 2026 · You chose: Reply through Oman</span>
+<h2>You answered Iran quietly, through Oman.</h2>
+<span class="status"><b>Done</b>at a cost: approval about −5 from this answer</span>
+<div class="big"><span class="n">−100 → −91</span><span class="w">Iran's view of you</span><span class="g">✓ Helps: The shooting stops</span></div>
+<q>We read this as a constructive signal, and we will say so in public.</q>
+<span class="who">Iran's Supreme Leader, Mojtaba Khamenei</span>
+<p>World tension fell from 78 to 70.</p>
+<p><b>The shooting stops:</b> Not yet, the war is still on. It counts at the end of the game. · 3 of 5 goals on track</p>
+<div class="acts"><button class="btn">All the figures</button><button class="btn brass">Next month ›</button></div>
+</div></body></html>

@@ -1,0 +1,27 @@
+<!-- @dsCard height=288 -->
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Geist+Mono:wght@400..800&family=Instrument+Serif&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap"><style>
+:where(html) { --ocean: #061420; --ocean-2: #0a1e2d; --land: #15232c; --coast: #4f7f9b; --glass: rgba(4, 12, 19, 0.92); --line: rgba(130, 180, 210, 0.2); --line-2: rgba(130, 180, 210, 0.38); --ink: #e8f0f4; --ink-2: #aabdca; --ink-3: #7b93a3; --amber: #f2a93b; --amber-ink: #1b1204; --war: #ff6b5e; --up: #5fd49a; --dn: #ff7a6e; --blue: #6cbcff; --blue-2: #2f86d6; --paper: #efe6d2; --paper-2: #f7f1e4; --paper-3: #e4d8bd; --p-ink: #1f1b16; --p-ink-2: #4a4237; --p-ink-3: #6f6454; --p-line: #cdbf9f; --p-line-2: #b3a37f; --stamp: #b3261e; --help: #1d6b43; --hurt: #a3221b; --brass: #8a5a00; --navy: #1d3b57; --leave: #4f6376; --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --radius-xs: 2.4px; --radius-sm: 4px; --radius-md: 4.8px; --radius-lg: 7.2px; --radius-pill: 999px; --shadow-sheet: 0 19px 42px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.25); --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 2px 5px rgba(80, 60, 20, 0.12); --shadow-chip: 0 3px 10px rgba(0, 0, 0, 0.4); --shadow-execute: 0 6px 19px rgba(242, 169, 59, 0.3); --font-ui: Geist, system-ui, sans-serif; --font-mono: "Geist Mono", ui-monospace, monospace; --font-title: "Instrument Serif", Georgia, serif; --font-body: Newsreader, Georgia, serif; }
+html, body { margin: 0; }
+body { width: 960px; height: 288px; position: relative; background: var(--ocean); overflow: hidden; }
+.ocean2 { fill: var(--ocean-2); } .paper { fill: var(--paper); } .amber { fill: var(--amber); } .stamp { fill: var(--stamp); } .navy { fill: var(--navy); } .land { fill: var(--land); }
+.rule { stroke: var(--coast); stroke-width: 1; fill: none; opacity: .7; }
+.sheet { rx: var(--radius-lg); } .card { rx: var(--radius-md); }
+.name { position: absolute; left: 40px; bottom: 56px; margin: 0; font: 400 104px/.95 var(--font-title); color: var(--ink); max-width: 440px; }
+.tag { position: absolute; left: 42px; bottom: 30px; margin: 0; font: 400 13px/1.3 var(--font-ui); color: var(--ink-2); max-width: 440px; }
+</style></head><body>
+<svg width="960" height="288" viewBox="0 0 960 288" aria-hidden="true" style="position:absolute;inset:0">
+<!-- blocks: land 480x288 slab (the chart's country), paper 192x216 sheet (radius-lg), navy 96x120, amber 144x48 (Execute), stamp 48x48 (YOUR PICK)
+     arrangement: one tall paper sheet lying on a night chart, as the decision lies on the map; navy and amber as its satellites, the stamp red small
+     pattern: editorial serif, "a sheet of paper on a night chart" -> a few graticule hairlines in coast crossing the chart blocks, never the paper
+     scales: space-6 (24px) pitch and gaps, radius-lg on the sheet, radius-md on the satellites -->
+<rect class="land" x="480" y="0" width="480" height="288"/>
+<path class="rule" d="M480 72H960M480 168H960M600 0V288M792 0V288"/>
+<rect class="ocean2" x="840" y="0" width="120" height="96"/>
+<rect class="paper sheet" x="552" y="48" width="192" height="216"/>
+<rect class="navy card" x="768" y="120" width="96" height="120"/>
+<rect class="amber card" x="768" y="72" width="144" height="40"/>
+<rect class="stamp card" x="888" y="216" width="48" height="48"/>
+</svg>
+<h1 class="name">The Atlas</h1>
+<p class="tag">World Conflict's month, played on a night chart with the orders on paper.</p>
+</body></html>

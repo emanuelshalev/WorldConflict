@@ -1,0 +1,32 @@
+<!-- @dsCard group="Chart" height=230 subtitle="Pencilled, real, edge, plate" -->
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Geist+Mono:wght@400..800&family=Instrument+Serif&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap"><style>
+/* fallbacks only: the system's tokens.css wins when it is loaded */
+:where(html) { --ocean: #061420; --ocean-2: #0a1e2d; --land: #15232c; --coast: #4f7f9b; --glass: rgba(4, 12, 19, 0.92); --line: rgba(130, 180, 210, 0.2); --line-2: rgba(130, 180, 210, 0.38); --ink: #e8f0f4; --ink-2: #aabdca; --ink-3: #7b93a3; --amber: #f2a93b; --amber-ink: #1b1204; --war: #ff6b5e; --up: #5fd49a; --dn: #ff7a6e; --blue: #6cbcff; --blue-2: #2f86d6; --paper: #efe6d2; --paper-2: #f7f1e4; --paper-3: #e4d8bd; --p-ink: #1f1b16; --p-ink-2: #4a4237; --p-ink-3: #6f6454; --p-line: #cdbf9f; --p-line-2: #b3a37f; --stamp: #b3261e; --help: #1d6b43; --hurt: #a3221b; --brass: #8a5a00; --navy: #1d3b57; --leave: #4f6376; --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --radius-xs: 2.4px; --radius-sm: 4px; --radius-md: 4.8px; --radius-lg: 7.2px; --radius-pill: 999px; --shadow-sheet: 0 19px 42px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.25); --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 2px 5px rgba(80, 60, 20, 0.12); --shadow-chip: 0 3px 10px rgba(0, 0, 0, 0.4); --shadow-execute: 0 6px 19px rgba(242, 169, 59, 0.3); --font-ui: Geist, system-ui, sans-serif; --font-mono: "Geist Mono", ui-monospace, monospace; --font-title: "Instrument Serif", Georgia, serif; --font-body: Newsreader, Georgia, serif; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 400 15px/1.4 var(--font-ui); color: var(--p-ink); -webkit-font-smoothing: antialiased; }
+.paper { background-color: var(--paper); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .33 0 0 0 0 .27 0 0 0 0 .17 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(180deg, var(--paper-2), var(--paper) 40%); }
+.night { background: var(--ocean); color: var(--ink); }
+.k { font: 700 .68rem/1.2 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--p-ink-3); }
+.stamp { display: inline-block; font: 800 .66rem/1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; padding: .22rem .45rem; border: 2px solid currentColor; border-radius: var(--radius-xs); transform: rotate(-3deg); }
+.stamp.mine { color: var(--stamp); background: rgba(179,38,30,.06); }
+.stamp.leave { color: var(--leave); border-style: dashed; transform: none; letter-spacing: .08em; }
+.seal { font: 700 .82rem var(--font-mono); color: var(--brass); display: inline-flex; align-items: center; gap: .15rem; white-space: nowrap; }
+.seal.free { color: var(--p-ink-3); font: 600 .84rem var(--font-ui); }
+.seal svg { width: 1rem; height: 1rem; }
+.btn { font: 600 .9rem var(--font-ui); border-radius: 6.4px; padding: .5rem .9rem; border: 1px solid var(--p-line-2); background: rgba(255,255,255,.55); color: var(--p-ink); cursor: pointer; }
+.btn.brass { background: var(--amber); color: var(--amber-ink); border-color: #c98a22; }
+.link { background: none; border: 0; padding: 0; font: 600 .84rem var(--font-ui); color: var(--navy); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+body { padding: 20px; min-height: 100vh; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 18px; }
+.chip { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; font: 700 .8rem var(--font-mono); padding: .2rem .6rem; border-radius: var(--radius-pill); background: rgba(6,20,32,.94); border: 1px solid var(--line-2); color: var(--ink); box-shadow: var(--shadow-chip); }
+.chip.up { color: var(--up); border-color: rgba(95,212,154,.55); }
+.chip.dn { color: var(--dn); border-color: rgba(255,122,110,.55); }
+.chip.pen { border-style: dashed; font-size: .74rem; padding: .14rem .45rem; }
+.plate { display: inline-block; padding: .35rem .7rem; color: var(--p-ink); border-radius: var(--radius-xs); box-shadow: 0 6px 16px rgba(0,0,0,.45); font: 400 1.3rem/1.1 var(--font-title); transform: rotate(-1deg); }
+.plate small { display: block; font: 700 .58rem var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--p-ink-3); }
+.lbl { font: 700 .62rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); width: 100%; }
+</style></head><body class="night"><div class="row"><span class="lbl">Before Execute</span><span class="chip pen up">Iran's view about +8</span><span class="chip pen dn">Approval about −5</span><span class="chip pen">The UAE's view about −1</span></div>
+<div class="row"><span class="lbl">After Execute</span><span class="chip up">Iran's view −100 → −91</span><span class="chip dn">UAE's view 75 → 73</span><span class="chip up">World tension 78 → 70</span><span class="chip dn">← UK's view 70 → 69</span></div>
+<div class="row"><span class="plate paper"><small>November 2026</small>Where your answers landed</span></div></body></html>
