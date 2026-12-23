@@ -1,3 +1,4 @@
+import { crisisOrder } from "./advisors.js";
 import { actionRules, orderKey, RELATIONS_MAX } from "./availability.js";
 import { recordMonth } from "./chronicle.js";
 import {
@@ -9,6 +10,7 @@ import {
   politicalCapitalIncome,
 } from "./costs.js";
 import { applyEffects, raiseCrisis, runDirector, scheduleFollowUp } from "./crises.js";
+import { holdBack } from "./desk.js";
 import { applyEraTransitions, eraAbsent, opposingCamps, worldYear } from "./era.js";
 import { EventEngine } from "./events.js";
 import { beginMonth, explainMonth, type MonthStart } from "./explain.js";
@@ -619,6 +621,9 @@ export class TurnEngine {
       wars: warSummaries,
       resolved: resolvedActions,
     });
+
+    // Next month's desk holds two crises at most: the lowest that may wait holds a month (S4)
+    if (!gameOver) holdBack(world, (desk) => crisisOrder(world, desk));
 
     world.turn += 1;
     world.date = advanceMonth(world.date);

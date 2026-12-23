@@ -1,3 +1,4 @@
+import { putBack } from "./desk.js";
 import { opposingCamps, worldYear } from "./era.js";
 import { isLandlocked, sharesLandBorder, TYPHOON_COUNTRIES } from "./geography.js";
 import type { SeededRandom } from "./seed.js";
@@ -2788,6 +2789,8 @@ export function runDirector(world: WorldState, rng: SeededRandom): DirectorOutpu
   const ctx: Ctx = { world, player, rng };
   const director = world.director;
   let seq = 0;
+  // 0. A crisis held back last month comes back first, as it was built, a month on (desk.ts)
+  out.decisions.push(...putBack(world));
 
   const emit = (templateId: string, draft: CrisisDraft) => {
     const event = toEvent(world, player, templateId, draft, seq++);

@@ -8,6 +8,8 @@
  */
 import { capitalBlock, orderRules, RELATIONS_MAX } from "./availability.js";
 import { actionCostPC } from "./costs.js";
+import { CRISIS_TEMPLATE_IDS } from "./crises.js";
+import { TELEGRAPHS } from "./desk.js";
 import { MEETING_SLOTS } from "./meetings.js";
 import {
   actionEffects,
@@ -1007,6 +1009,36 @@ const DOMAIN: Partial<Record<string, Advisor>> = {
 
 /** Mission value of an impact: primary goals first, bonus goals as the tie-break. */
 const missionValue = (i: Impact) => primaryScore(i) * 100 + bonusScore(i);
+
+/** Crises the engine raises from what happened (not drawn by the director). */
+const RAISED = new Set(["pact_offer", "foreign_interference"]);
+
+/**
+ * A crisis's class in the order of the month's sequence (month rules 2.1), 0 first: a telegraphed
+ * threat to your office, an authored crisis (a flashpoint's or the opening), a follow-up of your
+ * own earlier answer, a crisis the engine raised, a drawn crisis.
+ */
+export function crisisClass(world: WorldState, d: PendingDecision): number {
+  if (TELEGRAPHS.has(d.templateId)) return 0;
+  if (!CRISIS_TEMPLATE_IDS.includes(d.templateId)) return 1;
+  if ((world.turnReport?.followUpsResolved ?? []).some((f) => f.templateId === d.templateId))
+    return 2;
+  if (RAISED.has(d.templateId)) return 3;
+  return 4;
+}
+
+/** Crises in the order of 2.1: by class, then the larger gap between answers for the mission. */
+export function crisisOrder(
+  world: WorldState,
+  decisions: PendingDecision[],
+  ctx: ImpactContext | null = impactContext(world),
+): PendingDecision[] {
+  const gap = new Map(decisions.map((d) => [d.id, crisisCall(world, d, ctx)?.gap ?? 0]));
+  return decisions
+    .map((d, i) => ({ d, i, c: crisisClass(world, d) }))
+    .sort((a, b) => a.c - b.c || (gap.get(b.d.id) ?? 0) - (gap.get(a.d.id) ?? 0) || a.i - b.i)
+    .map((x) => x.d);
+}
 const helpsNone = (i: Impact) => i.helps.length + i.bonusHelps.length === 0;
 
 function domainAdviser(ctx: ImpactContext | null, i: Impact): Advisor {
