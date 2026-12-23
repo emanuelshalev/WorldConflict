@@ -45,7 +45,7 @@ export function bandOf(player: CountryState, other: CountryState | undefined): B
 
 /** Leaders whose family name comes first ("Kim Jong Un" is Kim, QA4-S3-12). */
 const FAMILY_FIRST = /^(Kim|Mao|Deng|Jiang|Hu|Xi|Lee|Lai|Tsai|Park|Moon|Yoon|To)\s/;
-const surnameOf = (name: string) =>
+export const surnameOf = (name: string) =>
   FAMILY_FIRST.exec(name)?.[1] ??
   name
     .split(" ")

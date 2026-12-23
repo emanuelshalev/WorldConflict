@@ -3,11 +3,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { answerCost } from "../../src/core/advisors.js";
 import { CRISIS_TEMPLATE_IDS, raiseCrisis } from "../../src/core/crises.js";
+import { createDataLoader } from "../../src/core/data-loader.js";
 import { itemPrices } from "../../src/core/missionImpact.js";
 import { SeededRandom } from "../../src/core/seed.js";
 import { TurnEngine } from "../../src/core/turn.js";
 import type { PendingDecision, WorldState } from "../../src/core/types.js";
-import { CONTROL_SEEDS, newControlWorld } from "../fixtures/control.js";
+import { CONTROL_SEEDS, newControlWorld, playControl } from "../fixtures/control.js";
 
 /**
  * The month's rules (iteration 5), content: every card's default (what leaving it does) costs
@@ -19,8 +20,11 @@ const defaultOf = (d: Pick<PendingDecision, "options" | "defaultOptionId">) =>
   d.options.find((o) => o.id === (d.defaultOptionId ?? d.options[0]?.id));
 
 /** Every crisis template raised on every control seed's opening world (those that build). */
+let raisedCache: Array<{ code: string; world: WorldState; d: PendingDecision }> | null = null;
 function raisedEverywhere(): Array<{ code: string; world: WorldState; d: PendingDecision }> {
+  if (raisedCache) return raisedCache;
   const out: Array<{ code: string; world: WorldState; d: PendingDecision }> = [];
+  raisedCache = out;
   for (const code of CONTROL_SEEDS)
     for (const id of CRISIS_TEMPLATE_IDS) {
       const world = structuredClone(newControlWorld(code));
@@ -121,5 +125,59 @@ describe("every default is free, chosen or left (the month's rules D2)", () => {
         expect(def && answerCost(def, itemPrices(world, m)), `${code} ${m.title}`).toBe(0);
       }
     }
+  });
+});
+
+/**
+ * The ask line in code (words.md section 3, design review 2.3): every generated crisis, opening
+ * crisis and meeting opens on one plain question, filled the way its title is. The scripted
+ * asks in data/flashpoints have the content consultant's own data check.
+ */
+const OUTCOME_ONLY = new Set(["rescue_outcome", "hostage_talks", "shock_second_wave"]);
+
+function askProblems(where: string, ask: string | undefined): string[] {
+  if (!ask) return [`${where}: no ask`];
+  const out: string[] = [];
+  const words = ask.trim().split(/\s+/).length;
+  // 5 to 14 words as written; a filled leader's title and surname may add two
+  if (words < 5 || words > 16) out.push(`${where}: ${words} words: ${ask}`);
+  if (ask.length > 90) out.push(`${where}: ${ask.length} characters: ${ask}`);
+  if (!ask.trim().endsWith("?")) out.push(`${where}: not a question: ${ask}`);
+  if (/[\u2013\u2014]/.test(ask)) out.push(`${where}: a dash: ${ask}`);
+  if (/\{|\}|undefined|NaN/.test(ask)) out.push(`${where}: unfilled: ${ask}`);
+  return out;
+}
+
+describe("every card in code opens on its ask (A1)", () => {
+  it("a generated crisis carries a filled ask of at most 90 characters, a question", () => {
+    const problems = raisedEverywhere()
+      .filter(({ d }) => !OUTCOME_ONLY.has(d.templateId))
+      .flatMap(({ code, d }) => askProblems(`${code} ${d.templateId}`, d.ask));
+    expect(problems).toEqual([]);
+  });
+
+  it("every opening crisis of every era, for a side and an outsider, carries its ask", () => {
+    const loader = createDataLoader();
+    const problems: string[] = [];
+    for (const s of loader.loadAvailableScenarios())
+      for (const sit of s.situations.filter((x) => x.phase === "ACTIVE"))
+        for (const player of [...sit.countries.slice(0, 2), "BRA"]) {
+          let w: WorldState;
+          try {
+            w = loader.newGame({ scenarioId: s.id, playerCountryId: player, mode: "TERM", seed: 5, opening: sit.id });
+          } catch {
+            continue;
+          }
+          problems.push(...askProblems(`${s.id} ${sit.id} ${player}`, w.pendingDecisions[0]?.ask));
+        }
+    expect(problems).toEqual([]);
+  });
+
+  it("every meeting on the control seeds' calendars carries its ask", () => {
+    const problems: string[] = [];
+    for (const code of CONTROL_SEEDS)
+      for (const m of playControl(code, "staff", 12).months)
+        for (const mtg of m.before.agenda) problems.push(...askProblems(`${code} m${m.before.turn} ${mtg.title}`, mtg.ask));
+    expect(problems).toEqual([]);
   });
 });

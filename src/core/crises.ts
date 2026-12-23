@@ -13,6 +13,12 @@ import type {
   WorldState,
 } from "./types.js";
 
+/** A country at the start of a sentence: "The United States", "Iran". */
+const theName = (name: string) => {
+  const s = withArticle(name);
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+
 /**
  * The drama director: player-facing crises. World events (events.ts) describe
  * what happens to everyone; crises are the decisions only the player makes.
@@ -41,6 +47,8 @@ interface CrisisDraft {
     options: DecisionOption[];
     urgency?: PendingDecision["urgency"];
     defaultOptionId?: string;
+    /** The one plain question the card opens on (words.md section 3), filled like the title. */
+    ask?: string;
   };
   // Outcome-only follow-ups apply effects immediately and just report them
   effects?: Record<string, number>;
@@ -148,6 +156,7 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
         text: `${what}. Hamas denies ordering the attack.`,
         decision: {
           title: "Gaza: the ceasefire is breached",
+          ask: "Gunmen broke the Gaza ceasefire: how do you answer?",
           situation: `${what}. Hamas denies ordering it. Your generals want to hit back hard; Washington and Cairo want the ceasefire to hold.`,
           affectedCountries: [ctx.player.id, g.people, "EGY", "USA"],
           options: [
@@ -198,6 +207,7 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
         text: "Images from the strip fill every screen. Allies suspend arms licences.",
         decision: {
           title: "Gaza: the world reacts",
+          ask: "The world condemns your Gaza offensive: do you stop?",
           situation:
             "Images from the strip fill every screen. European governments suspend arms licences, the Security Council meets in emergency session, and Washington asks how long this will take.",
           affectedCountries: [ctx.player.id, g.people, "USA", "EGY"],
@@ -256,6 +266,7 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
           text: "Aid agencies blame inspections at the crossings.",
           decision: {
             title: "Gaza: the crossings",
+            ask: "Do you open the Gaza crossings to more aid?",
             situation:
               "UN agencies say Gaza is sliding back toward famine and blame your inspections at Kerem Shalom. Your security cabinet says loosening the checks lets Hamas rearm.",
             affectedCountries: [me, g.people, "EGY", "USA"],
@@ -306,6 +317,7 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
           text: "Aid trucks and the injured queue at the only crossing Israel does not control.",
           decision: {
             title: "Rafah: who gets through",
+            ask: "How many people do you let through Rafah?",
             situation:
               "Thousands of the wounded and hundreds of aid trucks wait at Rafah. Opening wide risks a flood of refugees into Sinai; keeping it shut shames you across the Arab world.",
             affectedCountries: [me, g.people, g.occupier],
@@ -347,6 +359,7 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
         text: "European and Gulf allies ask Washington to act.",
         decision: {
           title: "Gaza: famine warnings",
+          ask: "Gaza nears famine: do you press Israel to let aid in?",
           situation:
             "Aid agencies say the plan you brokered is failing at the crossings. Allies in Europe and the Gulf ask you to lean on Israel; Israel asks you to stand with it.",
           affectedCountries: [me, g.occupier, g.people, "EGY"],
@@ -409,6 +422,7 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
           text: "The international force is ready to deploy if the army withdraws from the yellow line there.",
           decision: {
             title: "Gaza: the stabilization force wants Rafah",
+            ask: "Do you pull back and let the force into Rafah?",
             situation:
               "The international stabilization force is ready to take over Rafah, but only if your troops pull back from the yellow line there. Hamas has not disarmed.",
             affectedCountries: [me, g.people, "USA", "EGY"],
@@ -451,6 +465,7 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
           text: "Contributors wait for an American commitment.",
           decision: {
             title: "Who will police Gaza?",
+            ask: "How much do you put into the Gaza force?",
             situation:
               "The stabilization force you championed at the UN is short of troops. Contributors want American logistics and money before they send soldiers.",
             affectedCountries: [me, g.occupier, g.people, "EGY", "IDN"],
@@ -492,6 +507,7 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
         text: "The stabilization force needs battalions.",
         decision: {
           title: "Soldiers for Gaza?",
+          ask: "Do you send soldiers to the Gaza force?",
           situation:
             "The United States asks you to send a battalion to Gaza's stabilization force. Your soldiers would stand between Hamas and the Israeli army, with a UN mandate and no guarantee either side wants them.",
           affectedCountries: [me, "USA", g.people, g.occupier],
@@ -545,6 +561,7 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
         text: "Three soldiers were wounded when their patrol was ambushed near Khan Younis.",
         decision: {
           title: "Gaza: your peacekeepers are hit",
+          ask: "Your peacekeepers in Gaza were hit: do you bring them home?",
           situation:
             "Three of your soldiers were wounded when their patrol was ambushed near Khan Younis. Nobody claims the attack. Parliament wants them home; Washington begs you to stay.",
           affectedCountries: [ctx.player.id, "USA", g.people],
@@ -587,6 +604,7 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
           text: "The group says it will give up its weapons only to a Palestinian state.",
           decision: {
             title: "Gaza: Hamas will not disarm",
+            ask: "Hamas refuses to disarm: how do you make it happen?",
             situation:
               "Months into the ceasefire Hamas still has its rifles and its rockets. The plan says disarm; Hamas says only to a Palestinian state. Your coalition partners threaten to bring down the government.",
             affectedCountries: [ctx.player.id, g.people, "USA"],
@@ -623,6 +641,7 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
         text: "Hamas refuses to hand over its weapons.",
         decision: {
           title: "Gaza: Hamas will not disarm",
+          ask: "Israel wants to resume the war: do you let it?",
           situation: `Hamas refuses to hand over its weapons. ${leaderOf(find(ctx.world, g.occupier) ?? ctx.player)} asks for your green light to resume the war; Egypt and Qatar ask for more time.`,
           affectedCountries: [ctx.player.id, g.occupier, g.people, "EGY"],
           options: [
@@ -685,6 +704,7 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
         text: "The bill is put at more than 50 billion dollars.",
         decision: {
           title: "Gaza: the reconstruction conference",
+          ask: "How much do you pledge to rebuild Gaza?",
           situation:
             "Cairo hosts the donors' conference for Gaza. The bill is put at more than 50 billion dollars. Pledges buy a voice in who governs the strip, and nobody knows whether the ceasefire will last.",
           affectedCountries: [ctx.player.id, g.people, "EGY"],
@@ -740,6 +760,7 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
         text: "A Palestinian man was killed. Allies demand arrests.",
         decision: {
           title: "West Bank: a settler rampage",
+          ask: "Settlers burned a village: do you arrest the ringleaders?",
           situation: `Dozens of masked settlers burned homes and cars in a Palestinian village near ${place} overnight, and a man was killed. Settler ministers in your coalition call it self-defence. Washington and Europe want arrests.`,
           affectedCountries: [ctx.player.id, w.people, "USA"],
           options: [
@@ -800,6 +821,7 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
         text: "The Emirates warn it would end the Abraham Accords.",
         decision: {
           title: "West Bank: the sovereignty bill",
+          ask: "Do you pass the bill to annex the West Bank?",
           situation:
             "Your coalition has tabled a bill applying Israeli law to the settlements and the Jordan Valley. The Emirates warn it would end the Abraham Accords; Washington says annexation is not happening.",
           affectedCountries: [ctx.player.id, w.people, "ARE", "SAU", "USA"],
@@ -863,6 +885,7 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
         text: "Thousands flee the camp. Your police stay in their barracks.",
         decision: {
           title: `West Bank: raids in ${place}`,
+          ask: `Israeli raids hit ${place}: do you stop security work with Israel?`,
           situation: `Israeli troops and drones hit the ${place} camp for the third night and thousands have fled. Your police were told to stay in their barracks. On the street they call your Authority a subcontractor of the occupation.`,
           affectedCountries: [ctx.player.id, w.occupier],
           options: [
@@ -919,6 +942,7 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
         text: "Reforms first, says the Board of Peace.",
         decision: {
           title: "Gaza: a role for your Authority",
+          ask: "Do you accept reforms to win a role in Gaza?",
           situation:
             "The international board overseeing Gaza offers your Authority a role in governing the strip, but only after reforms: new leadership, an end to prisoner payments, elections. Hamas calls it a trap; Israel says no PA at all.",
           affectedCountries: [ctx.player.id, g.occupier, "USA", "EGY"],
@@ -977,6 +1001,7 @@ const HOTSPOT_TEMPLATES: CrisisTemplate[] = [
         text: "A resolution demands unhindered aid and an end to the fighting.",
         decision: {
           title: "Gaza: the UN vote",
+          ask: "How do you vote on Gaza at the UN?",
           situation:
             "The General Assembly votes on a resolution demanding unhindered aid into Gaza and an end to the fighting. Israel and the United States lobby you to vote no or abstain; Arab capitals are counting.",
           affectedCountries: [ctx.player.id, g.occupier, "USA"],
@@ -1047,6 +1072,7 @@ const TEMPLATES: CrisisTemplate[] = [
         text: `${what}. ${leaderOf(r)} accuses you of provocation.`,
         decision: {
           title: `Incident with ${r.name}`,
+          ask: `How do you answer the incident with ${withArticle(r.name)}?`,
           situation: `${what}. ${leaderOf(r)} blames you publicly. Hardliners demand a show of strength; your diplomats urge a quiet phone call.`,
           affectedCountries: [ctx.player.id, r.id],
           options: [
@@ -1094,6 +1120,7 @@ const TEMPLATES: CrisisTemplate[] = [
         text: `Both militaries remain eyeball to eyeball.`,
         decision: {
           title: `The standoff with ${r.name}`,
+          ask: `How do you stop the standoff with ${withArticle(r.name)} becoming a war?`,
           situation: `Your reinforcements stared down ${r.name} for weeks. Their commanders are now massing equipment of their own. One wrong move by a junior officer could start a war nobody planned.`,
           affectedCountries: [ctx.player.id, r.id],
           urgency: "EXISTENTIAL",
@@ -1135,6 +1162,7 @@ const TEMPLATES: CrisisTemplate[] = [
       text: `Leaked documents implicate senior officials around you in a vast embezzlement scheme.`,
       decision: {
         title: "Corruption scandal",
+        ask: "Your inner circle is accused of theft: how do you answer?",
         situation: `Documents leaked to the press implicate your inner circle in large-scale embezzlement. ${
           ctx.player.regimeType === "DEMOCRACY"
             ? "The opposition demands resignations and the press smells blood."
@@ -1179,6 +1207,7 @@ const TEMPLATES: CrisisTemplate[] = [
       text: `New documents show the 'forgery' was genuine.`,
       decision: {
         title: "The second leak",
+        ask: "A second leak contradicts your denials: what do you do?",
         situation:
           "Your 'foreign forgery' story just collapsed: a second leak includes bank records with your chief of staff's signature. The cover-up is now the story.",
         affectedCountries: [ctx.player.id],
@@ -1220,6 +1249,7 @@ const TEMPLATES: CrisisTemplate[] = [
         text: `With legitimacy at ${Math.round(ctx.player.legitimacy)}%, your opponents smell blood.`,
         decision: {
           title: presidential ? "Impeachment looms" : "A vote of no confidence",
+          ask: "A vote to remove you is coming: how do you survive it?",
           situation: `Your chief whip warns that ${what} will be tabled within weeks, and enough of your own side may vote for it. Stability ${Math.round(ctx.player.stability)}%, legitimacy ${Math.round(ctx.player.legitimacy)}%. Lose the vote and you are out.`,
           affectedCountries: [ctx.player.id],
           urgency: "EXISTENTIAL",
@@ -1262,6 +1292,7 @@ const TEMPLATES: CrisisTemplate[] = [
       text: "Your intelligence chief requests an urgent meeting.",
       decision: {
         title: "Coup plot uncovered",
+        ask: "Officers are plotting a coup: how do you stop them?",
         situation: `Your intelligence chief lays out the evidence: a group of senior officers has been meeting in secret. Stability is ${Math.round(ctx.player.stability)}%, legitimacy ${Math.round(ctx.player.legitimacy)}%. If you do nothing, they may move within weeks.`,
         affectedCountries: [ctx.player.id],
         urgency: "EXISTENTIAL",
@@ -1303,6 +1334,7 @@ const TEMPLATES: CrisisTemplate[] = [
       text: "The largest protests in a generation fill the streets.",
       decision: {
         title: "The streets are boiling",
+        ask: "Huge crowds fill the capital: do you give way or clear them?",
         situation: `The largest protests in a generation fill the capital. Police commanders ask for orders; some units are fraternizing with the crowd. Stability ${Math.round(ctx.player.stability)}%.`,
         affectedCountries: [ctx.player.id],
         urgency: "EXISTENTIAL",
@@ -1343,6 +1375,7 @@ const TEMPLATES: CrisisTemplate[] = [
       text: "Smuggled videos of the crackdown dominate foreign newscasts.",
       decision: {
         title: "Aftermath of the crackdown",
+        ask: "The world has seen your crackdown: do you hold an inquiry?",
         situation:
           "Smartphone footage of the crackdown has gone global. Your allies' parliaments are debating sanctions and the families of the dead are organising.",
         affectedCountries: [ctx.player.id],
@@ -1380,6 +1413,7 @@ const TEMPLATES: CrisisTemplate[] = [
         text: `${leaderOf(r)} gives you 30 days to meet a list of demands.`,
         decision: {
           title: `Ultimatum from ${r.name}`,
+          ask: `${theName(r.name)} demands you cut ties with your allies: what do you answer?`,
           situation: `${leaderOf(r)} demands that you cut military cooperation with your allies and expel their advisors within 30 days, "or face the consequences." Their forces are at ${Math.round(r.mobilizationLevel)}% readiness.`,
           affectedCountries: [ctx.player.id, r.id],
           urgency: "EXISTENTIAL",
@@ -1433,6 +1467,7 @@ const TEMPLATES: CrisisTemplate[] = [
             text: `${leaderOf(r)} has moved armored divisions to the border.`,
             decision: {
               title: `${r.name} is massing troops`,
+              ask: `${theName(r.name)} is massing troops: do you mobilize, talk, or strike?`,
               situation: `The deadline passed and ${r.name} did not blink: satellite photos show armored divisions moving toward you. This is the moment your predecessors feared.`,
               affectedCountries: [ctx.player.id, r.id],
               urgency: "EXISTENTIAL",
@@ -1488,6 +1523,7 @@ const TEMPLATES: CrisisTemplate[] = [
         text: `${leaderOf(ally)} asks you to honor your commitments.`,
         decision: {
           title: `${ally.name} asks for help`,
+          ask: `${theName(ally.name)} asks for your help against ${withArticle(enemy.name)}: how far do you go?`,
           situation: `${leaderOf(ally)} calls you at 3 a.m.: ${possessive(ally.name)} defenses against ${enemy.name} are buckling. They want weapons now, and your army if it comes to that.`,
           affectedCountries: [ctx.player.id, ally.id, enemy.id],
           options: [
@@ -1542,6 +1578,7 @@ const TEMPLATES: CrisisTemplate[] = [
         text: `Your services estimate ${possessive(r.name)} program at ~${progress}% (confidence ${Math.round(belief?.accuracy ?? 50)}%).`,
         decision: {
           title: `${r.name} nears the threshold`,
+          ask: `${theName(r.name)} is close to a bomb: how do you stop it?`,
           situation: `Your intelligence chief puts ${possessive(r.name)} weapons program at roughly ${progress}%, with ${Math.round(belief?.accuracy ?? 50)}% confidence. Once they test, no airstrike can undo it. Two successful strikes in a row would cripple it.`,
           affectedCountries: [ctx.player.id, r.id],
           urgency: "EXISTENTIAL",
@@ -1601,6 +1638,7 @@ const TEMPLATES: CrisisTemplate[] = [
         text: `Hundreds of thousands are fleeing ${src.name}.`,
         decision: {
           title: `Refugees from ${src.name}`,
+          ask: `Refugees from ${withArticle(src.name)} reach your border: do you let them in?`,
           situation: `${src.atWarWith.length > 0 ? "War" : "Chaos"} in ${src.name} has sent hundreds of thousands fleeing toward your borders. Aid agencies beg you to open them; your interior ministry warns of backlash.`,
           affectedCountries: [ctx.player.id, src.id],
           options: [
@@ -1645,6 +1683,7 @@ const TEMPLATES: CrisisTemplate[] = [
       text: "Truckers block highways as energy prices soar.",
       decision: {
         title: "Energy price shock",
+        ask: "Fuel prices hit a record: how do you protect people?",
         situation:
           "World tensions have sent oil and gas prices soaring. Truckers are blocking highways, inflation is spiking and your finance minister wants a decision by Friday.",
         affectedCountries: [ctx.player.id],
@@ -1688,6 +1727,7 @@ const TEMPLATES: CrisisTemplate[] = [
         text: `Militants hold 30 of your citizens.`,
         decision: {
           title: `Hostages in ${t.name}`,
+          ask: `Your citizens are hostages in ${withArticle(t.name)}: how do you free them?`,
           situation: `Militants with ties to ${possessive(t.name)} security services have seized 30 of your citizens, including diplomats. Their families are on every channel.`,
           affectedCountries: [ctx.player.id, t.id],
           options: [
@@ -1771,6 +1811,7 @@ const TEMPLATES: CrisisTemplate[] = [
         text: `A resolution targets ${t.name} over ${reason}.`,
         decision: {
           title: `Sanctions on ${t.name}`,
+          ask: `How do you vote on sanctions against ${withArticle(t.name)}?`,
           situation: `A resolution to sanction ${t.name} over ${reason} comes to a vote. Your vote could swing it, and ${leaderOf(t)} is watching.`,
           affectedCountries: [ctx.player.id, t.id],
           options: [
@@ -1818,6 +1859,7 @@ const TEMPLATES: CrisisTemplate[] = [
         text: "A bomb detonated seconds after your motorcade passed.",
         decision: {
           title: "You survived an assassination attempt",
+          ask: "You survived a bomb: how do you answer?",
           situation: `A roadside bomb detonated seconds after your motorcade passed. Two bodyguards are dead. ${r ? `Initial forensics point toward groups backed by ${r.name}.` : "Nobody has claimed responsibility."}`,
           affectedCountries: [ctx.player.id, ...(r ? [r.id] : [])],
           options: [
@@ -1868,6 +1910,7 @@ const TEMPLATES: CrisisTemplate[] = [
       text: "Unions shut down ports, rail and power plants.",
       decision: {
         title: "General strike",
+        ask: "A general strike stops the country: how do you end it?",
         situation:
           "The unions have shut down ports, railways and half the power grid over wages and prices. Factories are idle and the opposition is joining the picket lines.",
         affectedCountries: [ctx.player.id],
@@ -1918,6 +1961,7 @@ const TEMPLATES: CrisisTemplate[] = [
         text: `${leaderOf(p)} wants a mutual defence treaty.`,
         decision: {
           title: `${possessive(p.name)} pact offer`,
+          ask: `Do you sign a defence pact with ${withArticle(p.name)}?`,
           situation: `${leaderOf(p)} proposes a mutual defence treaty: an attack on one is an attack on both.${theirWars ? ` They are at war with ${theirWars}, sign, and their wars can become yours.` : " It would deter your rivals, and bind you to their quarrels."}`,
           affectedCountries: [ctx.player.id, p.id],
           options: [
@@ -1961,6 +2005,7 @@ const TEMPLATES: CrisisTemplate[] = [
         text: `${leaderOf(p)} dangles investment and market access.`,
         decision: {
           title: `${possessive(p.name)} offer`,
+          ask: `Do you sign ${possessive(withArticle(p.name))} big trade deal?`,
           situation: `${leaderOf(p)} offers a sweeping deal: ports, railways and market access worth billions. Your finance minister is thrilled. Your intelligence chief asks what the fine print says.`,
           affectedCountries: [ctx.player.id, p.id],
           options: [
@@ -2005,6 +2050,7 @@ const TEMPLATES: CrisisTemplate[] = [
         text: "The fine print of the trade pact comes due.",
         decision: {
           title: "The fine print",
+          ask: `${theName(p.name)} wants a naval base in your country: do you agree?`,
           situation: `${p.name} now asks for "logistics access" at one of your ports, a naval base in all but name. Their rivals are furious you are even considering it.`,
           affectedCountries: [ctx.player.id, p.id],
           options: [
@@ -2044,6 +2090,7 @@ const TEMPLATES: CrisisTemplate[] = [
         text: "Millions are without power; hospitals run on generators.",
         decision: {
           title: "Grid down",
+          ask: `${theName(r.name)} is blamed for the grid attack: how do you answer?`,
           situation: `A cyberattack has blacked out a third of your power grid. Your agencies trace it, with moderate confidence, to units linked to ${r.name}.`,
           affectedCountries: [ctx.player.id, r.id],
           options: [
@@ -2097,6 +2144,7 @@ const TEMPLATES: CrisisTemplate[] = [
         text: `Intelligence links the wave of unrest to ${names}.`,
         decision: {
           title: "Foreign interference",
+          ask: "Foreign money and agents feed the unrest: what do you do?",
           situation: `Your intelligence chief reports that the wave of unrest is not spontaneous: money, bots and agents traced to ${names} are fanning it. Every month this continues, the country gets harder to govern.`,
           affectedCountries: [ctx.player.id, ...suspects.map((c) => c.id)],
           urgency: "URGENT",
@@ -2152,6 +2200,7 @@ const TEMPLATES: CrisisTemplate[] = [
       effects: { gdp: -1.5, growth: -0.8, approval: -7 },
       decision: {
         title: "Black Monday",
+        ask: "Markets are crashing: who do you save first?",
         situation:
           "Stocks lost a fifth of their value in a single day and two major banks have frozen withdrawals. Queues are forming outside branches. Whatever you do, do it before markets open.",
         affectedCountries: [ctx.player.id],
@@ -2198,6 +2247,7 @@ const TEMPLATES: CrisisTemplate[] = [
         effects: { stability: -6, approval: -4, growth: -0.6 },
         decision: {
           title: "Outbreak",
+          ask: "An outbreak is spreading: do you lock the country down?",
           situation: modern
             ? "A novel respiratory virus is spreading fast. Hospitals in three cities are at capacity and your health minister wants a decision tonight."
             : "A deadly new strain of influenza is spreading fast. Hospitals in three cities are at capacity and your health minister wants a decision tonight.",
@@ -2256,6 +2306,7 @@ const TEMPLATES: CrisisTemplate[] = [
         effects: { stability: -7, approval: -3 },
         decision: {
           title: "Terror in the capital",
+          ask: "Terror struck your capital: how do you answer?",
           situation: `Coordinated gunmen and bombs hit a stadium and a metro station. The country is in shock and looking to you. ${r ? `Some intelligence points to a network with ties to ${r.name}.` : ""}`,
           affectedCountries: [ctx.player.id, ...(r ? [r.id] : [])],
           urgency: "EXISTENTIAL",
@@ -2317,6 +2368,7 @@ const TEMPLATES: CrisisTemplate[] = [
         effects: { stability: -6, gdp: -0.6, approval: -2 },
         decision: {
           title: "National disaster",
+          ask: `${kind} has struck: how do you respond?`,
           situation: `${kind} has struck. Thousands are dead or missing and whole districts are cut off. The response will define how history sees you.`,
           affectedCountries: [ctx.player.id],
           urgency: "EXISTENTIAL",
@@ -2361,6 +2413,7 @@ const TEMPLATES: CrisisTemplate[] = [
       text: `Polls put ${possessive(ctx.player.leader.name)} approval at ${Math.round(ctx.player.approval)}%.`,
       decision: {
         title: "Campaign endgame",
+        ask: "The election is weeks away: what do you run on?",
         situation: `The election is weeks away. Your approval is ${Math.round(ctx.player.approval)}%; you need roughly 45 to survive. Your strategists have three plays.`,
         affectedCountries: [ctx.player.id],
         urgency: "EXISTENTIAL",
@@ -2532,6 +2585,7 @@ function toEvent(
       templateId,
       urgency: draft.decision.urgency ?? "URGENT",
       defaultOptionId: draft.decision.defaultOptionId,
+      ...(draft.decision.ask ? { ask: draft.decision.ask } : {}),
     };
   }
   return event;

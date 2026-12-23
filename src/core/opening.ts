@@ -105,6 +105,8 @@ interface Draft {
   affected: string[];
   options: DecisionOption[];
   defaultOptionId: string;
+  /** The one plain question the opening card asks (words.md section 3). */
+  ask: string;
 }
 
 function asSide(world: WorldState, player: CountryState, s: EraSituation): Draft {
@@ -113,6 +115,7 @@ function asSide(world: WorldState, player: CountryState, s: EraSituation): Draft
     // An internal conflict (Algeria for France in 1960, Sudan's civil war...)
     return {
       title: s.title,
+      ask: "Do you send more troops, open talks, or hold on?",
       situation: `${intro(s)} The generals want more troops, the treasury wants the cost capped, and the street wants it over.`,
       affected: [player.id],
       options: [
@@ -145,6 +148,7 @@ function asSide(world: WorldState, player: CountryState, s: EraSituation): Draft
   if (atWar(player, foe)) {
     return {
       title: `${s.title}: the war you inherit`,
+      ask: `Do you press the war with ${nm(foe)}, or offer a ceasefire?`,
       situation: `${intro(s)} The war with ${nm(foe)} is yours now. Your generals want to press on; your diplomats see an opening for talks.`,
       affected: [player.id, foe.id],
       options: [
@@ -179,6 +183,7 @@ function asSide(world: WorldState, player: CountryState, s: EraSituation): Draft
   }
   return {
     title: `${s.title}: the standoff with ${nm(foe)}`,
+    ask: `How do you answer ${nm(foe)} in your first days?`,
     situation: `${intro(s)} ${Nm(foe)} is watching how the new leader reacts. A show of strength, a quiet call, or your allies first?`,
     affected: [player.id, foe.id],
     options: [
@@ -213,6 +218,7 @@ function asOutsider(world: WorldState, player: CountryState, s: EraSituation): D
   if (!friend) {
     return {
       title: s.title,
+      ask: "Do you speak up on this, or stay out?",
       situation: `${intro(s)} It is far from your borders, but your allies want to know where you stand.`,
       affected: [player.id],
       options: [
@@ -305,6 +311,11 @@ function asOutsider(world: WorldState, player: CountryState, s: EraSituation): D
   );
   return {
     title: s.title,
+    ask: foe
+      ? `Do you back ${nm(friend)}, mediate, or stay out?`
+      : s.kind === "WAR"
+        ? `Do you send aid to ${nm(friend)}, push for talks, or stay out?`
+        : `Do you speak out about ${nm(friend)}, or engage quietly?`,
     situation: `${intro(s)} ${foe ? `${Nm(friend)} and ${nm(foe)} both want to know where ${nm(player)} stands.` : "The world is watching what you say."}`,
     affected: [player.id, friend.id, ...(foe ? [foe.id] : [])],
     options,
@@ -341,6 +352,7 @@ export function situationOpening(
     templateId,
     urgency: "URGENT",
     defaultOptionId: d.defaultOptionId,
+    ask: d.ask,
   };
   const event: GameEvent = {
     id: `evt_crisis_${templateId}_${s.id}_${world.turn}`,

@@ -8,8 +8,10 @@
 
 import { isPresent } from "./era.js";
 import { sharesLandBorder } from "./geography.js";
+import { surnameOf } from "./reactions.js";
 import { combineSeed, SeededRandom } from "./seed.js";
 import { hotspotSummary } from "./systems/hotspots.js";
+import { withArticle } from "./text.js";
 import type { CountryState, DecisionOption, Meeting, WorldState } from "./types.js";
 
 export const MEETING_SLOTS = 3;
@@ -40,6 +42,20 @@ const strongest = (world: WorldState, exclude: string[]) =>
     .filter((c) => GREAT_POWERS.has(c.id) && !exclude.includes(c.id) && isPresent(c))
     .sort((a, b) => b.gdp - a.gdp)[0];
 const leaderOf = (c: CountryState) => `${c.leader.title} ${c.leader.name}`;
+/**
+ * The leader as an ask names them: title and surname ("President Macron"), or the full name
+ * where the title is long ("Mohammed bin Salman", "Abdel Fattah al-Burhan"), so a filled ask
+ * stays within 90 characters.
+ */
+const leaderShort = (c: CountryState) =>
+  c.leader.title.split(" ").length <= 2
+    ? `${c.leader.title} ${surnameOf(c.leader.name)}`
+    : c.leader.name;
+/** A country at the start of a sentence: "The United States", "Iran". */
+const theName = (name: string) => {
+  const s = withArticle(name);
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
 
 /** Who calls this month: the most salient governments for the player, varied by the stream. */
 function callers(world: WorldState, player: CountryState, rng: SeededRandom): CountryState[] {
@@ -148,6 +164,7 @@ function callMeeting(
     return {
       ...base,
       title: `Secure line again: ${who}`,
+      ask: `${leaderShort(other)} calls again about the war: do you talk?`,
       situation:
         recentCall === "front"
           ? winning
@@ -177,13 +194,22 @@ function callMeeting(
     };
   }
   if (atWar) {
+    // One draw picks the line and its ask together, as the line alone was picked before
+    const [situation, ask] = rng.pick([
+      [
+        `"Every week this war costs us both. Name your terms, and let us see if there is a deal."`,
+        `${leaderShort(other)} asks for your terms to end the war: do you talk?`,
+      ],
+      [
+        `"My generals tell me we can hold for years. Can you? Let us talk before winter decides for us."`,
+        `${leaderShort(other)} says they can fight for years: do you offer talks?`,
+      ],
+    ]);
     return {
       ...base,
       title: `Secure line: ${who}`,
-      situation: rng.pick([
-        `"Every week this war costs us both. Name your terms, and let us see if there is a deal."`,
-        `"My generals tell me we can hold for years. Can you? Let us talk before winter decides for us."`,
-      ]),
+      ask,
+      situation,
       options: [
         opt(
           "talks",
@@ -205,15 +231,26 @@ function callMeeting(
     };
   }
   if (rel < -20) {
+    const [situation, ask] = facing
+      ? [
+          `"Your troops on our border are a provocation. Pull them back, or we will be forced to answer."`,
+          `${leaderShort(other)} wants your troops off the border: how do you answer?`,
+        ]
+      : rng.pick([
+          [
+            `"Your speeches and your sanctions are pushing us into a corner. What exactly do you want from us?"`,
+            `${leaderShort(other)} asks what you want from them: how do you answer?`,
+          ],
+          [
+            `"We read what your ministers say about us. Do you speak for them, or should I stop listening?"`,
+            `${leaderShort(other)} asks if your ministers speak for you: how do you answer?`,
+          ],
+        ]);
     return {
       ...base,
       title: `Phone call: ${who}`,
-      situation: facing
-        ? `"Your troops on our border are a provocation. Pull them back, or we will be forced to answer."`
-        : rng.pick([
-            `"Your speeches and your sanctions are pushing us into a corner. What exactly do you want from us?"`,
-            `"We read what your ministers say about us. Do you speak for them, or should I stop listening?"`,
-          ]),
+      ask,
+      situation,
       options: [
         opt(
           "reassure",
@@ -241,14 +278,25 @@ function callMeeting(
     };
   }
   if (rel > 30 || player.alliances.includes(other.id)) {
+    const [situation, ask] = rng.pick([
+      [
+        `"We need you with us at the vote in New York next week. Can we count on you?"`,
+        `${leaderShort(other)} wants your vote at the UN: do you promise it?`,
+      ],
+      [
+        `"Our parliament wants a sign that your commitment is real. A word from you would help me at home."`,
+        `${leaderShort(other)} asks for a public sign of support: do you give it?`,
+      ],
+      [
+        `"There is talk in your capital of a deal with our rivals. Tell me it is just talk."`,
+        `${leaderShort(other)} asks if you are dealing with their rivals: what do you say?`,
+      ],
+    ]);
     return {
       ...base,
       title: `Phone call: ${who}`,
-      situation: rng.pick([
-        `"We need you with us at the vote in New York next week. Can we count on you?"`,
-        `"Our parliament wants a sign that your commitment is real. A word from you would help me at home."`,
-        `"There is talk in your capital of a deal with our rivals. Tell me it is just talk."`,
-      ]),
+      ask,
+      situation,
       options: [
         opt(
           "support",
@@ -269,13 +317,21 @@ function callMeeting(
       ],
     };
   }
+  const [situation, ask] = rng.pick([
+    [
+      `"Our companies want a bigger share of your market. In return, we can talk about energy."`,
+      `${leaderShort(other)} offers energy for market access: do you make a deal?`,
+    ],
+    [
+      `"We have no quarrel with you, and I would like to keep it that way. Shall we put that on paper?"`,
+      `${leaderShort(other)} wants peace with you on paper: do you agree?`,
+    ],
+  ]);
   return {
     ...base,
     title: `Phone call: ${who}`,
-    situation: rng.pick([
-      `"Our companies want a bigger share of your market. In return, we can talk about energy."`,
-      `"We have no quarrel with you, and I would like to keep it that way. Shall we put that on paper?"`,
-    ]),
+    ask,
+    situation,
     options: [
       opt(
         "deal",
@@ -324,6 +380,7 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
       meeting: {
         speaker: "Defence Minister",
         title: "Staff meeting: the front",
+        ask: "Do you call up more reservists, or ask your allies?",
         situation: `"The front is stretched and the reserves are tired. I need a decision on more troops, or on allies."`,
         options: [
           opt(
@@ -349,6 +406,7 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
     meeting: {
       speaker: "Chief of Staff",
       title: "Staff meeting: the polls",
+      ask: "Your approval is low: how do you win people back?",
       situation: `"Approval is at ${pct(player.approval)}. The party wants a change of message before it becomes a change of leader."`,
       options: [
         opt(
@@ -369,6 +427,7 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
     meeting: {
       speaker: "Finance Minister",
       title: "Staff meeting: the economy",
+      ask: "Do you spend to lift growth, or cut the budget?",
       situation: `"Growth is at ${growth.toFixed(1)}% and the markets want a plan. Stimulus or discipline: I need your call."`,
       options: [
         opt("stimulus", "Announce a stimulus", "Jobs now, debt later.", {
@@ -391,6 +450,7 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
     meeting: {
       speaker: "Interior Minister",
       title: "Staff meeting: unrest",
+      ask: "Do you talk to the protesters, or clear the squares?",
       situation: `"Three cities had protests this week. Stability is at ${pct(player.stability)}. Do we talk or do we clear the squares?"`,
       options: [
         opt("dialogue", "Open a dialogue", "Slower, but the anger cools.", {
@@ -413,6 +473,7 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
     meeting: {
       speaker: "Intelligence Chief",
       title: "Staff meeting: intelligence",
+      ask: "Foreign spies are in two ministries: do you arrest them or use them?",
       situation: `"We picked up foreign activity inside two ministries. I can sweep them now, or turn one of their people."`,
       options: [
         opt("sweep", "Sweep the ministries", "Loud, thorough, costly.", { intel: 10, pc: -1 }),
@@ -431,6 +492,7 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
     meeting: {
       speaker: "Foreign Minister",
       title: "Staff meeting: a back channel",
+      ask: "Do you open a secret channel to a rival?",
       situation: `"An old contact offers a quiet channel to one of our rivals. Deniable, cheap, and our allies would hate it if it leaked."`,
       options: [
         opt("open", "Open the channel", "Rivals soften. Allies must never find out.", {
@@ -451,6 +513,7 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
     meeting: {
       speaker: "Chief of Staff",
       title: "Staff meeting: a leak",
+      ask: "A minister is briefing reporters against you: what do you do?",
       situation: `"A minister has been briefing reporters against you. The story runs tomorrow unless we move tonight."`,
       options: [
         opt("fire", "Fire the minister", "A message to the cabinet. A martyr for the press.", {
@@ -571,6 +634,12 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
       meeting: {
         speaker: hotSpeaker,
         title: `Staff meeting: ${where}`,
+        ask:
+          player.id === zone.occupier
+            ? `Do you tighten control in ${where}, or ease it?`
+            : player.id === zone.people
+              ? "Where does your Authority's money go first?"
+              : `How much do you do for ${where} this month?`,
         situation: `"${read} I need a line from you for the month."`,
         options,
       },
@@ -621,6 +690,7 @@ function visitMeeting(
     withCountry: other.id,
     speaker: leaderOf(other),
     title: `State visit: ${leaderOf(other)}`,
+    ask: `${leaderShort(other)} wants to visit: how do you receive them?`,
     situation: `${leaderOf(other)} would like to visit ${player.name} this month. The protocol office needs an answer.`,
     options: [
       opt("state", "Full state visit", "Honour guard, banquet, joint statement.", {
@@ -654,6 +724,7 @@ function pressMeeting(world: WorldState, player: CountryState, n: number): Meeti
     kind: "PRESS",
     speaker: "Prime-time interview",
     title: "Interview: the evening news",
+    ask: "The anchor asks if you are in control: how do you answer?",
     situation: `The anchor opens with ${topic}. "The country wants to know: are you in control?"`,
     options: [
       opt("confident", "Project confidence", "Strong on camera. Hostages to fortune.", {
@@ -741,6 +812,7 @@ function emergencyMeetings(world: WorldState, player: CountryState): Meeting[] {
         affectedCountries: [enemy.id],
         speaker: "Defence Minister",
         title: "War cabinet: day one",
+        ask: "The war has begun: how far do you take it?",
         situation: attacking
           ? `"Our forces are across the line into ${enemy.name}. The first hours went to plan. Now you decide how far this goes."`
           : `"${enemy.name} has attacked us. Our forward units are holding, barely. The country wants to hear from you and the generals want orders."`,
@@ -780,6 +852,7 @@ function emergencyMeetings(world: WorldState, player: CountryState): Meeting[] {
           withCountry: power.id,
           speaker: leaderOf(power),
           title: `Phone call: ${leaderOf(power)}`,
+          ask: `${leaderShort(power)} calls about your war: what do you tell them?`,
           situation: attacking
             ? `"You started this. End it before it spreads, or do not expect us to stand aside."`
             : `"We saw what ${enemy.name} did. Tell us what you need, and what you will not do."`,
@@ -848,6 +921,7 @@ function emergencyMeetings(world: WorldState, player: CountryState): Meeting[] {
         affectedCountries: [other.id],
         speaker: "Foreign Minister",
         title: `Emergency cabinet: we have lost ${other.name}`,
+        ask: "Your ally is gone: how do you steady your partners?",
         situation: `"${why.charAt(0).toUpperCase()}${why.slice(1)}. Every partner we have left is asking whether they are next."`,
         options: [
           opt(
@@ -883,6 +957,7 @@ function emergencyMeetings(world: WorldState, player: CountryState): Meeting[] {
           withCountry: other.id,
           speaker: leaderOf(other),
           title: `Phone call: ${leaderOf(other)}`,
+          ask: "Your former ally calls to stay friends: do you agree?",
           situation: `"The pact is over, but our countries do not have to be enemies. I wanted you to hear that from me."`,
           options: [
             opt("open", "Keep the door open", "Former allies, future partners.", { [r]: 5 }),
@@ -905,6 +980,7 @@ function emergencyMeetings(world: WorldState, player: CountryState): Meeting[] {
         affectedCountries: [other.id],
         speaker: neighbour ? "Interior Minister" : "Defence Minister",
         title: `Emergency cabinet: ${other.name} has collapsed`,
+        ask: `${theName(other.name)} has collapsed: what do you do first?`,
         situation: neighbour
           ? `"There is no government left in ${other.name}. Armed factions, unguarded weapons depots, and a column of refugees already at our border."`
           : `"${other.name} has no functioning government. Militias are carving it up and its arsenal is up for grabs."`,
@@ -949,6 +1025,7 @@ function emergencyMeetings(world: WorldState, player: CountryState): Meeting[] {
         affectedCountries: [other.id],
         speaker: "Intelligence Chief",
         title: `Emergency cabinet: power changes hands in ${other.name}`,
+        ask: `Do you recognise ${other.leader.name} as the new leader of ${withArticle(other.name)}?`,
         situation: `"${leaderOf(other)} has taken power in ${other.name} after ${how}. ${wasAlly ? "Our pact with them is suddenly in question." : "Everyone is waiting to see whether we recognise them."}"`,
         options: [
           opt(
@@ -986,6 +1063,7 @@ function emergencyMeetings(world: WorldState, player: CountryState): Meeting[] {
         affectedCountries: [target.id],
         speaker: "Chief of Staff",
         title: "Emergency cabinet: the day after",
+        ask: "The world saw your nuclear strike: what do you say now?",
         situation: `"The images from ${target.name} are on every screen in the world. Our allies are asking whether you will do it again. We need a line, today."`,
         options: [
           opt(
@@ -1027,6 +1105,7 @@ function emergencyMeetings(world: WorldState, player: CountryState): Meeting[] {
           withCountry: power.id,
           speaker: leaderOf(power),
           title: `Secure line: ${leaderOf(power)}`,
+          ask: `${leaderShort(power)} demands a ceasefire and inspectors: do you agree?`,
           situation: `"You have crossed a line no one has crossed in eighty years. The Security Council meets tonight. Agree to a ceasefire and inspectors, or face the consequences."`,
           options: [
             opt(
@@ -1055,6 +1134,7 @@ function emergencyMeetings(world: WorldState, player: CountryState): Meeting[] {
         affectedCountries: by ? [by.id] : [],
         speaker: "Interior Minister",
         title: "Emergency cabinet: we have been hit",
+        ask: "A nuclear weapon hit your country: what do you do?",
         situation: `"Casualty figures are still climbing. The hospitals in the blast zone are gone. The country is looking to you."`,
         options: [
           opt(
@@ -1091,6 +1171,7 @@ function emergencyMeetings(world: WorldState, player: CountryState): Meeting[] {
         affectedCountries: [s.by ?? "", s.target ?? ""].filter(Boolean),
         speaker: "Defence Minister",
         title: "Emergency cabinet: a nuclear weapon has been used",
+        ask: "A nuclear weapon was used: where do you stand?",
         situation: `"${name(s.by)} has struck ${name(s.target)}. Fallout is drifting, markets are in free fall, and everyone is asking where we stand."`,
         options: [
           opt(
