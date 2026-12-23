@@ -7,7 +7,7 @@
     "generated": 45,
     "openings": 7,
     "meetings": 33,
-    "flagged": 15,
+    "flagged": 13,
     "wordsMedian": 10,
     "wordsMax": 13
   },
@@ -377,7 +377,7 @@
       "words": 9,
       "from": "Since the coalition of the willing met in Berlin in November, Jared Kushner has told allies that Moscow is 'comfortable' with a post-war guarantee modelled on NATO's Article 5.",
       "fromField": "text",
-      "factFlag": "Date: the Berlin meeting where Kushner spoke of an 'Article 5-like' guarantee was in December 2025, not November. Set in this game's timeline the line reads as November 2026."
+      "factChecked": "Checked again in Build and right: the coalition of the willing met in Berlin on 19 November 2026, where Kushner said Moscow was comfortable with an Article 5-like guarantee (Al Jazeera, 20 November 2026). The design flag, which placed the meeting in December 2025, confused it with the Berlin talks of that month."
     },
     "ua_donbas_for_nato": {
       "flashpoint": "ceasefire-or-collapse",
@@ -521,7 +521,7 @@
       "words": 9,
       "from": "In Berlin in November Jared Kushner told the coalition of the willing that Moscow could live with an Article 5-style guarantee for post-war Ukraine, provided it serves American interests and sits in a broader package.",
       "fromField": "text",
-      "factFlag": "Date: as ua_article5_like, the Berlin talks were in December 2025. The 'Democratic Senate since January' is right: Democrats won the Senate in the 3 November 2026 midterms."
+      "factChecked": "Checked again in Build and right: the Berlin meeting of 19 November 2026 (see ua_article5_like); the Democratic Senate from January is right too."
     },
     "us_article4": {
       "flashpoint": "ceasefire-or-collapse",
@@ -1467,7 +1467,7 @@
     },
     "pact_offer": {
       "title": "{partner}'s pact offer",
-      "ask": "Do you sign a defence pact with {partner}?",
+      "ask": "Do you sign a defense pact with {partner}?",
       "words": 8,
       "from": "{partnerLeader} proposes a mutual defence treaty: an attack on one is an attack on both."
     },
@@ -1708,8 +1708,8 @@
     },
     "staff:hotzone:people": {
       "title": "Staff meeting: {where}",
-      "ask": "Where does your Authority's money go first?",
-      "words": 7,
+      "ask": "Where does your money go first this month?",
+      "words": 8,
       "from": "\"{read} I need a line from you for the month.\"",
       "factFlag": "In 1990 the Palestinian seat is led by the PLO's chairman; the Palestinian Authority and its police exist only from 1994."
     },
