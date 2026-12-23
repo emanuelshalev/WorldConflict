@@ -120,7 +120,7 @@ export function leavesIf(change: { decisionId: string; optionId: string } | { or
  * goal is met, bonus goals where the mission has none; the engine marks them `pays`).
  */
 export function goalsThatPay(state: GameState = useGameStore.getState()): Array<{ label: string; short?: string }> {
-  return (state.objectiveStatus ?? []).filter((g) => (g as { pays?: boolean }).pays === true);
+  return (state.objectiveStatus ?? []).filter((g) => g.pays === true);
 }
 
 /** " (◆ 2 lost: you can hold at most ◆ 6)" when next month's income overflows, else ''. */
