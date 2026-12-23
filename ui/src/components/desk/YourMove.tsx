@@ -3,7 +3,7 @@ import { IconMessageCircle, IconSearch } from '@tabler/icons-react';
 import { type CallCard, type DecisionOption, type Impact, type Meeting, MEETING_SLOTS, type MissionNote, type PendingDecision, approveProposal, countryName, crisisAnswer, leftAnswer, monthView, orderKey, removeQueuedSlot, useGameStore, usePlayerCountry } from '../../store/gameStore';
 import { type MonthBlock, type MonthView, answerBlock, capitalBlock } from '../../lib/availability';
 import { ADVISOR_NAMES, monthLabel } from '../../lib/format';
-import { cabinetPick, crisisSelection, effectWords, goalName, guideLede, meetingAdviser, meetingPick, meetingSelection, missionPick, missionTag, mixedLine, proposalEffects, splitLede } from '../../lib/month';
+import { cabinetPick, crisisSelection, effectWords, goalName, meetingAdviser, meetingPick, meetingSelection, missionPick, missionTag, mixedLine, proposalEffects, splitLede } from '../../lib/month';
 import { type AgendaItem, advisersLine, agendaItems, neighbours, openItem, callWhy, callSides, chooseAnswer, chooseMove, chooseSmall, costPhrase, currentItem, meetingTitle, ministerFor, skipItem, skipMeaning, undoSkip, unchooseMove } from '../../lib/agenda';
 import { TERMS } from '../../lib/glossary';
 import { SceneFrame } from '../../scenes/SceneFrame';
@@ -108,7 +108,7 @@ function shownBackers(o: DecisionOption, impacts: Record<string, Impact> | undef
 function Hero({ scene, home, other, mood, kicker, title, hot, navy }: { scene: SceneKind; home?: string; other?: string; mood: 'good' | 'bad' | 'neutral'; kicker: React.ReactNode; title: string; hot?: boolean; navy?: boolean }) {
   return (
     <div className={`th-hero sc-head${hot ? ' is-crisis' : ''}`} data-point="move">
-      <div className="sc-thumb">
+      <div className="sc-thumb" aria-hidden>
         <SceneFrame kind={scene} home={home} other={other} mood={mood} size="card" />
       </div>
       <div className="txt">
@@ -308,8 +308,7 @@ function DecisionThing({ item, compact }: { item: AgendaItem; compact: boolean }
   const lead = rec?.backedBy[0] ?? (meeting ? meetingAdviser(meeting) : 'CHIEF_OF_STAFF');
   const recBy = ADVISOR_NAMES[lead] ?? 'Chief of Staff';
   const [lede, rest] = splitLede(d.situation);
-  const quote = guide ? guideLede(lede).short : lede;
-  const card = [quote, rest ?? '', ...options.map((o) => o.description)];
+  const card = [lede, rest ?? '', ...options.map((o) => o.description)];
   const scene = meeting ? KIND_SCENE[meeting.kind] : avoidRepeat(sceneForCrisis(d.templateId, d.title, d.situation), previousScene());
   const urgency = d.urgency === 'EXISTENTIAL' ? 'Existential crisis' : d.urgency === 'URGENT' ? 'Urgent crisis' : 'Crisis';
   // The kicker: the scene's kind and the country it is about (words.md 2)
@@ -320,8 +319,9 @@ function DecisionThing({ item, compact }: { item: AgendaItem; compact: boolean }
       {other ? ` · ${countryName(other)}` : ''}
     </>
   );
-  // The ask line (words.md 3): the engine's ask, else the situation's first sentence, whole
-  const ask = (d as { ask?: string }).ask ?? quote;
+  // The ask line (words.md 3): the engine's ask, else the situation's first sentence, whole; no
+  // sentence on the scene is cut (R-4), Guide me included: the ask is short by rule
+  const ask = (d as { ask?: string }).ask ?? lede;
   const askId = useId();
   const bgId = `${askId}-bg`;
   const [bgOpen, toggleBg] = useBackground();
@@ -344,18 +344,8 @@ function DecisionThing({ item, compact }: { item: AgendaItem; compact: boolean }
         <p className="ask" id={askId}>
           <ExplainText text={ask} card={card} block={0} info where={d.title} />
         </p>
-        <BackgroundButton
-          id={bgId}
-          open={bgOpen}
-          onToggle={toggleBg}
-          extra={
-            !compact && (
-              <button type="button" className="v5-link ask-staff" onClick={consult} data-ask-staff="">
-                <IconMessageCircle size={15} aria-hidden /> Ask your staff
-              </button>
-            )
-          }
-        />
+        {/* Ask your staff is with the advisers' voices, after the answers (the reading budget, R-3) */}
+        <BackgroundButton id={bgId} open={bgOpen} onToggle={toggleBg} />
         {/* Step 1 under the question, over the answers, in its own place (RS-008-2) */}
         {!compact && <CoachBubble step="move" place="inline" />}
         <div className="opts" data-region="answers" role="group" aria-labelledby={askId}>
@@ -370,7 +360,6 @@ function DecisionThing({ item, compact }: { item: AgendaItem; compact: boolean }
             // (the price is charged by the engine and counted by the meters, lib/budget.ts)
             const price = meeting && o.id === meeting.defaultOptionId ? 0 : (advice?.prices?.[d.id]?.[o.id] ?? 0);
             const pc = (o.effects.pc ?? 0) - price;
-            const reason = guide ? guideLede(splitLede(o.description)[0], 12).short : splitLede(o.description)[0];
             const isRec = !call && rec?.id === o.id;
             const bestLine = best?.id === o.id && bestText ? ` ${bestText.best}.` : '';
             // The help-and-hurt line names the goals (R-5); the map card is shorter (D5)
@@ -423,7 +412,8 @@ function DecisionThing({ item, compact }: { item: AgendaItem; compact: boolean }
             ]
               .filter(Boolean)
               .join(' ');
-            const ccRec = cc && cc.advisers.length ? `${advisersLine(cc)}${cc.why ? `: "${guide ? guideLede(callWhy(cc), 14).short : callWhy(cc)}"` : ''}` : undefined;
+            // The tag names who recommends it (2 to 4 words); what they say is in their voices below
+            const ccRec = cc && cc.advisers.length ? advisersLine(cc) : undefined;
             const rows = compact ? [] : figures(o, home, flash, d.affectedCountries);
             const choose = (e: React.MouseEvent<HTMLButtonElement>) => {
               const seal = e.currentTarget.querySelector('[data-seal-target]');
@@ -441,7 +431,7 @@ function DecisionThing({ item, compact }: { item: AgendaItem; compact: boolean }
                 hidden={costText}
                 pc={pc}
                 adds={adds}
-                rec={ccRec ?? (isRec ? `Recommended by your ${recBy}: "${reason}"` : undefined)}
+                rec={ccRec ?? (isRec ? `Recommended by your ${recBy}` : undefined)}
                 fx={fx}
                 fxTone={mt ? (mt.tone === 'risk' ? 'risk' : 'help') : undefined}
                 more={!compact && more ? more : undefined}
@@ -644,10 +634,10 @@ function MoveThing({ item }: { item: AgendaItem }) {
                   hidden={c.pc ? ` · ◆ ${c.pc}` : ''}
                   pc={-(c.pc ?? 0)}
                   adds={chosen ? 0 : (c.pc ?? 0)}
-                  rec={c.advisers.length ? `${advisersLine(c)}${c.why ? `: "${callWhy(c)}"` : ''}` : undefined}
+                  rec={c.advisers.length ? advisersLine(c) : undefined}
                   fx={goals ? `${goals}.` : 'No goal moves that we can see.'}
                   fxTone={c.breaks.length + c.hurts.length ? 'risk' : c.helps.length ? 'help' : undefined}
-                  more={[odds, a?.proposed ? 'Your Chief of Staff proposes it: Choose all recommended chooses it.' : ''].filter(Boolean).join(' ')}
+                  more={[c.why ? `"${callWhy(c)}"` : "", odds, a?.proposed ? 'Your Chief of Staff proposes it: Choose all recommended chooses it.' : ''].filter(Boolean).join(' ')}
                   disabled={short ? blockLine(short) : undefined}
                   note={short ? undefined : refused[c.id]}
                   face={short ? `Needs ◆ ${short.need?.need ?? c.pc}` : undefined}

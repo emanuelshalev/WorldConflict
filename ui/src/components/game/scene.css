@@ -85,11 +85,28 @@
   color: var(--v5-p-ink);
   text-wrap: balance;
 }
-.v5-scene .mission-line {
+.thing.v5-scene .mission-line {
   margin: 0 0 0.5rem;
-  border-left-color: var(--v5-help);
+  border-left: 3px solid var(--v5-help);
   background: rgba(255, 253, 247, 0.6);
   color: var(--v5-p-ink-2);
+  font-size: 0.92rem;
+}
+.thing.v5-scene .mission-line span {
+  color: var(--v5-p-ink-2);
+}
+.thing.v5-scene .mission-line b,
+.thing.v5-scene .mission-line .mission-line-k {
+  color: var(--v5-p-ink);
+}
+
+/* A mixed answer names both goals on the sheet (R-5), never the folded count */
+.thing.v5-scene [data-mt-fold] {
+  display: none !important;
+}
+.thing.v5-scene [data-mt-main],
+.thing.v5-scene [data-mt-also] {
+  display: inline !important;
 }
 
 /* The ask, the goal line, Background */
@@ -368,6 +385,10 @@
   font-size: 0.88rem;
   color: var(--v5-p-ink-2);
 }
+/* The advisers' voices and Ask your staff: after the answers, on every size */
+.thing.v5-scene .th-ans > .th-facts.advice {
+  display: block !important;
+}
 .v5-scene .th-facts {
   margin-top: 0.7rem;
   padding: 0.5rem 0 0;
@@ -546,4 +567,17 @@
   .ans-fig {
     animation: v5-fade 120ms linear;
   }
+}
+
+/* The advisers' voices on paper */
+.thing.v5-scene .th-facts .r span,
+.thing.v5-scene .th-facts .r span:last-child {
+  color: var(--v5-p-ink-2);
+}
+.thing.v5-scene .th-facts .wc-btn {
+  min-height: 2.25rem;
+  border: 1px solid var(--v5-p-line-2);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--v5-p-ink);
+  box-shadow: none;
 }
