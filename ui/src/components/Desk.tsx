@@ -157,8 +157,11 @@ export function Desk() {
   if (L.cls === 'P') return <PhoneMonth target={target} setTarget={setTarget} />;
   const detail = focus.kind === 'catalog' || focus.kind === 'order' || focus.kind === 'suggestions';
   void deskView;
+  // An order view under 1280 wide takes the whole width, and the Plan is its bar below (the order
+  // cards keep their size: DR-MS-1); elsewhere the Plan is the slip's rail
+  const bar = detail && L.cls === 'T';
   return (
-    <section className={`desk-screen is-atlas${review ? ' is-review' : ''}${detail ? ' is-wide' : ''}${L.low ? ' is-low' : ''}`} aria-label="Your desk" data-cls={L.cls}>
+    <section className={`desk-screen is-atlas${review ? ' is-review' : ''}${detail ? ' is-wide' : ''}${bar ? ' has-bar' : ''}${L.low ? ' is-low' : ''}`} aria-label="Your desk" data-cls={L.cls}>
       <div className="desk-chart">
         <StageChart />
       </div>
@@ -166,7 +169,7 @@ export function Desk() {
         {review ? <ReviewPage /> : detail ? <Detail target={target} setTarget={setTarget} /> : <Thing />}
         {listOpen && <AgendaList form="panel" />}
       </main>
-      {!review && <Plan form="rail" />}
+      {!review && <Plan form={bar ? 'bar' : 'rail'} />}
     </section>
   );
 }

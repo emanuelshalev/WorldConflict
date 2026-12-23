@@ -322,7 +322,7 @@ html { font-size: clamp(16px, calc(0.42vmin + 11.5px), 22px); }
 .sp-item.is-off { opacity: .85; }
 .prow .wc-btn, .sp-item .wc-btn { flex: none; min-height: 2.25rem; white-space: nowrap; }
 .plan-list.compact .prow-t small { display: none; }
-.plan-list.tight .sp-by, .plan-list.tight .plan-h { display: none; }
+.plan-list.tight .plan-h { display: none; }
 .sp-main { display: grid !important; justify-items: center; align-content: center; gap: 2px; width: 100%; min-height: 2.75rem; padding: .4rem .75rem; margin-top: .3rem; text-align: center; }
 .sp-main-label { display: inline-flex; align-items: center; gap: .4rem; font-size: 1rem; font-weight: 700; }
 .sp-main-sub { font-size: .9375rem; font-weight: 500; color: var(--text-2); }
@@ -577,7 +577,8 @@ html { font-size: clamp(16px, calc(0.42vmin + 11.5px), 22px); }
    runs along the bottom (App puts the month bar below the body). Tokens from styles/v5.css.
    ========================================================================= */
 .game { grid-template-rows: auto minmax(0, 1fr) auto auto; }
-.game-strip { position: relative; z-index: 19; min-width: 0; }
+/* No z-index: a map popover (the order menu and its confirm face) may reach over the strip */
+.game-strip { position: relative; min-width: 0; }
 .game-strip .month-bar { border-bottom: 0; border-top: 1px solid var(--v5-line); background: rgba(3, 10, 16, 0.97); }
 
 .desk-screen.is-atlas { display: block; background: var(--v5-ocean); }
@@ -594,7 +595,7 @@ html { font-size: clamp(16px, calc(0.42vmin + 11.5px), 22px); }
 /* The Plan's rail is the order slip: paper on the chart, the same tokens as the sheet */
 .desk-screen.is-atlas > .plan.f-rail {
   position: absolute; z-index: 5; right: var(--pad); top: var(--gap); bottom: var(--gap);
-  width: clamp(17.5rem, 19vw, 24rem); border: 1px solid var(--v5-p-line); border-radius: var(--v5-r-lg); overflow: hidden;
+  width: clamp(17.5rem, 19vw, 24rem); border: 1px solid var(--v5-p-line); border-radius: var(--v5-r-lg); overflow: visible; /* a section opened beside the rail hangs out of it */
   background-color: var(--v5-paper); background-image: var(--v5-tex), linear-gradient(180deg, var(--v5-paper-2), var(--v5-paper) 40%);
   box-shadow: var(--v5-shadow-sheet); color: var(--v5-p-ink);
   --text-1: var(--v5-p-ink); --text-2: var(--v5-p-ink-2); --text-3: var(--v5-p-ink-3);
@@ -674,3 +675,9 @@ button.slip:hover { background: rgba(255, 253, 247, 0.85); }
 .game.is-low.mode-map .plan.f-bar .pbar-line, .game.is-low.mode-map .plan.f-bar .pbar-l { display: none; }
 .game.is-low.mode-map .plan.f-bar .execute-btn { min-height: 2.5rem; padding: .3rem .9rem; }
 .game.is-low.mode-map .maplibregl-ctrl-bottom-left { left: calc(45% + 1rem); }
+/* An order view under 1280 wide: the panel takes the width, the Plan's bar runs below it */
+.desk-screen.is-atlas.has-bar { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.desk-screen.is-atlas.has-bar > .desk-panel { position: relative; inset: auto; width: auto; margin: .35rem .5rem 0; padding: .6rem .8rem; border-radius: var(--v5-r-md); min-height: 0; }
+.desk-screen.is-atlas.has-bar > .plan.f-bar { position: relative; z-index: 6; }
+/* A section opened beside the slip is paper too (it inherits the slip's inks) */
+.desk-screen.is-atlas > .plan.f-rail .plan-beside { background-color: var(--v5-paper-2); border: 1px solid var(--v5-p-line-2); box-shadow: var(--v5-shadow-sheet); color: var(--v5-p-ink); }

@@ -61,11 +61,11 @@ function Diamonds({ left, bank, cap, preview }: { left: number; bank: number; ca
     <span className="sb-dia" aria-hidden>
       {Array.from({ length: cap }, (_, i) =>
         i < full ? (
-          <CapitalSeal key={i} variant="full" size={18} className={i >= dashedFrom ? 'is-preview' : ''} />
+          <CapitalSeal key={i} variant="full" size={16} className={i >= dashedFrom ? 'is-preview' : ''} />
         ) : i < full + placed ? (
-          <CapitalSeal key={i} variant="imprint" size={18} />
+          <CapitalSeal key={i} variant="imprint" size={16} />
         ) : (
-          <CapitalSeal key={i} variant="next" size={18} />
+          <CapitalSeal key={i} variant="next" size={16} />
         ),
       )}
     </span>
@@ -335,8 +335,11 @@ export function StateBand() {
       onClick={() => setExplain((v) => !v)}
       ref={capRef}
     >
-      <span className={compactPc ? 'sr-only' : 'sb-cap-l'}>{CAPITAL_LEFT} </span>
-      <V v={`◆ ${pcLeft} of ${pcCap}`} />
+      {/* One inline run, so the page's text reads "Political capital left ◆ n of 6" on one line (F-00-1, F-04-4) */}
+      <span className="sb-cap-txt">
+        <span className={compactPc ? 'sr-only' : 'sb-cap-l'}>{CAPITAL_LEFT} </span>
+        <V v={`◆ ${pcLeft} of ${pcCap}`} />
+      </span>
       {leaves !== null && (
         <span className="sb-cap-to num" aria-label={`choosing this leaves ${leaves} of ${pcCap}`}>
           {' '}
