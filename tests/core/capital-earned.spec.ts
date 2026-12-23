@@ -73,6 +73,17 @@ describe("a goal pays once, the first month it turns met", () => {
     expect(evaluateCondition(w, cond("a"), false).met).toBe(false);
   });
 
+  it("a goal's figure is the whole number it tests: 69.49 reads 69 and is short of 70", () => {
+    const w = withGoals(1, 0);
+    const me = w.countries.find((c) => c.id === w.playerCountryId);
+    if (!me) throw new Error("no player");
+    w.objective?.primary.splice(0, 1, { ...cond("a"), min: 70 });
+    me.approval = 69.49;
+    expect(objectiveStatus(w)[0]).toMatchObject({ now: 69, need: 70, met: false });
+    me.approval = 69.5;
+    expect(objectiveStatus(w)[0]).toMatchObject({ now: 70, need: 70, met: true });
+  });
+
   it("each goal that still pays wears pays; a paid or met goal does not", () => {
     const w = withGoals(2, 1);
     const me = w.countries.find((c) => c.id === w.playerCountryId);

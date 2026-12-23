@@ -232,7 +232,9 @@ export function objectiveStatus(world: WorldState): ConditionStatus[] {
     return {
       ...s,
       short: shortLabel(cond),
-      ...(m ? { now: Math.round(m.now * 10) / 10, need: m.need, unit: m.unit } : {}),
+      // The figure is the whole number the goal tests (Math.round, above): the goal's state, its
+      // figure and every band agree; one decimal sent 69.49 as 69.5, shown as 70 beside a 69
+      ...(m ? { now: Math.round(m.now), need: m.need, unit: m.unit } : {}),
       ...(trend !== undefined ? { trend } : {}),
       state: objectiveState(s, m, trend, monthsLeft),
       ...(pays ? { pays: true } : {}),
