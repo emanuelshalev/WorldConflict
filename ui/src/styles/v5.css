@@ -1,0 +1,353 @@
+/* =========================================================================
+   The Atlas (iteration 5, direction B, the agreed prototype): the month played on a night chart,
+   with the decision on a sheet of paper lying on it. Tokens and shared parts only; each surface
+   styles itself from these (chart.css, month.css, the band, the slip, the result).
+   Source: runs/iter-05/design/direction-b/design-system/tokens.json. Two changes from it, for
+   contrast (design review 8.3 B2-f): the step badge blue and the stack's grey badge are darker,
+   so white figures on them read at least 4.5:1 (tests/ui-v5-tokens.spec.ts computes every pair).
+   Prefixed --v5- so nothing here changes a screen that still reads wc.css.
+   ========================================================================= */
+:root {
+  /* The chart (night) */
+  --v5-ocean: #061420;
+  --v5-ocean-2: #0a1e2d;
+  --v5-land: #15232c;
+  --v5-land-subj: #1b2f3c;
+  --v5-land-home: #123250;
+  --v5-land-war: #2b1c22;
+  --v5-coast: #4f7f9b;
+  --v5-grid: rgba(110, 165, 200, 0.13);
+  --v5-glass: rgba(4, 12, 19, 0.92);
+  --v5-line: rgba(130, 180, 210, 0.2);
+  --v5-line-2: rgba(130, 180, 210, 0.38);
+  --v5-ink: #e8f0f4;
+  --v5-ink-2: #aabdca;
+  --v5-ink-3: #7b93a3;
+  --v5-amber: #f2a93b;
+  --v5-amber-ink: #1b1204;
+  --v5-war: #ff6b5e;
+  --v5-up: #5fd49a;
+  --v5-dn: #ff7a6e;
+  --v5-blue: #6cbcff;
+  /* The numbered step badge: white figures 5:1 (the prototype's #2f86d6 read 3.8:1) */
+  --v5-blue-2: #2472b8;
+  /* The stack's "+" badge: white 5:1 (the prototype's #6c7f90 read 4.1:1) */
+  --v5-grey-2: #5f7283;
+  --v5-white: #ffffff;
+
+  /* The paper (day) */
+  --v5-paper: #efe6d2;
+  --v5-paper-2: #f7f1e4;
+  --v5-paper-3: #e4d8bd;
+  --v5-p-ink: #1f1b16;
+  --v5-p-ink-2: #4a4237;
+  --v5-p-ink-3: #6f6454;
+  --v5-p-line: #cdbf9f;
+  --v5-p-line-2: #b3a37f;
+  --v5-stamp: #b3261e;
+  --v5-help: #1d6b43;
+  --v5-hurt: #a3221b;
+  --v5-brass: #8a5a00;
+  --v5-navy: #1d3b57;
+  --v5-leave: #4f6376;
+
+  /* Type */
+  --v5-f-ui: 'Geist', system-ui, sans-serif;
+  --v5-f-mono: 'Geist Mono', ui-monospace, monospace;
+  --v5-f-title: 'Instrument Serif', Georgia, serif;
+  --v5-f-body: 'Newsreader', Georgia, serif;
+
+  /* Space, radius, shadow */
+  --v5-s1: 4px;
+  --v5-s2: 8px;
+  --v5-s3: 12px;
+  --v5-s4: 16px;
+  --v5-s5: 20px;
+  --v5-s6: 24px;
+  --v5-r-xs: 2.4px;
+  --v5-r-sm: 4px;
+  --v5-r-md: 4.8px;
+  --v5-r-lg: 7.2px;
+  --v5-r-pill: 999px;
+  --v5-shadow-sheet: 0 19px 42px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.25);
+  --v5-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 2px 5px rgba(80, 60, 20, 0.12);
+  --v5-shadow-chip: 0 3px 10px rgba(0, 0, 0, 0.4);
+  --v5-shadow-execute: 0 6px 19px rgba(242, 169, 59, 0.3);
+
+  /* Motion: every motion at or under 300 ms (design review 4.21); lib/motion.ts mirrors these */
+  --v5-d-press: 80ms;
+  --v5-d-quick: 140ms;
+  --v5-d-stamp: 220ms;
+  --v5-d-sheet: 240ms;
+  --v5-d-move: 280ms;
+  --v5-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --v5-ease-stamp: cubic-bezier(0.2, 1.6, 0.4, 1);
+
+  /* The paper's grain: fractal noise at 9% ink, tiled 180 px */
+  --v5-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .33 0 0 0 0 .27 0 0 0 0 .17 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Surfaces ---------- */
+.v5-paper {
+  background-color: var(--v5-paper);
+  background-image: var(--v5-tex), linear-gradient(180deg, var(--v5-paper-2), var(--v5-paper) 40%);
+  color: var(--v5-p-ink);
+  border: 1px solid var(--v5-p-line);
+  box-shadow: var(--v5-shadow-sheet);
+}
+.v5-glass {
+  background: var(--v5-glass);
+  border: 1px solid var(--v5-line);
+  color: var(--v5-ink);
+}
+
+/* ---------- The focus ring: 2 px, amber on the chart, navy on paper (3:1 or more on each) ---------- */
+.v5 :focus-visible,
+.v5-glass :focus-visible {
+  outline: 2px solid var(--v5-amber);
+  outline-offset: 2px;
+}
+.v5-paper :focus-visible {
+  outline: 2px solid var(--v5-navy);
+  outline-offset: 2px;
+}
+.v5 [tabindex='-1']:focus {
+  outline: none;
+}
+
+/* ---------- Parts every surface shares ---------- */
+/* The numbered step badge (the chart's marks, the strip, the slip): one number per card */
+.v5-sn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: var(--v5-r-pill);
+  background: var(--v5-blue-2);
+  color: var(--v5-white);
+  font: 700 0.62rem var(--v5-f-mono);
+}
+.v5-sn.is-more {
+  background: var(--v5-grey-2);
+}
+
+/* A chip on the chart: a figure with its sign, never colour alone */
+.v5-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+  font: 700 0.74rem/1.2 var(--v5-f-mono);
+  padding: 0.14rem 0.45rem 0.14rem 0.2rem;
+  border-radius: var(--v5-r-pill);
+  background: rgba(6, 20, 32, 0.94);
+  border: 1px solid var(--v5-line-2);
+  color: var(--v5-ink);
+  box-shadow: var(--v5-shadow-chip);
+}
+.v5-chip.up {
+  color: var(--v5-up);
+  border-color: rgba(95, 212, 154, 0.55);
+}
+.v5-chip.dn {
+  color: var(--v5-dn);
+  border-color: rgba(255, 122, 110, 0.55);
+}
+.v5-chip.pen {
+  border-style: dashed;
+}
+
+/* The capital seal: ink diamonds with the figure, or "Free" in words in the same place */
+.v5-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  white-space: nowrap;
+  font: 700 0.82rem var(--v5-f-mono);
+  color: var(--v5-brass);
+}
+.v5-seal.free {
+  font: 600 0.84rem var(--v5-f-ui);
+  color: var(--v5-p-ink-3);
+}
+.v5-seal svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Stamps: the paper's voice, in their own row, never over text */
+.v5-stamp {
+  display: inline-block;
+  font: 800 0.66rem/1 var(--v5-f-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.45rem;
+  border: 2px solid currentColor;
+  border-radius: var(--v5-r-xs);
+  transform: rotate(-3deg);
+}
+.v5-stamp.mine {
+  color: var(--v5-stamp);
+  background: rgba(179, 38, 30, 0.06);
+}
+.v5-stamp.leave {
+  color: var(--v5-leave);
+  border-style: dashed;
+  letter-spacing: 0.08em;
+  transform: none;
+}
+
+/* Kickers and key caps */
+.v5-kick {
+  font: 700 0.7rem var(--v5-f-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--v5-stamp);
+}
+.v5-kick.navy {
+  color: var(--v5-navy);
+}
+.v5-key {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--v5-p-line-2);
+  border-radius: var(--v5-r-sm);
+  font: 700 0.78rem var(--v5-f-mono);
+  color: var(--v5-p-ink-3);
+  background: rgba(255, 255, 255, 0.5);
+}
+/* Key caps only where a keyboard is in use: a fine pointer, or after a key press; never on touch */
+.v5-key {
+  visibility: hidden;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 701px) {
+  .v5-key {
+    visibility: visible;
+  }
+}
+@media (min-width: 701px) {
+  html.kbd .v5-key {
+    visibility: visible;
+  }
+}
+
+/* Buttons on the chart and on paper; amber is the one action colour */
+.v5-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--v5-line-2);
+  border-radius: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  font: 600 0.9rem var(--v5-f-ui);
+  color: var(--v5-ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.v5-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.v5-paper .v5-btn {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: var(--v5-p-line-2);
+  color: var(--v5-p-ink);
+}
+.v5-paper .v5-btn:hover {
+  background: #fff;
+}
+.v5-btn.brass,
+.v5-paper .v5-btn.brass {
+  background: var(--v5-amber);
+  color: var(--v5-amber-ink);
+  border-color: #c98a22;
+}
+.v5-btn.navy,
+.v5-paper .v5-btn.navy {
+  background: var(--v5-navy);
+  color: var(--v5-white);
+  border-color: var(--v5-navy);
+}
+.v5-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--v5-navy);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font: 600 0.92rem var(--v5-f-ui);
+  cursor: pointer;
+}
+
+/* ---------- Keyframes (transform and opacity only) ---------- */
+@keyframes v5-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  80%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+@keyframes v5-stamp-in {
+  from {
+    opacity: 0;
+    transform: scale(1.7) rotate(-10deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-3deg);
+  }
+}
+@keyframes v5-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes v5-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes v5-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* The event pin pulses three times and stops (design review 4.4) */
+.v5-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: v5-pulse 1.6s ease-out 3 forwards;
+}
+/* Reduced motion: every animation becomes a 120 ms fade, the pin does not pulse */
+@media (prefers-reduced-motion: reduce) {
+  .v5 *,
+  .v5 *::before,
+  .v5 *::after {
+    animation-name: v5-fade !important;
+    animation-duration: 120ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+  .v5 .v5-pulse {
+    animation: none !important;
+    opacity: 0;
+  }
+}
