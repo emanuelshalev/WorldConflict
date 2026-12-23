@@ -1232,6 +1232,41 @@ findings:
     covers: [ui/src/scenes/ResultCard.tsx, ui/src/scenes/result.css, ui/src/lib/layout.ts]
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-00-9.mjs
+  # ------------------------------------------------------------------------------------------
+  # Iteration 5, the facts in the data (B5, content consultant; runs/iter-05/design/words.md 4)
+  # ------------------------------------------------------------------------------------------
+  - id: F-05-83
+    title: "Machado comes home says her stand-in won the 2024 election by most independent counts after she was barred from the ballot, not that she won it"
+    source: runs/iter-05/design/words.md section 4 (facts check); B5 build
+    covers: [data/flashpoints/caracas-after-maduro.json]
+    guards:
+      - vitest: tests/regressions/facts-iter5.spec.ts
+        name: "Machado comes home"
+  - id: F-05-84
+    title: "Bab al-Mandab's month 1 (November 2026) for Yemen and Saudi Arabia, the 2026 briefing's Red Sea line and the Red Sea situation tell the government's pullback from the strait to defend Aden, not a counteroffensive closing on Mokha"
+    source: runs/iter-05/design/words.md section 4 (facts check); B5 build
+    covers: [data/flashpoints/bab-al-mandab-burning.json, data/scenarios/2026.json]
+    guards:
+      - vitest: tests/regressions/facts-iter5.spec.ts
+        name: "Bab al-Mandab, month 1"
+      - vitest: tests/regressions/facts-iter5.spec.ts
+        name: "the 2026 briefing and the Red Sea situation"
+  - id: F-05-85
+    title: "The bazaar strike names no stale rial figure (it first passed a million to the dollar in 2025); the Berlin meeting of the Article 5-like guarantee was checked and stays in November 2026"
+    source: runs/iter-05/design/words.md section 4 (facts check); B5 build
+    covers: [data/flashpoints/hormuz-convoy.json, data/flashpoints/ceasefire-or-collapse.json]
+    guards:
+      - vitest: tests/regressions/facts-iter5.spec.ts
+        name: "the bazaar strike names no stale rial figure"
+      - vitest: tests/regressions/facts-iter5.spec.ts
+        name: "the Berlin meeting stays in November 2026"
+  - id: F-05-86
+    title: "Every country of the 1960 and 1990 worlds carries its own debt ratio with a source (the IMF historical database or a stated estimate), not its 2026 profile (the United States showed 123% in 1990)"
+    source: runs/iter-05/design/words.md section 4 (facts check); marcus baseline; B5 build
+    covers: [data/scenarios/1960.json, data/scenarios/1990.json]
+    guards:
+      - vitest: tests/regressions/facts-iter5.spec.ts
+        name: "every era country carries its own debt ratio"
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)
