@@ -115,6 +115,7 @@ function scanTsx(file: string, out: Hit[]) {
 /** Engine modules whose strings the player reads on the month's cards and in its report. */
 const ENGINE_TEXT = [
   "meetings.ts",
+  "callPools.ts",
   "crises.ts",
   "opening.ts",
   "advisors.ts",

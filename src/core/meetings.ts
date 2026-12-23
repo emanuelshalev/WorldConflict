@@ -6,13 +6,22 @@
  * of the simulation's randomness.
  */
 
+import {
+  CALL_POOLS,
+  type CallAsk,
+  type CallKind,
+  type CallNews,
+  type PoolAnswer,
+  type PoolFamily,
+  type PoolLine,
+} from "./callPools.js";
 import { isPresent } from "./era.js";
 import { sharesLandBorder } from "./geography.js";
 import { surnameOf } from "./reactions.js";
 import { combineSeed, SeededRandom } from "./seed.js";
 import { hotspotSummary } from "./systems/hotspots.js";
 import { withArticle } from "./text.js";
-import type { CountryState, DecisionOption, Meeting, WorldState } from "./types.js";
+import type { CountryState, DecisionOption, Hotspot, Meeting, WorldState } from "./types.js";
 
 export const MEETING_SLOTS = 3;
 const GREAT_POWERS = new Set([
@@ -57,29 +66,95 @@ const theName = (name: string) => {
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
 
-/** Who calls this month: the most salient governments for the player, varied by the stream. */
-function callers(world: WorldState, player: CountryState, rng: SeededRandom): CountryState[] {
-  const scored = world.countries
-    .filter((c) => c.id !== player.id && isPresent(c))
-    .map((c) => {
-      const rel = player.relations[c.id] ?? 0;
-      const war = player.atWarWith.includes(c.id) ? 100 : 0;
-      const ally = player.alliances.includes(c.id) ? 25 : 0;
-      const big = GREAT_POWERS.has(c.id) ? 18 : 0;
-      // Nobody calls every month: a leader who called in the last three months waits, even an
-      // enemy at war, unless the war or their view of us has moved a lot since that call
-      const recent =
-        world.turn - (world.director.lastUsed[`meet:call:${c.id}`] ?? -99) <= 3
-          ? war && callNews(world, player, c)
-            ? 60
-            : 200
-          : 0;
-      return { c, score: Math.abs(rel) * 0.6 + war + ally + big + rng.next() * 25 - recent };
-    })
-    .sort((a, b) => b.score - a.score);
-  const picked = scored.slice(0, 2).map((s) => s.c);
-  for (const c of picked) world.director.lastUsed[`meet:call:${c.id}`] = world.turn;
-  return picked;
+/** A leader who called does not call again within this many months unless something changed. */
+export const CALL_WINDOW = 6;
+/** A staff topic is not held again within this many months unless its measure got 10 worse. */
+export const STAFF_WINDOW = 4;
+/** Months between two interviews, and between two state visits. */
+export const PRESS_WINDOW = 4;
+export const VISIT_WINDOW = 6;
+
+const ASK_KIND: Record<CallKind, NonNullable<Meeting["askKind"]>> = {
+  terms: "TERMS",
+  side: "TAKE_SIDE",
+  move: "YOUR_MOVE",
+  rival: "RIVAL",
+  zone: "HOT_ZONE",
+  trade: "TRADE",
+};
+const POOL = Object.fromEntries(CALL_POOLS.map((a) => [a.kind, a])) as Record<CallKind, CallAsk>;
+/** Governments a hot zone draws in beyond its neighbours. */
+const ZONE_POWERS = new Set(["TUR", "SAU", "ARE", "QAT"]);
+const COVERT = /^INTEL_/;
+
+/** What a leader would call about, or null: he calls only to ask for something of his own. */
+interface CallerAsk {
+  kind: CallKind;
+  family?: PoolFamily;
+  enemy?: CountryState;
+  rival?: CountryState;
+  zone?: Hotspot;
+}
+
+/** Orders the player gave on this country last month that it knows of (they ran, not hidden). */
+function ordersOn(world: WorldState, id: string) {
+  return (world.turnReport?.orders ?? []).filter(
+    (o) =>
+      o.target === id &&
+      o.status !== "REFUSED" &&
+      o.status !== "NO_EFFECT" &&
+      (o.ok || o.status === "FAILED"),
+  );
+}
+
+/** The first ask that holds for this leader (month rules 2.3, call-pools.json), in order. */
+function askOf(world: WorldState, player: CountryState, c: CountryState): CallerAsk | null {
+  if (player.atWarWith.includes(c.id)) return { kind: "terms" };
+  const enemies = c.atWarWith
+    .filter((id) => id !== player.id)
+    .map((id) => world.countries.find((x) => x.id === id))
+    .filter((x): x is CountryState => !!x && isPresent(x))
+    .sort((a, b) => b.gdp - a.gdp);
+  if (enemies.length) return { kind: "side", enemy: enemies[0] };
+  const mine = ordersOn(world, c.id);
+  for (const family of POOL.move.families ?? []) {
+    const hit = mine.some(
+      (o) =>
+        family.orders.includes(o.type ?? "") ||
+        (family.covertExposed &&
+          COVERT.test(o.type ?? "") &&
+          o.status === "PARTLY" &&
+          /knows it was us/.test(o.reason ?? "")),
+    );
+    if (hit) return { kind: "move", family };
+  }
+  if (player.alliances.includes(c.id) || (c.relations[player.id] ?? 0) >= 50) {
+    const rival = (c.history?.historicalRivals ?? [])
+      .map((id) => world.countries.find((x) => x.id === id))
+      .filter((x): x is CountryState => !!x && x.id !== player.id && isPresent(x))
+      .filter((x) => (player.relations[x.id] ?? 0) >= 0)
+      .sort((a, b) => (player.relations[b.id] ?? 0) - (player.relations[a.id] ?? 0))[0];
+    if (rival) return { kind: "rival", rival };
+  }
+  const zone = world.hotspots.find(
+    (h) =>
+      (h.violence >= 40 || h.humanitarian >= 55) &&
+      player.id !== h.occupier &&
+      player.id !== h.people &&
+      c.id !== h.occupier &&
+      c.id !== h.people &&
+      (sharesLandBorder(c.id, h.occupier) === true ||
+        sharesLandBorder(c.id, h.people) === true ||
+        ZONE_POWERS.has(c.id)),
+  );
+  if (zone) return { kind: "zone", zone };
+  const resources = c.economyProfile?.keyResources ?? [];
+  if (
+    (c.relations[player.id] ?? 0) >= 0 &&
+    (GREAT_POWERS.has(c.id) || resources.includes("oil") || resources.includes("gas"))
+  )
+    return { kind: "trade" };
+  return null;
 }
 
 /** Our front against them, from our side (undefined when not at war). */
@@ -98,255 +173,207 @@ function frontWith(
 }
 
 /**
- * What changed since this leader last called: the front moved 8+ or their view of us 15+
- * (design-month R2). Undefined when they have not called before or nothing big moved.
+ * What changed since this leader last called (month rules 2.3): the front moved 8+ his way or
+ * ours, his view of us moved 15+, a war between us started or ended, a pact was signed or broken.
+ * Undefined when he has not called before or nothing big moved.
  */
 function callNews(
   world: WorldState,
   player: CountryState,
   other: CountryState,
-): "front" | "view" | undefined {
+): CallNews | "war" | "pact" | undefined {
   const last = world.director.calls?.[other.id];
   if (!last) return undefined;
   const front = frontWith(world, player, other);
+  if ((front === undefined) !== (last.front === undefined)) return "war";
   if (front !== undefined && last.front !== undefined && Math.abs(front - last.front) >= 8)
-    return "front";
-  if (Math.abs((other.relations[player.id] ?? 0) - last.rel) >= 15) return "view";
+    return front > last.front ? "front_yours" : "front_his";
+  const view = (other.relations[player.id] ?? 0) - last.rel;
+  if (Math.abs(view) >= 15) return view > 0 ? "warmer" : "colder";
+  if ((last.pact ?? false) !== player.alliances.includes(other.id)) return "pact";
   return undefined;
 }
 
+/** The pool a call draws its lines and answers from, and its used-line key. */
+function poolOf(ask: CallerAsk): {
+  key: string;
+  answers: PoolAnswer[];
+  lines: PoolLine[];
+  again: PoolLine[];
+} {
+  if (ask.family)
+    return {
+      key: `move.${ask.family.family}`,
+      answers: ask.family.answers,
+      lines: ask.family.lines,
+      again: ask.family.again,
+    };
+  const p = POOL[ask.kind];
+  return { key: ask.kind, answers: p.answers ?? [], lines: p.lines ?? [], again: p.again ?? [] };
+}
+
+/**
+ * The line this call opens on, never one used before in the game: a first call takes an unused
+ * first line; a later call an unused "again" line whose news matches what changed, else one for
+ * any change, else an unused first line. Null when the pool is dry: that leader does not call.
+ */
+function pickLine(
+  world: WorldState,
+  pool: ReturnType<typeof poolOf>,
+  again: boolean,
+  news: ReturnType<typeof callNews>,
+): { line: PoolLine; usedKey: string } | null {
+  const used = world.director.lastUsed;
+  const free = (l: PoolLine, second: boolean) =>
+    used[`meet:line:${pool.key}:${second ? "again:" : ""}${l.n}`] === undefined;
+  const take = (l: PoolLine | undefined, second: boolean) =>
+    l ? { line: l, usedKey: `meet:line:${pool.key}:${second ? "again:" : ""}${l.n}` } : null;
+  if (again) {
+    const matching = pool.again.find((l) => l.news === news && free(l, true));
+    if (matching) return take(matching, true);
+    const any = pool.again.find((l) => l.news === "any" && free(l, true));
+    if (any) return take(any, true);
+  }
+  return take(
+    pool.lines.find((l) => free(l, false)),
+    false,
+  );
+}
+
+/** A leader's call, built from his ask and its pool. */
 function callMeeting(
   world: WorldState,
   player: CountryState,
   other: CountryState,
+  ask: CallerAsk,
+  picked: { line: PoolLine; usedKey: string },
+  answers: PoolAnswer[],
   n: number,
-  rng: SeededRandom,
 ): Meeting {
-  const recentCall =
-    world.turn - (world.director.calls?.[other.id]?.turn ?? -99) <= 3
-      ? callNews(world, player, other)
-      : undefined;
+  const line = picked.line;
+  const again = picked.usedKey.includes(":again:");
+  const fillName = (s: string, tag: string, c?: CountryState) =>
+    c
+      ? s
+          .replaceAll(`{${tag}}`, theName(c.name))
+          .replaceAll(`{${tag.toLowerCase()}}`, withArticle(c.name))
+      : s;
+  const fill = (s: string) =>
+    fillName(
+      fillName(fillName(s, "Country", other), "Enemy", ask.enemy),
+      "Rival",
+      ask.rival,
+    ).replaceAll("{zone}", ask.zone ? withArticle(ask.zone.name) : "");
+  const key = (k: string) =>
+    k
+      .replace("@caller", other.id)
+      .replace("@enemy", ask.enemy?.id ?? "")
+      .replace("@rival", ask.rival?.id ?? "")
+      .replace("@zone", ask.zone?.id ?? "");
+  const who = leaderOf(other);
+  const r = `relations:${other.id}`;
+  const options: DecisionOption[] = answers.map((a) => ({
+    id: a.id,
+    label: fill(a.label),
+    description: fill(a.description),
+    effects: Object.fromEntries(Object.entries(a.effects).map(([k, v]) => [key(k), v])),
+    tensionDelta: a.tension,
+    actions: (a.actions ?? []).map((x) => ({
+      type: x.type as DecisionOption["actions"][number]["type"],
+      ...(x.targetCountryId ? { targetCountryId: key(x.targetCountryId) } : {}),
+    })),
+    backedBy: [],
+    you: fill(a.you),
+  }));
+  options.push({
+    ...opt(
+      "deputy",
+      "Let the foreign ministry take it",
+      `${theName(other.name)} notices you did not come to the phone.`,
+      { [r]: -1 },
+    ),
+    you: "Your foreign ministry took the call.",
+  });
+  return {
+    id: `mtg_${world.turn}_${n}`,
+    turn: world.turn,
+    deadlineTurn: world.turn + 1,
+    templateId: "meeting_call",
+    urgency: "ROUTINE",
+    affectedCountries: [
+      other.id,
+      ...(ask.enemy ? [ask.enemy.id] : []),
+      ...(ask.rival ? [ask.rival.id] : []),
+    ],
+    defaultOptionId: "deputy",
+    kind: "CALL",
+    withCountry: other.id,
+    speaker: who,
+    title: `${player.atWarWith.includes(other.id) ? "Secure line" : "Phone call"}${again ? " again" : ""}: ${who}`,
+    situation: `"${fill(line.says)}"`,
+    options,
+    ask: fill(line.ask),
+    askKind: ASK_KIND[ask.kind],
+  };
+}
+
+/** Note a leader's call: the window and the news of his next call start from here. */
+function noteCall(world: WorldState, player: CountryState, other: CountryState): void {
+  world.director.lastUsed[`meet:call:${other.id}`] = world.turn;
   world.director.calls ??= {};
   world.director.calls[other.id] = {
     turn: world.turn,
     front: frontWith(world, player, other),
     rel: other.relations[player.id] ?? 0,
+    pact: player.alliances.includes(other.id),
   };
-  const rel = player.relations[other.id] ?? 0;
-  const who = leaderOf(other);
-  const id = `mtg_${world.turn}_${n}`;
-  const atWar = player.atWarWith.includes(other.id);
-  const facing = player.borderDeployments.some((d) => d.targetCountryId === other.id);
-  const r = `relations:${other.id}`;
-  const deputy = opt(
-    "deputy",
-    "Let the foreign ministry take it",
-    `${other.name} notices you did not come to the phone.`,
-    { [r]: -1 },
-  );
-  const base = {
-    id,
-    turn: world.turn,
-    deadlineTurn: world.turn + 1,
-    templateId: "meeting_call",
-    urgency: "ROUTINE" as const,
-    affectedCountries: [other.id],
-    defaultOptionId: "deputy",
-    kind: "CALL" as const,
-    withCountry: other.id,
-    speaker: who,
-  };
+}
 
-  if (atWar && recentCall) {
-    // A second call within three months: it opens on what has changed since the first
-    const front = frontWith(world, player, other) ?? 50;
-    const winning = front >= 50;
-    return {
-      ...base,
-      title: `Secure line again: ${who}`,
-      ask: `${leaderShort(other)} calls again about the war: do you talk?`,
-      situation:
-        recentCall === "front"
-          ? winning
-            ? `"Your offer of talks still stands? The front has moved since, and not our way. Let us talk terms while there is something to talk about."`
-            : `"The front has moved since we last spoke. You are in no position to refuse a conversation now."`
-          : `"A lot has been said about us in your capital since our last call. Before the guns decide, let us see if that changes anything."`,
-      options: [
-        opt(
-          "talks",
-          "Renew the offer of talks",
-          winning
-            ? "Talk while you hold the advantage. Hawks will say you should press on."
-            : "Talk before the front moves further. Hawks will call it weakness.",
-          { [r]: 4, approval: -0.5 },
-          -2,
-        ),
-        opt(
-          "firm",
-          winning ? "Press the advantage: withdrawal first" : "No talks under fire",
-          "Talks only on your terms.",
-          { [r]: -4, approval: 0.5 },
-          1,
-        ),
-        opt("hangup", "Hang up", "Let the guns do the talking.", { [r]: -6, approval: 0.5 }, 1),
-        deputy,
-      ],
-    };
+/**
+ * This month's leader's call, at most one (month rules S2, S3): only a leader with an ask of his
+ * own calls, never within CALL_WINDOW months of his last call unless something between you
+ * changed; the most salient such leader calls (the goals' countries first), varied by the stream.
+ */
+function leaderCall(
+  world: WorldState,
+  player: CountryState,
+  rng: SeededRandom,
+  n: number,
+): Meeting | null {
+  const goalIds = new Set(
+    [...(world.objective?.primary ?? []), ...(world.objective?.bonus ?? [])].flatMap((c) =>
+      [c.targetId, c.otherId].filter((x): x is string => !!x),
+    ),
+  );
+  const ranked = world.countries
+    .filter((c) => c.id !== player.id && isPresent(c))
+    .map((c) => {
+      const rel = player.relations[c.id] ?? 0;
+      const war = player.atWarWith.includes(c.id) ? 100 : 0;
+      const ally = player.alliances.includes(c.id) ? 25 : 0;
+      const big = GREAT_POWERS.has(c.id) ? 18 : 0;
+      const goal = goalIds.has(c.id) ? 40 : 0;
+      return { c, score: Math.abs(rel) * 0.6 + war + ally + big + goal + rng.next() * 25 };
+    })
+    .sort((a, b) => b.score - a.score || a.c.id.localeCompare(b.c.id));
+  for (const { c } of ranked) {
+    const ask = askOf(world, player, c);
+    if (!ask) continue;
+    const last = world.director.calls?.[c.id];
+    const news = callNews(world, player, c);
+    if (last && world.turn - last.turn < CALL_WINDOW && !news && ask.kind !== "move") continue;
+    const pool = poolOf(ask);
+    // A second call is one with the same ask as a call he made before: it opens on what changed
+    const askedKey = `meet:ask:${c.id}:${pool.key}`;
+    const again = world.director.lastUsed[askedKey] !== undefined;
+    const picked = pickLine(world, pool, again, news);
+    if (!picked) continue;
+    world.director.lastUsed[picked.usedKey] = world.turn;
+    world.director.lastUsed[askedKey] = world.turn;
+    noteCall(world, player, c);
+    return callMeeting(world, player, c, ask, picked, pool.answers, n);
   }
-  if (atWar) {
-    // One draw picks the line and its ask together, as the line alone was picked before
-    const [situation, ask] = rng.pick([
-      [
-        `"Every week this war costs us both. Name your terms, and let us see if there is a deal."`,
-        `${leaderShort(other)} asks for your terms to end the war: do you talk?`,
-      ],
-      [
-        `"My generals tell me we can hold for years. Can you? Let us talk before winter decides for us."`,
-        `${leaderShort(other)} says they can fight for years: do you offer talks?`,
-      ],
-    ]);
-    return {
-      ...base,
-      title: `Secure line: ${who}`,
-      ask,
-      situation,
-      options: [
-        opt(
-          "talks",
-          "Offer talks on a ceasefire",
-          "Open a channel. Hawks at home will call it weakness.",
-          { [r]: 4, approval: -0.5 },
-          -2,
-        ),
-        opt(
-          "firm",
-          "Demand a full withdrawal",
-          "No talks while their troops are on your soil.",
-          { [r]: -4, approval: 0.5 },
-          1,
-        ),
-        opt("hangup", "Hang up", "Let the guns do the talking.", { [r]: -6, approval: 0.5 }, 1),
-        deputy,
-      ],
-    };
-  }
-  if (rel < -20) {
-    const [situation, ask] = facing
-      ? [
-          `"Your troops on our border are a provocation. Pull them back, or we will be forced to answer."`,
-          `${leaderShort(other)} wants your troops off the border: how do you answer?`,
-        ]
-      : rng.pick([
-          [
-            `"Your speeches and your sanctions are pushing us into a corner. What exactly do you want from us?"`,
-            `${leaderShort(other)} asks what you want from them: how do you answer?`,
-          ],
-          [
-            `"We read what your ministers say about us. Do you speak for them, or should I stop listening?"`,
-            `${leaderShort(other)} asks if your ministers speak for you: how do you answer?`,
-          ],
-        ]);
-    return {
-      ...base,
-      title: `Phone call: ${who}`,
-      ask,
-      situation,
-      options: [
-        opt(
-          "reassure",
-          "Reassure: no threat intended",
-          "Lowers the temperature, and gives a little ground.",
-          { [r]: 3 },
-          -1,
-        ),
-        opt(
-          "firm",
-          "Stand firm",
-          "Your voters like it. Their generals will remember it.",
-          { [r]: -3, approval: 0.5 },
-          2,
-        ),
-        opt(
-          "hotline",
-          "Propose a hotline and quiet talks",
-          "Costs political capital, buys real trust.",
-          { [r]: 5, pc: -1 },
-          -1,
-        ),
-        deputy,
-      ],
-    };
-  }
-  if (rel > 30 || player.alliances.includes(other.id)) {
-    const [situation, ask] = rng.pick([
-      [
-        `"We need you with us at the vote in New York next week. Can we count on you?"`,
-        `${leaderShort(other)} wants your vote at the UN: do you promise it?`,
-      ],
-      [
-        `"Our parliament wants a sign that your commitment is real. A word from you would help me at home."`,
-        `${leaderShort(other)} asks for a public sign of support: do you give it?`,
-      ],
-      [
-        `"There is talk in your capital of a deal with our rivals. Tell me it is just talk."`,
-        `${leaderShort(other)} asks if you are dealing with their rivals: what do you say?`,
-      ],
-    ]);
-    return {
-      ...base,
-      title: `Phone call: ${who}`,
-      ask,
-      situation,
-      options: [
-        opt(
-          "support",
-          "Promise full support",
-          "A friend for life, and a commitment you will be held to.",
-          {
-            [r]: 4,
-          },
-        ),
-        opt("quiet", "Offer quiet support", "Enough to keep them close without a public fight.", {
-          [r]: 3,
-        }),
-        opt("neutral", "Stay neutral", "Your hands stay free. They feel let down.", {
-          [r]: -4,
-          approval: 0.5,
-        }),
-        deputy,
-      ],
-    };
-  }
-  const [situation, ask] = rng.pick([
-    [
-      `"Our companies want a bigger share of your market. In return, we can talk about energy."`,
-      `${leaderShort(other)} offers energy for market access: do you make a deal?`,
-    ],
-    [
-      `"We have no quarrel with you, and I would like to keep it that way. Shall we put that on paper?"`,
-      `${leaderShort(other)} wants peace with you on paper: do you agree?`,
-    ],
-  ]);
-  return {
-    ...base,
-    title: `Phone call: ${who}`,
-    ask,
-    situation,
-    options: [
-      opt(
-        "deal",
-        "Agree a trade deal",
-        "Growth and goodwill, at a small political price at home.",
-        { [r]: 3, growth: 0.1, approval: -0.5 },
-      ),
-      opt("more", "Hold out for more", "They may come back with a better offer, or not at all.", {
-        [r]: -2,
-        growth: 0.1,
-      }),
-      opt("decline", "Politely decline", "Keeps your options open.", { [r]: -3 }),
-      deputy,
-    ],
-  };
+  return null;
 }
 
 type StaffTopic = {
@@ -648,16 +675,89 @@ function staffTopics(world: WorldState, player: CountryState): StaffTopic[] {
   return topics;
 }
 
-/** The most pressing staff topic that has not come up in the last two months. */
-function staffMeeting(world: WorldState, player: CountryState, n: number): Meeting {
+/** Crises a leak or a scandal comes from: the staff's leak topic and the interview answer them. */
+const SCANDALS = new Set(["corruption_scandal", "scandal_second_leak"]);
+
+/**
+ * Whether each staff topic passed its mark last month (month rules S2), and its measure, larger
+ * when worse: a topic held in the last STAFF_WINDOW months is held again only when this measure
+ * got 10 points worse since. Read from last month's report (world.turnReport) and the world.
+ */
+function staffMarks(
+  world: WorldState,
+  player: CountryState,
+): Record<string, { mark: boolean; worse?: number }> {
+  const r = world.turnReport;
+  const moved = (k: string) => {
+    const x = r?.deltas?.[k];
+    return x ? x.after - x.before : 0;
+  };
+  const war = world.wars.find((w) => w.attackerId === player.id || w.defenderId === player.id);
+  const front = war ? (war.attackerId === player.id ? war.frontline : 100 - war.frontline) : 50;
+  const frontFell = (r?.wars ?? []).some((w) => !w.ended && w.frontAfter - w.frontBefore <= -5);
+  const approvalNeed = [...(world.objective?.primary ?? []), ...(world.objective?.bonus ?? [])]
+    .filter((c) => c.kind === "STAT_MIN" && (c.stat ?? "approval") === "approval")
+    .map((c) => c.min ?? 50);
+  const growth = (player.realGrowth ?? player.growthRate) * 100;
+  const then = world.chronicle?.series.find((s) => s.turn === world.turn - 4);
+  const rivals = (player.history?.historicalRivals ?? [])
+    .map((id) => world.countries.find((c) => c.id === id))
+    .filter((c): c is CountryState => !!c && isPresent(c))
+    .filter(
+      (c) =>
+        (player.relations[c.id] ?? 0) <= -40 &&
+        world.turn - (world.director.calls?.[c.id]?.turn ?? -99) >= 6,
+    );
+  const hotRose = (r?.hot ?? []).some((h) => h.metric === "violence" && h.after > h.before);
+  return {
+    front: { mark: !!war && (frontFell || front < 45), worse: -front },
+    polls: {
+      mark:
+        player.approval < 45 ||
+        approvalNeed.some((need) => Math.abs(player.approval - need) <= 5) ||
+        moved("approval") <= -4,
+      worse: -player.approval,
+    },
+    economy: {
+      mark: growth < 1 || (!!then && growth <= then.realGrowth * 100 - 1),
+      worse: -growth,
+    },
+    unrest: { mark: player.stability < 50 || moved("stability") <= -5, worse: -player.stability },
+    intel: { mark: (r?.causes ?? []).some((c) => c.startsWith("Foreign covert")) },
+    backchannel: { mark: rivals.length > 0 },
+    leak: {
+      mark:
+        (r?.decisions ?? []).some((d) => SCANDALS.has(d.templateId ?? "")) ||
+        (r?.orders ?? []).some((o) => /^INTEL_/.test(o.type ?? "") && o.status === "FAILED"),
+    },
+    hotzone: {
+      mark: hotRose,
+      worse: Math.max(...world.hotspots.map((h) => h.violence), 0),
+    },
+  };
+}
+
+/**
+ * The month's staff meeting, or null (month rules S2): the most pressing topic that passed its
+ * mark, not held in the last STAFF_WINDOW months unless its measure got 10 points worse since.
+ */
+function staffMeeting(world: WorldState, player: CountryState, n: number): Meeting | null {
   const used = world.director.lastUsed;
+  const marks = staffMarks(world, player);
   const topic = staffTopics(world, player)
-    .map((t) => ({
-      t,
-      u: world.turn - (used[`meet:staff:${t.key}`] ?? -99) <= 2 ? t.urgency - 60 : t.urgency,
-    }))
-    .sort((a, b) => b.u - a.u)[0].t;
+    .filter((t) => {
+      const m = marks[t.key];
+      if (!m?.mark) return false;
+      const last = used[`meet:staff:${t.key}`];
+      if (last === undefined || world.turn - last >= STAFF_WINDOW) return true;
+      const was = used[`meet:staff:${t.key}:worse`];
+      return m.worse !== undefined && was !== undefined && m.worse - was >= 10;
+    })
+    .sort((a, b) => b.urgency - a.urgency)[0];
+  if (!topic) return null;
   used[`meet:staff:${topic.key}`] = world.turn;
+  const worse = marks[topic.key]?.worse;
+  if (worse !== undefined) used[`meet:staff:${topic.key}:worse`] = Math.round(worse * 10) / 10;
   return {
     ...topic.meeting,
     id: `mtg_${world.turn}_${n}`,
@@ -743,33 +843,75 @@ function pressMeeting(world: WorldState, player: CountryState, n: number): Meeti
     ],
   };
 }
-
-/** Next month's calendar: two calls, a staff meeting, and a visit or an interview. */
+/**
+ * Next month's calendar (month rules S2): the emergency meetings a shock demands, at most one
+ * leader's call (none beside an emergency call), a staff meeting only when a topic passes its
+ * mark, and an interview or a state visit only when something calls for one. Everything it
+ * holds is new by construction: windows per caller, topic, interview and visit.
+ */
 export function generateAgenda(world: WorldState): Meeting[] {
   const player = world.countries.find((c) => c.id === world.playerCountryId);
   if (!player) return [];
   const rng = new SeededRandom(combineSeed(world.seed, 900_001 + world.turn));
   // A world-changing event last month comes first: the emergency meetings it demands
   const out: Meeting[] = emergencyMeetings(world, player);
-  const who = callers(world, player, rng).slice(0, out.length ? 1 : 2);
-  for (const [i, c] of who.entries()) out.push(callMeeting(world, player, c, i, rng));
-  out.push(staffMeeting(world, player, out.length));
-  if (world.turn % 2 === 0) {
-    const guest = world.countries
-      .filter(
-        (c) =>
-          c.id !== player.id &&
-          !who.includes(c) &&
-          !c.eraStatus &&
-          !player.atWarWith.includes(c.id) &&
-          (player.relations[c.id] ?? 0) > 0,
-      )
-      .sort((a, b) => (player.relations[b.id] ?? 0) - (player.relations[a.id] ?? 0))[
-      Math.floor(rng.next() * 3)
-    ];
-    if (guest) out.push(visitMeeting(world, player, guest, out.length));
-  } else out.push(pressMeeting(world, player, out.length));
+  // An emergency call counts as that leader's call: his window starts here
+  for (const m of out) {
+    const caller = m.kind === "CALL" ? world.countries.find((c) => c.id === m.withCountry) : null;
+    if (caller) noteCall(world, player, caller);
+  }
+  if (!out.some((m) => m.kind === "CALL")) {
+    const call = leaderCall(world, player, rng, out.length);
+    if (call) out.push(call);
+  }
+  const staff = staffMeeting(world, player, out.length);
+  if (staff) out.push(staff);
+  const visit = visitFor(world, player);
+  if (visit) {
+    world.director.lastUsed["meet:visit"] = world.turn;
+    out.push(visitMeeting(world, player, visit, out.length));
+  } else if (interviewDue(world)) {
+    world.director.lastUsed["meet:press"] = world.turn;
+    out.push(pressMeeting(world, player, out.length));
+  }
   return out;
+}
+
+/**
+ * The friend who visits, or null: one whose view of you crossed 60 upward last month, else a
+ * pact partner of the last two months; never within VISIT_WINDOW months of the last visit.
+ */
+function visitFor(world: WorldState, player: CountryState): CountryState | null {
+  if (world.turn - (world.director.lastUsed["meet:visit"] ?? -99) < VISIT_WINDOW) return null;
+  const ok = (c?: CountryState): c is CountryState =>
+    !!c && c.id !== player.id && isPresent(c) && !player.atWarWith.includes(c.id);
+  const crossed = (world.turnReport?.relations ?? [])
+    .filter((r) => r.before < 60 && r.after >= 60)
+    .sort((a, b) => b.after - a.after)
+    .map((r) => world.countries.find((c) => c.id === r.id))
+    .find(ok);
+  if (crossed) return crossed;
+  const pact = (world.chronicle?.moments ?? [])
+    .filter((m) => m.kind === "PACT" && m.with && world.turn - m.turn <= 2)
+    .map((m) => world.countries.find((c) => c.id === m.with))
+    .find((c) => ok(c) && player.alliances.includes(c.id));
+  return pact ?? null;
+}
+
+/**
+ * Whether there is something to answer for on air: your own move led last month's paper,
+ * approval moved 5 or more, or a scandal crisis was resolved; never within PRESS_WINDOW months.
+ */
+function interviewDue(world: WorldState): boolean {
+  if (world.turn - (world.director.lastUsed["meet:press"] ?? -99) < PRESS_WINDOW) return false;
+  const r = world.turnReport;
+  if (!r) return false;
+  const approval = r.deltas?.approval;
+  return (
+    (!!r.highlight && r.highlight.ref !== "war") ||
+    (!!approval && Math.abs(approval.after - approval.before) >= 5) ||
+    r.decisions.some((d) => SCANDALS.has(d.templateId ?? ""))
+  );
 }
 
 /**

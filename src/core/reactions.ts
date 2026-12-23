@@ -500,6 +500,16 @@ const LINE_TABLES: string[][] = [
   ...[CALL, VISIT, PRESS, STAFF, ORDER].flatMap((t) => Object.values(t)),
   ...Object.values(VOICE).flatMap((v) => Object.values(v.lines)),
 ];
+// When every variant of a tone has been heard its two times this session, the next milder tone
+// of the same table answers instead (angry to cold, cold and warm to neutral): a session of
+// many hard calls never hears one line a third time (QA3R-1a)
+const MILDER = new Map<string[], string[]>(
+  [CALL, VISIT, PRESS, STAFF, ORDER].flatMap((t) => [
+    [t.angry, t.cold] as [string[], string[]],
+    [t.cold, t.neutral] as [string[], string[]],
+    [t.warm, t.neutral] as [string[], string[]],
+  ]),
+);
 // A speaker never repeats a line within a year; nobody repeats another's line within 2 months;
 // no line is heard more than twice in a session while a fresher variant exists (QA3R-1a: "That
 // was a better conversation" came back 5 to 7 times a game from different leaders)
@@ -560,8 +570,18 @@ export function freshLines(
             break;
           }
         }
-        // Every variant was used recently: take the one heard least this session, then the one
-        // this speaker heard longest ago, never a line already on another card this month
+        // Every variant was used recently: a milder tone's line not yet heard twice, else the one
+        // heard least this session, then the one this speaker heard longest ago, never a line
+        // already on another card this month
+        let source = list;
+        for (let milder = MILDER.get(list); chosen < 0 && milder; milder = MILDER.get(milder)) {
+          const m = milder;
+          const j = m.findIndex((t) => !stale(hashParts(t), r.who));
+          if (j >= 0) {
+            source = m;
+            chosen = j;
+          }
+        }
         if (chosen < 0) {
           const rank = (j: number) => {
             const h = hashParts(list[j]);
@@ -573,8 +593,8 @@ export function freshLines(
           chosen = i;
           for (let j = 0; j < list.length; j++) if (rank(j) < rank(chosen)) chosen = j;
         }
-        if (chosen !== i) r.line = fill(list[chosen], ctx);
-        const h = hashParts(list[chosen]);
+        if (source !== list || chosen !== i) r.line = fill(source[chosen], ctx);
+        const h = hashParts(source[chosen]);
         month.add(h);
         d.recentLines.push({ h, who: r.who, turn: world.turn });
       }

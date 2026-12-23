@@ -751,7 +751,13 @@ export const DirectorStateSchema = z.object({
   calls: z
     .record(
       z.string(),
-      z.object({ turn: z.number(), front: z.number().optional(), rel: z.number() }),
+      z.object({
+        turn: z.number(),
+        front: z.number().optional(),
+        rel: z.number(),
+        // Whether you two had a pact at that call: signing or breaking one since is news (S3)
+        pact: z.boolean().optional(),
+      }),
     )
     .default({}),
   // A third crisis held back one month (desk.ts): kept as it was built, put back next month with
