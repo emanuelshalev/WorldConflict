@@ -95,3 +95,18 @@ describe("the Chart frames the subject", () => {
     else expect(html).not.toContain("Where your answers landed");
   });
 });
+
+describe("the legend says what the phase on screen draws", () => {
+  it("before Execute the lines (left alone, your pick); after it your move and the chips' tones, never the plan's keys", async () => {
+    const { legendKeys } = await import("../../ui/src/components/chart/frame");
+    expect(legendKeys("plan", false).map((k) => k.text)).toEqual(["If you leave it", "Your pick"]);
+    const after = legendKeys("result", true).map((k) => k.text);
+    expect(after).toEqual(["Your move this month", "Better for you", "Worse for you", "At war with you"]);
+    expect(after).not.toContain("If you leave it");
+    expect(after).not.toContain("Your pick");
+    // the Chart draws its legend from these keys, for its phase
+    const src = (await import("node:fs")).readFileSync(new URL("../../ui/src/components/chart/Chart.tsx", import.meta.url), "utf8");
+    expect(src).toContain("const keys = legendKeys(phase, subject.war.length > 0);");
+    expect(src).not.toMatch(/>\s*If you leave it\s*</);
+  });
+});

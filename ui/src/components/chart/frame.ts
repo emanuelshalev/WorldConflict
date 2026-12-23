@@ -3,7 +3,7 @@
  * Pure functions beside Chart.tsx, shared by the marks and the chips.
  */
 import { type Box, type Rect, type View, fit, frameBox, padBox, project } from './projection';
-import type { Anchor, ChartInsets, ChartSubject, LonLat } from './types';
+import type { Anchor, ChartInsets, ChartPhase, ChartSubject, LonLat } from './types';
 
 export const EMPTY_INSETS: ChartInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -58,4 +58,32 @@ export function cameraFor(subject: ChartSubject, capitals: Record<string, LonLat
   const full = subjectBox(framed, capitals);
   const box = small || rect.w < 520 ? shrinkBox(full, 0.72) : full;
   return { box, view: fit(box, rect, small ? 6 : 26) };
+}
+
+/** One key of the chart's legend: how a line or a chip is drawn, and what it means. */
+export interface LegendKey {
+  /** pen: dashed line, mine: solid line, done: what ran, up / dn: a chip's tone, war: the hatch. */
+  kind: 'pen' | 'mine' | 'done' | 'up' | 'dn' | 'war';
+  text: string;
+}
+
+/**
+ * The legend's keys for the phase on screen: before Execute what the lines mean (left alone,
+ * picked); after it what the result draws (your move, what got better or worse for you). The
+ * hatch for a war in both, when there is one.
+ */
+export function legendKeys(phase: ChartPhase, war: boolean): LegendKey[] {
+  const keys: LegendKey[] =
+    phase === 'result'
+      ? [
+          { kind: 'done', text: 'Your move this month' },
+          { kind: 'up', text: 'Better for you' },
+          { kind: 'dn', text: 'Worse for you' },
+        ]
+      : [
+          { kind: 'pen', text: 'If you leave it' },
+          { kind: 'mine', text: 'Your pick' },
+        ];
+  if (war) keys.push({ kind: 'war', text: 'At war with you' });
+  return keys;
 }

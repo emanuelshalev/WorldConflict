@@ -1239,6 +1239,13 @@ findings:
     guards:
       - vitest: tests/ui/kinds.spec.ts
         name: "the Hormuz month has its own scenes"
+  - id: F-05-97
+    title: "After Execute the chart's legend shows the result's keys (your move this month, better and worse for you, the war hatch), never the plan's (If you leave it, Your pick)"
+    source: Genesis finding F-05-97 (B4, the result on the chart)
+    covers: [ui/src/components/chart/Chart.tsx, ui/src/components/chart/frame.ts]
+    guards:
+      - vitest: tests/ui/chart.spec.ts
+        name: "the legend says what the phase on screen draws"
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)

@@ -105,6 +105,18 @@
   stroke: var(--v5-blue);
   stroke-width: 2.8;
 }
+.chart-legend .k-done {
+  stroke: var(--v5-blue);
+  stroke-width: 2.8;
+}
+.chart-legend .k-up {
+  fill: rgba(95, 212, 154, 0.18);
+  stroke: var(--v5-up);
+}
+.chart-legend .k-dn {
+  fill: rgba(255, 107, 94, 0.16);
+  stroke: var(--v5-dn);
+}
 .chart-legend .k-war {
   fill: rgba(224, 72, 60, 0.14);
   stroke: #ff8a7e;

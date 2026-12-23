@@ -3,7 +3,7 @@ import { countryName, useGameStore } from '../../store/gameStore';
 import { featureId, loadWorld } from '../../scenes/worldGeo';
 import { DUR, EASE, prefersReducedMotion } from '../../lib/motion';
 import { type Box as WBox, boxesMeet, fit, kmPerPx, landShapes, midView, project, transform, viewBox } from './projection';
-import { EMPTY_INSETS, cameraFor, freeRect, measureInsets } from './frame';
+import { EMPTY_INSETS, cameraFor, freeRect, legendKeys, measureInsets } from './frame';
 import { measure, type Box } from './chips';
 import { placeIndex, placesOf } from './marks';
 import { layoutOverlay } from './overlay';
@@ -128,7 +128,10 @@ export function Chart({ subject, phase, marks = [], chips = [], insets, fly, pla
     return s[0] < rect.x || s[0] > rect.x + rect.w || s[1] < rect.y || s[1] > rect.y + rect.h;
   })();
   const homeChips = chips.filter((c) => 'home' in c.at);
-  const legend: Box = { x: rect.x + 12, y: rect.y + rect.h - 12 - (subject.war.length ? 5.6 : 4.4) * rem, w: 9.6 * rem, h: (subject.war.length ? 5.6 : 4.4) * rem };
+  // The legend says what this phase draws (plan: the lines; result: your move and the chips' tones)
+  const keys = legendKeys(phase, subject.war.length > 0);
+  const legendH = (2 + keys.length * 1.2) * rem;
+  const legend: Box = { x: rect.x + 12, y: rect.y + rect.h - 12 - legendH, w: 9.6 * rem, h: legendH };
   const compass: Box = { x: rect.x + rect.w - 52, y: rect.y + 22, w: 2.4 * rem, h: 2.4 * rem };
   let inset: Box | null = null;
   if (!small && homeOff && homeChips.length && rect.w >= 420) {
@@ -269,27 +272,15 @@ export function Chart({ subject, phase, marks = [], chips = [], insets, fly, pla
           </svg>
         )}
         {!small && (
-          <div className="chart-legend" style={{ left: legend.x, top: legend.y, width: legend.w, height: legend.h }}>
-            <span className="key">
-              <svg viewBox="0 0 34 10">
-                <line x1="1" y1="5" x2="33" y2="5" className="k-pen" />
-              </svg>
-              If you leave it
-            </span>
-            <span className="key">
-              <svg viewBox="0 0 34 10">
-                <line x1="1" y1="5" x2="33" y2="5" className="k-mine" />
-              </svg>
-              Your pick
-            </span>
-            {subject.war.length > 0 && (
-              <span className="key">
+          <div className="chart-legend" data-legend={phase} style={{ left: legend.x, top: legend.y, width: legend.w, height: legend.h }}>
+            {keys.map((k) => (
+              <span key={k.kind} className="key" data-legend-key={k.kind}>
                 <svg viewBox="0 0 34 10">
-                  <rect x="1" y="1" width="32" height="8" className="k-war" />
+                  {k.kind === 'war' ? <rect x="1" y="1" width="32" height="8" className="k-war" /> : k.kind === 'up' || k.kind === 'dn' ? <rect x="4" y="1" width="26" height="8" rx="2" className={`k-${k.kind}`} /> : <line x1="1" y1="5" x2="33" y2="5" className={`k-${k.kind}`} />}
                 </svg>
-                At war with you
+                {k.text}
               </span>
-            )}
+            ))}
             <span className="scale">
               <i style={{ width: Math.max(12, Math.min(120, barPx)) }} />
               200 km
