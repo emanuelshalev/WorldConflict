@@ -1411,7 +1411,44 @@ export function buildAdvice(world: WorldState): Advice {
     chief,
     prices,
     reserve,
+    sequence: monthSequence(world, calls, routine, ctx),
   };
+}
+
+/**
+ * The month's sequence (month rules S1, 2.1), as item ids, with no draws: the big crisis first
+ * (the order of 2.1), then the mission move, then at most one more card (a second crisis, else
+ * an emergency meeting, a leader's call, a staff meeting, an interview or a visit), and the
+ * stack: every other meeting and the staff's orders (routine ids), the one tap of Choose all
+ * recommended. Nothing in the stack is a crisis, but for a third crisis that may not wait (a
+ * telegraph, or one that waited once), which is folded last rather than lost. Month 1 is the
+ * opening crisis and the first move only: no more card and no stack, the calendar goes to the
+ * ministers.
+ */
+export function monthSequence(
+  world: WorldState,
+  calls: YourCall[],
+  routine: RoutineItem[],
+  ctx: ImpactContext | null = impactContext(world),
+): MonthSequence {
+  const crises = crisisOrder(world, world.pendingDecisions, ctx);
+  const lead = crises[0]?.id ?? null;
+  const move = calls.find((c) => c.kind === "move")?.id ?? null;
+  if (world.turn < 1) return { lead, move, more: null, stack: [] };
+  const agenda = world.agenda ?? [];
+  const meeting =
+    agenda.find((m) => m.urgency === "URGENT") ??
+    agenda.find((m) => m.kind === "CALL" && !!m.askKind) ??
+    agenda.find((m) => m.kind === "STAFF") ??
+    agenda.find((m) => m.kind === "PRESS" || m.kind === "VISIT") ??
+    agenda[0];
+  const more = crises[1]?.id ?? meeting?.id ?? null;
+  const stack = [
+    ...agenda.filter((m) => m.id !== more).map((m) => m.id),
+    ...routine.filter((r) => r.kind === "order").map((r) => r.id),
+    ...crises.slice(2).map((d) => d.id),
+  ];
+  return { lead, move, more, stack };
 }
 
 /** Mission impact of every option on the desk: decision or meeting id → option id → impact. */

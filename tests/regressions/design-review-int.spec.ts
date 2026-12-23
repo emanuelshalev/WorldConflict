@@ -137,14 +137,22 @@ describe("DR-INT-2: every political capital number on the desk is the engine's",
     return { store, budget, agenda, advice };
   }
 
-  /** What the engine leaves the player at the start of next month. */
-  const engineNext = (world: WorldState, choices: Record<string, string>, orders: Action[]) =>
-    engine.executeTurn(
+  /**
+   * What the engine leaves the player at the start of next month, before any capital the month
+   * earns by meeting a goal (+1 a goal, month rules C2): the plan cannot know before Execute
+   * which goals the month will meet, so it names the income (report.capital: start - spent +
+   * income, under the cap).
+   */
+  const engineNext = (world: WorldState, choices: Record<string, string>, orders: Action[]) => {
+    const after = engine.executeTurn(
       world,
       orders,
       generateDeterministicIntents(world),
       Object.entries(choices).map(([decisionId, optionId]) => ({ decisionId, optionId })),
-    ).newState.politicalCapital;
+    ).newState;
+    const c = after.turnReport?.capital;
+    return c ? Math.min(PC_CAP, c.start - c.spent + c.income) : after.politicalCapital;
+  };
 
   it("the plan's capital line and the Hold card name next month's capital as the engine leaves it", async () => {
     const cases: Array<{ where: string; world: WorldState; choices: Record<string, string>; orders: Action[] }> = [];

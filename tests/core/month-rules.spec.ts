@@ -11,10 +11,75 @@ import { CONTROL_SEEDS, newControlWorld, playControl } from "../fixtures/control
  * played on the control seeds (Term and Flashpoint modes) with the policies that bracket the
  * month: none (every default) and staff (Choose all recommended), 24 months.
  */
-const POLICIES = ["none", "staff"] as const;
+const POLICIES = ["none", "guided"] as const;
+// Three modes: the control seeds (Term and Flashpoint) and three Legacy games
+const SEEDS = [...CONTROL_SEEDS, "L2026-DEU-ANNA1", "L2026-IND-RAVI1", "L1990-USA-MARC2"];
 const games = POLICIES.flatMap((policy) =>
-  CONTROL_SEEDS.map((code) => ({ code, policy, g: playControl(code, policy, 24) })),
+  SEEDS.map((code) => ({ code, policy, g: playControl(code, policy, 24) })),
 );
+
+describe("S1: the month's sequence, three cards at most, and the stack", () => {
+  it("the lead is a crisis whenever one exists, the move second, one more card, no crisis folded", () => {
+    let more = 0;
+    for (const { code, policy, g } of games)
+      for (const m of g.months) {
+        const w = m.before;
+        const s = m.advice.sequence;
+        const where = `${policy} ${code} m${w.turn + 1}`;
+        expect(s, where).toBeDefined();
+        if (!s) continue;
+        const crises = crisisOrder(w, w.pendingDecisions);
+        expect(s.lead, where).toBe(crises[0]?.id ?? null);
+        expect(s.move, where).toBe(m.advice.calls.find((c) => c.kind === "move")?.id ?? null);
+        const cards = [s.lead, s.move, s.more].filter(Boolean);
+        expect(cards.length, where).toBeLessThanOrEqual(3);
+        // The one more card: a second crisis, else a meeting by the order of 2.1
+        if (crises[1]) expect(s.more, where).toBe(crises[1].id);
+        else if (s.more) {
+          const kind = (id: string) => w.agenda.find((x) => x.id === id);
+          const rank = (x?: { urgency: string; kind: string; askKind?: string }) =>
+            !x ? 9 : x.urgency === "URGENT" ? 0 : x.kind === "CALL" && x.askKind ? 1 : x.kind === "STAFF" ? 2 : x.kind === "PRESS" || x.kind === "VISIT" ? 3 : 4;
+          for (const id of s.stack) if (kind(id)) expect(rank(kind(s.more)), `${where} ${id}`).toBeLessThanOrEqual(rank(kind(id)));
+          more++;
+        }
+        // Nothing in the stack is a crisis, but a third one that may not wait
+        for (const id of s.stack) {
+          const d = w.pendingDecisions.find((x) => x.id === id);
+          if (d) expect(mayWait(w, d), `${where} ${d.templateId} folded`).toBe(false);
+        }
+        // Every card and item of the month is in the sequence exactly once
+        const all = [...cards, ...s.stack];
+        expect(new Set(all).size, where).toBe(all.length);
+        if (w.turn >= 1) for (const x of [...w.pendingDecisions, ...w.agenda]) expect(all, `${where} ${x.title}`).toContain(x.id);
+      }
+    expect(more).toBeGreaterThan(0);
+  });
+
+  it("plays every mode", () => {
+    expect(new Set(games.map((x) => x.g.months[0].before.mode))).toEqual(new Set(["TERM", "FLASHPOINT", "LEGACY"]));
+  });
+
+  it("month 1 is the opening crisis and the first move: no more card, no stack", () => {
+    for (const { code, policy, g } of games) {
+      const s = g.months[0].advice.sequence;
+      expect(g.months[0].before.turn, code).toBe(0);
+      expect(s?.more ?? null, `${policy} ${code}`).toBe(null);
+      expect(s?.stack ?? [], `${policy} ${code}`).toEqual([]);
+      expect(s?.lead, `${policy} ${code}`).toBeTruthy();
+    }
+  });
+
+  it("a crisis's default costs no capital on any month's desk", () => {
+    for (const { code, policy, g } of games)
+      for (const m of g.months)
+        for (const d of m.before.pendingDecisions) {
+          const o = d.options.find((x) => x.id === (d.defaultOptionId ?? d.options[0]?.id));
+          const where = `${policy} ${code} m${m.before.turn + 1} ${d.templateId}`;
+          expect(o?.effects.pc ?? 0, where).toBeGreaterThanOrEqual(0);
+          expect(m.advice.prices[d.id]?.[o?.id ?? ""] ?? 0, where).toBe(0);
+        }
+  });
+});
 
 describe("S4: the desk holds two crises; the third waits a month", () => {
   it("never more than two crises on a month's desk, but for telegraphs and crises that waited", () => {

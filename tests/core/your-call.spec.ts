@@ -190,17 +190,21 @@ describe("D84-SETTING: Let the Chief of Staff make my calls restores the full on
       const where = `${code} m${before.turn + 1}`;
       const chief = staffMonth(before, "chief");
       const staff = staffMonth(before, "staff");
+      const callIds = new Set(advice.calls.map((c) => c.id));
       for (const call of advice.calls) {
         if (call.kind === "crisis") {
           if (call.chiefPick) expect(chief.decisions.some((x) => x.decisionId === call.id && x.optionId === call.chiefPick), where).toBe(true);
-          expect(staff.decisions.some((x) => x.decisionId === call.id), where).toBe(false);
+          // Without the setting a call is left to its default: Execute sends it (decision 4.2)
+          const d = before.pendingDecisions.find((x) => x.id === call.id);
+          expect(staff.decisions.filter((x) => x.decisionId === call.id), where).toEqual([{ decisionId: call.id, optionId: d?.defaultOptionId ?? d?.options[0]?.id }]);
         } else if (call.chiefPick) {
           const card = call.cards.find((c) => c.id === call.chiefPick)!;
           expect(chief.orders.some((o) => o.type === card.action?.type && o.targetCountryId === card.action?.targetCountryId), where).toBe(true);
         }
       }
-      // Nothing Accept all decided without the setting is lost with it
-      for (const x of staff.decisions) expect(chief.decisions).toContainEqual(x);
+      // Nothing Choose all recommended decided on the stack is lost with the setting
+      const stack = new Set(advice.sequence?.stack ?? []);
+      for (const x of staff.decisions.filter((y) => stack.has(y.decisionId) && !callIds.has(y.decisionId))) expect(chief.decisions).toContainEqual(x);
       for (const o of staff.orders) expect(chief.orders).toContainEqual(o);
     }
   });

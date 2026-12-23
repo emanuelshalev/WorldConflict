@@ -34,14 +34,32 @@ export const STAFF_POLICIES = new Set(["staff", "staffswitch", "chief", "guided"
 
 const strip = ({ action: { label: _l, ...a } }: { action: Action & { label: string } }): Action => a;
 
-/** The Accept all month for one of STAFF_POLICIES (true is the old staffswitch flag). */
+/**
+ * The month as the screen plays it for one of STAFF_POLICIES (true is the old staffswitch flag),
+ * on the month's sequence (design review 2.1 item 6): `staff` is Choose all recommended, the
+ * staff's picks on the stack and nothing else (month 1 has no stack); `guided` (and chief,
+ * staffswitch) adds the Chief of Staff's pick on the calls and the recommended answer on the
+ * other cards, so it still follows every recommendation; callpush and callhold answer the calls
+ * their own way. Execute sends every other card's default (decision 4.2).
+ */
 export function staffMonth(world: WorldState, policy: string | boolean = "staff") {
   const p = policy === true ? "chief" : policy === false ? "staff" : policy;
   const advice = buildAdvice(world);
+  const stack = new Set(advice.sequence?.stack ?? []);
   const decisions = advice.routine
-    .filter((r) => r.kind !== "order" && r.optionId)
+    .filter((r) => r.kind !== "order" && r.optionId && stack.has(r.id))
     .map((r) => ({ decisionId: r.id, optionId: r.optionId as string }));
-  const upkeep = advice.staffOrders.map(strip);
+  const upkeep = advice.staffOrders.filter((o) => stack.has(o.label)).map(strip);
+  // The policies that follow the cards (all but staff) take each card's recommended answer where
+  // the card is not a call (a crisis whose answers are equal for the mission, the one more
+  // meeting): the routine's pick, as the card shows it. The calls are answered below.
+  if (p !== "staff") {
+    const callIds = new Set(advice.calls.map((c) => c.id));
+    for (const id of [advice.sequence?.lead, advice.sequence?.more]) {
+      const r = advice.routine.find((x) => x.id === id && x.optionId && x.kind !== "order");
+      if (id && r && !callIds.has(id)) decisions.push({ decisionId: id, optionId: r.optionId as string });
+    }
+  }
   const calls: Action[] = [];
   if (p === "chief" || p === "staffswitch" || p === "guided") {
     for (const [decisionId, optionId] of Object.entries(advice.chief.decisions))
@@ -65,7 +83,21 @@ export function staffMonth(world: WorldState, policy: string | boolean = "staff"
       }
     }
   }
-  return { decisions, orders: [...calls, ...upkeep], advice };
+  return { decisions: withDefaults(world, decisions), orders: [...calls, ...upkeep], advice };
+}
+
+/** These answers, and every other card's default: what Execute sends (decision 4.2). */
+export function withDefaults(
+  world: WorldState,
+  decisions: { decisionId: string; optionId: string }[],
+): { decisionId: string; optionId: string }[] {
+  const out = [...decisions];
+  const chosen = new Set(out.map((d) => d.decisionId));
+  for (const d of [...world.pendingDecisions, ...(world.agenda ?? [])]) {
+    const optionId = d.defaultOptionId ?? d.options[0]?.id;
+    if (!chosen.has(d.id) && optionId) out.push({ decisionId: d.id, optionId });
+  }
+  return out;
 }
 
 /** Political capital left after these answers (their capital and D-84 price) and these orders. */
@@ -200,7 +232,9 @@ export function objectiveRelations(world: WorldState): Set<string> {
 }
 
 export function decide(policy: string, decisions: PendingDecision[], rng: SeededRandom, world: WorldState) {
-  if (policy === "none" || policy === "propaganda") return []; // crises resolve by default
+  // none sends every card's default, as Execute does on a desk left alone (decision 4.2)
+  if (policy === "none") return withDefaults(world, []).filter((x) => decisions.some((d) => d.id === x.decisionId));
+  if (policy === "propaganda") return []; // crises resolve by default
   const key = objectiveRelations(world);
   // Meetings: capital spent on a call is capital not spent on orders, so weigh it harder
   // (Flashpoints run on 3 a month), and send a deputy when no answer is worth the time

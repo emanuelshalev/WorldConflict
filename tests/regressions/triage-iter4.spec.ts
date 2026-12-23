@@ -191,7 +191,7 @@ describe("F-04-7: the country you struck leads its card with the strike, not the
       for (let t = 0; t < 12 && !w.gameOver; t++) {
         const s = staffMonth(w, "chief");
         const call = w.agenda.find(
-          (m) => (m.kind === "CALL" || m.kind === "VISIT") && m.withCountry && m.withCountry !== w.playerCountryId && s.decisions.some((d) => d.decisionId === m.id),
+          (m) => (m.kind === "CALL" || m.kind === "VISIT") && m.withCountry && m.withCountry !== w.playerCountryId && s.decisions.some((d) => d.decisionId === m.id && d.optionId !== m.defaultOptionId),
         );
         if (call?.withCountry) {
           const strike: Action = { type: "MILITARY_AIRSTRIKE", targetCountryId: call.withCountry, params: { targetType: "MILITARY" } };
