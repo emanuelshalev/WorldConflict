@@ -1,0 +1,71 @@
+{
+  "scenarioId": "2025",
+  "events": [
+    {
+      "id": "pahalgam-ind",
+      "date": "2025-04",
+      "seats": ["IND"],
+      "templateId": "ev_pahalgam_ind",
+      "headline": "Gunmen kill 26 at Pahalgam in Kashmir",
+      "text": "Gunmen opened fire on visitors in the Baisaran meadow near Pahalgam, killing 26 people, most of them tourists. Your security services see links to groups based in Pakistan, which denies any role.",
+      "decision": {
+        "title": "After Pahalgam",
+        "ask": "26 people were killed at Pahalgam: how do you answer?",
+        "situation": "It is the deadliest attack on civilians in Kashmir in years, and the country wants an answer. Striking the groups' camps in Pakistan answers in kind, and Pakistan, a nuclear power, has promised to answer back. Suspending the Indus Waters Treaty, closing the Attari crossing and sending Pakistani visitors home hurts without a shot fired; Pakistan says cutting the water would be an act of war. Building the case abroad first wins friends and looks slow at home.",
+        "affectedCountries": ["IND", "PAK"],
+        "urgency": "URGENT",
+        "defaultOptionId": "treaty",
+        "options": [
+          {"id": "strike", "label": "Strike the camps in Pakistan", "description": "Missiles on the groups' bases across the line. Your public demands it; Pakistan will answer.", "you": "You struck the militant camps in Pakistan.", "effects": {"relations:PAK": -15, "approval": 6, "relationsAllies": -1}, "tensionDelta": 8, "backedBy": ["DEFENSE_MINISTER"]},
+          {"id": "treaty", "label": "Suspend the Indus Waters Treaty", "description": "Water, trade and visas cut, and no shots fired. Pakistan calls it an act of war.", "you": "You suspended the Indus Waters Treaty.", "effects": {"relations:PAK": -10, "approval": 4}, "tensionDelta": 4, "backedBy": ["CHIEF_OF_STAFF"]},
+          {"id": "proof", "label": "Build the case abroad first", "description": "Share the evidence with the world before you act. Critics call it soft.", "you": "You built the case abroad first.", "effects": {"relationsAllies": 3, "approval": -3, "relations:PAK": -3}, "tensionDelta": 1, "backedBy": ["FOREIGN_MINISTER"]}
+        ]
+      },
+      "sources": [
+        "https://www.npr.org/2025/04/23/g-s1-62285/india-kashmir-attack-indus-water-treaty-pakistan",
+        "https://aljazeera.com/news/2025/4/24/kashmir-attack-does-indias-indus-waters-treaty-freeze-threaten-pakistan",
+        "https://en.wikipedia.org/wiki/2025_Pahalgam_attack"
+      ],
+      "reality": {
+        "text": "India held the Indus Waters Treaty in abeyance on 23 April, closed the Attari crossing and expelled Pakistani nationals. On 7 May it struck sites in Pakistan and Pakistan-administered Kashmir (Operation Sindoor); after four days of strikes, drones and shelling, both sides agreed a ceasefire on 10 May.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Operation_Sindoor",
+          "https://www.npr.org/2025/04/23/g-s1-62285/india-kashmir-attack-indus-water-treaty-pakistan"
+        ]
+      }
+    },
+    {
+      "id": "pahalgam-pak",
+      "date": "2025-04",
+      "seats": ["PAK"],
+      "templateId": "ev_pahalgam_pak",
+      "headline": "India blames Pakistan for the Pahalgam killings",
+      "text": "Gunmen killed 26 people, most of them tourists, near Pahalgam in Indian-administered Kashmir. India blames groups based in Pakistan, has suspended the Indus Waters Treaty and closed the Attari crossing, and its ministers speak of a response. You deny any role.",
+      "decision": {
+        "title": "India blames you for Pahalgam",
+        "ask": "India blames you for Pahalgam: how do you prepare?",
+        "situation": "India has held the Indus Waters Treaty in abeyance, and your government has said that cutting off the water would be an act of war. Asking for a neutral inquiry shows the world you have nothing to hide, and some at home will call it weak. Answering measure for measure, closing your airspace and trade to India and putting the Simla Agreement in doubt, satisfies the street. Putting the army on alert along the Line of Control tells India you are ready, and raises the stakes.",
+        "affectedCountries": ["PAK", "IND"],
+        "urgency": "URGENT",
+        "defaultOptionId": "probe",
+        "options": [
+          {"id": "probe", "label": "Ask for a neutral inquiry", "description": "An international investigation. Calm abroad; at home some call it weak.", "you": "You asked for a neutral inquiry.", "effects": {"relationsAllies": 3, "approval": -2, "relations:IND": 2}, "tensionDelta": -2, "backedBy": ["FOREIGN_MINISTER"]},
+          {"id": "match", "label": "Close the airspace and trade", "description": "Measure for measure: airspace, trade and the Simla Agreement in doubt.", "you": "You closed your airspace and trade to India.", "effects": {"relations:IND": -8, "approval": 4}, "tensionDelta": 4, "backedBy": ["CHIEF_OF_STAFF"]},
+          {"id": "alert", "label": "Put the army on alert", "description": "Troops to the Line of Control. Ready, and seen to be ready.", "you": "You put the army on alert.", "effects": {"relations:IND": -5, "approval": 3, "stability": 1}, "tensionDelta": 5, "backedBy": ["DEFENSE_MINISTER"]}
+        ]
+      },
+      "sources": [
+        "https://aljazeera.com/news/2025/4/24/kashmir-attack-does-indias-indus-waters-treaty-freeze-threaten-pakistan",
+        "https://scroll.in/latest/1081670/pakistan-suspends-1972-simla-agreement-day-after-india-freezes-indus-water-treaty",
+        "https://www.npr.org/2025/04/23/g-s1-62285/india-kashmir-attack-indus-water-treaty-pakistan"
+      ],
+      "reality": {
+        "text": "Pakistan denied any role, called cutting the water an act of war, closed its airspace and trade to India and said it could hold the Simla Agreement in abeyance. India struck on 7 May (Operation Sindoor), Pakistan answered, and both agreed a ceasefire on 10 May.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Operation_Sindoor",
+          "https://scroll.in/latest/1081670/pakistan-suspends-1972-simla-agreement-day-after-india-freezes-indus-water-treaty"
+        ]
+      }
+    }
+  ]
+}
