@@ -97,12 +97,14 @@ describe("F-02-1: Guide me shows fewer words before the first choice (Olivia, No
     const first = d.situation.split(/(?<=[.!?])\s+/)[0];
     expect(guideLede(first).short.replace("…", "").split(/\s+/).length).toBeLessThanOrEqual(16);
   });
-  it("Guide me shortens the situation and the recommendation before the first choice and opens no panel by itself", () => {
+  it("before the first choice the scene shows the short ask and a tag, never a cut sentence, and opens no panel by itself", () => {
     const move = ui("components/desk/YourMove.tsx");
-    // The answer cards carry no option description any more (design-agenda 0.12); Guide me also
-    // shortens the lede and the recommended answer's reason
-    expect(move).toContain("const quote = guide ? guideLede(lede).short : lede;");
-    expect(move).toContain("const reason = guide ? guideLede(splitLede(o.description)[0], 12).short");
+    // Iteration 5 (layout.md R-3, R-4; words.md 2): the ask line replaces the lede at every level
+    // (short by rule, whole), the recommendation is its tag ("Recommended by your Interior
+    // Minister", what they say is in their voices), and nothing on the scene is cut with an ellipsis
+    expect(move).toContain("const ask = ('ask' in d ? d.ask : undefined) ?? lede;");
+    expect(move).toContain("rec={ccRec ?? (isRec ? `Recommended by your ${recBy}` : undefined)}");
+    expect(move).not.toMatch(/guideLede\(/);
     expect(move).not.toMatch(/description=\{/);
     expect(ui("lib/learn.ts")).toContain("return s.prefs.autoBrief === true;");
     expect(ui("components/learn/explain.ts")).not.toMatch(/open the briefing on each new crisis/);

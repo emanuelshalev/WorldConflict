@@ -1,7 +1,17 @@
+import { crisisOrder } from "./advisors.js";
 import { actionRules, orderKey, RELATIONS_MAX } from "./availability.js";
 import { recordMonth } from "./chronicle.js";
-import { actionCostM, actionCostPC, MAX_ORDERS, PC_CAP, politicalCapitalIncome } from "./costs.js";
+import {
+  actionCostM,
+  actionCostPC,
+  earnedCapital,
+  goalsWon,
+  MAX_ORDERS,
+  PC_CAP,
+  politicalCapitalIncome,
+} from "./costs.js";
 import { applyEffects, raiseCrisis, runDirector, scheduleFollowUp } from "./crises.js";
+import { holdBack } from "./desk.js";
 import { applyEraTransitions, eraAbsent, opposingCamps, worldYear } from "./era.js";
 import { EventEngine } from "./events.js";
 import { beginMonth, explainMonth, type MonthStart } from "./explain.js";
@@ -9,7 +19,7 @@ import { sharesLandBorder } from "./geography.js";
 import { generateAgenda, MEETING_SLOTS } from "./meetings.js";
 import { impactContext, itemPrices } from "./missionImpact.js";
 import { generateNewspaper } from "./newspaper.js";
-import { computeOutcome, earlyFailure } from "./objectives.js";
+import { computeOutcome, earlyFailure, objectiveStatus } from "./objectives.js";
 import { engineOrderFor } from "./orders.js";
 import { failStory, ledgerEntry, orderFacts, orderStory, snapshot } from "./outcomes.js";
 import {
@@ -27,7 +37,7 @@ import {
 } from "./reactions.js";
 import { updateScore } from "./scoring.js";
 import { combineSeed, SeededRandom } from "./seed.js";
-import { decisionOutcome, orderOutcome } from "./status.js";
+import { decisionOutcome, ministerTook, orderOutcome } from "./status.js";
 import { covertEvent, resolveCovertOp } from "./systems/covert.js";
 import {
   applyDiplomaticDrift,
@@ -76,6 +86,7 @@ import type {
   PlayerTurnReport,
   WorldState,
 } from "./types.js";
+import { fillYou, ORDER_YOU } from "./youLines.js";
 
 export interface DecisionChoice {
   decisionId: string;
@@ -148,6 +159,8 @@ export class TurnEngine {
       : null;
     this.report = report;
     this.month = beginMonth(currentState);
+    // Which goals were met as the month began: a goal that turns met this month earns +1 (C2)
+    const metAtStart = objectiveStatus(currentState).map((s) => s.met);
 
     // ------------------------------------------------------------------
     // Phase 0: resolve the player's pending crisis decisions
@@ -551,7 +564,18 @@ export class TurnEngine {
     // ------------------------------------------------------------------
     const player = world.countries.find((c) => c.id === world.playerCountryId);
     if (player && before) this.finishReport(world, player, before, events, resolvedActions);
-    const newspaper = generateNewspaper(world, events, warSummaries, governmentChanges, rng);
+    // Did the player's country order a strike this month (its own order or a crisis answer)?
+    const struck = [...playerActions, ...injectedActions].some(
+      (a) => a.type === "MILITARY_AIRSTRIKE" || a.type === "NUCLEAR_STRIKE",
+    );
+    const newspaper = generateNewspaper(
+      world,
+      events,
+      warSummaries,
+      governmentChanges,
+      rng,
+      struck,
+    );
     const lead = player ? playerLead(world, player, report) : null;
     if (lead) newspaper.unshift(lead);
     // The player's own catastrophes and gambles own the front page
@@ -576,10 +600,25 @@ export class TurnEngine {
     world.gameOver = gameOver;
     if (gameOver) world.outcome = computeOutcome(world);
     if (player) {
-      world.politicalCapital = Math.min(
-        PC_CAP,
-        world.politicalCapital + politicalCapitalIncome(world, player),
-      );
+      // Next month's capital: the income, +1 for each goal still met a month after it was won,
+      // up to the cap (what is over is lost). The report says where the month's capital went.
+      const income = politicalCapitalIncome(world, player);
+      const statusAtEnd = objectiveStatus(world);
+      const earned = earnedCapital(world, statusAtEnd);
+      for (const e of earned) world.director.goalsPaid.push(e.goal);
+      world.director.goalsWon = goalsWon(world, metAtStart, statusAtEnd);
+      const left = world.politicalCapital;
+      const total = left + income + earned.reduce((n, e) => n + e.amount, 0);
+      world.politicalCapital = Math.min(PC_CAP, total);
+      report.capital = {
+        start: currentState.politicalCapital,
+        // Net of any capital an answer gave back
+        spent: currentState.politicalCapital - left,
+        income,
+        earned,
+        lost: total - world.politicalCapital,
+        end: world.politicalCapital,
+      };
     }
 
     if (player)
@@ -597,6 +636,9 @@ export class TurnEngine {
       wars: warSummaries,
       resolved: resolvedActions,
     });
+
+    // Next month's desk holds two crises at most: the lowest that may wait holds a month (S4)
+    if (!gameOver) holdBack(world, (desk) => crisisOrder(world, desk));
 
     world.turn += 1;
     world.date = advanceMonth(world.date);
@@ -719,6 +761,7 @@ export class TurnEngine {
         templateId: pending.templateId,
         kind: "CRISIS",
         optionId: option.id,
+        ...(option.you ? { you: option.you } : {}),
         withCountry: them?.id,
         attended: !byDefault,
         headline: outcomeHeadline(
@@ -790,6 +833,7 @@ export class TurnEngine {
         templateId: meeting.templateId,
         kind: meeting.kind,
         optionId: option.id,
+        ...(option.you ? { you: option.you } : {}),
         withCountry: them?.id,
         speaker: meeting.speaker,
         attended: attendedIt,
@@ -806,7 +850,7 @@ export class TurnEngine {
               },
               seed,
             )
-          : `${meeting.speaker}: handled by your staff`,
+          : ministerTook(meeting.kind, meeting.speaker, true, meeting.title),
         facts,
         reaction,
         watch: watchLine({
@@ -817,7 +861,12 @@ export class TurnEngine {
           deputyAtWar: !!them && player.atWarWith.includes(them.id),
           staffHold: meeting.kind === "STAFF" && /^(hold|deputy|course|wait)$/.test(option.id),
         }),
-        ...decisionOutcome({ kind: meeting.kind, attended: attendedIt, facts }),
+        ...decisionOutcome({
+          kind: meeting.kind,
+          speaker: meeting.speaker,
+          attended: attendedIt,
+          facts,
+        }),
       });
     }
     world.agenda = [];
@@ -1614,12 +1663,18 @@ export class TurnEngine {
     // set off by a crisis answer) is the story of the month, above any answer or treaty
     const ACT_OF_WAR = 100;
     const warAnswers = new Set<number>();
+    // The boldness of the act of war each such answer set off (R1)
+    const warAnswerRank = new Map<number, number>();
     const struck = new Set<string>();
     for (const a of resolved.get(player.id) ?? []) {
       if (!ACTS_OF_WAR.has(a.type) || !a.targetCountryId) continue;
       struck.add(a.targetCountryId);
       const from = this.injectedFrom.get(a);
-      if (from !== undefined) warAnswers.add(from);
+      if (from !== undefined) {
+        warAnswers.add(from);
+        const rank = BOLDNESS[a.type] ?? 5;
+        warAnswerRank.set(from, Math.min(warAnswerRank.get(from) ?? 5, rank));
+      }
     }
     const warOrder = (o: PlayerTurnReport["orders"][number]) =>
       !!o.type && ACTS_OF_WAR.has(o.type) && o.status !== "REFUSED";
@@ -1667,6 +1722,23 @@ export class TurnEngine {
         const sc = size(d.facts) + (warAnswers.has(i) ? ACT_OF_WAR : 0);
         if (sc > bestScore) [best, bestScore] = [{ ref: "decision", index: i }, sc];
       });
+    // R1 (month rules 6.1): the boldest order that ran this month (done, partly or failed) leads,
+    // hit or miss. Ranks 1 to 3 lead over any answer; rank 4 over a crisis left on its default
+    // and over a meeting, never over a crisis answer the player chose. A crisis answer that set
+    // off an act of war keeps the lead unless the order is bolder still.
+    const bold = report.orders
+      .map((o, i) => ({ i, rank: BOLDNESS[o.type ?? ""] ?? 0, ran: RAN.has(o.status ?? "") }))
+      .filter((x) => x.rank > 0 && x.ran)
+      .sort((a, b) => a.rank - b.rank || a.i - b.i)[0];
+    if (bold && best?.ref !== "order") {
+      const d = best?.ref === "decision" ? report.decisions[best.index] : undefined;
+      const answerRank = d ? (warAnswerRank.get(best?.index ?? -1) ?? 5) : 9;
+      const chosenCrisis = d?.kind === "CRISIS" && d.attended !== false;
+      const leads = bold.rank < answerRank && (bold.rank <= 3 || !chosenCrisis);
+      if (leads) [best, bestScore] = [{ ref: "order", index: bold.i }, Math.max(bestScore, 15)];
+    } else if (bold && best?.ref === "order" && best.index !== bold.i) {
+      [best, bestScore] = [{ ref: "order", index: bold.i }, bestScore];
+    }
     // The player's own move of the month, chosen before the fronts compete for the highlight:
     // a front that moved on its own can lead the paper, never "What your choice did"
     const own = best as PlayerTurnReport["highlight"];
@@ -1781,6 +1853,27 @@ export class TurnEngine {
 
 // --------------------------------------------------------------------
 /** The player's acts of war: they lead the month's report and the paper (F-04-7). */
+/** How bold an order is (month rules 6.1): 1 boldest. Orders not listed are not bold. */
+const BOLDNESS: Record<string, number> = {
+  NUCLEAR_STRIKE: 1,
+  DIPLOMACY_DECLARE_WAR: 1,
+  INTEL_ASSASSINATE: 2,
+  INTEL_COUP: 2,
+  MILITARY_AIRSTRIKE: 2,
+  INTEL_SABOTAGE: 3,
+  INTEL_DESTABILIZE: 3,
+  INTEL_SUPPORT_REBELS: 3,
+  INTEL_MISINFORMATION: 3,
+  DIPLOMACY_BREAK_ALLIANCE: 3,
+  MILITARY_MOBILIZE: 4,
+  MILITARY_DEPLOY_BORDER: 4,
+  DIPLOMACY_PROPOSE_CEASEFIRE: 4,
+  DIPLOMACY_MEDIATE: 4,
+  DIPLOMACY_PROPOSE_ALLIANCE: 4,
+};
+/** An order ran when it was carried out, hit or miss; a refused or pointless order never ran. */
+const RAN = new Set(["DONE", "PARTLY", "FAILED"]);
+
 const ACTS_OF_WAR = new Set<string>([
   "DIPLOMACY_DECLARE_WAR",
   "MILITARY_AIRSTRIKE",
@@ -1812,12 +1905,20 @@ export function orderLabel(world: WorldState, action: Action): string {
   return target ? `${verb} ${target}` : verb;
 }
 
-/** Label plus the action type and target, so the UI can stage the right scene. */
+/**
+ * Label plus the action type and target, so the UI can stage the right scene, and the order's
+ * "You ..." line (youLines.ts), which says what was ordered and so stays true when it failed.
+ */
 function orderTag(world: WorldState, action: Action) {
+  const target = world.countries.find((c) => c.id === action.targetCountryId);
+  const you = fillYou(ORDER_YOU[engineOrderFor(action)?.id ?? ""] ?? ORDER_YOU[action.type], {
+    target: target ? withArticle(target.name) : undefined,
+  });
   return {
     label: orderLabel(world, action),
     type: action.type,
     ...(action.targetCountryId ? { target: action.targetCountryId } : {}),
+    ...(you ? { you } : {}),
   };
 }
 

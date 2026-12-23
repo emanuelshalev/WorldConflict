@@ -45,7 +45,7 @@ export function bandOf(player: CountryState, other: CountryState | undefined): B
 
 /** Leaders whose family name comes first ("Kim Jong Un" is Kim, QA4-S3-12). */
 const FAMILY_FIRST = /^(Kim|Mao|Deng|Jiang|Hu|Xi|Lee|Lai|Tsai|Park|Moon|Yoon|To)\s/;
-const surnameOf = (name: string) =>
+export const surnameOf = (name: string) =>
   FAMILY_FIRST.exec(name)?.[1] ??
   name
     .split(" ")
@@ -137,7 +137,7 @@ const STAFF: Record<Tone, string[]> = {
     "Your staff move at once. 'Clear orders. That is all we needed.'",
     "The cabinet leaves the room with a plan and a deadline.",
     "The briefing ends early. Everyone knows what to do.",
-    "Your deputies are on the phones within the hour.",
+    "Your ministers are on the phones within the hour.",
     "A rare thing: the whole cabinet agrees, and says so.",
   ],
   cold: [
@@ -235,7 +235,8 @@ const VOICE: Record<string, { who: (ctx: LineCtx) => string; lines: Record<Tone,
       ],
       angry: [
         "The currency slides and rating agencies warn of a downgrade.",
-        "Capital leaves the country and the central bank steps in.",
+        // Money capital, not political capital
+        "Capital leaves the country and the central bank steps in.", // glossary-ok
       ],
       neutral: [
         "Markets shrug. Nothing priced in, nothing priced out.",
@@ -499,6 +500,16 @@ const LINE_TABLES: string[][] = [
   ...[CALL, VISIT, PRESS, STAFF, ORDER].flatMap((t) => Object.values(t)),
   ...Object.values(VOICE).flatMap((v) => Object.values(v.lines)),
 ];
+// When every variant of a tone has been heard its two times this session, the next milder tone
+// of the same table answers instead (angry to cold, cold and warm to neutral): a session of
+// many hard calls never hears one line a third time (QA3R-1a)
+const MILDER = new Map<string[], string[]>(
+  [CALL, VISIT, PRESS, STAFF, ORDER].flatMap((t) => [
+    [t.angry, t.cold] as [string[], string[]],
+    [t.cold, t.neutral] as [string[], string[]],
+    [t.warm, t.neutral] as [string[], string[]],
+  ]),
+);
 // A speaker never repeats a line within a year; nobody repeats another's line within 2 months;
 // no line is heard more than twice in a session while a fresher variant exists (QA3R-1a: "That
 // was a better conversation" came back 5 to 7 times a game from different leaders)
@@ -559,8 +570,18 @@ export function freshLines(
             break;
           }
         }
-        // Every variant was used recently: take the one heard least this session, then the one
-        // this speaker heard longest ago, never a line already on another card this month
+        // Every variant was used recently: a milder tone's line not yet heard twice, else the one
+        // heard least this session, then the one this speaker heard longest ago, never a line
+        // already on another card this month
+        let source = list;
+        for (let milder = MILDER.get(list); chosen < 0 && milder; milder = MILDER.get(milder)) {
+          const m = milder;
+          const j = m.findIndex((t) => !stale(hashParts(t), r.who));
+          if (j >= 0) {
+            source = m;
+            chosen = j;
+          }
+        }
         if (chosen < 0) {
           const rank = (j: number) => {
             const h = hashParts(list[j]);
@@ -572,8 +593,8 @@ export function freshLines(
           chosen = i;
           for (let j = 0; j < list.length; j++) if (rank(j) < rank(chosen)) chosen = j;
         }
-        if (chosen !== i) r.line = fill(list[chosen], ctx);
-        const h = hashParts(list[chosen]);
+        if (source !== list || chosen !== i) r.line = fill(source[chosen], ctx);
+        const h = hashParts(source[chosen]);
         month.add(h);
         d.recentLines.push({ h, who: r.who, turn: world.turn });
       }

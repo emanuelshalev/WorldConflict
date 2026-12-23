@@ -22,12 +22,14 @@ export type SceneKind =
   | 'election' // results night, swingometer, ballot box
   | 'disaster' // storm, flood or attack aftermath, emergency lights
   | 'ceasefire' // negotiation table, mediator, white flags
-  | 'un_vote'; // general assembly, vote board
+  | 'un_vote' // general assembly, vote board
+  | 'naval_escort' // warships escorting a tanker through a strait at night
+  | 'secure_line'; // a secure desk phone, the closed line through a third country
 
 export const SCENE_KINDS: SceneKind[] = [
   'cabinet', 'tv_interview', 'press', 'parliament', 'econ_tv', 'field_visit', 'summit',
   'signing', 'exec_order', 'address', 'war_room', 'deployment', 'airstrike', 'nuclear',
-  'covert', 'streets', 'election', 'disaster', 'ceasefire', 'un_vote',
+  'covert', 'streets', 'election', 'disaster', 'ceasefire', 'un_vote', 'naval_escort', 'secure_line',
 ];
 
 /** Broadcast framing per kind: the channel bug label and the accent hue family. */
@@ -52,6 +54,8 @@ export const SCENE_META: Record<SceneKind, { bug: string; tone: 'news' | 'war' |
   disaster: { bug: 'BREAKING', tone: 'news' },
   ceasefire: { bug: 'TALKS', tone: 'civic' },
   un_vote: { bug: 'LIVE · NEW YORK', tone: 'civic' },
+  naval_escort: { bug: 'DEFENSE DESK', tone: 'war' },
+  secure_line: { bug: 'SECURE LINE', tone: 'covert' },
 };
 
 const ACTION_SCENES: Record<string, SceneKind> = {
@@ -122,6 +126,7 @@ const CRISIS_SCENES: Record<string, SceneKind> = {
   sanctions_vote: 'un_vote',
   assassination_attempt: 'cabinet', // R7: its own frame (cabinet, mood bad), not the refugee walkabout
   general_strike: 'streets',
+  us_midterm_clock: 'war_room', // the Hormuz month's crisis: the situation room, not the chamber its Congress names
   pact_offer: 'signing',
   trade_offer: 'summit',
   deal_strings: 'summit',
@@ -139,7 +144,7 @@ const CRISIS_SCENES: Record<string, SceneKind> = {
   opening_regime: 'cabinet',
   opening_nuclear: 'nuclear',
   opening_truce: 'war_room',
-  meeting_call: 'summit', // both leaders on screen (a phone call is a two-sided scene)
+  meeting_call: 'secure_line', // the secure line: the closed call between the two sides
   meeting_staff: 'cabinet',
   meeting_visit: 'summit',
   meeting_press: 'tv_interview',
@@ -200,7 +205,7 @@ export type SceneFamily = 'diplomacy' | 'domestic' | 'military' | 'intel';
 export type OutcomeVerdict = 'good' | 'bad' | 'mixed' | 'neutral';
 
 /** Scenes that show force. Diplomacy and domestic items never render these (R4). */
-export const MILITARY_SCENES: ReadonlySet<SceneKind> = new Set<SceneKind>(['airstrike', 'deployment', 'war_room', 'nuclear']);
+export const MILITARY_SCENES: ReadonlySet<SceneKind> = new Set<SceneKind>(['airstrike', 'deployment', 'war_room', 'nuclear', 'naval_escort']);
 /** Scenes that celebrate. Military items never render these (R4), failures never do (R3). */
 export const CELEBRATORY_SCENES: ReadonlySet<SceneKind> = new Set<SceneKind>(['summit', 'signing', 'ceasefire']);
 
@@ -220,11 +225,15 @@ export function actionFamily(type: string): SceneFamily {
  * "call for unity" is not a phone call).
  */
 export const OPTION_KEYWORDS: ReadonlyArray<{ re: RegExp; scene: SceneKind; family: SceneFamily }> = [
+  // A reply through a third country is the secure line, not a table of mediators
+  { re: /back ?channel|\breply (through|via)\b|\b(through|via) (oman|muscat|qatar|doha|switzerland|a third country)\b|secure line|hotline/i, scene: 'secure_line', family: 'diplomacy' },
   { re: /back ?channel|\btalks?\b|\btalking\b|envoy|mediat|ceasefire|truce|deconfliction|hotline|negotiat|at the table|behind closed doors|intermediar/i, scene: 'ceasefire', family: 'diplomacy' },
   { re: /break the strike|crackdown|police|curfew|clear the squares|\barrest|ringleaders|lock the country down/i, scene: 'streets', family: 'domestic' },
   { re: /visit the victims|mourn|relief|airlift|humanitarian|\baid\b|open the borders|open the crossings|open rafah|let them in/i, scene: 'field_visit', family: 'domestic' },
   { re: /\bcall\b(?! (it|for)\b)|\bvisit\b|summit|\bcourt\b|rally your allies|lean on|press washington|counter-offer|restrain/i, scene: 'summit', family: 'diplomacy' },
   { re: /air ?strikes?|\bstrikes?\b|\bbomb|\bair\b|missile|\bdrones?\b|\bshell|hit their|\bhit the\b|\bsink\b|special forces/i, scene: 'airstrike', family: 'military' },
+  // Escorts and convoys at sea are the naval escort, not the armour column
+  { re: /\bescort(s|ed|ing)?\b|\bconvoys?\b|naval|warships?|shepherd/i, scene: 'naval_escort', family: 'military' },
   { re: /troops|deploy|mobili[sz]|\bborder|reinforce|battalion|offensive|finish the job|join the war|send weapons|\bstorm\b|garrison|convoys?|escorts?|hold the line/i, scene: 'deployment', family: 'military' },
   { re: /address|speech|rally the nation|televised|national unity|apolog|concede|announce/i, scene: 'address', family: 'domestic' },
   { re: /sanction|\bun\b|united nations|resolution|vote (yes|no|for|against)|abstain/i, scene: 'un_vote', family: 'diplomacy' },
@@ -330,6 +339,8 @@ const ALTERNATE: Record<SceneKind, SceneKind> = {
   disaster: 'field_visit',
   ceasefire: 'summit',
   un_vote: 'parliament',
+  naval_escort: 'deployment',
+  secure_line: 'summit',
 };
 
 /** R7: no repeat backdrop month to month, unless the crisis is a follow-up of the last one. */

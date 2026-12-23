@@ -751,7 +751,13 @@ export const DirectorStateSchema = z.object({
   calls: z
     .record(
       z.string(),
-      z.object({ turn: z.number(), front: z.number().optional(), rel: z.number() }),
+      z.object({
+        turn: z.number(),
+        front: z.number().optional(),
+        rel: z.number(),
+        // Whether you two had a pact at that call: signing or breaking one since is news (S3)
+        pact: z.boolean().optional(),
+      }),
     )
     .default({}),
   // A third crisis held back one month (desk.ts): kept as it was built, put back next month with
@@ -759,6 +765,9 @@ export const DirectorStateSchema = z.object({
   held: z.array(PendingDecisionSchema).default([]),
   // Indexes (objectiveStatus order) of the goals that already paid their +1 capital (costs.ts)
   goalsPaid: z.array(z.number()).default([]),
+  // The goals won last month (unmet at its start, met at its end): each pays its +1 if still met
+  // at the end of this month (costs.ts earnedCapital); optional, none on an older save
+  goalsWon: z.array(z.number()).optional(),
 });
 export type DirectorState = z.infer<typeof DirectorStateSchema>;
 
@@ -812,6 +821,7 @@ export const PlayerTurnReportSchema = z.object({
         type: z.string().optional(), // action type, for the UI scene
         target: z.string().optional(),
         story: z.string().optional(), // a short dispatch of what the order did
+        you: z.string().optional(), // what the player ordered, in one line (youLines.ts)
         facts: z.array(ReportFactSchema).optional(),
         reaction: ReactionSchema.optional(), // how the target answered (its real move first)
         watch: z.string().optional(),
@@ -834,6 +844,7 @@ export const PlayerTurnReportSchema = z.object({
         // Rich outcome (reactions.ts); optional so older saves still load
         kind: z.enum(["CRISIS", "CALL", "VISIT", "STAFF", "PRESS"]).optional(),
         optionId: z.string().optional(),
+        you: z.string().optional(), // the chosen answer's "You ..." line
         withCountry: z.string().optional(),
         speaker: z.string().optional(),
         attended: z.boolean().optional(), // false: a deputy handled it, or nobody answered

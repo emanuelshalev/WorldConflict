@@ -1,3 +1,4 @@
+import type { ConditionStatus } from "./objectives.js";
 import { monthlyDefenseBudgetM } from "./systems/military.js";
 import type { Action, ActionType, CountryState, WorldState } from "./types.js";
 
@@ -92,4 +93,63 @@ export function politicalCapitalIncome(world: WorldState, _player: CountryState)
   let pc = world.mode === "FLASHPOINT" ? 3 : 2;
   if (world.difficulty === "ANALYST") pc += 1;
   return pc;
+}
+
+/**
+ * Capital earned by results (the month's rules C2): +1 for each goal still met a month after it was won, once
+ * per goal, with next month's income and under the cap. It cannot loop: there are as many
+ * payments as goals, and nothing pays for a level of approval, stability or relations.
+ */
+export const GOAL_PAY = 1;
+
+/**
+ * The goals that earn, as indexes in objectiveStatus order: the primary goals, or the bonus goals
+ * where the mission has no primary one (an electoral Term, a Flashpoint's "Weather the storm").
+ */
+export function earningGoals(world: WorldState): number[] {
+  const o = world.objective;
+  if (!o) return [];
+  const p = o.primary.length;
+  const n = p > 0 ? p : o.bonus.length;
+  return Array.from({ length: n }, (_, i) => (p > 0 ? i : p + i));
+}
+
+/**
+ * The goals won this month: earning goals unmet at the month's start and met at its end, not
+ * paid before (a goal met at the start of the game counts only once lost and won back).
+ */
+export function goalsWon(
+  world: WorldState,
+  metAtStart: boolean[],
+  statusAtEnd: ConditionStatus[],
+): number[] {
+  const paid = new Set(world.director.goalsPaid ?? []);
+  return earningGoals(world).filter(
+    (i) => !paid.has(i) && metAtStart[i] === false && statusAtEnd[i]?.met === true,
+  );
+}
+
+/**
+ * The goals that pay this month: a goal pays when it is still met a month after it was won
+ * (design month rules 7.2, the lever for the guided and mission-card ceilings: a goal met for one
+ * month-end and lost again pays nothing). `director.goalsWon` holds last month's wins; a goal
+ * lost before the next month-end can be won again.
+ */
+export function earnedCapital(
+  world: WorldState,
+  statusAtEnd: ConditionStatus[],
+): Array<{ goal: number; label: string; amount: number }> {
+  const paid = new Set(world.director.goalsPaid ?? []);
+  return (world.director.goalsWon ?? [])
+    .filter((i) => !paid.has(i) && statusAtEnd[i]?.met === true)
+    .map((i) => ({
+      goal: i,
+      label: statusAtEnd[i].short ?? statusAtEnd[i].label,
+      amount: GOAL_PAY,
+    }));
+}
+
+/** How many goals still pay +1: earning, not paid yet and not failed. */
+export function goalsStillPaying(world: WorldState, status: ConditionStatus[]): number {
+  return status.filter((s) => s.pays).length;
 }

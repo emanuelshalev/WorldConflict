@@ -332,16 +332,19 @@ export function againstMission(impact: Impact, bonus = false): boolean {
 /**
  * The extra political capital each answer of a crisis or meeting costs (D-84 R6, costs.ts
  * PUSH_PC): option id to price, priced answers only. Read from the month's starting state, the
- * same picture the desk shows and the engine charges.
+ * same picture the desk shows and the engine charges. The default (what leaving the card does)
+ * is never priced, chosen or left (the month's rules D2), so a card always has a free answer.
  */
 export function itemPrices(
   world: WorldState,
-  item: { options: DecisionOption[] },
+  item: { options: DecisionOption[]; defaultOptionId?: string },
   ctx: ImpactContext | null = impactContext(world),
 ): Record<string, number> {
   if (!ctx) return {};
-  return answerPrices(
+  const out = answerPrices(
     item.options.map((o) => o.id),
     item.options.map((o) => optionImpact(world, o, ctx).helps.length > 0),
   );
+  delete out[item.defaultOptionId ?? item.options[0]?.id ?? ""];
+  return out;
 }

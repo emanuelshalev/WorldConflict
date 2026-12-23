@@ -1,0 +1,102 @@
+// The decision scene's reading budget (layout.md 3.1 R-3 and R-4, 8.3; B2): before the first
+// answer's label, in page order, at most 24 words (the kicker, the title, the ask, Background), and
+// no sentence cut with an ellipsis anywhere on the scene or its cards. Server-rendered on the
+// customers' seats (the real engine's month), no browser: the month 1 crisis, the mission move,
+// and a month with a call.
+import React, { createElement } from "../../ui/node_modules/react/index.js";
+import { renderToStaticMarkup } from "../../ui/node_modules/react-dom/server.node.js";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { buildAdvice, deskImpact, missionStatus, suggestionImpact } from "../../src/core/advisors.js";
+import { PC_CAP, politicalCapitalIncome } from "../../src/core/costs.js";
+import { createDataLoader } from "../../src/core/data-loader.js";
+import type { WorldState } from "../../src/core/types.js";
+
+const loader = createDataLoader();
+const textOf = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&#x27;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/\s+/g, " ")
+    .trim();
+
+beforeEach(() => {
+  vi.stubGlobal("window", {
+    location: { search: "" },
+    innerWidth: 1920,
+    innerHeight: 1080,
+    setTimeout,
+    clearTimeout,
+    matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+    addEventListener() {},
+    removeEventListener() {},
+  });
+  vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {}, removeItem: () => {} });
+});
+
+async function sceneOf(world: WorldState, key?: (keys: string[]) => string | undefined) {
+  const store = await import("../../ui/src/store/gameStore.js");
+  const advice = buildAdvice(world);
+  const me = world.countries.find((c) => c.id === world.playerCountryId);
+  store.useGameStore.setState({
+    worldState: world as never,
+    saveId: "s1",
+    pendingDecisions: world.pendingDecisions as never,
+    advice: advice as never,
+    missionImpact: deskImpact(world) as never,
+    orderImpact: suggestionImpact(world, advice.suggestions) as never,
+    objectiveStatus: missionStatus(world, advice.suggestions) as never,
+    pcIncome: me ? politicalCapitalIncome(world, me) : 2,
+    pcCap: PC_CAP,
+    decisionChoices: {},
+    reviewed: {},
+    skipped: {},
+    deskShown: true,
+    pendingActions: [],
+    agendaKey: null,
+  });
+  (React as unknown as { useSyncExternalStore: unknown }).useSyncExternalStore = (_s: unknown, get: () => unknown) => get();
+  const { agendaItems } = await import("../../ui/src/lib/agenda.js");
+  const keys = agendaItems().map((x) => x.key);
+  const k = key ? key(keys) : keys[0];
+  store.useGameStore.setState({ agendaKey: k ?? null });
+  const { Thing } = await import("../../ui/src/components/desk/YourMove.js");
+  return { key: k, html: renderToStaticMarkup(createElement(Thing)) };
+}
+
+/** The words before the first answer's label, the month 1 goal sentence and the coach left out. */
+function wordsBefore(html: string): string[] {
+  const at = html.search(/<button type="button" class="opt[ "]/);
+  const head = html
+    .slice(0, at < 0 ? html.length : at)
+    .replace(/<p[^>]*data-mission-sentence[\s\S]*?<\/p>/g, " ")
+    .replace(/<div[^>]*class="[^"]*mission-line[\s\S]*?<\/div>/g, " ")
+    .replace(/<[^>]*class="[^"]*coach-bubble[\s\S]*?<\/(div|aside|section)>/g, " ")
+    .replace(/<span class="sr-only">[\s\S]*?<\/span>/g, " ")
+    // the picture is art, not text to read (its words are drawn, and hidden from readers)
+    .replace(/<div class="sc-thumb"[^>]*>[\s\S]*?<\/div><div class="txt">/g, '<div class="txt">');
+  return textOf(head).split(/\s+/).filter((w) => /[\p{L}\p{N}◆]/u.test(w));
+}
+
+const SEATS = [
+  { name: "Hormuz Convoy, the United States", setup: { scenarioId: "2026", flashpointId: "hormuz-convoy", playerCountryId: "USA", seed: 4242 } },
+  { name: "Ceasefire or Collapse, Ukraine", setup: { scenarioId: "2026", flashpointId: "ceasefire-or-collapse", playerCountryId: "UKR", seed: 7 } },
+];
+
+describe("the scene's reading budget", () => {
+  for (const seat of SEATS) {
+    it(`${seat.name}: the month 1 crisis and the mission move keep 24 words before the first answer, none cut`, async () => {
+      const world = loader.newGame(seat.setup) as WorldState;
+      for (const pick of [(k: string[]) => k.find((x) => x.startsWith("crisis:")), (k: string[]) => k.find((x) => x === "move")]) {
+        const { key, html } = await sceneOf(world, pick);
+        if (!key) continue;
+        const words = wordsBefore(html);
+        expect(words.length, `${key}: ${words.join(" ")}`).toBeLessThanOrEqual(24);
+        expect(textOf(html), `${key}: a cut sentence`).not.toMatch(/…|\.\.\./);
+      }
+    });
+  }
+});

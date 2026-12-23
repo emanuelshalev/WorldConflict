@@ -1,0 +1,13 @@
+/* naval_escort: one gentle loop, the swell under the ships; transform only */
+.art-naval_escort .ne-swell {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: naval_escort-swell 9s ease-in-out infinite;
+}
+@keyframes naval_escort-swell {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(1.6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art-naval_escort * { animation: none !important; }
+}

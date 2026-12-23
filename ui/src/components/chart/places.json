@@ -1,0 +1,78 @@
+{
+  "_about": "Interface data for the chart (architecture 11.1): per flashpoint, the frame [west, south, east, north] in degrees and the named places a mark may end on. role: staging (where a country's forces stand, a mark from that country starts here), target (where a strike on that country lands), event (the event pin), sea (a sea name, placed after the chips). No schema, no save, no fingerprint.",
+  "hormuz-convoy": {
+    "frame": [41, 18, 66, 39],
+    "places": [
+      { "name": "Fujairah", "lon": 56.34, "lat": 25.12, "country": "ARE", "role": "event" },
+      { "name": "Bandar Abbas", "lon": 56.27, "lat": 27.18, "country": "IRN", "role": "target" },
+      { "name": "Muscat", "lon": 58.41, "lat": 23.59, "country": "OMN" },
+      { "name": "US forces", "lon": 60.1, "lat": 22.1, "country": "USA", "role": "staging" },
+      { "name": "The Gulf", "lon": 51.4, "lat": 27.4, "role": "sea" },
+      { "name": "Gulf of Oman", "lon": 59.6, "lat": 24.6, "role": "sea" },
+      { "name": "Strait of Hormuz", "lon": 56.6, "lat": 26.4, "role": "sea", "small": true }
+    ]
+  },
+  "bab-al-mandab-burning": {
+    "frame": [32, 8, 56, 27],
+    "places": [
+      { "name": "Bab al-Mandab", "lon": 43.4, "lat": 12.6, "role": "event" },
+      { "name": "Hodeidah", "lon": 42.95, "lat": 14.8, "country": "YEM", "role": "target" },
+      { "name": "Aden", "lon": 45.03, "lat": 12.79, "country": "YEM" },
+      { "name": "Jizan", "lon": 42.55, "lat": 16.89, "country": "SAU", "role": "staging" },
+      { "name": "Red Sea", "lon": 38.5, "lat": 20.0, "role": "sea" },
+      { "name": "Gulf of Aden", "lon": 48.0, "lat": 12.4, "role": "sea" }
+    ]
+  },
+  "caracas-after-maduro": {
+    "frame": [-90, 3, -58, 28],
+    "places": [
+      { "name": "La Guaira", "lon": -66.93, "lat": 10.6, "country": "VEN", "role": "target" },
+      { "name": "US forces", "lon": -68.5, "lat": 14.5, "country": "USA", "role": "staging" },
+      { "name": "Caribbean Sea", "lon": -75.0, "lat": 15.0, "role": "sea" }
+    ]
+  },
+  "ceasefire-or-collapse": {
+    "frame": [22, 43, 44, 56],
+    "places": [
+      { "name": "Pokrovsk", "lon": 37.18, "lat": 48.28, "country": "UKR", "role": "event" },
+      { "name": "Zaporizhzhia", "lon": 35.14, "lat": 47.84, "country": "UKR" },
+      { "name": "Kharkiv", "lon": 36.23, "lat": 49.99, "country": "UKR" },
+      { "name": "Black Sea", "lon": 34.0, "lat": 43.6, "role": "sea" }
+    ]
+  },
+  "fire-on-the-nile": {
+    "frame": [21, 7, 41, 24],
+    "places": [
+      { "name": "El Obeid", "lon": 30.22, "lat": 13.18, "country": "SDN", "role": "event" },
+      { "name": "El Fasher", "lon": 25.35, "lat": 13.63, "country": "SDN" },
+      { "name": "Port Sudan", "lon": 37.22, "lat": 19.62, "country": "SDN" },
+      { "name": "Red Sea", "lon": 38.6, "lat": 21.6, "role": "sea" }
+    ]
+  },
+  "quarantine": {
+    "frame": [111, 15, 133, 32],
+    "places": [
+      { "name": "Kaohsiung", "lon": 120.3, "lat": 22.62, "country": "TWN", "role": "target" },
+      { "name": "Xiamen", "lon": 118.09, "lat": 24.48, "country": "CHN", "role": "staging" },
+      { "name": "Taiwan Strait", "lon": 119.6, "lat": 24.0, "role": "sea", "small": true },
+      { "name": "East China Sea", "lon": 125.5, "lat": 29.0, "role": "sea" },
+      { "name": "South China Sea", "lon": 115.5, "lat": 18.5, "role": "sea" }
+    ]
+  },
+  "scarborough-line": {
+    "frame": [107, 6, 128, 22],
+    "places": [
+      { "name": "Scarborough Shoal", "lon": 117.76, "lat": 15.15, "role": "event" },
+      { "name": "Subic Bay", "lon": 120.27, "lat": 14.82, "country": "PHL", "role": "staging" },
+      { "name": "South China Sea", "lon": 113.5, "lat": 13.0, "role": "sea" }
+    ]
+  },
+  "water-war": {
+    "frame": [63, 21, 83, 37],
+    "places": [
+      { "name": "Srinagar", "lon": 74.8, "lat": 34.08, "country": "IND", "role": "event" },
+      { "name": "Lahore", "lon": 74.35, "lat": 31.55, "country": "PAK" },
+      { "name": "Arabian Sea", "lon": 65.5, "lat": 22.5, "role": "sea" }
+    ]
+  }
+}

@@ -134,7 +134,9 @@ describe("staff courts on the control seeds (QA3R-1b, F-00-7, F-02-8)", () => {
     for (const g of seeds) {
       const byKey = new Map<string, number[]>();
       for (const m of g.months)
-        for (const o of m.advice.staffOrders) {
+        // The proposals the screen shows: the staff's orders in the month's stack (month 1 has
+        // no stack, so its proposals are never shown nor run)
+        for (const o of m.advice.staffOrders.filter((x) => m.advice.sequence?.stack.includes(x.label))) {
           const key = `${o.action.type}|${o.action.targetCountryId ?? ""}`;
           byKey.set(key, [...(byKey.get(key) ?? []), m.before.turn]);
         }

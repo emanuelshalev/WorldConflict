@@ -1,6 +1,14 @@
-import { actionCostM, actionCostPC, MAX_ORDERS, PC_CAP, politicalCapitalIncome } from "./costs.js";
+import {
+  actionCostM,
+  actionCostPC,
+  goalsStillPaying,
+  MAX_ORDERS,
+  PC_CAP,
+  politicalCapitalIncome,
+} from "./costs.js";
 import { eraAbsent, opposingCamps, worldYear } from "./era.js";
 import { impactContext, itemPrices } from "./missionImpact.js";
+import { objectiveStatus } from "./objectives.js";
 import { allianceOdds, canDeclareWar } from "./systems/diplomacy.js";
 import { monthlyDefenseBudgetM } from "./systems/military.js";
 import { possessive, withArticle } from "./text.js";
@@ -307,11 +315,16 @@ export function orderRules(world: WorldState, action: Action): OrderBlock | null
   return actionRules(world, me, action);
 }
 
-/** The refill line: the real monthly income, or the cap when the bank is full. */
+/**
+ * The refill line: the real monthly income, with the earning rule while a goal still pays (C2:
+ * "+3 next month, +1 per goal held a month"), or the cap when the bank is full.
+ */
 function refillLine(world: WorldState, me: CountryState): string {
   if (world.politicalCapital >= PC_CAP)
     return `Political capital is full: you can't save more than ◆ ${PC_CAP}`;
-  return `+${politicalCapitalIncome(world, me)} next month`;
+  const goals =
+    goalsStillPaying(world, objectiveStatus(world)) > 0 ? ", +1 per goal held a month" : "";
+  return `+${politicalCapitalIncome(world, me)} next month${goals}`;
 }
 
 /**

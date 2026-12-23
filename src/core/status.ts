@@ -114,8 +114,53 @@ export function orderOutcome(o: OrderOutcomeInput): Outcome {
   return { status: "DONE", reason: `Carried out${costNote(facts)}` };
 }
 
+/**
+ * Who took a meeting the player left (design review 8.4 c: the ministers' answers by kind of
+ * meeting, never "handled"): the foreign ministry takes a call, the minister who asked runs a
+ * staff meeting, the foreign minister hosts a visit, a spokesperson gives an interview. `full`
+ * names the meeting's other side, for the month's report headline.
+ */
+export function ministerTook(
+  kind: string | undefined,
+  speaker?: string,
+  full = false,
+  title?: string,
+): string {
+  // The month report's headline (design code-lines.json, ministers.turnHeadline)
+  if (full)
+    switch (kind) {
+      case "CALL":
+        return speaker
+          ? `${speaker}: your foreign ministry took the call`
+          : "Your foreign ministry took the call";
+      case "VISIT":
+        return speaker
+          ? `${speaker}: your foreign minister hosted the visit`
+          : "Your foreign minister hosted the visit";
+      case "PRESS":
+        return title ? `${title}: your spokesperson went on air` : "Your spokesperson went on air";
+      case "STAFF":
+        return title && speaker ? `${title}: your ${speaker} took it` : "Your ministers took it";
+    }
+  // The status reason (ministers.result, without its full stop: a cost note may follow)
+  switch (kind) {
+    case "CALL":
+      return "Your foreign ministry took the call";
+    case "VISIT":
+      return speaker ? `Your foreign minister hosted ${speaker}` : "Your foreign minister hosted";
+    case "PRESS":
+      return "Your spokesperson gave the interview";
+    case "STAFF":
+      return speaker ? `Your ${speaker} kept the course` : "Your ministers kept the course";
+    default:
+      return "Your ministers took it";
+  }
+}
+
 export interface DecisionOutcomeInput {
   kind?: string;
+  /** The meeting's speaker (a leader, or the minister who asked for a staff meeting). */
+  speaker?: string;
   attended?: boolean;
   byDefault?: boolean;
   facts?: StatusFact[];
@@ -135,9 +180,12 @@ export function decisionOutcome(d: DecisionOutcomeInput): Outcome {
   if (facts.length > 0 && facts.every(flat))
     return {
       status: "NO_EFFECT",
-      reason: staff ? "Your staff handled it; nothing moved" : "Nothing measurable moved",
+      reason: staff
+        ? `${ministerTook(d.kind, d.speaker)}; nothing moved`
+        : "Nothing measurable moved",
     };
-  if (staff) return { status: "DONE", reason: `Handled by your staff${costNote(facts)}` };
+  if (staff)
+    return { status: "DONE", reason: `${ministerTook(d.kind, d.speaker)}${costNote(facts)}` };
   if (d.byDefault)
     return {
       status: "DONE",

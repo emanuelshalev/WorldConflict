@@ -155,7 +155,9 @@ describe("D84-PRICE: the mission side costs PUSH_PC when another answer helps no
     const { world, d } = pricedWorld(2);
     expect(PUSH_PC).toBe(1);
     expect(itemPrices(world, d)).toEqual({ push: 1 });
-    expect(run(world, "push").politicalCapital).toBe(run(world, "calm").politicalCapital - 1);
+    // What the month spent (the report's capital block): a goal the push meets may earn +1 back
+    const spent = (o: string) => run(world, o).turnReport?.capital?.spent ?? Number.NaN;
+    expect(spent("push")).toBe(spent("calm") + 1);
     // The desk's capital left counts it before Execute
     expect(monthStateFor(world, [], [{ decisionId: d.id, optionId: "push" }]).pcLeft).toBe(1);
     // The advice shows the card's full cost and the price
@@ -188,17 +190,21 @@ describe("D84-SETTING: Let the Chief of Staff make my calls restores the full on
       const where = `${code} m${before.turn + 1}`;
       const chief = staffMonth(before, "chief");
       const staff = staffMonth(before, "staff");
+      const callIds = new Set(advice.calls.map((c) => c.id));
       for (const call of advice.calls) {
         if (call.kind === "crisis") {
           if (call.chiefPick) expect(chief.decisions.some((x) => x.decisionId === call.id && x.optionId === call.chiefPick), where).toBe(true);
-          expect(staff.decisions.some((x) => x.decisionId === call.id), where).toBe(false);
+          // Without the setting a call is left to its default: Execute sends it (decision 4.2)
+          const d = before.pendingDecisions.find((x) => x.id === call.id);
+          expect(staff.decisions.filter((x) => x.decisionId === call.id), where).toEqual([{ decisionId: call.id, optionId: d?.defaultOptionId ?? d?.options[0]?.id }]);
         } else if (call.chiefPick) {
           const card = call.cards.find((c) => c.id === call.chiefPick)!;
           expect(chief.orders.some((o) => o.type === card.action?.type && o.targetCountryId === card.action?.targetCountryId), where).toBe(true);
         }
       }
-      // Nothing Accept all decided without the setting is lost with it
-      for (const x of staff.decisions) expect(chief.decisions).toContainEqual(x);
+      // Nothing Choose all recommended decided on the stack is lost with the setting
+      const stack = new Set(advice.sequence?.stack ?? []);
+      for (const x of staff.decisions.filter((y) => stack.has(y.decisionId) && !callIds.has(y.decisionId))) expect(chief.decisions).toContainEqual(x);
       for (const o of staff.orders) expect(chief.orders).toContainEqual(o);
     }
   });
@@ -508,7 +514,9 @@ describe("D84-BANDS-CONTROL: Accept all alone does not win the control seeds; gu
     expect(won.length, won.join(", ")).toBeLessThanOrEqual(2);
   });
 
-  it("guided sits at the capital cap in at most 30 of 84 control-seed months (QA3R-4b)", () => {
+  // The month's rules band (month-rules 7.2): guided at the cap in at most 45% of months. Earned
+  // capital adds 8 to 10 points of months at the cap by design, so 30 of 84 (36%) became 37 (44%)
+  it("guided sits at the capital cap in at most 37 of 84 control-seed months (QA3R-4b, the 45% band)", () => {
     let capped = 0;
     let total = 0;
     for (const code of FLASHPOINT_CONTROL)
@@ -517,6 +525,6 @@ describe("D84-BANDS-CONTROL: Accept all alone does not win the control seeds; gu
         if (m.after.politicalCapital >= 6) capped++;
       }
     expect(total).toBe(84);
-    expect(capped).toBeLessThanOrEqual(30);
+    expect(capped).toBeLessThanOrEqual(37);
   });
 });

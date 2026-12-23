@@ -169,7 +169,8 @@ describe("F-01-6 how much does it do, what do I spend it on", () => {
 describe("QA S3-1 art follows the choice", () => {
   it("a negated phrase is not the thing itself", () => {
     expect(optionKeyword("More escorts, no strikes")?.scene).not.toBe("airstrike");
-    expect(sceneForDecision({ title: "The midterm clock", label: "More escorts, no strikes" })).toBe("deployment");
+    // and an escort at sea is the naval escort, its own scene since iteration 5 (the Hormuz month)
+    expect(sceneForDecision({ title: "The midterm clock", label: "More escorts, no strikes" })).toBe("naval_escort");
   });
   it("hitting a navy is a strike, not a meeting room", () => {
     expect(optionKeyword("Hit the IRGC navy now")?.scene).toBe("airstrike");

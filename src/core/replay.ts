@@ -30,9 +30,19 @@ export function recordMonth(world: WorldState, input: MonthInput, tier = "ALGORI
   if (chronicle && !chronicle.aiTiersUsed.includes(tier)) chronicle.aiTiersUsed.push(tier);
 }
 
+/**
+ * The month's rules version, stamped on a new game's origin (a save with none is version 1).
+ * Version 2 (iteration 5): the calendar by ask, free defaults, earned capital, the held crisis.
+ * A save in progress plays on under the new rules; branching it would replay its recorded
+ * answers against a different calendar, so a branch across versions is refused.
+ */
+export const RULES = 2;
+
 /** Why a save cannot be branched at a month, or null when it can. */
 export function branchRefusal(world: WorldState, month: number): string | null {
   if (!world.origin) return "This save was made before branching existed: it has no replay record.";
+  if ((world.origin.rules ?? 1) !== RULES)
+    return "This game was played under earlier rules: you can play it on, but not branch it.";
   if (!Number.isInteger(month) || month < 0) return "Pick a month of this game.";
   const last = world.gameOver ? world.turn - 1 : world.turn;
   if (month > last) return `Month ${month} is not a month you can branch from (0 to ${last}).`;
@@ -63,6 +73,8 @@ export function replayTo(
     flashpointId: o.flashpointId ?? undefined,
     whatIf: o.whatIf,
     opening: o.opening,
+    // Exactly the dated events this game started with (missing means none)
+    events: o.events ?? [],
   });
   const engine = new TurnEngine();
   for (let i = 0; i < month; i++) {

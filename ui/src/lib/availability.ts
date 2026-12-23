@@ -84,6 +84,8 @@ export interface MonthView {
   /** Next month's refill (payload `pcIncome`). */
   pcIncome: number;
   pcCap: number;
+  /** Goals that still pay +1 political capital when met (payload objectiveStatus `pays`). */
+  goalsPay?: number;
   ordersUsed: number;
   queuedKeys: string[];
   /** ◆ cost of each queued order, in tray order. */
@@ -118,10 +120,13 @@ export function freeingSlots(gap: number, queuedCosts: number[], staff: boolean[
     .map((x) => x.i);
 }
 
-/** The refill line: the real monthly income, or the cap when the bank is full. */
-export function refillLine(m: Pick<MonthView, 'bank' | 'pcIncome' | 'pcCap'>): string {
+/**
+ * The refill line: the real monthly income, with the earning rule while a goal still pays
+ * ("+3 next month, +1 per goal held a month"), or the cap when the bank is full. Same copy as the engine.
+ */
+export function refillLine(m: Pick<MonthView, 'bank' | 'pcIncome' | 'pcCap' | 'goalsPay'>): string {
   if (m.bank >= m.pcCap) return `Political capital is full: you can't save more than ◆ ${m.pcCap}`;
-  return `+${m.pcIncome} next month`;
+  return `+${m.pcIncome} next month${(m.goalsPay ?? 0) > 0 ? ', +1 per goal held a month' : ''}`;
 }
 
 /**

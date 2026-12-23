@@ -64,7 +64,9 @@ const SKIP_ATTRS = new Set(["className", "key", "id", "htmlFor", "style", "src",
 function scanTsx(file: string, out: Hit[]) {
   const code = readFileSync(file, "utf8");
   const lines = code.split("\n");
-  const src = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  // Plain .ts files parse as TS: a generic arrow or a type assertion is not JSX there
+  const kind = file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const src = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, kind);
   const rel = relative(ROOT, file).replaceAll("\\", "/");
   const okLine = (node: ts.Node) => {
     const { line } = src.getLineAndCharacterOfPosition(node.getStart(src));
@@ -110,6 +112,21 @@ function scanTsx(file: string, out: Hit[]) {
   visit(src);
 }
 
+/** Engine modules whose strings the player reads on the month's cards and in its report. */
+const ENGINE_TEXT = [
+  "meetings.ts",
+  "callPools.ts",
+  "youLines.ts",
+  "crises.ts",
+  "opening.ts",
+  "advisors.ts",
+  "turn.ts",
+  "status.ts",
+  "reactions.ts",
+  "outcomes.ts",
+  "newspaper.ts",
+];
+
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const p = join(dir, name);
@@ -134,6 +151,10 @@ function scanAll(): Hit[] {
   }
   const loader = readFileSync(join(ROOT, "src/core/data-loader.ts"), "utf8");
   for (const m of loader.matchAll(/label:\s*"([^"]*)"/g)) check("src/core/data-loader.ts", m[1], hits);
+  // The month's words the engine writes (calls, staff meetings, answers, outcome reasons,
+  // headlines): the ministers' answers replaced "Let them handle it" and "handled by your
+  // staff" (design review 8.4 c), and the guard keeps every banned word out of them
+  for (const name of ENGINE_TEXT) scanTsx(join(ROOT, "src/core", name), hits);
   // Player docs: words only (code spans name identifiers)
   const docs = readFileSync(join(ROOT, "docs/GAMEPLAY.md"), "utf8").split("\n");
   docs.forEach((line, i) => {
@@ -190,7 +211,7 @@ describe("UI glossary", () => {
     expect(TERMS.background.name).toBe("Background");
     expect(TERMS.free.name).toBe("Free");
     // C2: one way to earn more, a goal met, said where capital is defined
-    expect(TERMS.capital.definition).toContain("+1 the first time you meet each goal");
+    expect(TERMS.capital.definition).toContain("+1 for each goal you meet and still meet a month later");
     // R2: score points are never labelled Approval
     expect(TERMS.homeSupport.name).not.toMatch(/approval/i);
     const hit = (text: string) => BANNED.some((b) => b.re.test(text));

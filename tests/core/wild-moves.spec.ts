@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { generateDeterministicIntents } from "../../src/agents/fallback.js";
 import { createDataLoader } from "../../src/core/data-loader.js";
-import { ceasefireChance, talksAgainTurn } from "../../src/core/systems/diplomacy.js";
+import { ceasefireChance, REFUSAL_MEMORY, talksAgainTurn } from "../../src/core/systems/diplomacy.js";
 import { startWar } from "../../src/core/systems/military.js";
 import { TurnEngine } from "../../src/core/turn.js";
 import type { Action, WorldState } from "../../src/core/types.js";
@@ -96,8 +96,9 @@ describe("nuclear use", () => {
 describe("a ceasefire offer every month does not end a stalemate by repetition (QA3R-3h)", () => {
   const war = (w: WorldState) =>
     w.wars.find((x) => [x.attackerId, x.defenderId].sort().join() === "RUS,UKR");
-  it("Ukraine control seeds, an offer to Russia every month: no end before month 6 at a front of 40 to 60", () => {
+  it("Ukraine control seeds, an offer to Russia every month: a stalemate never ends by repetition", () => {
     let ended = 0;
+    let early = 0;
     for (const code of UKR_CONTROL) {
       const g = playControl(code, "cease");
       for (const m of g.months) {
@@ -105,10 +106,17 @@ describe("a ceasefire offer every month does not end a stalemate by repetition (
         if (!before || war(m.after)) continue;
         ended += 1;
         const front = before.frontline;
-        if (front >= 40 && front <= 60)
-          expect(m.before.turn + 1, `${code}: ended in month ${m.before.turn + 1} at ${front}`).toBeGreaterThanOrEqual(6);
+        if (front < 40 || front > 60) continue;
+        // The offer that ended it was not heard inside the pause after a refusal
+        const turn = m.before.turn;
+        const cooling = (before.refusedTurns ?? []).filter((t) => t < turn && turn - t <= REFUSAL_MEMORY);
+        expect(cooling, `${code}: ended in month ${turn + 1} at ${front}`).toEqual([]);
+        if (turn + 1 < 6) early += 1;
       }
     }
+    // The finding: every seed ended in month 3 at a stalemate. A first offer can still land early
+    // (more capital under the month's rules lets it be made sooner), never on every seed
+    expect(early).toBeLessThan(UKR_CONTROL.length);
     // Still achievable: persistence ends the war within the year on at least one seed
     expect(ended).toBeGreaterThanOrEqual(1);
   });
@@ -221,13 +229,13 @@ describe("F-04-7: the player's act of war leads the result card and the paper", 
     expect(checked, "control seeds with a call and a strike on its country").toBeGreaterThanOrEqual(4);
   });
 
-  it("F-04-7: a crisis answer that sets off a strike or a war leads yourMove (control seeds, Choose all and chief, 12 months)", () => {
+  it("F-04-7: a crisis answer that sets off a strike or a war leads yourMove (control seeds, Choose all and chief, 18 months)", () => {
     let checked = 0;
     // staff is Choose all recommended (Leo, QU-CHN-LEO01 month 6: Strike first was led by Sign the treaty)
     for (const policy of ["staff", "chief"])
     for (const code of CONTROL_SEEDS) {
       let w = newControlWorld(code);
-      for (let t = 0; t < 12 && !w.gameOver; t++) {
+      for (let t = 0; t < 18 && !w.gameOver; t++) {
         const s = staffMonth(w, policy);
         for (const d of w.pendingDecisions) {
           const opt = d.options.find((o) => o.actions.some((a) => ACTS.has(a.type)));
