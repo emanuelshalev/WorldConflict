@@ -96,7 +96,7 @@ export function politicalCapitalIncome(world: WorldState, _player: CountryState)
 }
 
 /**
- * Capital earned by results (the month's rules C2): +1 the first month each goal is met, once
+ * Capital earned by results (the month's rules C2): +1 for each goal still met a month after it was won, once
  * per goal, with next month's income and under the cap. It cannot loop: there are as many
  * payments as goals, and nothing pays for a level of approval, stability or relations.
  */
@@ -115,17 +115,33 @@ export function earningGoals(world: WorldState): number[] {
 }
 
 /**
- * The goals that pay this month: earning goals unmet at the month's start and met at its end,
- * not paid before (a goal met at the start of the game pays only once lost and won back).
+ * The goals won this month: earning goals unmet at the month's start and met at its end, not
+ * paid before (a goal met at the start of the game counts only once lost and won back).
  */
-export function earnedCapital(
+export function goalsWon(
   world: WorldState,
   metAtStart: boolean[],
   statusAtEnd: ConditionStatus[],
+): number[] {
+  const paid = new Set(world.director.goalsPaid ?? []);
+  return earningGoals(world).filter(
+    (i) => !paid.has(i) && metAtStart[i] === false && statusAtEnd[i]?.met === true,
+  );
+}
+
+/**
+ * The goals that pay this month: a goal pays when it is still met a month after it was won
+ * (design month rules 7.2, the lever for the guided and mission-card ceilings: a goal met for one
+ * month-end and lost again pays nothing). `director.goalsWon` holds last month's wins; a goal
+ * lost before the next month-end can be won again.
+ */
+export function earnedCapital(
+  world: WorldState,
+  statusAtEnd: ConditionStatus[],
 ): Array<{ goal: number; label: string; amount: number }> {
   const paid = new Set(world.director.goalsPaid ?? []);
-  return earningGoals(world)
-    .filter((i) => !paid.has(i) && metAtStart[i] === false && statusAtEnd[i]?.met === true)
+  return (world.director.goalsWon ?? [])
+    .filter((i) => !paid.has(i) && statusAtEnd[i]?.met === true)
     .map((i) => ({
       goal: i,
       label: statusAtEnd[i].short ?? statusAtEnd[i].label,
@@ -133,7 +149,7 @@ export function earnedCapital(
     }));
 }
 
-/** How many goals still pay +1: earning, not paid yet, not met now and not failed. */
+/** How many goals still pay +1: earning, not paid yet and not failed. */
 export function goalsStillPaying(world: WorldState, status: ConditionStatus[]): number {
   return status.filter((s) => s.pays).length;
 }

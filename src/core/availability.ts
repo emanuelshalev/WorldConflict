@@ -317,12 +317,13 @@ export function orderRules(world: WorldState, action: Action): OrderBlock | null
 
 /**
  * The refill line: the real monthly income, with the earning rule while a goal still pays (C2:
- * "+3 next month, +1 per goal met"), or the cap when the bank is full.
+ * "+3 next month, +1 per goal held a month"), or the cap when the bank is full.
  */
 function refillLine(world: WorldState, me: CountryState): string {
   if (world.politicalCapital >= PC_CAP)
     return `Political capital is full: you can't save more than ◆ ${PC_CAP}`;
-  const goals = goalsStillPaying(world, objectiveStatus(world)) > 0 ? ", +1 per goal met" : "";
+  const goals =
+    goalsStillPaying(world, objectiveStatus(world)) > 0 ? ", +1 per goal held a month" : "";
   return `+${politicalCapitalIncome(world, me)} next month${goals}`;
 }
 

@@ -5,6 +5,7 @@ import {
   actionCostM,
   actionCostPC,
   earnedCapital,
+  goalsWon,
   MAX_ORDERS,
   PC_CAP,
   politicalCapitalIncome,
@@ -599,11 +600,13 @@ export class TurnEngine {
     world.gameOver = gameOver;
     if (gameOver) world.outcome = computeOutcome(world);
     if (player) {
-      // Next month's capital: the income, +1 for each goal met for the first time this month, up
-      // to the cap (what is over is lost). The report says where the month's capital went.
+      // Next month's capital: the income, +1 for each goal still met a month after it was won,
+      // up to the cap (what is over is lost). The report says where the month's capital went.
       const income = politicalCapitalIncome(world, player);
-      const earned = earnedCapital(world, metAtStart, objectiveStatus(world));
+      const statusAtEnd = objectiveStatus(world);
+      const earned = earnedCapital(world, statusAtEnd);
       for (const e of earned) world.director.goalsPaid.push(e.goal);
+      world.director.goalsWon = goalsWon(world, metAtStart, statusAtEnd);
       const left = world.politicalCapital;
       const total = left + income + earned.reduce((n, e) => n + e.amount, 0);
       world.politicalCapital = Math.min(PC_CAP, total);

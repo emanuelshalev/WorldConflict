@@ -765,6 +765,9 @@ export const DirectorStateSchema = z.object({
   held: z.array(PendingDecisionSchema).default([]),
   // Indexes (objectiveStatus order) of the goals that already paid their +1 capital (costs.ts)
   goalsPaid: z.array(z.number()).default([]),
+  // The goals won last month (unmet at its start, met at its end): each pays its +1 if still met
+  // at the end of this month (costs.ts earnedCapital); optional, none on an older save
+  goalsWon: z.array(z.number()).optional(),
 });
 export type DirectorState = z.infer<typeof DirectorStateSchema>;
 
