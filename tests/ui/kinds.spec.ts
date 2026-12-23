@@ -59,8 +59,8 @@ describe("R1: the picture follows the choice", () => {
     expect(flashpointOptions().length).toBeGreaterThan(100);
   });
 
-  it("Back channel via Muscat shows the ceasefire scene even in a strike crisis", () => {
-    expect(sceneForChoice(undefined, "After the Riyadh airport strike", "Back channel via Muscat")).toBe("ceasefire");
+  it("Back channel via Muscat shows its own scene (the secure line since iteration 5), never the strike, even in a strike crisis", () => {
+    expect(sceneForChoice(undefined, "After the Riyadh airport strike", "Back channel via Muscat")).toBe("secure_line");
     expect(sceneForChoice("military_incident", "Incident with Iran", "Call them quietly")).toBe("summit");
   });
 
@@ -231,5 +231,29 @@ describe("F-04-8: art never states a result that did not happen", () => {
     }
     const real = texts(createElement(EconTv as never, { a: ["#fff", "#00f", "#f00"], b: ["#fff", "#00f", "#f00"], mood: "bad", figure: "-1.2%" } as never));
     expect(real).toContain("-1.2%");
+  });
+});
+
+describe("the Hormuz month has its own scenes: the war room, the naval escort, the secure line", () => {
+  it("the crisis opens in the situation room, not the chamber its Congress names", () => {
+    expect(sceneForCrisis("us_midterm_clock", "The January clock", "Striking now hands the new Congress a fresh war")).toBe("war_room");
+  });
+  it("an escort or a convoy at sea is the naval escort; the armour column stays for troops", () => {
+    for (const label of ["Escort the convoys", "More escorts, no strikes", "Escorted convoys through the strait"]) expect(optionKeyword(label)?.scene, label).toBe("naval_escort");
+    expect(optionKeyword("Send troops to the border")?.scene).toBe("deployment");
+    expect(MILITARY_SCENES.has("naval_escort")).toBe(true);
+  });
+  it("a reply through a third country, a back channel or the hotline is the secure line", () => {
+    for (const label of ["Reply via Muscat", "Reply through Oman", "Open a back channel", "Use the hotline"]) expect(optionKeyword(label)?.scene, label).toBe("secure_line");
+    expect(optionKeyword("Offer talks")?.scene).toBe("ceasefire");
+  });
+  it("both are real scenes: in the kinds, with their art and their frame", async () => {
+    const { SCENE_ART } = await import("../../ui/src/scenes/art/index");
+    const { SCENE_META } = await import("../../ui/src/scenes/kinds");
+    for (const k of ["naval_escort", "secure_line"] as const) {
+      expect(SCENE_KINDS).toContain(k);
+      expect(SCENE_ART[k]).toBeTypeOf("function");
+      expect(SCENE_META[k].bug.length).toBeGreaterThan(0);
+    }
   });
 });

@@ -7,7 +7,7 @@ import { cabinetPick, crisisSelection, effectWords, goalName, meetingAdviser, me
 import { type AgendaItem, advisersLine, agendaItems, neighbours, openItem, callWhy, callSides, chooseAnswer, chooseMove, chooseSmall, costPhrase, currentItem, meetingTitle, ministerFor, skipItem, skipMeaning, undoSkip, unchooseMove } from '../../lib/agenda';
 import { TERMS } from '../../lib/glossary';
 import { SceneFrame } from '../../scenes/SceneFrame';
-import { type SceneKind, avoidRepeat, crisisMood, sceneForCrisis } from '../../scenes/kinds';
+import { type SceneKind, avoidRepeat, crisisMood, sceneForChoice, sceneForCrisis } from '../../scenes/kinds';
 import { AnswerCard, type FigureRow, HowMuch } from '../game/Answer';
 import { capitalBank, useBackground } from '../game/sceneState';
 import { spendSeals } from '../game/SealFlight';
@@ -34,7 +34,7 @@ import '../../styles/month.css';
  * this call, background). The same component serves the desk, the map card (`compact`) and phones.
  */
 
-const KIND_SCENE: Record<Meeting['kind'], SceneKind> = { CALL: 'summit', STAFF: 'cabinet', VISIT: 'summit', PRESS: 'tv_interview' };
+const KIND_SCENE: Record<Meeting['kind'], SceneKind> = { CALL: 'secure_line', STAFF: 'cabinet', VISIT: 'summit', PRESS: 'tv_interview' };
 const KIND_KICKER: Record<Meeting['kind'], string> = { CALL: 'A call on the secure line', STAFF: 'A staff meeting', VISIT: 'A state visit', PRESS: 'An interview' };
 
 /** The previous month's crisis scene, so the backdrop does not repeat (R7). */
@@ -309,7 +309,9 @@ function DecisionThing({ item, compact }: { item: AgendaItem; compact: boolean }
   const recBy = ADVISOR_NAMES[lead] ?? 'Chief of Staff';
   const [lede, rest] = splitLede(d.situation);
   const card = [lede, rest ?? '', ...options.map((o) => o.description)];
-  const scene = meeting ? KIND_SCENE[meeting.kind] : avoidRepeat(sceneForCrisis(d.templateId, d.title, d.situation), previousScene());
+  // The picture follows the player's pick once there is one (the escort, the secure line), else the crisis's own
+  const picked = chosenId ? d.options.find((o) => o.id === chosenId) : undefined;
+  const scene = meeting ? KIND_SCENE[meeting.kind] : picked ? sceneForChoice(d.templateId, d.title, picked.label, { scene: (picked as { scene?: string }).scene, situation: d.situation }) : avoidRepeat(sceneForCrisis(d.templateId, d.title, d.situation), previousScene());
   const urgency = d.urgency === 'EXISTENTIAL' ? 'Existential crisis' : d.urgency === 'URGENT' ? 'Urgent crisis' : 'Crisis';
   // The kicker: the scene's kind and the country it is about (words.md 2)
   const kicker = (

@@ -21,6 +21,8 @@ import Election from './Election';
 import Disaster from './Disaster';
 import Ceasefire from './Ceasefire';
 import UnVote from './UnVote';
+import NavalEscort from './NavalEscort';
+import SecureLine from './SecureLine';
 
 export const SCENE_ART: Record<SceneKind, ComponentType<SceneArtProps>> = {
   cabinet: Cabinet,
@@ -43,4 +45,6 @@ export const SCENE_ART: Record<SceneKind, ComponentType<SceneArtProps>> = {
   disaster: Disaster,
   ceasefire: Ceasefire,
   un_vote: UnVote,
+  naval_escort: NavalEscort,
+  secure_line: SecureLine,
 };
