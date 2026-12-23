@@ -408,9 +408,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "referendum",
           "options": [
-            {"id": "accept", "label": "Accept in principle", "description": "Keep Washington on side. The street, the army and the Rada will not forgive you quickly.", "effects": {"relations:USA": 12, "approval": -10, "legitimacy": -5, "stability": -2}, "tensionDelta": -5, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "referendum", "label": "Only by referendum", "description": "No inch ceded without a national vote. Legally airtight, and a polite way of saying no.", "effects": {"approval": 5, "legitimacy": 3, "relations:USA": -9}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF", "DOMESTIC_ADVISOR"]},
-            {"id": "counter", "label": "Reject it and strike", "description": "Launch a limited counteroffensive on the Pokrovsk axis to change the facts before the talks.", "effects": {"approval": 6, "mobilization": 8, "stability": -4, "relations:USA": -6}, "tensionDelta": 5, "actions": [{"type": "MILITARY_MOBILIZE"}], "backedBy": ["DEFENSE_MINISTER"]}
+            {"id": "accept", "label": "Accept in principle", "description": "Keep Washington on side. The street, the army and the Rada will not forgive you quickly.", "you": "You accepted the free economic zone in principle.", "effects": {"relations:USA": 12, "approval": -10, "legitimacy": -5, "stability": -2}, "tensionDelta": -5, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "referendum", "label": "Only by referendum", "description": "No inch ceded without a national vote. Legally airtight, and a polite way of saying no.", "you": "You insisted on a referendum.", "effects": {"approval": 5, "legitimacy": 3, "relations:USA": -9}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF", "DOMESTIC_ADVISOR"]},
+            {"id": "counter", "label": "Reject it and strike", "description": "Launch a limited counteroffensive on the Pokrovsk axis to change the facts before the talks.", "you": "You rejected the zone and struck back.", "effects": {"approval": 6, "mobilization": 8, "stability": -4, "relations:USA": -6}, "tensionDelta": 5, "actions": [{"type": "MILITARY_MOBILIZE"}], "backedBy": ["DEFENSE_MINISTER"]}
           ]
         }
       },
@@ -427,9 +427,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "ration",
           "options": [
-            {"id": "patriots", "label": "Beg for Patriots", "description": "Go hat in hand to Washington. Interceptors arrive, and so does the bill: 'flexibility' at the table.", "effects": {"relations:USA": 6, "stability": 4, "approval": -4, "pc": -1}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "refineries", "label": "Burn their refineries", "description": "Long-range drones on Russian oil. Moscow feels the winter too; oil spikes and the White House is furious.", "effects": {"approval": 7, "relations:USA": -8, "stability": -3}, "tensionDelta": 6, "actions": [{"type": "INTEL_SABOTAGE", "targetCountryId": "RUS"}], "backedBy": ["DEFENSE_MINISTER", "INTELLIGENCE_CHIEF"]},
-            {"id": "ration", "label": "Ration and appeal to Europe", "description": "Rolling blackouts, school closures and a plea to Berlin and Paris. No escalation, but a long, dark, angry winter.", "effects": {"stability": -8, "approval": -3, "relations:DEU": 6, "relations:FRA": 5}, "tensionDelta": 0, "backedBy": ["DOMESTIC_ADVISOR"]}
+            {"id": "patriots", "label": "Beg for Patriots", "description": "Go hat in hand to Washington. Interceptors arrive, and so does the bill: 'flexibility' at the table.", "you": "You begged Washington for Patriots.", "effects": {"relations:USA": 6, "stability": 4, "approval": -4, "pc": -1}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "refineries", "label": "Burn their refineries", "description": "Long-range drones on Russian oil. Moscow feels the winter too; oil spikes and the White House is furious.", "you": "You struck Russian refineries.", "effects": {"approval": 7, "relations:USA": -8, "stability": -3}, "tensionDelta": 6, "actions": [{"type": "INTEL_SABOTAGE", "targetCountryId": "RUS"}], "backedBy": ["DEFENSE_MINISTER", "INTELLIGENCE_CHIEF"]},
+            {"id": "ration", "label": "Ration and appeal to Europe", "description": "Rolling blackouts, school closures and a plea to Berlin and Paris. No escalation, but a long, dark, angry winter.", "you": "You rationed power and appealed to Europe.", "effects": {"stability": -8, "approval": -3, "relations:DEU": 6, "relations:FRA": 5}, "tensionDelta": 0, "backedBy": ["DOMESTIC_ADVISOR"]}
           ]
         }
       },
@@ -446,9 +446,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "framework",
           "options": [
-            {"id": "ratified", "label": "Only a ratified treaty", "description": "A guarantee the US Senate votes on, or none. Europe applauds; Washington's envoys sigh.", "effects": {"relations:USA": -4, "relations:GBR": 3, "approval": 5, "legitimacy": 2}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "framework", "label": "Take the words, fight for the teeth", "description": "Accept the Article 5-like language now and negotiate what it means later. The talks move; critics ask what you got.", "effects": {"relations:USA": 6, "relations:RUS": 2, "approval": -4, "legitimacy": -2}, "tensionDelta": -3, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "arsenal", "label": "A guarantee by arsenal", "description": "Codified weapons, training and intelligence commitments instead of a promise of troops. Less than NATO, harder to walk away from.", "effects": {"relations:USA": 3, "relations:GBR": 4, "stability": 2, "approval": -1}, "tensionDelta": 0, "backedBy": ["DEFENSE_MINISTER"]}
+            {"id": "ratified", "label": "Only a ratified treaty", "description": "A guarantee the US Senate votes on, or none. Europe applauds; Washington's envoys sigh.", "you": "You asked for a ratified treaty or nothing.", "effects": {"relations:USA": -4, "relations:GBR": 3, "approval": 5, "legitimacy": 2}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "framework", "label": "Take the words, fight for the teeth", "description": "Accept the Article 5-like language now and negotiate what it means later. The talks move; critics ask what you got.", "you": "You took the guarantee's words now.", "effects": {"relations:USA": 6, "relations:RUS": 2, "approval": -4, "legitimacy": -2}, "tensionDelta": -3, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "arsenal", "label": "A guarantee by arsenal", "description": "Codified weapons, training and intelligence commitments instead of a promise of troops. Less than NATO, harder to walk away from.", "you": "You asked for a guarantee by arsenal.", "effects": {"relations:USA": 3, "relations:GBR": 4, "stability": 2, "approval": -1}, "tensionDelta": 0, "backedBy": ["DEFENSE_MINISTER"]}
           ]
         }
       },
@@ -465,9 +465,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "refuse",
           "options": [
-            {"id": "refuse", "label": "No withdrawal from free land", "description": "Not one town Russia could not take by force. The army cheers; Washington's patience thins.", "effects": {"relations:USA": -6, "relations:RUS": -4, "approval": 6, "legitimacy": 2}, "tensionDelta": 2, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "explore", "label": "Explore it quietly", "description": "Let your negotiators test the offer. Washington warms at once; if it leaks, parliament will move against you.", "effects": {"relations:USA": 8, "approval": -8, "legitimacy": -4}, "tensionDelta": -4, "backedBy": ["FOREIGN_MINISTER"], "followUp": {"templateId": "ouster_vote", "delay": 2}},
-            {"id": "referendum", "label": "Only by referendum, after a ceasefire", "description": "Borders change only if Ukrainians vote for it, and only once the guns stop. Principled, slow, and Moscow hates it.", "effects": {"relations:USA": 2, "relations:RUS": -2, "approval": 2, "legitimacy": 3}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "refuse", "label": "No withdrawal from free land", "description": "Not one town Russia could not take by force. The army cheers; Washington's patience thins.", "you": "You refused to withdraw from free land.", "effects": {"relations:USA": -6, "relations:RUS": -4, "approval": 6, "legitimacy": 2}, "tensionDelta": 2, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "explore", "label": "Explore it quietly", "description": "Let your negotiators test the offer. Washington warms at once; if it leaks, parliament will move against you.", "you": "You explored the offer quietly.", "effects": {"relations:USA": 8, "approval": -8, "legitimacy": -4}, "tensionDelta": -4, "backedBy": ["FOREIGN_MINISTER"], "followUp": {"templateId": "ouster_vote", "delay": 2}},
+            {"id": "referendum", "label": "Only by referendum, after a ceasefire", "description": "Borders change only if Ukrainians vote for it, and only once the guns stop. Principled, slow, and Moscow hates it.", "you": "You asked for a referendum after a ceasefire.", "effects": {"relations:USA": 2, "relations:RUS": -2, "approval": 2, "legitimacy": 3}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       },
@@ -484,9 +484,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "withdraw",
           "options": [
-            {"id": "draft23", "label": "Lower the draft age to 23", "description": "Fresh brigades by spring. Parents will not forgive it, and neither will the opinion polls.", "effects": {"mobilization": 14, "approval": -12, "stability": -6, "legitimacy": -3}, "tensionDelta": 2, "actions": [{"type": "MILITARY_MOBILIZE"}], "backedBy": ["DEFENSE_MINISTER", "CHIEF_OF_STAFF"], "followUp": {"templateId": "streets_boiling", "delay": 1}},
-            {"id": "withdraw", "label": "Fall back to the next line", "description": "Trade villages for lives. The front shortens; Russian television gets its victory montage, and some of your own generals start talking about who really runs the war.", "effects": {"stability": -7, "approval": -6, "mobilization": -5}, "tensionDelta": 0, "backedBy": ["DOMESTIC_ADVISOR"], "followUp": {"templateId": "coup_plot", "delay": 1}},
-            {"id": "trainers", "label": "Invite coalition trainers in", "description": "British and French crews on Ukrainian soil: a tripwire and a lifeline. Moscow calls it NATO entering the war.", "effects": {"relations:GBR": 6, "relations:FRA": 6, "stability": -8, "relations:RUS": -10, "relations:USA": -4, "approval": -4}, "tensionDelta": 8, "backedBy": ["FOREIGN_MINISTER"]}
+            {"id": "draft23", "label": "Lower the draft age to 23", "description": "Fresh brigades by spring. Parents will not forgive it, and neither will the opinion polls.", "you": "You lowered the draft age to 23.", "effects": {"mobilization": 14, "approval": -12, "stability": -6, "legitimacy": -3}, "tensionDelta": 2, "actions": [{"type": "MILITARY_MOBILIZE"}], "backedBy": ["DEFENSE_MINISTER", "CHIEF_OF_STAFF"], "followUp": {"templateId": "streets_boiling", "delay": 1}},
+            {"id": "withdraw", "label": "Fall back to the next line", "description": "Trade villages for lives. The front shortens; Russian television gets its victory montage, and some of your own generals start talking about who really runs the war.", "you": "You fell back to the next line.", "effects": {"stability": -7, "approval": -6, "mobilization": -5}, "tensionDelta": 0, "backedBy": ["DOMESTIC_ADVISOR"], "followUp": {"templateId": "coup_plot", "delay": 1}},
+            {"id": "trainers", "label": "Invite coalition trainers in", "description": "British and French crews on Ukrainian soil: a tripwire and a lifeline. Moscow calls it NATO entering the war.", "you": "You invited coalition trainers in.", "effects": {"relations:GBR": 6, "relations:FRA": 6, "stability": -8, "relations:RUS": -10, "relations:USA": -4, "approval": -4}, "tensionDelta": 8, "backedBy": ["FOREIGN_MINISTER"]}
           ]
         }
       },
@@ -502,9 +502,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "reserve",
           "options": [
-            {"id": "accept", "label": "Accept it publicly", "description": "European boots as a guarantee. Moscow's red line, Europe's credibility, your insurance policy.", "effects": {"relations:GBR": 8, "relations:FRA": 8, "relations:RUS": -10, "approval": 6, "relations:USA": -4}, "tensionDelta": 8, "backedBy": ["FOREIGN_MINISTER", "DEFENSE_MINISTER"]},
-            {"id": "reserve", "label": "Keep it in the drawer", "description": "Thank them warmly and say nothing binding. Nobody escalates; nobody is reassured.", "effects": {"relations:GBR": -3, "approval": -2}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "neutral", "label": "Trade neutrality for the force", "description": "Offer to shelve NATO membership in the treaty if the force is written into the ceasefire. Clever, and nationalists will call it Minsk III.", "effects": {"relations:USA": 8, "relations:RUS": 5, "approval": -7, "legitimacy": -3}, "tensionDelta": -6, "backedBy": ["FOREIGN_MINISTER"]}
+            {"id": "accept", "label": "Accept it publicly", "description": "European boots as a guarantee. Moscow's red line, Europe's credibility, your insurance policy.", "you": "You accepted the coalition's force publicly.", "effects": {"relations:GBR": 8, "relations:FRA": 8, "relations:RUS": -10, "approval": 6, "relations:USA": -4}, "tensionDelta": 8, "backedBy": ["FOREIGN_MINISTER", "DEFENSE_MINISTER"]},
+            {"id": "reserve", "label": "Keep it in the drawer", "description": "Thank them warmly and say nothing binding. Nobody escalates; nobody is reassured.", "you": "You kept the coalition's offer in the drawer.", "effects": {"relations:GBR": -3, "approval": -2}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "neutral", "label": "Trade neutrality for the force", "description": "Offer to shelve NATO membership in the treaty if the force is written into the ceasefire. Clever, and nationalists will call it Minsk III.", "you": "You offered neutrality for the force.", "effects": {"relations:USA": 8, "relations:RUS": 5, "approval": -7, "legitimacy": -3}, "tensionDelta": -6, "backedBy": ["FOREIGN_MINISTER"]}
           ]
         }
       },
@@ -521,9 +521,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "refuse",
           "options": [
-            {"id": "us_operator", "label": "An American operator, IAEA-supervised", "description": "A joint venture with US firms: Ukrainian plant, American staff, inspectors on site. Moscow calls it occupation by contract.", "effects": {"relations:USA": 6, "relations:RUS": -4, "gdp": 0.2}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]},
-            {"id": "split", "label": "Accept the 50:50 split", "description": "Power for both sides under IAEA supervision. The lights come back sooner; so do the accusations of selling out.", "effects": {"relations:USA": 4, "relations:RUS": 4, "approval": -6, "legitimacy": -2}, "tensionDelta": -3, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "refuse", "label": "Ukrainian plant, Ukrainian control", "description": "No Russian role, no shared output. The principle holds; the energy gap stays open into next winter.", "effects": {"relations:USA": -3, "relations:RUS": -4, "approval": 4}, "tensionDelta": 2, "backedBy": ["DEFENSE_MINISTER"], "followUp": {"templateId": "energy_shock", "delay": 1}}
+            {"id": "us_operator", "label": "An American operator, IAEA-supervised", "description": "A joint venture with US firms: Ukrainian plant, American staff, inspectors on site. Moscow calls it occupation by contract.", "you": "You chose an American operator for Zaporizhzhia.", "effects": {"relations:USA": 6, "relations:RUS": -4, "gdp": 0.2}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]},
+            {"id": "split", "label": "Accept the 50:50 split", "description": "Power for both sides under IAEA supervision. The lights come back sooner; so do the accusations of selling out.", "you": "You accepted the 50:50 split.", "effects": {"relations:USA": 4, "relations:RUS": 4, "approval": -6, "legitimacy": -2}, "tensionDelta": -3, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "refuse", "label": "Ukrainian plant, Ukrainian control", "description": "No Russian role, no shared output. The principle holds; the energy gap stays open into next winter.", "you": "You kept the plant under Ukrainian control.", "effects": {"relations:USA": -3, "relations:RUS": -4, "approval": 4}, "tensionDelta": 2, "backedBy": ["DEFENSE_MINISTER"], "followUp": {"templateId": "energy_shock", "delay": 1}}
           ]
         }
       },
@@ -540,9 +540,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "refuse",
           "options": [
-            {"id": "sign", "label": "Sign the ceasefire", "description": "The shooting stops. The occupied land is lost for a generation, and so may be your coalition.", "effects": {"relations:USA": 10, "approval": -8, "stability": 6, "legitimacy": -4, "ceasefire:RUS": 1}, "tensionDelta": -10, "backedBy": ["FOREIGN_MINISTER", "CHIEF_OF_STAFF"]},
-            {"id": "refuse", "label": "Refuse without guarantees", "description": "No signature without the annex. Kyiv applauds; Washington threatens to walk away.", "effects": {"relations:USA": -12, "approval": 6, "stability": -4}, "tensionDelta": 4, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "referendum", "label": "Put it to the people", "description": "A national vote in a country at war, under drones. Legitimacy if you win; chaos either way.", "effects": {"legitimacy": 8, "stability": -6, "approval": 3, "relations:USA": -3}, "tensionDelta": 0, "backedBy": ["DOMESTIC_ADVISOR"]}
+            {"id": "sign", "label": "Sign the ceasefire", "description": "The shooting stops. The occupied land is lost for a generation, and so may be your coalition.", "you": "You signed the ceasefire.", "effects": {"relations:USA": 10, "approval": -8, "stability": 6, "legitimacy": -4, "ceasefire:RUS": 1}, "tensionDelta": -10, "backedBy": ["FOREIGN_MINISTER", "CHIEF_OF_STAFF"]},
+            {"id": "refuse", "label": "Refuse without guarantees", "description": "No signature without the annex. Kyiv applauds; Washington threatens to walk away.", "you": "You refused to sign without guarantees.", "effects": {"relations:USA": -12, "approval": 6, "stability": -4}, "tensionDelta": 4, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "referendum", "label": "Put it to the people", "description": "A national vote in a country at war, under drones. Legitimacy if you win; chaos either way.", "you": "You put the ceasefire to the people.", "effects": {"legitimacy": 8, "stability": -6, "approval": 3, "relations:USA": -3}, "tensionDelta": 0, "backedBy": ["DOMESTIC_ADVISOR"]}
           ]
         }
       }
@@ -560,9 +560,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "maximal",
           "options": [
-            {"id": "accept", "label": "Accept as 'a basis'", "description": "Pocket the gain and let the Americans pressure Kyiv. The war bloggers will howl.", "effects": {"relations:USA": 12, "approval": -6, "legitimacy": -3}, "tensionDelta": -6, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "maximal", "label": "All of Donetsk or nothing", "description": "Peskov's line: Russia needs peace, not a ceasefire. Talks continue, so does the war.", "effects": {"approval": 3, "relations:USA": -6}, "tensionDelta": 2, "backedBy": ["CHIEF_OF_STAFF", "DEFENSE_MINISTER"]},
-            {"id": "grid", "label": "Talk, and hit the grid", "description": "Smile in Abu Dhabi, launch the winter strike campaign at home. Leverage, or evidence of bad faith.", "effects": {"approval": 4, "relations:USA": -10, "relations:DEU": -6}, "tensionDelta": 6, "actions": [{"type": "INTEL_SABOTAGE", "targetCountryId": "UKR"}], "backedBy": ["INTELLIGENCE_CHIEF"]}
+            {"id": "accept", "label": "Accept as 'a basis'", "description": "Pocket the gain and let the Americans pressure Kyiv. The war bloggers will howl.", "you": "You accepted the zone as a basis.", "effects": {"relations:USA": 12, "approval": -6, "legitimacy": -3}, "tensionDelta": -6, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "maximal", "label": "All of Donetsk or nothing", "description": "Peskov's line: Russia needs peace, not a ceasefire. Talks continue, so does the war.", "you": "You demanded all of Donetsk.", "effects": {"approval": 3, "relations:USA": -6}, "tensionDelta": 2, "backedBy": ["CHIEF_OF_STAFF", "DEFENSE_MINISTER"]},
+            {"id": "grid", "label": "Talk, and hit the grid", "description": "Smile in Abu Dhabi, launch the winter strike campaign at home. Leverage, or evidence of bad faith.", "you": "You talked and hit Ukraine's grid.", "effects": {"approval": 4, "relations:USA": -10, "relations:DEU": -6}, "tensionDelta": 6, "actions": [{"type": "INTEL_SABOTAGE", "targetCountryId": "UKR"}], "backedBy": ["INTELLIGENCE_CHIEF"]}
           ]
         }
       },
@@ -579,9 +579,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "print",
           "options": [
-            {"id": "tax", "label": "Raise VAT and corporate tax", "description": "Responsible and unpopular. The budget balances on paper; the provinces notice.", "effects": {"approval": -7, "gdp": -0.6, "stability": 2}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]},
-            {"id": "cut", "label": "Cut the recruitment bonuses", "description": "Fewer volunteers, fewer funerals in Buryatia. The general staff will be on the phone tonight, and not only to complain.", "effects": {"mobilization": -10, "growth": 0.4, "approval": 2, "coupShield": -2}, "tensionDelta": -2, "backedBy": ["DOMESTIC_ADVISOR"], "followUp": {"templateId": "coup_plot", "delay": 2}},
-            {"id": "print", "label": "Print and pretend", "description": "Monetise the deficit. Inflation will tax the pensioners for you, until it doesn't.", "effects": {"growth": -0.8, "stability": -4, "approval": 1}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "tax", "label": "Raise VAT and corporate tax", "description": "Responsible and unpopular. The budget balances on paper; the provinces notice.", "you": "You raised VAT and corporate tax.", "effects": {"approval": -7, "gdp": -0.6, "stability": 2}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]},
+            {"id": "cut", "label": "Cut the recruitment bonuses", "description": "Fewer volunteers, fewer funerals in Buryatia. The general staff will be on the phone tonight, and not only to complain.", "you": "You cut the recruitment bonuses.", "effects": {"mobilization": -10, "growth": 0.4, "approval": 2, "coupShield": -2}, "tensionDelta": -2, "backedBy": ["DOMESTIC_ADVISOR"], "followUp": {"templateId": "coup_plot", "delay": 2}},
+            {"id": "print", "label": "Print and pretend", "description": "Monetise the deficit. Inflation will tax the pensioners for you, until it doesn't.", "you": "You printed money to cover the deficit.", "effects": {"growth": -0.8, "stability": -4, "approval": 1}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       },
@@ -597,9 +597,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "deny",
           "options": [
-            {"id": "quiet", "label": "Quiet apology via Ankara", "description": "Calm Warsaw through the Turks. Hawks will call it weakness; NATO will call it a start.", "effects": {"approval": -5, "relations:POL": 10, "relations:USA": 5}, "tensionDelta": -6, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "deny", "label": "Deny and deploy Iskanders", "description": "Blame Ukrainian spoofing, move missiles to Kaliningrad. Good television, bad sleep in Warsaw.", "effects": {"approval": 5, "relations:POL": -10, "relations:DEU": -6}, "tensionDelta": 6, "actions": [{"type": "MILITARY_DEPLOY_BORDER", "targetCountryId": "POL"}], "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "exercise", "label": "Snap exercise in Belarus", "description": "Oreshnik launchers on parade near the gap. Maximum pressure, minimum margin for error.", "effects": {"approval": 7, "stability": -3, "relations:POL": -14, "relations:USA": -8, "mobilization": 6}, "tensionDelta": 10, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "quiet", "label": "Quiet apology via Ankara", "description": "Calm Warsaw through the Turks. Hawks will call it weakness; NATO will call it a start.", "you": "You apologised quietly through Ankara.", "effects": {"approval": -5, "relations:POL": 10, "relations:USA": 5}, "tensionDelta": -6, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "deny", "label": "Deny and deploy Iskanders", "description": "Blame Ukrainian spoofing, move missiles to Kaliningrad. Good television, bad sleep in Warsaw.", "you": "You denied it and deployed Iskanders.", "effects": {"approval": 5, "relations:POL": -10, "relations:DEU": -6}, "tensionDelta": 6, "actions": [{"type": "MILITARY_DEPLOY_BORDER", "targetCountryId": "POL"}], "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "exercise", "label": "Snap exercise in Belarus", "description": "Oreshnik launchers on parade near the gap. Maximum pressure, minimum margin for error.", "you": "You held a snap exercise in Belarus.", "effects": {"approval": 7, "stability": -3, "relations:POL": -14, "relations:USA": -8, "mobilization": 6}, "tensionDelta": 10, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       },
@@ -615,9 +615,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "press",
           "options": [
-            {"id": "freeze", "label": "Propose a freeze", "description": "Stop on the current line. The army breathes; the prestige meter does not.", "effects": {"approval": -6, "stability": 5, "relations:USA": 8}, "tensionDelta": -8, "actions": [{"type": "DIPLOMACY_PROPOSE_CEASEFIRE", "targetCountryId": "UKR"}], "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "press", "label": "Press the offensive", "description": "Another summer of assaults. Victory is always one more oblast away.", "effects": {"approval": 3, "stability": -5, "mobilization": 6}, "tensionDelta": 4, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "via_usa", "label": "Sell it through Washington", "description": "Let the White House pitch your freeze as its own peace plan. Elegant, if they bite.", "effects": {"relations:USA": 12, "relations:UKR": 4, "approval": -3}, "tensionDelta": -4, "backedBy": ["FOREIGN_MINISTER", "INTELLIGENCE_CHIEF"]}
+            {"id": "freeze", "label": "Propose a freeze", "description": "Stop on the current line. The army breathes; the prestige meter does not.", "you": "You proposed a freeze on the current line.", "effects": {"approval": -6, "stability": 5, "relations:USA": 8}, "tensionDelta": -8, "actions": [{"type": "DIPLOMACY_PROPOSE_CEASEFIRE", "targetCountryId": "UKR"}], "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "press", "label": "Press the offensive", "description": "Another summer of assaults. Victory is always one more oblast away.", "you": "You pressed the offensive.", "effects": {"approval": 3, "stability": -5, "mobilization": 6}, "tensionDelta": 4, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "via_usa", "label": "Sell it through Washington", "description": "Let the White House pitch your freeze as its own peace plan. Elegant, if they bite.", "you": "You sold your freeze through Washington.", "effects": {"relations:USA": 12, "relations:UKR": 4, "approval": -3}, "tensionDelta": -4, "backedBy": ["FOREIGN_MINISTER", "INTELLIGENCE_CHIEF"]}
           ]
         }
       },
@@ -633,9 +633,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "crush",
           "options": [
-            {"id": "pay", "label": "Pay them in full", "description": "Cash on the highway. Every other unit learns the lesson.", "effects": {"gdp": -0.5, "stability": 4, "approval": 3, "coupShield": 3}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]},
-            {"id": "crush", "label": "Send in the Rosgvardia", "description": "Clear the road, arrest the organisers. Order restored; resentment banked.", "effects": {"stability": -6, "approval": -5, "legitimacy": -4}, "tensionDelta": 0, "backedBy": ["INTELLIGENCE_CHIEF"]},
-            {"id": "commission", "label": "A general, a camera, a commission", "description": "Theatre of concern. Works beautifully until someone checks.", "effects": {"approval": 2, "legitimacy": -2, "pc": -1}, "tensionDelta": 0, "followUp": {"templateId": "scandal_second_leak", "delay": 1}, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "pay", "label": "Pay them in full", "description": "Cash on the highway. Every other unit learns the lesson.", "you": "You paid the mutineers in full.", "effects": {"gdp": -0.5, "stability": 4, "approval": 3, "coupShield": 3}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]},
+            {"id": "crush", "label": "Send in the Rosgvardia", "description": "Clear the road, arrest the organisers. Order restored; resentment banked.", "you": "You sent in the Rosgvardia.", "effects": {"stability": -6, "approval": -5, "legitimacy": -4}, "tensionDelta": 0, "backedBy": ["INTELLIGENCE_CHIEF"]},
+            {"id": "commission", "label": "A general, a camera, a commission", "description": "Theatre of concern. Works beautifully until someone checks.", "you": "You set up a commission under a general.", "effects": {"approval": 2, "legitimacy": -2, "pc": -1}, "tensionDelta": 0, "followUp": {"templateId": "scandal_second_leak", "delay": 1}, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       }
@@ -653,9 +653,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "wait",
           "options": [
-            {"id": "announce", "label": "Announce a framework", "description": "Declare a deal before it exists. Voters like it; Kyiv feels ambushed.", "effects": {"approval": 6, "relations:UKR": -10, "relations:RUS": 6, "relations:DEU": -4}, "tensionDelta": -4, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "sanction", "label": "Squeeze Moscow's oil buyers", "description": "Secondary tariffs on Russian crude. Leverage, and higher prices at the pump before the holidays.", "effects": {"relations:RUS": -8, "relations:UKR": 6, "relations:IND": -6, "growth": -0.2, "approval": -2}, "tensionDelta": 3, "backedBy": ["FINANCE_MINISTER", "FOREIGN_MINISTER"]},
-            {"id": "wait", "label": "Wait for the new Congress", "description": "No stunts. Your opponents call it drift.", "effects": {"approval": -3}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]}
+            {"id": "announce", "label": "Announce a framework", "description": "Declare a deal before it exists. Voters like it; Kyiv feels ambushed.", "you": "You announced a peace framework.", "effects": {"approval": 6, "relations:UKR": -10, "relations:RUS": 6, "relations:DEU": -4}, "tensionDelta": -4, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "sanction", "label": "Squeeze Moscow's oil buyers", "description": "Secondary tariffs on Russian crude. Leverage, and higher prices at the pump before the holidays.", "you": "You squeezed Moscow's oil buyers.", "effects": {"relations:RUS": -8, "relations:UKR": 6, "relations:IND": -6, "growth": -0.2, "approval": -2}, "tensionDelta": 3, "backedBy": ["FINANCE_MINISTER", "FOREIGN_MINISTER"]},
+            {"id": "wait", "label": "Wait for the new Congress", "description": "No stunts. Your opponents call it drift.", "you": "You waited for the new Congress.", "effects": {"approval": -3}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]}
           ]
         }
       },
@@ -672,9 +672,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "europe",
           "options": [
-            {"id": "send", "label": "Send them now", "description": "Fly the batteries in. Kyiv is grateful; CENTCOM is not; Moscow takes note.", "effects": {"relations:UKR": 10, "relations:RUS": -8, "mobilization": -4, "approval": 2}, "tensionDelta": 3, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "europe", "label": "Sell them via Germany", "description": "Europe pays, America delivers, eventually. Good business, slow comfort.", "effects": {"relations:DEU": 6, "relations:UKR": -4, "gdp": 0.1}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]},
-            {"id": "leverage", "label": "Hold them as leverage", "description": "Interceptors after Kyiv shows 'flexibility' on Donetsk. Effective, and widely reported.", "effects": {"relations:UKR": -12, "relations:RUS": 6, "approval": -4, "relationsAllies": -3}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "send", "label": "Send them now", "description": "Fly the batteries in. Kyiv is grateful; CENTCOM is not; Moscow takes note.", "you": "You sent Kyiv the Patriots now.", "effects": {"relations:UKR": 10, "relations:RUS": -8, "mobilization": -4, "approval": 2}, "tensionDelta": 3, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "europe", "label": "Sell them via Germany", "description": "Europe pays, America delivers, eventually. Good business, slow comfort.", "you": "You sold Kyiv Patriots through Germany.", "effects": {"relations:DEU": 6, "relations:UKR": -4, "gdp": 0.1}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]},
+            {"id": "leverage", "label": "Hold them as leverage", "description": "Interceptors after Kyiv shows 'flexibility' on Donetsk. Effective, and widely reported.", "you": "You held the Patriots back as leverage.", "effects": {"relations:UKR": -12, "relations:RUS": 6, "approval": -4, "relationsAllies": -3}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       },
@@ -691,9 +691,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "letter",
           "options": [
-            {"id": "treaty", "label": "Send a treaty to the Senate", "description": "Two-thirds of the Senate, a real commitment and a real fight. Kyiv and Europe believe you; Moscow does not like it.", "effects": {"relations:UKR": 8, "relationsAllies": 3, "relations:RUS": -6, "approval": -2, "pc": -1}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "letter", "label": "A presidential letter, not a treaty", "description": "Words from the Oval Office, no vote, no successor bound. Moscow shrugs; Kyiv files it next to the Budapest Memorandum.", "effects": {"relations:UKR": 3, "relations:RUS": 2, "relations:DEU": -2, "approval": 1}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "offshore", "label": "Europe guarantees, America backs it from offshore", "description": "European troops, American intelligence and air power over the horizon. Cheaper for you, thinner for Kyiv.", "effects": {"relations:DEU": 4, "relations:GBR": 3, "relations:UKR": -2, "approval": 3}, "tensionDelta": 0, "backedBy": ["DEFENSE_MINISTER"]}
+            {"id": "treaty", "label": "Send a treaty to the Senate", "description": "Two-thirds of the Senate, a real commitment and a real fight. Kyiv and Europe believe you; Moscow does not like it.", "you": "You sent a guarantee treaty to the Senate.", "effects": {"relations:UKR": 8, "relationsAllies": 3, "relations:RUS": -6, "approval": -2, "pc": -1}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "letter", "label": "A presidential letter, not a treaty", "description": "Words from the Oval Office, no vote, no successor bound. Moscow shrugs; Kyiv files it next to the Budapest Memorandum.", "you": "You gave Kyiv a presidential letter.", "effects": {"relations:UKR": 3, "relations:RUS": 2, "relations:DEU": -2, "approval": 1}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "offshore", "label": "Europe guarantees, America backs it from offshore", "description": "European troops, American intelligence and air power over the horizon. Cheaper for you, thinner for Kyiv.", "you": "You backed a European guarantee from offshore.", "effects": {"relations:DEU": 4, "relations:GBR": 3, "relations:UKR": -2, "approval": 3}, "tensionDelta": 0, "backedBy": ["DEFENSE_MINISTER"]}
           ]
         }
       },
@@ -709,9 +709,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "statement",
           "options": [
-            {"id": "brigade", "label": "Move a brigade to Poland", "description": "Boots on the eastern flank. Allies cheer; the Kremlin calls it escalation.", "effects": {"relations:POL": 10, "relations:RUS": -10, "relationsAllies": 3, "mobilization": 5}, "tensionDelta": 6, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "statement", "label": "A strong statement", "description": "Words, firmly worded. Warsaw is unimpressed.", "effects": {"relations:POL": -4, "approval": -2}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "call", "label": "Call it an accident, call Putin", "description": "De-escalate personally. The talks survive; the alliance's nerves do not.", "effects": {"relations:RUS": 8, "relations:POL": -10, "relationsAllies": -4, "approval": -3}, "tensionDelta": -5, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "brigade", "label": "Move a brigade to Poland", "description": "Boots on the eastern flank. Allies cheer; the Kremlin calls it escalation.", "you": "You moved a brigade to Poland.", "effects": {"relations:POL": 10, "relations:RUS": -10, "relationsAllies": 3, "mobilization": 5}, "tensionDelta": 6, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "statement", "label": "A strong statement", "description": "Words, firmly worded. Warsaw is unimpressed.", "you": "You issued a strong statement.", "effects": {"relations:POL": -4, "approval": -2}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "call", "label": "Call it an accident, call Putin", "description": "De-escalate personally. The talks survive; the alliance's nerves do not.", "you": "You called it an accident and called Putin.", "effects": {"relations:RUS": 8, "relations:POL": -10, "relationsAllies": -4, "approval": -3}, "tensionDelta": -5, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       },
@@ -727,9 +727,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "refuse",
           "options": [
-            {"id": "backstop", "label": "Give the backstop", "description": "Air cover and intelligence if Russia breaks the ceasefire. The deal lives; so does a new commitment.", "effects": {"relations:UKR": 10, "relations:RUS": -10, "relationsAllies": 4, "approval": -3}, "tensionDelta": 4, "backedBy": ["FOREIGN_MINISTER", "DEFENSE_MINISTER"]},
-            {"id": "refuse", "label": "No American guarantee", "description": "Europe's war, Europe's guarantee. Kyiv balks and Europe fumes.", "effects": {"relations:UKR": -10, "relations:RUS": 6, "relationsAllies": -3, "approval": 2}, "tensionDelta": 2, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "minerals", "label": "Contractors, not troops", "description": "A minerals partnership with US firms in the east: a tripwire with a profit margin.", "effects": {"relations:UKR": 6, "relations:RUS": -3, "gdp": 0.2, "approval": 2}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]}
+            {"id": "backstop", "label": "Give the backstop", "description": "Air cover and intelligence if Russia breaks the ceasefire. The deal lives; so does a new commitment.", "you": "You gave the American backstop.", "effects": {"relations:UKR": 10, "relations:RUS": -10, "relationsAllies": 4, "approval": -3}, "tensionDelta": 4, "backedBy": ["FOREIGN_MINISTER", "DEFENSE_MINISTER"]},
+            {"id": "refuse", "label": "No American guarantee", "description": "Europe's war, Europe's guarantee. Kyiv balks and Europe fumes.", "you": "You refused an American guarantee.", "effects": {"relations:UKR": -10, "relations:RUS": 6, "relationsAllies": -3, "approval": 2}, "tensionDelta": 2, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "minerals", "label": "Contractors, not troops", "description": "A minerals partnership with US firms in the east: a tripwire with a profit margin.", "you": "You sent contractors, not troops.", "effects": {"relations:UKR": 6, "relations:RUS": -3, "gdp": 0.2, "approval": 2}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]}
           ]
         }
       },
@@ -746,9 +746,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "sequence",
           "options": [
-            {"id": "seat", "label": "Give Europe its chair", "description": "One European negotiator in every room. The allies are grateful; Moscow digs in.", "effects": {"relations:DEU": 8, "relations:FRA": 6, "relations:RUS": -4, "approval": -1}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "sequence", "label": "Ukraine first, Europe after", "description": "A ceasefire framework now, talks on Europe's security order once the guns stop. Everyone grumbles a little.", "effects": {"relations:UKR": 4, "relations:DEU": 3, "relations:RUS": -2}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "bilateral", "label": "Settle it with Moscow over Europe's head", "description": "A great-power bargain, announced from Washington. Fast and popular at home; Europe will remember it.", "effects": {"relations:RUS": 8, "relations:DEU": -10, "relationsAllies": -4, "approval": 3}, "tensionDelta": -4, "backedBy": ["DOMESTIC_ADVISOR"]}
+            {"id": "seat", "label": "Give Europe its chair", "description": "One European negotiator in every room. The allies are grateful; Moscow digs in.", "you": "You gave Europe its chair.", "effects": {"relations:DEU": 8, "relations:FRA": 6, "relations:RUS": -4, "approval": -1}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "sequence", "label": "Ukraine first, Europe after", "description": "A ceasefire framework now, talks on Europe's security order once the guns stop. Everyone grumbles a little.", "you": "You put Ukraine first and Europe after.", "effects": {"relations:UKR": 4, "relations:DEU": 3, "relations:RUS": -2}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "bilateral", "label": "Settle it with Moscow over Europe's head", "description": "A great-power bargain, announced from Washington. Fast and popular at home; Europe will remember it.", "you": "You settled it with Moscow over Europe's head.", "effects": {"relations:RUS": 8, "relations:DEU": -10, "relationsAllies": -4, "approval": 3}, "tensionDelta": -4, "backedBy": ["DOMESTIC_ADVISOR"]}
           ]
         }
       },
@@ -765,9 +765,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "split",
           "options": [
-            {"id": "relief", "label": "Sanctions relief up front", "description": "Give Moscow what it wants first. A ceremony, a photo, and furious allies.", "effects": {"relations:RUS": 12, "relations:UKR": -10, "relationsAllies": -4, "approval": 5}, "tensionDelta": -8, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "push_kyiv", "label": "Lean on Kyiv", "description": "No annex, no aid. It works, and every ally watches how you treat friends.", "effects": {"relations:UKR": -12, "relations:RUS": 8, "approval": 3, "relations:DEU": -6}, "tensionDelta": -6, "backedBy": ["CHIEF_OF_STAFF", "FINANCE_MINISTER"]},
-            {"id": "split", "label": "Phased relief, signed annex", "description": "The sensible version. Slower, sounder, and possibly no ceremony this year.", "effects": {"relations:UKR": 5, "relations:RUS": -2, "approval": -3}, "tensionDelta": -2, "backedBy": ["FOREIGN_MINISTER"]}
+            {"id": "relief", "label": "Sanctions relief up front", "description": "Give Moscow what it wants first. A ceremony, a photo, and furious allies.", "you": "You gave Moscow sanctions relief up front.", "effects": {"relations:RUS": 12, "relations:UKR": -10, "relationsAllies": -4, "approval": 5}, "tensionDelta": -8, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "push_kyiv", "label": "Lean on Kyiv", "description": "No annex, no aid. It works, and every ally watches how you treat friends.", "you": "You leaned on Kyiv.", "effects": {"relations:UKR": -12, "relations:RUS": 8, "approval": 3, "relations:DEU": -6}, "tensionDelta": -6, "backedBy": ["CHIEF_OF_STAFF", "FINANCE_MINISTER"]},
+            {"id": "split", "label": "Phased relief, signed annex", "description": "The sensible version. Slower, sounder, and possibly no ceremony this year.", "you": "You offered phased relief for a signed annex.", "effects": {"relations:UKR": 5, "relations:RUS": -2, "approval": -3}, "tensionDelta": -2, "backedBy": ["FOREIGN_MINISTER"]}
           ]
         }
       }

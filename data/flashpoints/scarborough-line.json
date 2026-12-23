@@ -258,9 +258,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "backchannel",
           "options": [
-            {"id": "treaty", "label": "Invoke the treaty", "description": "Request formal consultations under Article IV. Washington must now say it.", "effects": {"relations:USA": 6, "relations:CHN": -12, "approval": 6, "stability": -2}, "tensionDelta": 8, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "arbitration", "label": "File a second arbitration", "description": "Back to The Hague under the Law of the Sea convention. Righteous, slow, and ignored by Beijing.", "effects": {"legitimacy": 5, "relations:CHN": -8, "approval": 2, "relationsAllies": 2}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "backchannel", "label": "Call Beijing quietly", "description": "A discreet envoy. The dredgers may pause; the Dutertes will say they told you so.", "effects": {"relations:CHN": 10, "relations:USA": -6, "approval": -8, "legitimacy": -3}, "tensionDelta": -6, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "treaty", "label": "Invoke the treaty", "description": "Request formal consultations under Article IV. Washington must now say it.", "you": "You invoked the treaty with Washington.", "effects": {"relations:USA": 6, "relations:CHN": -12, "approval": 6, "stability": -2}, "tensionDelta": 8, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "arbitration", "label": "File a second arbitration", "description": "Back to The Hague under the Law of the Sea convention. Righteous, slow, and ignored by Beijing.", "you": "You filed a second arbitration.", "effects": {"legitimacy": 5, "relations:CHN": -8, "approval": 2, "relationsAllies": 2}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "backchannel", "label": "Call Beijing quietly", "description": "A discreet envoy. The dredgers may pause; the Dutertes will say they told you so.", "you": "You called Beijing quietly.", "effects": {"relations:CHN": 10, "relations:USA": -6, "approval": -8, "legitimacy": -3}, "tensionDelta": -6, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       },
@@ -276,9 +276,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "decline",
           "options": [
-            {"id": "patrol", "label": "Sail with Japan and Australia", "description": "Three navies at the shoal. Deterrence by company.", "effects": {"relations:JPN": 8, "relations:AUS": 6, "relations:CHN": -8, "approval": 3}, "tensionDelta": 5, "backedBy": ["FOREIGN_MINISTER", "DEFENSE_MINISTER"]},
-            {"id": "solo", "label": "Solo resupply run", "description": "Food and fuel for the fishermen, escorted by your own coast guard. Brave, and alone.", "effects": {"approval": 6, "mobilization": 5, "stability": -3, "relations:CHN": -6}, "tensionDelta": 4, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "decline", "label": "Decline politely", "description": "Thank them and stay home. No incidents, no deterrence.", "effects": {"approval": -6, "relations:JPN": -4, "relations:USA": -3}, "tensionDelta": -2, "backedBy": ["DOMESTIC_ADVISOR"]}
+            {"id": "patrol", "label": "Sail with Japan and Australia", "description": "Three navies at the shoal. Deterrence by company.", "you": "You sailed with Japan and Australia.", "effects": {"relations:JPN": 8, "relations:AUS": 6, "relations:CHN": -8, "approval": 3}, "tensionDelta": 5, "backedBy": ["FOREIGN_MINISTER", "DEFENSE_MINISTER"]},
+            {"id": "solo", "label": "Solo resupply run", "description": "Food and fuel for the fishermen, escorted by your own coast guard. Brave, and alone.", "you": "You ran the resupply alone.", "effects": {"approval": 6, "mobilization": 5, "stability": -3, "relations:CHN": -6}, "tensionDelta": 4, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "decline", "label": "Decline politely", "description": "Thank them and stay home. No incidents, no deterrence.", "you": "You declined the joint patrol.", "effects": {"approval": -6, "relations:JPN": -4, "relations:USA": -3}, "tensionDelta": -2, "backedBy": ["DOMESTIC_ADVISOR"]}
           ]
         }
       },
@@ -294,9 +294,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "delay",
           "options": [
-            {"id": "convict", "label": "Whip the votes to convict", "description": "End the Duterte threat for good. Mindanao may not accept it quietly.", "effects": {"stability": -12, "legitimacy": 4, "approval": -7, "insurgency": 1}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "deal", "label": "Broker an acquittal", "description": "A truce with the Dutertes. Calm streets, a cheapened Senate, a rival intact.", "effects": {"stability": -6, "legitimacy": -10, "approval": -9, "relations:CHN": 4}, "tensionDelta": 0, "backedBy": ["DOMESTIC_ADVISOR"]},
-            {"id": "delay", "label": "Let it drag on", "description": "Procedural motions until everyone is exhausted. Mostly you.", "effects": {"stability": -9, "approval": -9, "legitimacy": -5}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]}
+            {"id": "convict", "label": "Whip the votes to convict", "description": "End the Duterte threat for good. Mindanao may not accept it quietly.", "you": "You whipped the votes to convict Duterte.", "effects": {"stability": -12, "legitimacy": 4, "approval": -7, "insurgency": 1}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "deal", "label": "Broker an acquittal", "description": "A truce with the Dutertes. Calm streets, a cheapened Senate, a rival intact.", "you": "You brokered an acquittal.", "effects": {"stability": -6, "legitimacy": -10, "approval": -9, "relations:CHN": 4}, "tensionDelta": 0, "backedBy": ["DOMESTIC_ADVISOR"]},
+            {"id": "delay", "label": "Let it drag on", "description": "Procedural motions until everyone is exhausted. Mostly you.", "you": "You let the trial drag on.", "effects": {"stability": -9, "approval": -9, "legitimacy": -5}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]}
           ]
         }
       },
@@ -312,9 +312,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "refuse",
           "options": [
-            {"id": "yes", "label": "Grant both sites", "description": "The Americans dig in on Luzon. So do the Chinese missile planners.", "effects": {"relations:USA": 10, "relations:CHN": -12, "approval": -3, "stability": -2}, "tensionDelta": 6, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "one", "label": "One site, rotational", "description": "Half a yes. Washington grumbles, Beijing grumbles less.", "effects": {"relations:USA": 3, "relations:CHN": -4, "approval": 1}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "refuse", "label": "Not now", "description": "Keep the Americans at arm's length. Beijing notes that pressure works.", "effects": {"relations:USA": -10, "relations:CHN": 6, "approval": -4}, "tensionDelta": -2, "backedBy": ["DOMESTIC_ADVISOR"]}
+            {"id": "yes", "label": "Grant both sites", "description": "The Americans dig in on Luzon. So do the Chinese missile planners.", "you": "You granted both American sites.", "effects": {"relations:USA": 10, "relations:CHN": -12, "approval": -3, "stability": -2}, "tensionDelta": 6, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "one", "label": "One site, rotational", "description": "Half a yes. Washington grumbles, Beijing grumbles less.", "you": "You granted one site, on rotation.", "effects": {"relations:USA": 3, "relations:CHN": -4, "approval": 1}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "refuse", "label": "Not now", "description": "Keep the Americans at arm's length. Beijing notes that pressure works.", "you": "You refused new American sites for now.", "effects": {"relations:USA": -10, "relations:CHN": 6, "approval": -4}, "tensionDelta": -2, "backedBy": ["DOMESTIC_ADVISOR"]}
           ]
         }
       },
@@ -330,9 +330,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "asean",
           "options": [
-            {"id": "deal", "label": "Sign the gas deal", "description": "Energy for decades, Scarborough for good. Washington will remember.", "effects": {"growth": 0.6, "relations:CHN": 12, "relations:USA": -10, "approval": -6, "legitimacy": -4}, "tensionDelta": -8, "backedBy": ["FINANCE_MINISTER"]},
-            {"id": "demand", "label": "Reclamation stops first", "description": "No deal while dredgers work. Washington applauds; nothing moves.", "effects": {"relations:USA": 6, "relations:CHN": -10, "approval": 3, "stability": -3}, "tensionDelta": 6, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "asean", "label": "Refer it to ASEAN", "description": "Ten capitals, one consensus rule, infinite delay.", "effects": {"approval": -5, "relations:USA": -3, "stability": -2}, "tensionDelta": -2, "backedBy": ["FOREIGN_MINISTER"]}
+            {"id": "deal", "label": "Sign the gas deal", "description": "Energy for decades, Scarborough for good. Washington will remember.", "you": "You signed the gas deal with Beijing.", "effects": {"growth": 0.6, "relations:CHN": 12, "relations:USA": -10, "approval": -6, "legitimacy": -4}, "tensionDelta": -8, "backedBy": ["FINANCE_MINISTER"]},
+            {"id": "demand", "label": "Reclamation stops first", "description": "No deal while dredgers work. Washington applauds; nothing moves.", "you": "You demanded the reclamation stop first.", "effects": {"relations:USA": 6, "relations:CHN": -10, "approval": 3, "stability": -3}, "tensionDelta": 6, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "asean", "label": "Refer it to ASEAN", "description": "Ten capitals, one consensus rule, infinite delay.", "you": "You referred the offer to ASEAN.", "effects": {"approval": -5, "relations:USA": -3, "stability": -2}, "tensionDelta": -2, "backedBy": ["FOREIGN_MINISTER"]}
           ]
         }
       }
@@ -350,9 +350,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "pause",
           "options": [
-            {"id": "pour", "label": "Full-speed reclamation", "description": "Sand, concrete and an airstrip by summer. A fact before a debate.", "effects": {"approval": 6, "relations:PHL": -12, "relations:USA": -10, "relations:JPN": -5}, "tensionDelta": 8, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "survey", "label": "An 'environmental survey'", "description": "Dredge slowly, call it science. Everyone knows; nobody can prove it.", "effects": {"approval": 2, "relations:PHL": -5, "relations:USA": -3}, "tensionDelta": 3, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "pause", "label": "Pause and express regret", "description": "A rare softness. Manila is confused; the nationalists are furious.", "effects": {"approval": -6, "legitimacy": -3, "relations:PHL": 8}, "tensionDelta": -5, "backedBy": ["FINANCE_MINISTER"]}
+            {"id": "pour", "label": "Full-speed reclamation", "description": "Sand, concrete and an airstrip by summer. A fact before a debate.", "you": "You reclaimed the shoal at full speed.", "effects": {"approval": 6, "relations:PHL": -12, "relations:USA": -10, "relations:JPN": -5}, "tensionDelta": 8, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "survey", "label": "An 'environmental survey'", "description": "Dredge slowly, call it science. Everyone knows; nobody can prove it.", "you": "You dredged slowly under an environmental survey.", "effects": {"approval": 2, "relations:PHL": -5, "relations:USA": -3}, "tensionDelta": 3, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "pause", "label": "Pause and express regret", "description": "A rare softness. Manila is confused; the nationalists are furious.", "you": "You paused the dredging and expressed regret.", "effects": {"approval": -6, "legitimacy": -3, "relations:PHL": 8}, "tensionDelta": -5, "backedBy": ["FINANCE_MINISTER"]}
           ]
         }
       },
@@ -368,9 +368,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "shadow",
           "options": [
-            {"id": "militia", "label": "Swarm with maritime militia", "description": "Two hundred 'fishing boats'. Not an armed attack, by definition.", "effects": {"approval": 4, "relations:PHL": -8, "relations:USA": -4}, "tensionDelta": 4, "backedBy": ["INTELLIGENCE_CHIEF"]},
-            {"id": "talks", "label": "Offer Washington rules talks", "description": "Great powers talking over Manila's head. The Americans may bite.", "effects": {"relations:USA": 10, "relations:PHL": -4, "approval": -3}, "tensionDelta": -5, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "shadow", "label": "Shadow the destroyer", "description": "PLA Navy ships within a few hundred metres. Excellent footage, terrible odds.", "effects": {"approval": 5, "relations:USA": -12, "stability": -4, "mobilization": 6}, "tensionDelta": 9, "backedBy": ["DEFENSE_MINISTER"]}
+            {"id": "militia", "label": "Swarm with maritime militia", "description": "Two hundred 'fishing boats'. Not an armed attack, by definition.", "you": "You swarmed the shoal with maritime militia.", "effects": {"approval": 4, "relations:PHL": -8, "relations:USA": -4}, "tensionDelta": 4, "backedBy": ["INTELLIGENCE_CHIEF"]},
+            {"id": "talks", "label": "Offer Washington rules talks", "description": "Great powers talking over Manila's head. The Americans may bite.", "you": "You offered Washington talks on rules.", "effects": {"relations:USA": 10, "relations:PHL": -4, "approval": -3}, "tensionDelta": -5, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "shadow", "label": "Shadow the destroyer", "description": "PLA Navy ships within a few hundred metres. Excellent footage, terrible odds.", "you": "You shadowed the American destroyer.", "effects": {"approval": 5, "relations:USA": -12, "stability": -4, "mobilization": 6}, "tensionDelta": 9, "backedBy": ["DEFENSE_MINISTER"]}
           ]
         }
       },
@@ -386,9 +386,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "stay_out",
           "options": [
-            {"id": "fund", "label": "Fund the friendly camp", "description": "Money, influencers, and plausible deniability, for now.", "effects": {"relations:PHL": -6, "relations:USA": -6, "approval": 3}, "tensionDelta": 3, "actions": [{"type": "INTEL_DESTABILIZE", "targetCountryId": "PHL"}], "backedBy": ["INTELLIGENCE_CHIEF"]},
-            {"id": "offer", "label": "Public offer of friendship", "description": "Fruit imports, loans and a warm statement. Seduction in daylight.", "effects": {"relations:PHL": 6, "gdp": -0.1, "approval": -2}, "tensionDelta": -2, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "stay_out", "label": "Stay out of it", "description": "Let Manila's feud run itself. The hawks call it a wasted opportunity.", "effects": {"approval": -5, "legitimacy": -2}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]}
+            {"id": "fund", "label": "Fund the friendly camp", "description": "Money, influencers, and plausible deniability, for now.", "you": "You funded the friendly camp in Manila.", "effects": {"relations:PHL": -6, "relations:USA": -6, "approval": 3}, "tensionDelta": 3, "actions": [{"type": "INTEL_DESTABILIZE", "targetCountryId": "PHL"}], "backedBy": ["INTELLIGENCE_CHIEF"]},
+            {"id": "offer", "label": "Public offer of friendship", "description": "Fruit imports, loans and a warm statement. Seduction in daylight.", "you": "You offered Manila public friendship.", "effects": {"relations:PHL": 6, "gdp": -0.1, "approval": -2}, "tensionDelta": -2, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "stay_out", "label": "Stay out of it", "description": "Let Manila's feud run itself. The hawks call it a wasted opportunity.", "you": "You stayed out of Manila's feud.", "effects": {"approval": -5, "legitimacy": -2}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]}
           ]
         }
       },
@@ -404,9 +404,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "complete",
           "options": [
-            {"id": "complete", "label": "Finish the airbase", "description": "Hangars, radars, fighters. A fortress, and a casus belli for someone.", "effects": {"approval": 6, "relations:USA": -12, "relations:PHL": -12, "relations:JPN": -8, "stability": -4}, "tensionDelta": 10, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "civilian", "label": "Call it civilian", "description": "A weather station with a very long runway. Fools no one, provokes less.", "effects": {"approval": -3, "relations:USA": -3, "relations:PHL": -4}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "moratorium", "label": "Trade a moratorium", "description": "Stop building if the Americans stop basing. Statesmanship, or surrender, depending on the channel.", "effects": {"approval": -7, "legitimacy": -4, "relations:USA": 8, "relations:PHL": 6}, "tensionDelta": -8, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "complete", "label": "Finish the airbase", "description": "Hangars, radars, fighters. A fortress, and a casus belli for someone.", "you": "You finished the airbase.", "effects": {"approval": 6, "relations:USA": -12, "relations:PHL": -12, "relations:JPN": -8, "stability": -4}, "tensionDelta": 10, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "civilian", "label": "Call it civilian", "description": "A weather station with a very long runway. Fools no one, provokes less.", "you": "You called the runway civilian.", "effects": {"approval": -3, "relations:USA": -3, "relations:PHL": -4}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "moratorium", "label": "Trade a moratorium", "description": "Stop building if the Americans stop basing. Statesmanship, or surrender, depending on the channel.", "you": "You traded a building moratorium for American restraint.", "effects": {"approval": -7, "legitimacy": -4, "relations:USA": 8, "relations:PHL": 6}, "tensionDelta": -8, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       },
@@ -422,9 +422,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "nothing",
           "options": [
-            {"id": "offer", "label": "Make the offer", "description": "Gas for a quiet shoal. A deal, if Manila's politics allow it.", "effects": {"relations:PHL": 10, "relations:USA": 4, "approval": -3, "growth": 0.2}, "tensionDelta": -8, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "maximal", "label": "Recognition first", "description": "Accept the island, then we talk. Nobody in Manila can.", "effects": {"approval": 4, "relations:PHL": -8, "relations:USA": -5}, "tensionDelta": 4, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "nothing", "label": "Leave it as it is", "description": "The concrete speaks for itself. So do the sanctions bills in Congress.", "effects": {"approval": -2, "growth": -0.2, "relations:USA": -4}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "offer", "label": "Make the offer", "description": "Gas for a quiet shoal. A deal, if Manila's politics allow it.", "you": "You offered gas for a quiet shoal.", "effects": {"relations:PHL": 10, "relations:USA": 4, "approval": -3, "growth": 0.2}, "tensionDelta": -8, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "maximal", "label": "Recognition first", "description": "Accept the island, then we talk. Nobody in Manila can.", "you": "You demanded recognition first.", "effects": {"approval": 4, "relations:PHL": -8, "relations:USA": -5}, "tensionDelta": 4, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "nothing", "label": "Leave it as it is", "description": "The concrete speaks for itself. So do the sanctions bills in Congress.", "you": "You left the shoal as it is.", "effects": {"approval": -2, "growth": -0.2, "relations:USA": -4}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       }

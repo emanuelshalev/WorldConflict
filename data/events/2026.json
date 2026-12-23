@@ -1,0 +1,75 @@
+{
+  "scenarioId": "2026",
+  "events": [
+    {
+      "id": "road-to-aden-sau",
+      "date": "2026-12",
+      "seats": ["SAU"],
+      "requiresWar": ["YEM", "SAU"],
+      "templateId": "ev_road_to_aden_sau",
+      "headline": "Houthi drones hit Aden as their lines close in",
+      "text": "Houthi drones struck the coastguard headquarters in Aden twice in a week, killing four, after the coastguard stopped a ship it says carried Iranian arms. Since the government's brigades left the strait in November, reports have put the Houthi lines about 100 km from the city.",
+      "decision": {
+        "title": "The road to Aden",
+        "ask": "Aden may be next: how far do you go to protect it?",
+        "situation": "Aden is the seat of the government you back. The Houthis say they have no plan to attack it; their drones say otherwise. Paying and arming the government's brigades keeps your soldiers out of it and may not be enough. Bombing the Houthi lines on the coast is quick and loud, and Yemeni civilians pay for it. An offer of talks carried by Oman could trade the drones for salaries and recognition, and Aden would call it betrayal.",
+        "affectedCountries": ["SAU", "YEM"],
+        "urgency": "URGENT",
+        "defaultOptionId": "fund",
+        "options": [
+          {"id": "fund", "label": "Pay and arm Aden's defenders", "description": "Money and weapons for the government's brigades. Quiet, and it may not be enough.", "you": "You paid and armed Aden's defenders.", "effects": {"gdp": -0.3, "relations:YEM": -3}, "tensionDelta": 1, "backedBy": ["FINANCE_MINISTER"]},
+          {"id": "bomb", "label": "Bomb the coastal front", "description": "Your jets hit the Houthi lines on the coast. Fast and loud, and Yemeni civilians pay.", "you": "You bombed the Houthi coastal front.", "effects": {"relations:YEM": -8, "approval": 2, "relationsAllies": -2}, "tensionDelta": 4, "backedBy": ["DEFENSE_MINISTER"]},
+          {"id": "oman", "label": "Offer talks through Oman", "description": "Oman carries an offer of talks. Hawks call it weakness; Aden calls it betrayal.", "you": "You offered the Houthis talks through Oman.", "effects": {"relations:YEM": 6, "approval": -3}, "tensionDelta": -3, "backedBy": ["FOREIGN_MINISTER"]}
+        ]
+      },
+      "sources": [
+        "https://www.aljazeera.com/news/2026/12/12/four-killed-in-drone-attack-on-coastguard-hq-in-yemens-aden-authorities",
+        "https://www.al-monitor.com/originals/2026/12/yemeni-authorities-say-four-killed-houthi-strike-aden-coastguards-after-arms",
+        "https://www.thenationalnews.com/news/mena/2026/11/18/houthis-100km-from-aden-but-imminent-attack-said-to-be-unlikely/",
+        "https://www.aljazeera.com/news/2026/11/15/yemeni-government-forces-redeploy-from-bab-al-mandeb-to-defend-aden"
+      ],
+      "reality": {
+        "text": "Houthi drones hit the coastguard headquarters in Aden on 12 December, killing four, and again on 15 December, after a ship suspected of carrying Iranian arms was stopped. In November reports put their lines about 100 km from Aden, and they said they did not plan to attack it; the city had not fallen by mid-December 2026.",
+        "sources": [
+          "https://www.aljazeera.com/news/2026/12/17/why-are-the-houthis-targeting-yemens-coastguard",
+          "https://www.aljazeera.com/news/2026/12/12/four-killed-in-drone-attack-on-coastguard-hq-in-yemens-aden-authorities"
+        ]
+      }
+    },
+    {
+      "id": "road-to-aden-yem",
+      "date": "2026-12",
+      "seats": ["YEM"],
+      "requiresWar": ["YEM", "SAU"],
+      "templateId": "ev_road_to_aden_yem",
+      "headline": "Your fighters close in on Aden",
+      "text": "Since the government's brigades left the strait in November, your lines have reached about 100 km from Aden. Your drones have hit its coastguard headquarters twice this month, after the coastguard stopped a ship it says carried Iranian arms.",
+      "decision": {
+        "title": "The road to Aden",
+        "ask": "Do you push on to Aden, or talk through Oman?",
+        "situation": "Aden is the seat of the government Saudi Arabia backs. Your movement has said it has no plan to attack the city, and an assault would bring the Saudi air force down on columns in the open. Pushing on could end the war on your terms or break your army. Holding the coast keeps what you won. An offer through Oman could trade a halt for salaries and recognition, and the hardliners would grumble.",
+        "affectedCountries": ["YEM", "SAU"],
+        "urgency": "URGENT",
+        "defaultOptionId": "hold",
+        "options": [
+          {"id": "push", "label": "Push on toward Aden", "description": "Your columns move south. Saudi jets will meet them on the open coast.", "you": "You pushed your columns on toward Aden.", "effects": {"relations:SAU": -8, "approval": 3, "stability": -2}, "tensionDelta": 5, "backedBy": ["DEFENSE_MINISTER"]},
+          {"id": "hold", "label": "Hold the coast you took", "description": "Dig in where you stand. The drones keep Aden nervous.", "you": "You held the coast you took.", "effects": {"stability": 1}, "tensionDelta": 1, "backedBy": ["CHIEF_OF_STAFF"]},
+          {"id": "oman", "label": "Offer talks through Oman", "description": "A halt for salaries and recognition, carried by Oman. The hardliners grumble.", "you": "You offered talks through Oman.", "effects": {"relations:SAU": 6, "approval": -2}, "tensionDelta": -3, "backedBy": ["FOREIGN_MINISTER"]}
+        ]
+      },
+      "sources": [
+        "https://www.thenationalnews.com/news/mena/2026/11/18/houthis-100km-from-aden-but-imminent-attack-said-to-be-unlikely/",
+        "https://www.aljazeera.com/news/2026/11/15/yemeni-government-forces-redeploy-from-bab-al-mandeb-to-defend-aden",
+        "https://www.aljazeera.com/news/2026/12/12/four-killed-in-drone-attack-on-coastguard-hq-in-yemens-aden-authorities",
+        "https://www.al-monitor.com/originals/2026/12/yemeni-authorities-say-four-killed-houthi-strike-aden-coastguards-after-arms"
+      ],
+      "reality": {
+        "text": "In November reports put the Houthi lines about 100 km from Aden. They struck its coastguard headquarters on 12 and 15 December and said they did not plan to attack the city, which had not fallen by mid-December 2026.",
+        "sources": [
+          "https://www.aljazeera.com/news/2026/12/17/why-are-the-houthis-targeting-yemens-coastguard",
+          "https://www.thenationalnews.com/news/mena/2026/11/18/houthis-100km-from-aden-but-imminent-attack-said-to-be-unlikely/"
+        ]
+      }
+    }
+  ]
+}

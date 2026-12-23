@@ -283,9 +283,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "covert",
           "options": [
-            {"id": "camps", "label": "Strike the camps", "description": "Standoff missiles on militant infrastructure. The Sindoor playbook: visible, limited, and Pakistan will answer.", "effects": {"approval": 8, "relations:PAK": -8, "relations:USA": -3}, "tensionDelta": 10, "actions": [{"type": "MILITARY_AIRSTRIKE", "targetCountryId": "PAK", "params": {"targetType": "MILITARY"}}], "backedBy": ["DEFENSE_MINISTER", "CHIEF_OF_STAFF"]},
-            {"id": "airbases", "label": "Hit their air bases", "description": "Go a rung higher than last time. Deterrence by surprise, or the start of something nobody planned.", "effects": {"approval": 11, "stability": -3, "relations:PAK": -14, "relations:USA": -8, "relations:CHN": -6}, "tensionDelta": 16, "actions": [{"type": "MILITARY_AIRSTRIKE", "targetCountryId": "PAK", "params": {"targetType": "MILITARY"}}, {"type": "MILITARY_MOBILIZE"}], "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "covert", "label": "Covert action and a dossier", "description": "Quiet operations against the network and evidence to every capital. Prime time calls it a whimper.", "effects": {"approval": -8, "legitimacy": -3, "relations:USA": 5}, "tensionDelta": 2, "actions": [{"type": "INTEL_SABOTAGE", "targetCountryId": "PAK"}], "backedBy": ["INTELLIGENCE_CHIEF", "FOREIGN_MINISTER"]}
+            {"id": "camps", "label": "Strike the camps", "description": "Standoff missiles on militant infrastructure. The Sindoor playbook: visible, limited, and Pakistan will answer.", "you": "You struck the militant camps.", "effects": {"approval": 8, "relations:PAK": -8, "relations:USA": -3}, "tensionDelta": 10, "actions": [{"type": "MILITARY_AIRSTRIKE", "targetCountryId": "PAK", "params": {"targetType": "MILITARY"}}], "backedBy": ["DEFENSE_MINISTER", "CHIEF_OF_STAFF"]},
+            {"id": "airbases", "label": "Hit their air bases", "description": "Go a rung higher than last time. Deterrence by surprise, or the start of something nobody planned.", "you": "You hit Pakistan's air bases.", "effects": {"approval": 11, "stability": -3, "relations:PAK": -14, "relations:USA": -8, "relations:CHN": -6}, "tensionDelta": 16, "actions": [{"type": "MILITARY_AIRSTRIKE", "targetCountryId": "PAK", "params": {"targetType": "MILITARY"}}, {"type": "MILITARY_MOBILIZE"}], "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "covert", "label": "Covert action and a dossier", "description": "Quiet operations against the network and evidence to every capital. Prime time calls it a whimper.", "you": "You chose covert action and a dossier.", "effects": {"approval": -8, "legitimacy": -3, "relations:USA": 5}, "tensionDelta": 2, "actions": [{"type": "INTEL_SABOTAGE", "targetCountryId": "PAK"}], "backedBy": ["INTELLIGENCE_CHIEF", "FOREIGN_MINISTER"]}
           ]
         }
       },
@@ -301,9 +301,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "flush",
           "options": [
-            {"id": "close", "label": "Hold back the water", "description": "A sowing-season squeeze. Pakistan's red line, China's precedent, India's leverage.", "effects": {"approval": 6, "relations:PAK": -12, "relations:CHN": -8, "relations:USA": -4}, "tensionDelta": 12, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "flush", "label": "A 'maintenance' flush", "description": "Release and refill on a technicality. Deniable, muddy, and nobody believes it is maintenance.", "effects": {"approval": 2, "relations:PAK": -6, "legitimacy": -3}, "tensionDelta": 6, "backedBy": ["DOMESTIC_ADVISOR"]},
-            {"id": "flows", "label": "Leave the flows alone", "description": "Water is not a weapon, says the foreign ministry. The hawks say it is the only one that works.", "effects": {"approval": -5, "relations:USA": 6, "relations:CHN": 3}, "tensionDelta": -4, "backedBy": ["FOREIGN_MINISTER"]}
+            {"id": "close", "label": "Hold back the water", "description": "A sowing-season squeeze. Pakistan's red line, China's precedent, India's leverage.", "you": "You held back the water.", "effects": {"approval": 6, "relations:PAK": -12, "relations:CHN": -8, "relations:USA": -4}, "tensionDelta": 12, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "flush", "label": "A 'maintenance' flush", "description": "Release and refill on a technicality. Deniable, muddy, and nobody believes it is maintenance.", "you": "You ordered a maintenance flush.", "effects": {"approval": 2, "relations:PAK": -6, "legitimacy": -3}, "tensionDelta": 6, "backedBy": ["DOMESTIC_ADVISOR"]},
+            {"id": "flows", "label": "Leave the flows alone", "description": "Water is not a weapon, says the foreign ministry. The hawks say it is the only one that works.", "you": "You left the flows alone.", "effects": {"approval": -5, "relations:USA": 6, "relations:CHN": 3}, "tensionDelta": -4, "backedBy": ["FOREIGN_MINISTER"]}
           ]
         }
       },
@@ -319,9 +319,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "hold",
           "options": [
-            {"id": "package", "label": "Broaden the strike package", "description": "Take down their air defences. Escalation dominance, and the next rung is the one everyone fears.", "effects": {"approval": 6, "stability": -6, "relations:PAK": -12, "relations:USA": -8, "gdp": -0.5}, "tensionDelta": 14, "actions": [{"type": "MILITARY_AIRSTRIKE", "targetCountryId": "PAK", "params": {"targetType": "MILITARY"}}], "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "hold", "label": "Absorb it and hold", "description": "No reply, no talks. Nobody escalates, and nobody at home understands why. Expect the nationalist street to call it surrender.", "effects": {"approval": -9, "stability": -5, "legitimacy": -4}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"], "followUp": {"templateId": "streets_boiling", "delay": 1}},
-            {"id": "hotline", "label": "DGMO hotline to Rawalpindi", "description": "Soldier to soldier, before the politicians misread each other. Calm returns; the anchors call it a climbdown. Expect the nationalist street to call it surrender.", "effects": {"approval": -6, "stability": 4, "relations:PAK": 6, "relations:USA": 6}, "tensionDelta": -8, "backedBy": ["FOREIGN_MINISTER", "INTELLIGENCE_CHIEF"], "followUp": {"templateId": "streets_boiling", "delay": 1}}
+            {"id": "package", "label": "Broaden the strike package", "description": "Take down their air defences. Escalation dominance, and the next rung is the one everyone fears.", "you": "You broadened the strike package.", "effects": {"approval": 6, "stability": -6, "relations:PAK": -12, "relations:USA": -8, "gdp": -0.5}, "tensionDelta": 14, "actions": [{"type": "MILITARY_AIRSTRIKE", "targetCountryId": "PAK", "params": {"targetType": "MILITARY"}}], "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "hold", "label": "Absorb it and hold", "description": "No reply, no talks. Nobody escalates, and nobody at home understands why. Expect the nationalist street to call it surrender.", "you": "You absorbed the strikes and held.", "effects": {"approval": -9, "stability": -5, "legitimacy": -4}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"], "followUp": {"templateId": "streets_boiling", "delay": 1}},
+            {"id": "hotline", "label": "DGMO hotline to Rawalpindi", "description": "Soldier to soldier, before the politicians misread each other. Calm returns; the anchors call it a climbdown. Expect the nationalist street to call it surrender.", "you": "You used the military hotline to Rawalpindi.", "effects": {"approval": -6, "stability": 4, "relations:PAK": 6, "relations:USA": 6}, "tensionDelta": -8, "backedBy": ["FOREIGN_MINISTER", "INTELLIGENCE_CHIEF"], "followUp": {"templateId": "streets_boiling", "delay": 1}}
           ]
         }
       },
@@ -337,9 +337,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "north",
           "options": [
-            {"id": "north", "label": "Shift divisions north", "description": "Hold both fronts at once. Expensive, exhausting, and the army is already stretched.", "effects": {"mobilization": 8, "stability": -5, "gdp": -0.4, "relations:CHN": -6}, "tensionDelta": 5, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "quad", "label": "Call Washington", "description": "Satellite imagery and a statement from the Quad. Help arrives with a price in autonomy.", "effects": {"relations:USA": 10, "relations:CHN": -8, "approval": -2}, "tensionDelta": 3, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "release", "label": "Quietly restore some flows", "description": "Undercut Beijing's narrative by letting the Chenab run. Nationalists will notice within a week.", "effects": {"approval": -6, "relations:CHN": 6, "relations:PAK": 5, "relations:USA": 4}, "tensionDelta": -6, "backedBy": ["INTELLIGENCE_CHIEF"]}
+            {"id": "north", "label": "Shift divisions north", "description": "Hold both fronts at once. Expensive, exhausting, and the army is already stretched.", "you": "You shifted divisions north.", "effects": {"mobilization": 8, "stability": -5, "gdp": -0.4, "relations:CHN": -6}, "tensionDelta": 5, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "quad", "label": "Call Washington", "description": "Satellite imagery and a statement from the Quad. Help arrives with a price in autonomy.", "you": "You called Washington for help.", "effects": {"relations:USA": 10, "relations:CHN": -8, "approval": -2}, "tensionDelta": 3, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "release", "label": "Quietly restore some flows", "description": "Undercut Beijing's narrative by letting the Chenab run. Nationalists will notice within a week.", "you": "You quietly restored some river flows.", "effects": {"approval": -6, "relations:CHN": 6, "relations:PAK": 5, "relations:USA": 4}, "tensionDelta": -6, "backedBy": ["INTELLIGENCE_CHIEF"]}
           ]
         }
       },
@@ -355,9 +355,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "holdout",
           "options": [
-            {"id": "accept", "label": "Accept the text", "description": "A brokered ceasefire with water consultations. Peace, and an opposition that calls it a sell-out.", "effects": {"relations:USA": 8, "relations:SAU": 6, "approval": -5, "stability": 6}, "tensionDelta": -10, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "holdout", "label": "Arrests first", "description": "No signature until Pakistan hands over names. Strong, and the Americans lose patience.", "effects": {"relations:USA": -8, "approval": 4, "stability": -4}, "tensionDelta": 4, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "unilateral", "label": "Declare victory and stop", "description": "Announce the mission accomplished on your own terms. No text, no water talks, no one to thank.", "effects": {"approval": 6, "relations:USA": -3, "legitimacy": 2}, "tensionDelta": -5, "backedBy": ["DOMESTIC_ADVISOR", "DEFENSE_MINISTER"]}
+            {"id": "accept", "label": "Accept the text", "description": "A brokered ceasefire with water consultations. Peace, and an opposition that calls it a sell-out.", "you": "You accepted the Saudi text.", "effects": {"relations:USA": 8, "relations:SAU": 6, "approval": -5, "stability": 6}, "tensionDelta": -10, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "holdout", "label": "Arrests first", "description": "No signature until Pakistan hands over names. Strong, and the Americans lose patience.", "you": "You demanded arrests before signing.", "effects": {"relations:USA": -8, "approval": 4, "stability": -4}, "tensionDelta": 4, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "unilateral", "label": "Declare victory and stop", "description": "Announce the mission accomplished on your own terms. No text, no water talks, no one to thank.", "you": "You declared victory and stopped.", "effects": {"approval": 6, "relations:USA": -3, "legitimacy": 2}, "tensionDelta": -5, "backedBy": ["DOMESTIC_ADVISOR", "DEFENSE_MINISTER"]}
           ]
         }
       }
@@ -375,9 +375,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "alert",
           "options": [
-            {"id": "arrests", "label": "Offer an inquiry and arrests", "description": "Round up the usual suspects, publicly. It may blunt India's strike, and the street will call it surrender.", "effects": {"approval": -7, "legitimacy": -3, "relations:USA": 8, "relations:IND": 5, "insurgency": 1}, "tensionDelta": -6, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "alert", "label": "Disperse and deter", "description": "Planes in the air, army on alert, a stern ISPR statement. Classic deterrence, with no diplomatic cover.", "effects": {"approval": 4, "mobilization": 10, "relations:IND": -6, "gdp": -0.4}, "tensionDelta": 6, "actions": [{"type": "MILITARY_MOBILIZE"}], "backedBy": ["DEFENSE_MINISTER", "CHIEF_OF_STAFF"]},
-            {"id": "gulf", "label": "Call Riyadh and Beijing", "description": "Invoke the defence pact's spirit and China's friendship. Allies will talk; whether they will act is another matter.", "effects": {"relations:SAU": 6, "relations:CHN": 6, "approval": -3, "stability": -3, "relations:USA": -3}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER", "INTELLIGENCE_CHIEF"]}
+            {"id": "arrests", "label": "Offer an inquiry and arrests", "description": "Round up the usual suspects, publicly. It may blunt India's strike, and the street will call it surrender.", "you": "You offered an inquiry and arrests.", "effects": {"approval": -7, "legitimacy": -3, "relations:USA": 8, "relations:IND": 5, "insurgency": 1}, "tensionDelta": -6, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "alert", "label": "Disperse and deter", "description": "Planes in the air, army on alert, a stern ISPR statement. Classic deterrence, with no diplomatic cover.", "you": "You dispersed your forces and stood ready.", "effects": {"approval": 4, "mobilization": 10, "relations:IND": -6, "gdp": -0.4}, "tensionDelta": 6, "actions": [{"type": "MILITARY_MOBILIZE"}], "backedBy": ["DEFENSE_MINISTER", "CHIEF_OF_STAFF"]},
+            {"id": "gulf", "label": "Call Riyadh and Beijing", "description": "Invoke the defence pact's spirit and China's friendship. Allies will talk; whether they will act is another matter.", "you": "You called Riyadh and Beijing.", "effects": {"relations:SAU": 6, "relations:CHN": 6, "approval": -3, "stability": -3, "relations:USA": -3}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER", "INTELLIGENCE_CHIEF"]}
           ]
         }
       },
@@ -393,9 +393,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "ration",
           "options": [
-            {"id": "strike", "label": "Make the red line real", "description": "Artillery and drones on Indian posts along the Line of Control. Deterrence restored, or a war begun.", "effects": {"approval": 8, "stability": -4, "relations:IND": -12, "relations:USA": -8}, "tensionDelta": 12, "actions": [{"type": "MILITARY_AIRSTRIKE", "targetCountryId": "IND", "params": {"targetType": "MILITARY"}}], "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "law", "label": "Go to the World Bank and The Hague", "description": "Treaty arbitration and a global media campaign. Law on your side, water still missing.", "effects": {"legitimacy": 3, "relations:USA": 5, "relations:CHN": 4, "approval": -7, "stability": -3}, "tensionDelta": -3, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "ration", "label": "Ration and pump", "description": "Canal rotations and tube wells. No escalation; Punjab's farmers pay for it.", "effects": {"stability": -7, "approval": -5, "growth": -0.4}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]}
+            {"id": "strike", "label": "Make the red line real", "description": "Artillery and drones on Indian posts along the Line of Control. Deterrence restored, or a war begun.", "you": "You shelled Indian posts across the line.", "effects": {"approval": 8, "stability": -4, "relations:IND": -12, "relations:USA": -8}, "tensionDelta": 12, "actions": [{"type": "MILITARY_AIRSTRIKE", "targetCountryId": "IND", "params": {"targetType": "MILITARY"}}], "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "law", "label": "Go to the World Bank and The Hague", "description": "Treaty arbitration and a global media campaign. Law on your side, water still missing.", "you": "You took the water dispute to arbitration.", "effects": {"legitimacy": 3, "relations:USA": 5, "relations:CHN": 4, "approval": -7, "stability": -3}, "tensionDelta": -3, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "ration", "label": "Ration and pump", "description": "Canal rotations and tube wells. No escalation; Punjab's farmers pay for it.", "you": "You rationed water and pumped wells.", "effects": {"stability": -7, "approval": -5, "growth": -0.4}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]}
           ]
         }
       },
@@ -411,9 +411,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "east",
           "options": [
-            {"id": "signal", "label": "Signal nuclear readiness", "description": "A National Command Authority statement and a missile test. India may pause; everyone else recoils.", "effects": {"approval": 5, "relations:USA": -10, "relations:SAU": -6, "relations:CHN": -4, "stability": -3}, "tensionDelta": 18, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "east", "label": "Shift divisions east", "description": "Face India with everything. The western border is left to the Frontier Corps and luck.", "effects": {"mobilization": 8, "stability": -8, "insurgency": 1, "approval": -3}, "tensionDelta": 4, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "kabul", "label": "Truce with Kabul via Doha", "description": "Buy quiet in the west through Qatar and Turkey. Strategically sound, publicly humiliating. Some corps commanders will not forgive a deal with the Taliban struck over their heads.", "effects": {"approval": -9, "relations:AFG": 12, "relations:USA": 3, "legitimacy": -3}, "tensionDelta": -4, "actions": [{"type": "DIPLOMACY_PROPOSE_CEASEFIRE", "targetCountryId": "AFG"}], "backedBy": ["FOREIGN_MINISTER", "INTELLIGENCE_CHIEF"], "followUp": {"templateId": "coup_plot", "delay": 1}}
+            {"id": "signal", "label": "Signal nuclear readiness", "description": "A National Command Authority statement and a missile test. India may pause; everyone else recoils.", "you": "You signalled nuclear readiness.", "effects": {"approval": 5, "relations:USA": -10, "relations:SAU": -6, "relations:CHN": -4, "stability": -3}, "tensionDelta": 18, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "east", "label": "Shift divisions east", "description": "Face India with everything. The western border is left to the Frontier Corps and luck.", "you": "You shifted divisions east.", "effects": {"mobilization": 8, "stability": -8, "insurgency": 1, "approval": -3}, "tensionDelta": 4, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "kabul", "label": "Truce with Kabul via Doha", "description": "Buy quiet in the west through Qatar and Turkey. Strategically sound, publicly humiliating. Some corps commanders will not forgive a deal with the Taliban struck over their heads.", "you": "You sought a truce with Kabul through Doha.", "effects": {"approval": -9, "relations:AFG": 12, "relations:USA": 3, "legitimacy": -3}, "tensionDelta": -4, "actions": [{"type": "DIPLOMACY_PROPOSE_CEASEFIRE", "targetCountryId": "AFG"}], "backedBy": ["FOREIGN_MINISTER", "INTELLIGENCE_CHIEF"], "followUp": {"templateId": "coup_plot", "delay": 1}}
           ]
         }
       },
@@ -429,9 +429,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "imf",
           "options": [
-            {"id": "imf", "label": "Swallow the IMF terms", "description": "Fuel up, taxes up, tranche released. Responsible, and the protests start on Friday.", "effects": {"approval": -8, "stability": -4, "gdp": 0.6, "relations:USA": 5}, "tensionDelta": 0, "followUp": {"templateId": "general_strike", "delay": 1}, "backedBy": ["FINANCE_MINISTER"]},
-            {"id": "riyadh", "label": "Take the Saudi deposit", "description": "Fast money from a treaty ally. The bill comes later, in Yemen.", "effects": {"gdp": 0.4, "relations:SAU": 8, "relations:IRN": -6, "approval": -2, "stability": -3}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "beijing", "label": "Take the Chinese loan", "description": "CPEC money and a friend in the Security Council. Washington takes note.", "effects": {"gdp": 0.5, "relations:CHN": 8, "relations:USA": -8, "relations:SAU": -3}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]}
+            {"id": "imf", "label": "Swallow the IMF terms", "description": "Fuel up, taxes up, tranche released. Responsible, and the protests start on Friday.", "you": "You accepted the IMF terms.", "effects": {"approval": -8, "stability": -4, "gdp": 0.6, "relations:USA": 5}, "tensionDelta": 0, "followUp": {"templateId": "general_strike", "delay": 1}, "backedBy": ["FINANCE_MINISTER"]},
+            {"id": "riyadh", "label": "Take the Saudi deposit", "description": "Fast money from a treaty ally. The bill comes later, in Yemen.", "you": "You took the Saudi deposit.", "effects": {"gdp": 0.4, "relations:SAU": 8, "relations:IRN": -6, "approval": -2, "stability": -3}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "beijing", "label": "Take the Chinese loan", "description": "CPEC money and a friend in the Security Council. Washington takes note.", "you": "You took the Chinese loan.", "effects": {"gdp": 0.5, "relations:CHN": 8, "relations:USA": -8, "relations:SAU": -3}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]}
           ]
         }
       },
@@ -447,9 +447,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "holdout",
           "options": [
-            {"id": "accept", "label": "Accept and make the arrests", "description": "Ceasefire plus water talks. The Gulf and Washington are pleased; the militants are not.", "effects": {"relations:SAU": 8, "relations:USA": 8, "approval": -7, "insurgency": 1}, "tensionDelta": -10, "actions": [{"type": "DIPLOMACY_IMPROVE_RELATIONS", "targetCountryId": "IND"}], "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "holdout", "label": "Treaty or nothing", "description": "Demand the Indus Waters Treaty be reinstated first. Applause at home, frost in Riyadh.", "effects": {"approval": 5, "relations:SAU": -10, "relations:USA": -6}, "tensionDelta": 4, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "slide", "label": "Sign, and forget the arrests", "description": "Take the text and slow-walk the commitments. Elegant, until the next attack.", "effects": {"relations:SAU": 4, "relations:USA": -4, "approval": 2, "legitimacy": -3}, "tensionDelta": -4, "followUp": {"templateId": "scandal_second_leak", "delay": 1}, "backedBy": ["INTELLIGENCE_CHIEF"]}
+            {"id": "accept", "label": "Accept and make the arrests", "description": "Ceasefire plus water talks. The Gulf and Washington are pleased; the militants are not.", "you": "You accepted the text and made the arrests.", "effects": {"relations:SAU": 8, "relations:USA": 8, "approval": -7, "insurgency": 1}, "tensionDelta": -10, "actions": [{"type": "DIPLOMACY_IMPROVE_RELATIONS", "targetCountryId": "IND"}], "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "holdout", "label": "Treaty or nothing", "description": "Demand the Indus Waters Treaty be reinstated first. Applause at home, frost in Riyadh.", "you": "You demanded the water treaty back first.", "effects": {"approval": 5, "relations:SAU": -10, "relations:USA": -6}, "tensionDelta": 4, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "slide", "label": "Sign, and forget the arrests", "description": "Take the text and slow-walk the commitments. Elegant, until the next attack.", "you": "You signed and slow-walked the arrests.", "effects": {"relations:SAU": 4, "relations:USA": -4, "approval": 2, "legitimacy": -3}, "tensionDelta": -4, "followUp": {"templateId": "scandal_second_leak", "delay": 1}, "backedBy": ["INTELLIGENCE_CHIEF"]}
           ]
         }
       }

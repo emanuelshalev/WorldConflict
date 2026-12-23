@@ -365,7 +365,7 @@
         "turn": 0,
         "templateId": "ve_machado",
         "headline": "María Corina Machado announces she is flying home",
-        "text": "The Nobel laureate who won the opposition primary, and by most independent counts the 2024 election, says she will land at Maiquetía on Sunday. Washington, which has spent the year doing business with you instead, has gone conspicuously quiet.",
+        "text": "The Nobel laureate who won the opposition primary, and whose stand-in won the 2024 election by most independent counts after she was barred from the ballot, says she will land at Maiquetía on Sunday. Washington, which has spent the year doing business with you instead, has gone conspicuously quiet.",
         "decision": {
           "title": "Machado comes home",
           "situation": "Arresting her pleases the colectivos and the generals, and hands Washington a reason to remember who it is dealing with. Letting her rally is the price of looking like a transition. Offering her a ministry is the boldest move: legitimacy for you, a knife at your throat for the hardliners who still run the barracks.",
@@ -373,9 +373,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "arrest",
           "options": [
-            {"id": "arrest", "label": "Arrest her at the airport", "description": "The old playbook. The barracks relax; the State Department does not.", "effects": {"relations:USA": -12, "legitimacy": -7, "stability": 3}, "tensionDelta": 2, "backedBy": ["INTELLIGENCE_CHIEF"]},
-            {"id": "rally", "label": "Let her rally", "description": "A million people in Avenida Bolívar. Legitimacy for the process, nerves for the regime.", "effects": {"stability": -7, "legitimacy": 7, "relations:USA": 5, "approval": 2}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "ministry", "label": "Offer her a ministry", "description": "A unity cabinet. Washington applauds; somewhere a general starts counting tanks.", "effects": {"legitimacy": 10, "relations:USA": 8, "stability": -5}, "tensionDelta": 0, "backedBy": ["DOMESTIC_ADVISOR"], "followUp": {"templateId": "coup_plot", "delay": 3}}
+            {"id": "arrest", "label": "Arrest her at the airport", "description": "The old playbook. The barracks relax; the State Department does not.", "you": "You arrested Machado at the airport.", "effects": {"relations:USA": -12, "legitimacy": -7, "stability": 3}, "tensionDelta": 2, "backedBy": ["INTELLIGENCE_CHIEF"]},
+            {"id": "rally", "label": "Let her rally", "description": "A million people in Avenida Bolívar. Legitimacy for the process, nerves for the regime.", "you": "You let Machado rally.", "effects": {"stability": -7, "legitimacy": 7, "relations:USA": 5, "approval": 2}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "ministry", "label": "Offer her a ministry", "description": "A unity cabinet. Washington applauds; somewhere a general starts counting tanks.", "you": "You offered Machado a ministry.", "effects": {"legitimacy": 10, "relations:USA": 8, "stability": -5}, "tensionDelta": 0, "backedBy": ["DOMESTIC_ADVISOR"], "followUp": {"templateId": "coup_plot", "delay": 3}}
           ]
         }
       },
@@ -391,9 +391,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "haggle",
           "options": [
-            {"id": "sign", "label": "Sign the concessions", "description": "Dollars now, sovereignty later. The oil flows; the chavista base fumes.", "effects": {"growth": 1, "relations:USA": 12, "approval": -8, "legitimacy": -3}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]},
-            {"id": "haggle", "label": "Haggle over royalties", "description": "Better terms, maybe. Washington is not known for patience.", "effects": {"relations:USA": -6, "approval": 3}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "china", "label": "Invite a Chinese counter-offer", "description": "Play the superpowers off each other. Bold, and very risky this close to Miami.", "effects": {"relations:CHN": 12, "relations:USA": -14, "growth": 0.3, "approval": 4}, "tensionDelta": 3, "backedBy": ["FOREIGN_MINISTER"]}
+            {"id": "sign", "label": "Sign the concessions", "description": "Dollars now, sovereignty later. The oil flows; the chavista base fumes.", "you": "You signed the oil concessions.", "effects": {"growth": 1, "relations:USA": 12, "approval": -8, "legitimacy": -3}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]},
+            {"id": "haggle", "label": "Haggle over royalties", "description": "Better terms, maybe. Washington is not known for patience.", "you": "You haggled over royalties.", "effects": {"relations:USA": -6, "approval": 3}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "china", "label": "Invite a Chinese counter-offer", "description": "Play the superpowers off each other. Bold, and very risky this close to Miami.", "you": "You invited a Chinese counter-offer.", "effects": {"relations:CHN": 12, "relations:USA": -14, "growth": 0.3, "approval": 4}, "tensionDelta": 3, "backedBy": ["FOREIGN_MINISTER"]}
           ]
         }
       },
@@ -409,9 +409,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "secret",
           "options": [
-            {"id": "secret", "label": "Send it secretly", "description": "Two tankers with their transponders off. Loyalty, until a satellite photo turns up.", "effects": {"relations:CUB": 12, "relations:USA": -12, "coupShield": 2}, "tensionDelta": 0, "backedBy": ["INTELLIGENCE_CHIEF"]},
-            {"id": "refuse", "label": "Refuse", "description": "Tell Havana the revolution has a new landlord. The Cuban-trained officers notice.", "effects": {"relations:CUB": -14, "relations:USA": 6, "stability": -4}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "mexico", "label": "Sell through Mexico", "description": "Market price, Mexican paperwork. Everyone is a little unhappy, which is diplomacy.", "effects": {"relations:CUB": 5, "relations:MEX": 6, "relations:USA": -4, "gdp": 0.2}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]}
+            {"id": "secret", "label": "Send it secretly", "description": "Two tankers with their transponders off. Loyalty, until a satellite photo turns up.", "you": "You sent Havana oil in secret.", "effects": {"relations:CUB": 12, "relations:USA": -12, "coupShield": 2}, "tensionDelta": 0, "backedBy": ["INTELLIGENCE_CHIEF"]},
+            {"id": "refuse", "label": "Refuse", "description": "Tell Havana the revolution has a new landlord. The Cuban-trained officers notice.", "you": "You refused Havana's plea.", "effects": {"relations:CUB": -14, "relations:USA": 6, "stability": -4}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "mexico", "label": "Sell through Mexico", "description": "Market price, Mexican paperwork. Everyone is a little unhappy, which is diplomacy.", "you": "You sold Havana oil through Mexico.", "effects": {"relations:CUB": 5, "relations:MEX": 6, "relations:USA": -4, "gdp": 0.2}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]}
           ]
         }
       },
@@ -427,9 +427,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "refuse",
           "options": [
-            {"id": "grant", "label": "Grant the amnesty", "description": "Paper guarantees for the generals. The coup risk falls; so does your standing in Washington.", "effects": {"coupShield": 5, "relations:USA": -10, "legitimacy": -6}, "tensionDelta": 0, "backedBy": ["DEFENSE_MINISTER", "CHIEF_OF_STAFF"]},
-            {"id": "refuse", "label": "Refuse", "description": "No impunity. Brave, principled, and the tanks are already fuelled.", "effects": {"stability": -9, "relations:USA": 6, "legitimacy": 4}, "tensionDelta": 2, "backedBy": ["DOMESTIC_ADVISOR"], "followUp": {"templateId": "coup_plot", "delay": 1}},
-            {"id": "purge", "label": "Purge them first", "description": "Arrest the ministers before they move. Order through fear, for a while.", "effects": {"stability": -4, "approval": -5, "coupShield": 3, "legitimacy": -3}, "tensionDelta": 0, "backedBy": ["INTELLIGENCE_CHIEF"]}
+            {"id": "grant", "label": "Grant the amnesty", "description": "Paper guarantees for the generals. The coup risk falls; so does your standing in Washington.", "you": "You granted the generals an amnesty.", "effects": {"coupShield": 5, "relations:USA": -10, "legitimacy": -6}, "tensionDelta": 0, "backedBy": ["DEFENSE_MINISTER", "CHIEF_OF_STAFF"]},
+            {"id": "refuse", "label": "Refuse", "description": "No impunity. Brave, principled, and the tanks are already fuelled.", "you": "You refused the generals an amnesty.", "effects": {"stability": -9, "relations:USA": 6, "legitimacy": 4}, "tensionDelta": 2, "backedBy": ["DOMESTIC_ADVISOR"], "followUp": {"templateId": "coup_plot", "delay": 1}},
+            {"id": "purge", "label": "Purge them first", "description": "Arrest the ministers before they move. Order through fear, for a while.", "you": "You purged the generals first.", "effects": {"stability": -4, "approval": -5, "coupShield": 3, "legitimacy": -3}, "tensionDelta": 0, "backedBy": ["INTELLIGENCE_CHIEF"]}
           ]
         }
       },
@@ -445,9 +445,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "postpone",
           "options": [
-            {"id": "announce", "label": "Announce a date in 2027", "description": "A real election, real observers. Legitimacy now; uncertainty later.", "effects": {"legitimacy": 10, "relations:USA": 10, "stability": -5, "approval": 3}, "tensionDelta": -3, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "postpone", "label": "Postpone 'until conditions allow'", "description": "The classic. The waiver may not survive it.", "effects": {"relations:USA": -10, "legitimacy": -7, "stability": 3}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "snap", "label": "Call a snap election", "description": "Vote in thirty days, before the opposition can organise. Nobody will call it free.", "effects": {"legitimacy": 4, "approval": 5, "stability": -8, "relations:USA": -4}, "tensionDelta": 0, "backedBy": ["DOMESTIC_ADVISOR"]}
+            {"id": "announce", "label": "Announce a date in 2027", "description": "A real election, real observers. Legitimacy now; uncertainty later.", "you": "You set an election date in 2027.", "effects": {"legitimacy": 10, "relations:USA": 10, "stability": -5, "approval": 3}, "tensionDelta": -3, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "postpone", "label": "Postpone 'until conditions allow'", "description": "The classic. The waiver may not survive it.", "you": "You postponed the election.", "effects": {"relations:USA": -10, "legitimacy": -7, "stability": 3}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "snap", "label": "Call a snap election", "description": "Vote in thirty days, before the opposition can organise. Nobody will call it free.", "you": "You called a snap election.", "effects": {"legitimacy": 4, "approval": 5, "stability": -8, "relations:USA": -4}, "tensionDelta": 0, "backedBy": ["DOMESTIC_ADVISOR"]}
           ]
         }
       }
@@ -465,9 +465,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "ride",
           "options": [
-            {"id": "tanker", "label": "Beg Moscow for a tanker", "description": "A Russian tanker running the blockade. Light for a month; a target on its hull.", "effects": {"relations:RUS": 8, "relations:USA": -8, "stability": 5, "gdp": -0.3}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "reform", "label": "Open the economy", "description": "Private firms, remittances, dollar prices. The hardliners call it Gorbachev with palm trees.", "effects": {"growth": 0.6, "legitimacy": -5, "approval": 4, "relations:USA": 4}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]},
-            {"id": "ride", "label": "Ride it out", "description": "Patience, sacrifice, and rationing. The slogans hold up better than the grid.", "effects": {"stability": -8, "approval": -6}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "tanker", "label": "Beg Moscow for a tanker", "description": "A Russian tanker running the blockade. Light for a month; a target on its hull.", "you": "You begged Moscow for a tanker.", "effects": {"relations:RUS": 8, "relations:USA": -8, "stability": 5, "gdp": -0.3}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "reform", "label": "Open the economy", "description": "Private firms, remittances, dollar prices. The hardliners call it Gorbachev with palm trees.", "you": "You opened the economy.", "effects": {"growth": 0.6, "legitimacy": -5, "approval": 4, "relations:USA": 4}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]},
+            {"id": "ride", "label": "Ride it out", "description": "Patience, sacrifice, and rationing. The slogans hold up better than the grid.", "you": "You rationed and waited out the blackouts.", "effects": {"stability": -8, "approval": -6}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       },
@@ -483,9 +483,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "demand",
           "options": [
-            {"id": "release", "label": "Release 500 prisoners", "description": "Fuel for freedom. The hardliners will remember who signed the list.", "effects": {"relations:USA": 10, "legitimacy": -4, "approval": 4, "stability": 2}, "tensionDelta": -2, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "demand", "label": "Embargo first", "description": "Sixty years of principle. And sixty years of blackouts.", "effects": {"relations:USA": -6, "legitimacy": 3, "stability": -3}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "mexico", "label": "Ask Sheinbaum to mediate", "description": "A friendly broker in Mexico City. Slow, but nobody loses face yet.", "effects": {"relations:MEX": 8, "relations:USA": 3, "pc": -1}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]}
+            {"id": "release", "label": "Release 500 prisoners", "description": "Fuel for freedom. The hardliners will remember who signed the list.", "you": "You released 500 prisoners for fuel.", "effects": {"relations:USA": 10, "legitimacy": -4, "approval": 4, "stability": 2}, "tensionDelta": -2, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "demand", "label": "Embargo first", "description": "Sixty years of principle. And sixty years of blackouts.", "you": "You demanded the embargo end first.", "effects": {"relations:USA": -6, "legitimacy": 3, "stability": -3}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "mexico", "label": "Ask Sheinbaum to mediate", "description": "A friendly broker in Mexico City. Slow, but nobody loses face yet.", "you": "You asked Sheinbaum to mediate.", "effects": {"relations:MEX": 8, "relations:USA": 3, "pc": -1}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]}
           ]
         }
       },
@@ -501,9 +501,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "crackdown",
           "options": [
-            {"id": "crackdown", "label": "Send in the Black Berets", "description": "Order by baton. The streets go quiet; the cameras do not.", "effects": {"stability": 4, "approval": -10, "legitimacy": -6, "relations:USA": -8}, "tensionDelta": 2, "backedBy": ["INTELLIGENCE_CHIEF"], "followUp": {"templateId": "crackdown_aftermath", "delay": 2}},
-            {"id": "concede", "label": "Dollar shops and free markets", "description": "Bread before ideology. The Party swallows hard.", "effects": {"approval": 6, "legitimacy": -5, "stability": -2, "growth": 0.4}, "tensionDelta": 0, "backedBy": ["DOMESTIC_ADVISOR", "FINANCE_MINISTER"]},
-            {"id": "mariel", "label": "Open the coast", "description": "Let the angry ones leave. Florida's problem now, and Washington's fury.", "effects": {"stability": 6, "relations:USA": -12, "approval": -3}, "tensionDelta": 4, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "crackdown", "label": "Send in the Black Berets", "description": "Order by baton. The streets go quiet; the cameras do not.", "you": "You sent in the Black Berets.", "effects": {"stability": 4, "approval": -10, "legitimacy": -6, "relations:USA": -8}, "tensionDelta": 2, "backedBy": ["INTELLIGENCE_CHIEF"], "followUp": {"templateId": "crackdown_aftermath", "delay": 2}},
+            {"id": "concede", "label": "Dollar shops and free markets", "description": "Bread before ideology. The Party swallows hard.", "you": "You allowed dollar shops and free markets.", "effects": {"approval": 6, "legitimacy": -5, "stability": -2, "growth": 0.4}, "tensionDelta": 0, "backedBy": ["DOMESTIC_ADVISOR", "FINANCE_MINISTER"]},
+            {"id": "mariel", "label": "Open the coast", "description": "Let the angry ones leave. Florida's problem now, and Washington's fury.", "you": "You let the angry ones leave by sea.", "effects": {"stability": 6, "relations:USA": -12, "approval": -3}, "tensionDelta": 4, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       },
@@ -519,9 +519,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "protect",
           "options": [
-            {"id": "protect", "label": "Protect him with full honours", "description": "The revolution looks after its own. The talks are over for now.", "effects": {"coupShield": 3, "legitimacy": 3, "relations:USA": -10}, "tensionDelta": 0, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "retire", "label": "A quiet retirement abroad", "description": "A comfortable exile, and the fuel licences. The old guard sharpens its knives.", "effects": {"relations:USA": 9, "legitimacy": -6, "stability": -3}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"], "followUp": {"templateId": "coup_plot", "delay": 2}},
-            {"id": "unga", "label": "Take it to the UN", "description": "Another lopsided General Assembly vote. Applause, and no fuel.", "effects": {"approval": 3, "relations:USA": -5, "relationsAllies": 4}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]}
+            {"id": "protect", "label": "Protect him with full honours", "description": "The revolution looks after its own. The talks are over for now.", "you": "You protected Raúl Castro with full honours.", "effects": {"coupShield": 3, "legitimacy": 3, "relations:USA": -10}, "tensionDelta": 0, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "retire", "label": "A quiet retirement abroad", "description": "A comfortable exile, and the fuel licences. The old guard sharpens its knives.", "you": "You offered Raúl Castro a quiet exile.", "effects": {"relations:USA": 9, "legitimacy": -6, "stability": -3}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"], "followUp": {"templateId": "coup_plot", "delay": 2}},
+            {"id": "unga", "label": "Take it to the UN", "description": "Another lopsided General Assembly vote. Applause, and no fuel.", "you": "You took the case to the UN.", "effects": {"approval": 3, "relations:USA": -5, "relationsAllies": 4}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]}
           ]
         }
       },
@@ -537,9 +537,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "refuse",
           "options": [
-            {"id": "china", "label": "Take Beijing's deal", "description": "Sunlight and surveillance. The island lights up; Washington sees red.", "effects": {"relations:CHN": 12, "relations:USA": -14, "growth": 0.6, "stability": 4}, "tensionDelta": 5, "backedBy": ["FINANCE_MINISTER"]},
-            {"id": "vatican", "label": "A Vatican-brokered opening", "description": "Reform for fuel, blessed by Rome. The Party survives, but smaller.", "effects": {"relations:USA": 10, "legitimacy": -6, "approval": 6, "stability": 2}, "tensionDelta": -4, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "refuse", "label": "Refuse both", "description": "Sovereignty in the dark. The candles are imported too.", "effects": {"stability": -6, "approval": -4}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "china", "label": "Take Beijing's deal", "description": "Sunlight and surveillance. The island lights up; Washington sees red.", "you": "You took Beijing's deal.", "effects": {"relations:CHN": 12, "relations:USA": -14, "growth": 0.6, "stability": 4}, "tensionDelta": 5, "backedBy": ["FINANCE_MINISTER"]},
+            {"id": "vatican", "label": "A Vatican-brokered opening", "description": "Reform for fuel, blessed by Rome. The Party survives, but smaller.", "you": "You chose a Vatican-brokered opening.", "effects": {"relations:USA": 10, "legitimacy": -6, "approval": 6, "stability": 2}, "tensionDelta": -4, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "refuse", "label": "Refuse both", "description": "Sovereignty in the dark. The candles are imported too.", "you": "You refused both offers.", "effects": {"stability": -6, "approval": -4}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       }
@@ -557,9 +557,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "process",
           "options": [
-            {"id": "machado", "label": "Back Machado publicly", "description": "Freedom's champion. The oil men are horrified.", "effects": {"relations:VEN": -10, "approval": 4, "relationsAllies": 2}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "process", "label": "Back Rodríguez's 'process'", "description": "Stability first. Miami's exile community notices.", "effects": {"relations:VEN": 10, "approval": -5}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "deadline", "label": "Elections in a year, or snapback", "description": "Conditional support. Credible, until you are asked to enforce it.", "effects": {"relations:VEN": -4, "approval": 2, "legitimacy": 2}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]}
+            {"id": "machado", "label": "Back Machado publicly", "description": "Freedom's champion. The oil men are horrified.", "you": "You backed Machado publicly.", "effects": {"relations:VEN": -10, "approval": 4, "relationsAllies": 2}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "process", "label": "Back Rodríguez's 'process'", "description": "Stability first. Miami's exile community notices.", "you": "You backed Rodríguez's process.", "effects": {"relations:VEN": 10, "approval": -5}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "deadline", "label": "Elections in a year, or snapback", "description": "Conditional support. Credible, until you are asked to enforce it.", "you": "You demanded elections within a year.", "effects": {"relations:VEN": -4, "approval": 2, "legitimacy": 2}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]}
           ]
         }
       },
@@ -575,9 +575,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "companies",
           "options": [
-            {"id": "push", "label": "Push the concessions", "description": "Cheap oil, grateful donors, a regime with a new sponsor.", "effects": {"gdp": 0.2, "relations:VEN": 8, "legitimacy": -3, "approval": 2}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]},
-            {"id": "tie", "label": "No deal without a date", "description": "Ballots before barrels. Caracas stalls; Exxon complains.", "effects": {"relations:VEN": -6, "approval": 3, "legitimacy": 2}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "companies", "label": "Leave it to the companies", "description": "Not our business, literally. Nobody is impressed.", "effects": {"approval": -4, "relations:VEN": 2}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "push", "label": "Push the concessions", "description": "Cheap oil, grateful donors, a regime with a new sponsor.", "you": "You pushed the oil concessions.", "effects": {"gdp": 0.2, "relations:VEN": 8, "legitimacy": -3, "approval": 2}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]},
+            {"id": "tie", "label": "No deal without a date", "description": "Ballots before barrels. Caracas stalls; Exxon complains.", "you": "You tied any deal to an election date.", "effects": {"relations:VEN": -6, "approval": 3, "legitimacy": 2}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "companies", "label": "Leave it to the companies", "description": "Not our business, literally. Nobody is impressed.", "you": "You left the oil to the companies.", "effects": {"approval": -4, "relations:VEN": 2}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       },
@@ -593,9 +593,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "surge",
           "options": [
-            {"id": "tighten", "label": "Tighten the blockade", "description": "Maximum pressure. The regime totters; so do the rafts.", "effects": {"relations:CUB": -10, "relations:MEX": -8, "approval": 3, "relationsAllies": -3}, "tensionDelta": 4, "backedBy": ["CHIEF_OF_STAFF"], "followUp": {"templateId": "refugee_wave", "delay": 2}},
-            {"id": "corridor", "label": "Humanitarian fuel via Mexico", "description": "Light for hospitals, oxygen for the Party. Hawks call it appeasement.", "effects": {"relations:CUB": 8, "relations:MEX": 8, "approval": -4}, "tensionDelta": -3, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "surge", "label": "Coast Guard surge", "description": "Cutters in the Straits, and no policy. The images are terrible.", "effects": {"approval": -5, "stability": -3, "mobilization": 4}, "tensionDelta": 0, "backedBy": ["DEFENSE_MINISTER"]}
+            {"id": "tighten", "label": "Tighten the blockade", "description": "Maximum pressure. The regime totters; so do the rafts.", "you": "You tightened the blockade on Cuba.", "effects": {"relations:CUB": -10, "relations:MEX": -8, "approval": 3, "relationsAllies": -3}, "tensionDelta": 4, "backedBy": ["CHIEF_OF_STAFF"], "followUp": {"templateId": "refugee_wave", "delay": 2}},
+            {"id": "corridor", "label": "Humanitarian fuel via Mexico", "description": "Light for hospitals, oxygen for the Party. Hawks call it appeasement.", "you": "You allowed humanitarian fuel through Mexico.", "effects": {"relations:CUB": 8, "relations:MEX": 8, "approval": -4}, "tensionDelta": -3, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "surge", "label": "Coast Guard surge", "description": "Cutters in the Straits, and no policy. The images are terrible.", "you": "You surged the Coast Guard into the Straits.", "effects": {"approval": -5, "stability": -3, "mobilization": 4}, "tensionDelta": 0, "backedBy": ["DEFENSE_MINISTER"]}
           ]
         }
       },
@@ -611,9 +611,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "refuse",
           "options": [
-            {"id": "grant", "label": "Grant immunity", "description": "Stability, bought with impunity. The Justice Department fumes.", "effects": {"relations:VEN": 10, "approval": -6, "legitimacy": -3}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "refuse", "label": "Refuse", "description": "The law is the law. Somebody in Fuerte Tiuna starts making calls.", "effects": {"relations:VEN": -8, "approval": 2}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "leverage", "label": "Hold the indictments over them", "description": "Behave, and they stay sealed. Effective, deniable and slightly sinister.", "effects": {"relations:VEN": -3, "intel": 5, "approval": 1}, "tensionDelta": 0, "backedBy": ["INTELLIGENCE_CHIEF"]}
+            {"id": "grant", "label": "Grant immunity", "description": "Stability, bought with impunity. The Justice Department fumes.", "you": "You granted the generals immunity.", "effects": {"relations:VEN": 10, "approval": -6, "legitimacy": -3}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "refuse", "label": "Refuse", "description": "The law is the law. Somebody in Fuerte Tiuna starts making calls.", "you": "You refused the generals immunity.", "effects": {"relations:VEN": -8, "approval": 2}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "leverage", "label": "Hold the indictments over them", "description": "Behave, and they stay sealed. Effective, deniable and slightly sinister.", "you": "You held the indictments over the generals.", "effects": {"relations:VEN": -3, "intel": 5, "approval": 1}, "tensionDelta": 0, "backedBy": ["INTELLIGENCE_CHIEF"]}
           ]
         }
       },
@@ -629,9 +629,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "accept",
           "options": [
-            {"id": "accept", "label": "Accept 2028", "description": "A date is a date. The transition becomes a tenancy.", "effects": {"relations:VEN": 8, "approval": -5, "legitimacy": -2}, "tensionDelta": -2, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "demand", "label": "Insist on 2027", "description": "Sooner, observed, or sanctions return. Caracas blinks or bolts.", "effects": {"relations:VEN": -8, "approval": 4, "legitimacy": 3}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "raid", "label": "Hint at another raid", "description": "Gunboat diplomacy, 2026 edition. The hemisphere recoils.", "effects": {"relations:VEN": -14, "approval": 5, "relations:MEX": -8, "relations:BRA": -8}, "tensionDelta": 6, "backedBy": ["DEFENSE_MINISTER"]}
+            {"id": "accept", "label": "Accept 2028", "description": "A date is a date. The transition becomes a tenancy.", "you": "You accepted an election in 2028.", "effects": {"relations:VEN": 8, "approval": -5, "legitimacy": -2}, "tensionDelta": -2, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "demand", "label": "Insist on 2027", "description": "Sooner, observed, or sanctions return. Caracas blinks or bolts.", "you": "You insisted on an election in 2027.", "effects": {"relations:VEN": -8, "approval": 4, "legitimacy": 3}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "raid", "label": "Hint at another raid", "description": "Gunboat diplomacy, 2026 edition. The hemisphere recoils.", "you": "You hinted at another raid.", "effects": {"relations:VEN": -14, "approval": 5, "relations:MEX": -8, "relations:BRA": -8}, "tensionDelta": 6, "backedBy": ["DEFENSE_MINISTER"]}
           ]
         }
       }
