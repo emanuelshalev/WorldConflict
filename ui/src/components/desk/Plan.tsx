@@ -74,10 +74,13 @@ function ExecuteBlock({ form }: { form: PlanForm }) {
   useGameStore((s) => s.decisionChoices);
   useGameStore((s) => s.reviewed);
   useGameStore((s) => s.pendingActions);
-  const lines = executeNow();
+  // On the order slip the slips already say what each step sends: the block keeps only the open
+  // calls' sentences (D-84 g) above the capital line and Execute
+  const all = executeNow();
+  const lines = form === 'rail' ? all.filter((l) => /^(Your call,|You skipped your call,|The Chief of Staff)/.test(l)) : all;
   return (
     <div className={`execb f-${form}`}>
-      <p className="execb-h">If you execute now:</p>
+      {lines.length > 0 && <p className="execb-h">If you execute now:</p>}
       <ul>
         {lines.map((l) => (
           <li key={l}>{l}</li>
@@ -441,7 +444,7 @@ export function Plan({ form }: { form: PlanForm }) {
         <h2 className="plan-h" id="plan-heading" tabIndex={-1}>
           What will happen
         </h2>
-        {form === 'rail' ? <Slips items={items} compact={fit.compact || folded('decided')} /> : <Decided items={items} folded={folded('decided')} compact={fit.compact} onShow={fit.show} />}
+        {form === 'rail' ? <Slips items={items} compact={fit.level >= 1 || folded('decided')} /> : <Decided items={items} folded={folded('decided')} compact={fit.compact} onShow={fit.show} />}
         <Recommended folded={folded('recommended')} compact={fit.compact} onShow={fit.show} button={beside !== 'recommended'} />
         {against.length > 0 && !fit.compact && (
           <p className="plan-against" role="note">

@@ -659,3 +659,18 @@ button.slip:hover { background: rgba(255, 253, 247, 0.85); }
   .phone-month.has-chart .ph-body .th-hero > :not(.txt) { display: none; }
   .phone-month.has-chart .ph-body .th-hero .txt { position: static; padding: .6rem .9rem; }
 }
+
+/* ---------- Map mode on the short screen (layout.md 4.3): the one pinned line, the scene card on the
+   left 45% beside the map, the strip and a slim Plan bar below; nothing flows under the map ---------- */
+.game.is-low.mode-map { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; min-height: 0; }
+.game.is-low.mode-map .game-top { display: grid; }
+.game.is-low.mode-map .game-body { order: 1; display: grid; position: relative; min-height: 0; }
+.game.is-low.mode-map .game-strip { order: 2; margin-left: 0; }
+.game.is-low.mode-map .game-strip .mb-where { display: none; }
+.game.is-low.mode-map .map-month { grid-template-columns: 45% minmax(0, 1fr); padding: .4rem; gap: .4rem; }
+.game.is-low.mode-map .mapcard { padding: .6rem; border-radius: .6rem; }
+.game.is-low.mode-map .map-stage .layer-bar { left: calc(45% + 1rem) !important; right: .4rem !important; top: .4rem !important; bottom: auto !important; height: auto; }
+.game.is-low.mode-map .plan.f-bar { padding: .3rem .6rem; gap: .5rem; }
+.game.is-low.mode-map .plan.f-bar .pbar-line, .game.is-low.mode-map .plan.f-bar .pbar-l { display: none; }
+.game.is-low.mode-map .plan.f-bar .execute-btn { min-height: 2.5rem; padding: .3rem .9rem; }
+.game.is-low.mode-map .maplibregl-ctrl-bottom-left { left: calc(45% + 1rem); }
