@@ -117,9 +117,10 @@ await run('F-00-1', async (g, track) => {
   g.check(await openAllOrders({ page: q }), 'Noah month 2: All orders opens');
   await q.locator('[data-order-catalog]').first().waitFor();
   // Spend down to ◆ 0 with paid orders (the month's rules change how much is left after Choose all
-  // recommended: free defaults, earned capital), as Ruth's month below does
+  // recommended: free defaults, earned capital), as Ruth's month below does; the National address
+  // last, since it is the order the mission move proposes (queued, its card would not be priced)
   const noahLeft = async () => Number(((await q.locator('body').innerText()).match(/Political capital left ◆ (\d+)/) ?? [])[1]);
-  for (const id of ['reform', 'address', 'counter-intel', 'policing-soft', 'mobilize']) {
+  for (const id of ['reform', 'counter-intel', 'policing-soft', 'mobilize', 'address']) {
     if ((await noahLeft()) === 0) break;
     if (!(await showCatalogCard(q, `[data-order-id="${id}"][data-order-state="available"]`))) continue;
     await q.locator(`[data-order-catalog] [data-order-id="${id}"] .wc-card-hit`).first().click().catch(() => {});
