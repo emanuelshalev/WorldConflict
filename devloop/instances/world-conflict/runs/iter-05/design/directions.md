@@ -1,6 +1,6 @@
 # The month as staged scenes: two directions
 
-Art director, iteration 5 Design. Two clickable mockups of the same real month: Hormuz Convoy, the United States, seed 4242. Each plays the opening, the crisis "The January clock" with its three answers, the mission move, one more card (the secure line from Tehran), Execute, and the result led by the player's own move. Every figure comes from the game: the month payload and the real `/turn` response of each of the 36 paths through the month, computed in process with the algorithmic engine. Open `direction-a/index.html` or `direction-b/index.html` from any static server; `?notes=1` shows the notes view, which names the data or the engine change behind every element.
+Art director, iteration 5 Design. Two clickable mockups of the same real month: Hormuz Convoy, the United States, seed 4242. Each plays the opening, the crisis "The January clock" with its three answers, the mission move, one more card (the secure line from Tehran), Execute, and the result led by the player's own move. Every figure comes from the game: the month payload and the real `/turn` response of each of the 36 paths through the month, computed in process with the algorithmic engine. Open `direction-a/index.html` or `direction-b/index.html` from any static server. The Notes tab on the right edge (or `#notes` at the end of the link) opens the notes view, which names the data or the engine change behind every element and numbers each element on screen.
 
 ## A, the Situation Room desk
 

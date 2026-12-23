@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>World Conflict, direction B: the Atlas</title>
+<meta name="claude:search" content="A clickable mockup of one month of a geopolitical strategy game played on a full-screen night chart of the Gulf: the camera flies in, each answer draws its route and its effects on the map, a glass side panel holds the decision and a plan panel the month's orders. The player picks answers, spends political capital and executes the month to see the results on the map. Also called a map-based game interface prototype or atlas screen.">
 <link rel="stylesheet" href="assets/art.css">
 <style>
 /* Direction B, "the Atlas": the month is played on the map. A night chart of the Gulf fills the screen;
@@ -315,7 +316,8 @@ html.wc-idle .pulse, html.wc-idle svg.art * { animation-play-state: paused !impo
 .notes-panel li.here { color: #fff; }
 .notes-panel li:not(.here) { opacity: .6; }
 .notes-panel b { color: #8fd0ff; }
-.notes-toggle { position: fixed; right: .8rem; bottom: 4.4rem; z-index: 61; border: 0; border-radius: 999px; padding: .5rem .9rem; background: #2f8fd0; color: #fff; font-weight: 700; font-size: .82rem; }
+.notes-toggle { position: fixed; right: 0; top: 46%; z-index: 61; border: 0; border-radius: .6rem 0 0 .6rem; min-height: 44px; padding: .7rem .6rem; background: #2f8fd0; color: #fff; font-weight: 700; font-size: .74rem; writing-mode: vertical-rl; }
+.notes-panel.open + .notes-toggle { right: min(25rem, 92vw); }
 @media (prefers-reduced-motion: reduce) { .pulse, svg.art * { animation: none !important; } .notes-panel { transition: none; } }
 
 /* ---------- The very wide screen (3440x1440): the chart gets the room ---------- */
@@ -388,7 +390,6 @@ html.wc-idle .pulse, html.wc-idle svg.art * { animation-play-state: paused !impo
   .callout { max-width: 9rem; padding: .3rem .4rem; }
   .callout b { font-size: .86rem; }
   .chip { font-size: .62rem; }
-  .notes-toggle { bottom: 3.4rem; }
 }
 
 /* ---------- The phone, 390x844: the chart is a band, the decision below, Execute at the thumb ---------- */
@@ -451,7 +452,6 @@ html.wc-idle .pulse, html.wc-idle svg.art * { animation-play-state: paused !impo
   .callout b { font-size: .8rem; }
   .chip { font-size: .6rem; }
   .paper .leadst, .paper .more { grid-template-columns: 1fr; }
-  .notes-toggle { bottom: 4.6rem; }
 }
 </style>
 </head>
@@ -1013,18 +1013,18 @@ html.wc-idle .pulse, html.wc-idle svg.art * { animation-play-state: paused !impo
   /* ---------------- The notes view ---------------- */
   var NKEYS = Object.keys(M.NOTES);
   function notesNumber() {
-    if (!M.notesOn) return;
+    if (!document.body.classList.contains('notes-on')) return;
     $$('[data-note]').forEach(function (el) { el.setAttribute('data-n', NKEYS.indexOf(el.dataset.note) + 1); if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; });
     var here = {}; $$('[data-note]').forEach(function (el) { here[el.dataset.note] = 1; });
     $$('#notesList li').forEach(function (li) { li.classList.toggle('here', !!here[li.dataset.k]); });
   }
-  if (M.notesOn) {
-    document.body.classList.add('notes-on');
-    var panel = document.createElement('aside'); panel.className = 'notes-panel open'; panel.setAttribute('aria-label', 'Notes: what feeds each element');
+  {
+    if (M.notesOn) document.body.classList.add('notes-on');
+    var panel = document.createElement('aside'); panel.className = 'notes-panel' + (M.notesOn ? ' open' : ''); panel.id = 'notesPanel'; panel.setAttribute('aria-label', 'Notes: what feeds each element');
     panel.innerHTML = '<h2>Notes: what feeds each element</h2><p style="margin:0 0 .6rem;color:#9fb6c9">Numbers match the blue badges. Bright rows are on screen now. Engine and data changes are named; everything else is the payload of a real game (seed ' + F.seed + ').</p><ol id="notesList">' + NKEYS.map(function (k) { return '<li data-k="' + k + '"><b>' + k + '</b>: ' + esc(M.NOTES[k]) + '</li>'; }).join('') + '</ol>' +
       '<p style="color:#9fb6c9">Direction B also adds: the night chart, the glass panels, the route stops, the line styles (dashed pencilled in, solid your pick), the live-feed frame and the secure-line signal art are new interface art (my own SVG and CSS). The chips on the chart before Execute are the answer\'s own effect sizes; after Execute they are the real results. The order\'s story line "Approval 41" is a mid-month figure, so the brief shows the order\'s change instead (goal C5).</p>';
     document.body.appendChild(panel);
-    var tg = document.createElement('button'); tg.className = 'notes-toggle'; tg.textContent = 'Notes'; tg.addEventListener('click', function () { panel.classList.toggle('open'); }); document.body.appendChild(tg);
+    var tg = document.createElement('button'); tg.className = 'notes-toggle'; tg.textContent = 'Notes'; tg.setAttribute('aria-controls', 'notesPanel'); tg.setAttribute('aria-expanded', String(M.notesOn)); tg.addEventListener('click', function () { var on = panel.classList.toggle('open'); document.body.classList.toggle('notes-on', on); tg.setAttribute('aria-expanded', String(on)); notesNumber(); }); document.body.appendChild(tg);
   }
 
   drawLand();

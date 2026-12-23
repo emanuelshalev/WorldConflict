@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>World Conflict, direction A: the Situation Room desk</title>
+<meta name="claude:search" content="A clickable mockup of one month of a geopolitical strategy game, staged as a dossier on a lamp-lit desk: an opening cable, a crisis document with three answer cards, a mission move and a phone call, then Execute and a result card with a morning brief. The player picks answers and sees each one's cost in political capital and what it helps and hurts. Also called a game interface prototype or situation room screen.">
 <link rel="stylesheet" href="assets/art.css">
 <style>
 /* Direction A, "the Situation Room desk": the month arrives as a dossier on a lamp-lit desk.
@@ -318,7 +319,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .notes-panel li.here { color: #fff; }
 .notes-panel li:not(.here) { opacity: .6; }
 .notes-panel b { color: #8fd0ff; }
-.notes-toggle { position: fixed; right: .8rem; bottom: .8rem; z-index: 61; border: 0; border-radius: 999px; padding: .5rem .9rem; background: #2f8fd0; color: #fff; font-weight: 700; font-size: .82rem; }
+.notes-toggle { position: fixed; right: 0; top: 46%; z-index: 61; border: 0; border-radius: .6rem 0 0 .6rem; min-height: 44px; padding: .7rem .6rem; background: #2f8fd0; color: #fff; font-weight: 700; font-size: .74rem; writing-mode: vertical-rl; }
+.notes-panel.open + .notes-toggle { right: min(25rem, 92vw); }
 
 /* ---------- 3440 and other very wide screens: the map leaves the dossier for its own sheet ---------- */
 @media (min-width: 2400px) {
@@ -933,18 +935,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
   /* ---------------- The notes view ---------------- */
   var NKEYS = Object.keys(M.NOTES);
   function notesNumber() {
-    if (!M.notesOn) return;
+    if (!document.body.classList.contains('notes-on')) return;
     $$('[data-note]').forEach(function (el) { el.setAttribute('data-n', NKEYS.indexOf(el.dataset.note) + 1); var cs = getComputedStyle(el); if (cs.position === 'static') el.style.position = 'relative'; });
     var here = {}; $$('[data-note]').forEach(function (el) { here[el.dataset.note] = 1; });
     $$('#notesList li').forEach(function (li) { li.classList.toggle('here', !!here[li.dataset.k]); });
   }
-  if (M.notesOn) {
-    document.body.classList.add('notes-on');
-    var panel = document.createElement('aside'); panel.className = 'notes-panel open'; panel.setAttribute('aria-label', 'Notes: what feeds each element');
+  {
+    if (M.notesOn) document.body.classList.add('notes-on');
+    var panel = document.createElement('aside'); panel.className = 'notes-panel' + (M.notesOn ? ' open' : ''); panel.id = 'notesPanel'; panel.setAttribute('aria-label', 'Notes: what feeds each element');
     panel.innerHTML = '<h2>Notes: what feeds each element</h2><p style="margin:0 0 .6rem;color:#9fb6c9">Numbers match the blue badges. Bright rows are on screen now. Engine and data changes are named; everything else is the payload of a real game (seed ' + F.seed + ').</p><ol id="notesList">' + NKEYS.map(function (k) { return '<li data-k="' + k + '"><b>' + k + '</b>: ' + esc(M.NOTES[k]) + '</li>'; }).join('') + '</ol>' +
       '<p style="color:#9fb6c9">Direction A also adds: the desk, paper, folder tabs, paper map, index cards, the secure-line picture and the stamps are new interface art (my own SVG and CSS), no data behind them. The order\'s story line "Approval 41" is a mid-month figure, so the result card shows the order\'s change instead (goal C5).</p>';
     document.body.appendChild(panel);
-    var tg = document.createElement('button'); tg.className = 'notes-toggle'; tg.textContent = 'Notes'; tg.addEventListener('click', function () { panel.classList.toggle('open'); }); document.body.appendChild(tg);
+    var tg = document.createElement('button'); tg.className = 'notes-toggle'; tg.textContent = 'Notes'; tg.setAttribute('aria-controls', 'notesPanel'); tg.setAttribute('aria-expanded', String(M.notesOn)); tg.addEventListener('click', function () { var on = panel.classList.toggle('open'); document.body.classList.toggle('notes-on', on); tg.setAttribute('aria-expanded', String(on)); notesNumber(); }); document.body.appendChild(tg);
   }
 
   rerender(true);
