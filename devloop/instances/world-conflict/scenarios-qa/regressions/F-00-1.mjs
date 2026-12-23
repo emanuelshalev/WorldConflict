@@ -116,10 +116,16 @@ await run('F-00-1', async (g, track) => {
   await q.waitForTimeout(600);
   g.check(await openAllOrders({ page: q }), 'Noah month 2: All orders opens');
   await q.locator('[data-order-catalog]').first().waitFor();
-  await showCatalogCard(q, '[data-order-id="reform"]');
-  await q.locator('[data-order-catalog] [data-order-id="reform"] .wc-card-hit').first().click();
-  await q.waitForTimeout(1000);
-  const band = ((await q.locator('body').innerText()).match(/Political capital left ◆ (\d+)/) ?? [])[1];
+  // Spend down to ◆ 0 with paid orders (the month's rules change how much is left after Choose all
+  // recommended: free defaults, earned capital), as Ruth's month below does
+  const noahLeft = async () => Number(((await q.locator('body').innerText()).match(/Political capital left ◆ (\d+)/) ?? [])[1]);
+  for (const id of ['reform', 'address', 'counter-intel', 'policing-soft', 'mobilize']) {
+    if ((await noahLeft()) === 0) break;
+    if (!(await showCatalogCard(q, `[data-order-id="${id}"][data-order-state="available"]`))) continue;
+    await q.locator(`[data-order-catalog] [data-order-id="${id}"] .wc-card-hit`).first().click().catch(() => {});
+    await q.waitForTimeout(800);
+  }
+  const band = String(await noahLeft());
   g.check(band === '0', `Noah month 2: the band reads ◆ 0 left (${band})`);
   await q.keyboard.press('Escape');
   await q.waitForTimeout(400);
@@ -133,11 +139,20 @@ await run('F-00-1', async (g, track) => {
   }
   g.check((await q.locator('article.thing [data-fix]').count()) >= 1, 'a Remove control sits beside the card (the fix of the order cards)');
   await n.page.screenshot({ path: path.join(out, 'f041-move-at-0.png') });
-  g.check(await openThing(q, 'Incident with Sudan'), 'the crisis opens');
-  const priced = (await answerCards(q)).filter((c) => /costs ◆ \d+/.test(c.text) && !/less than|as much as/.test(c.text) && !/Your choice/.test(c.text));
+  // The month's crisis with an answer that costs ◆ (the desk changes with the month's rules: the
+  // first in the list that has one)
+  const pricedOf = async () => (await answerCards(q)).filter((c) => /costs ◆ \d+/.test(c.text) && !/less than|as much as/.test(c.text) && !/Your choice/.test(c.text));
+  let crisis = null;
+  let priced = [];
+  for (const t of await q.locator('.lrow .lrow-t > b').allTextContents()) {
+    if (/mission|Phone call|Staff meeting|State visit|Interview/i.test(t) || !(await openThing(q, t.trim()))) continue;
+    priced = await pricedOf();
+    if (priced.length) { crisis = t.trim(); break; }
+  }
+  g.check(!!crisis, `the crisis opens (${crisis})`);
   g.check(priced.length >= 1, `the crisis has ${priced.length} answer(s) that cost ◆`);
   for (const c of priced) g.check(c.off && /Needs ◆ \d+, you have ◆ 0\./.test(c.off2), `crisis answer not live, reason on the card: ${c.text.slice(0, 60)}`);
-  await cardsFit(g, q, 'Noah month 2, Incident with Sudan');
+  await cardsFit(g, q, `Noah month 2, ${crisis}`);
   await n.page.screenshot({ path: path.join(out, 'f041-crisis-at-0.png') });
   // pressing one anyway changes nothing
   const before = (await q.locator('body').innerText()).match(/Political capital left ◆ \d+/)?.[0];
