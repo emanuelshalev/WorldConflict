@@ -141,7 +141,8 @@ export function fmtPair(before: number, after: number, unit?: string): string {
 /** A change too small for its figure in words, "no change" for none, or null when it has a figure. */
 function smallWords(d: number, unit?: string): string | null {
   if (!Number.isFinite(d) || d === 0) return 'no change';
-  if (Math.abs(d) < (isRate(unit) ? 0.05 : 0.5)) return d > 0 ? 'a little up' : 'a little down';
+  // A change whose shown figure is 0 (Math.round(-0.5) is -0) reads in words, never "about 0"
+  if (shownValue(d, unit) === 0) return d > 0 ? 'a little up' : 'a little down';
   return null;
 }
 

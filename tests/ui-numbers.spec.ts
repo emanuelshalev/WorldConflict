@@ -158,6 +158,14 @@ describe("the formatter: a level, a change, a forecast, a rate", () => {
     expect(fmtEffect(5.4)).toBe("+5");
     expect(fmtEffect(0.2)).toBe("a little up");
     expect(fmtEffect(-0.2)).toBe("a little down");
+    // B2: the war call's "Offer talks" carries approval -0.5, and Math.round(-0.5) is -0
+    expect(fmtForecast(-0.5)).toBe("a little down");
+    expect(fmtForecast(0.5)).toBe("about +1");
+    expect(fmtForecast(-0.49)).toBe("a little down");
+    expect(fmtForecast(-0.51)).toBe(`about ${MINUS}1`);
+    expect(fmtEffect(-0.5)).toBe("a little down");
+    expect(fmtEffect(0)).toBe("no change");
+    expect(fmtForecast(-0.05, "%/yr")).toBe("a little down");
   });
 
   it("one decimal only on a rate and on the verdict's gap", () => {
