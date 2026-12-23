@@ -19,8 +19,19 @@
 //   (c) page-level vertical scroll;
 //   (d) used width: the union of the content boxes' horizontal extents vs the viewport width, and
 //       the empty side margins;
-//   (e) controls cut off by a clipping ancestor or covered at their centre (elementFromPoint).
+//   (e) controls cut off by a clipping ancestor or covered at their centre (elementFromPoint);
+//   (f) pinned bars: visible fixed or sticky elements at least half the viewport wide that touch its
+//       top or bottom edge (not both: a full-height layer or column is not a bar), as the union of
+//       their vertical extents inside the viewport;
+//   (g) the focus: which listed regions hold document.activeElement.
 // and each listed region's state: expanded (on screen), collapsed (a visible summary with a count) or missing.
+// After the measurement, when a `focus-path` rule applies, auditViewports walks the keyboard: from
+// the first focus it presses Tab `steps` times and records, at each stop (the first focus included),
+// whether the focused control's centre is in the viewport, whether elementFromPoint at its centre is
+// the control, and (Tab stops only: a script's focus after a click may rightly show no ring) whether
+// it shows a ring: an outline of at least 2 px, or a box shadow ring (spread of 2 px or more, blur
+// of 1 px or less) on the control or its ::before or ::after. The walk ends early when the focus
+// leaves the page's last control. The focus and the scroll are put back after it.
 //
 // Config:
 //   {
@@ -42,6 +53,11 @@
 // `when`: minWidth, maxWidth, minHeight, maxHeight, widths (exact list); no `when` = every viewport.
 // `max` is the allowed count (default 0); `min` the minimum used-width ratio (default 0.85).
 // `regions` limits a check to some region ids (collapsed-not-hidden, below-fold).
+// Keyboard and pinned checks:
+//       { id: 'one-pinned-line', check: 'pinned-height', when: { maxHeight: 560 }, max: 0.12 },  // share of the height
+//       { id: 'focus-on-answers', check: 'first-focus', regions: ['answers'] },  // activeElement inside one
+//       { id: 'focus-path', check: 'focus-path', steps: 12 },  // every stop in view, uncovered, with a ring
+// `first-focus` with no `regions` only asks that something other than the page holds the focus.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -280,6 +296,34 @@ export function measureLayout(cfg = {}) {
     return { id: r.id, state, present: r.els.length > 0, summary };
   });
 
+  // (f) pinned bars: fixed or sticky, at least half the width, touching the top or the bottom edge
+  const bars = [];
+  for (const el of document.querySelectorAll('body *')) {
+    if ((ignore && el.closest(ignore)) || !visible(el)) continue;
+    const pos = getComputedStyle(el).position;
+    if (pos !== 'fixed' && pos !== 'sticky') continue;
+    const b = el.getBoundingClientRect();
+    const top = Math.max(0, b.top);
+    const bottom = Math.min(vh, b.bottom);
+    if (bottom - top < 1 || b.width < vw / 2) continue;
+    const atTop = b.top <= 1;
+    const atBottom = b.bottom >= vh - 1;
+    if (atTop === atBottom) continue; // neither edge, or both (a layer or a full-height column)
+    bars.push({ label: label(el), position: pos, edge: atTop ? 'top' : 'bottom', top: Math.round(top), bottom: Math.round(bottom) });
+  }
+  const spans = bars.map((x) => [x.top, x.bottom]).sort((p, q) => p[0] - q[0]);
+  const pinnedSpans = [];
+  for (const sp of spans) {
+    const last = pinnedSpans[pinnedSpans.length - 1];
+    if (last && sp[0] <= last[1]) last[1] = Math.max(last[1], sp[1]);
+    else pinnedSpans.push([...sp]);
+  }
+  const pinnedPx = pinnedSpans.reduce((s, [a, z]) => s + (z - a), 0);
+
+  // (g) the focus
+  const active = document.activeElement && document.activeElement !== document.body && document.activeElement !== document.documentElement ? document.activeElement : null;
+  const focus = active ? { label: label(active), regions: regionOf(active) } : null;
+
   return {
     viewport: { width: vw, height: vh },
     page: { scrolls: pageScrolls, scrollHeight: document.documentElement.scrollHeight, overflowPx: Math.max(0, document.documentElement.scrollHeight - vh) },
@@ -290,7 +334,82 @@ export function measureLayout(cfg = {}) {
     occluded,
     width,
     regions,
+    pinned: { px: pinnedPx, ratio: vh ? pinnedPx / vh : 0, bars },
+    focus,
   };
+}
+
+/**
+ * Runs inside the page (page.evaluate(focusStop, cfg)): where the focused control is now.
+ * Returns null when nothing but the page holds the focus.
+ */
+export function focusStop(cfg = {}) {
+  const el = document.activeElement;
+  if (!el || el === document.body || el === document.documentElement) return null;
+  const vw = document.documentElement.clientWidth;
+  const vh = window.innerHeight;
+  const minRing = cfg.minRing ?? 2;
+  const cls = typeof el.className === 'string' ? el.className.trim().split(/\s+/).filter(Boolean).slice(0, 2) : [];
+  const text = (el.getAttribute('aria-label') || el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  const sel = `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${cls.map((c) => `.${c}`).join('')}`;
+  const r = el.getBoundingClientRect();
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+  const inView = r.width > 0 && r.height > 0 && cx >= 0 && cx <= vw && cy >= 0 && cy <= vh;
+  let coveredBy = null;
+  if (inView) {
+    const hit = document.elementFromPoint(Math.min(vw - 1, Math.max(0, cx)), Math.min(vh - 1, Math.max(0, cy)));
+    const ok = hit && (hit === el || el.contains(hit) || hit.contains(el) || (hit.tagName === 'LABEL' && hit.control === el));
+    if (!ok) {
+      const hc = hit && typeof hit.className === 'string' ? hit.className.trim().split(/\s+/).filter(Boolean).slice(0, 2) : [];
+      coveredBy = hit ? `${hit.tagName.toLowerCase()}${hc.map((c) => `.${c}`).join('')}` : 'nothing';
+    }
+  }
+  // A ring: an outline of at least minRing px, or a box shadow layer with no blur and a spread
+  const transparent = (c) => !c || c === 'transparent' || /^rgba\((\s*[\d.]+\s*,){3}\s*0(\.0+)?\s*\)$/.test(c) || /\/\s*0(\.0+)?\s*\)$/.test(c);
+  const shadowRing = (bs) => {
+    if (!bs || bs === 'none') return false;
+    // layers are separated by commas outside parentheses
+    const layers = bs.split(/,(?![^(]*\))/);
+    return layers.some((layer) => {
+      const color = (layer.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}/i) || [''])[0];
+      if (transparent(color)) return false;
+      const nums = layer.replace(/rgba?\([^)]*\)|#[0-9a-f]{3,8}/gi, '').match(/-?\d*\.?\d+px|\b0\b/g) || [];
+      const px = nums.map((n) => Number.parseFloat(n));
+      const blur = px[2] ?? 0;
+      const spread = px[3] ?? 0;
+      return blur <= 1 && spread >= minRing;
+    });
+  };
+  const ringOn = (st) => (st.outlineStyle !== 'none' && Number.parseFloat(st.outlineWidth) >= minRing && !transparent(st.outlineColor)) || shadowRing(st.boxShadow);
+  const ring = ringOn(getComputedStyle(el)) || ringOn(getComputedStyle(el, '::before')) || ringOn(getComputedStyle(el, '::after'));
+  return { label: text ? `${sel} "${text}"` : sel, inView, coveredBy, ring, y: Math.round(r.top) };
+}
+
+/**
+ * Walk the keyboard from the current focus: the first focus (stop 0), then `steps` Tab presses.
+ * Puts the focus and the scroll back afterwards. Returns [{ step, label, inView, coveredBy, ring }].
+ */
+export async function walkFocus(page, { steps = 12, settleMs = 60, minRing = 2 } = {}) {
+  const start = await page.evaluateHandle(() => document.activeElement);
+  const scroll = await page.evaluate(() => [window.scrollX, window.scrollY]);
+  const stops = [];
+  const first = await page.evaluate(focusStop, { minRing });
+  stops.push({ step: 0, ...(first ?? { label: '(the page)', inView: false, coveredBy: null, ring: false, none: true }) });
+  for (let i = 1; i <= steps; i++) {
+    await page.keyboard.press('Tab');
+    if (settleMs) await page.waitForTimeout(settleMs);
+    const s = await page.evaluate(focusStop, { minRing });
+    if (!s) break; // the focus left the page's last control
+    stops.push({ step: i, ...s });
+  }
+  await start.evaluate((el, [x, y]) => {
+    if (el && el.isConnected && typeof el.focus === 'function') el.focus({ preventScroll: true });
+    else if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur();
+    window.scrollTo(x, y);
+  }, scroll);
+  await start.dispose();
+  return stops;
 }
 
 /** Does a rule's `when` match this viewport? */
@@ -334,6 +453,20 @@ export function evaluateRules(m, rules = DEFAULT_RULES) {
     } else if (rule.check === 'cutoff') {
       const bad = m.cutoff.filter((c) => inRegions(rule, c));
       if (bad.length > max) add(`${bad.length} control(s) cut off: ${bad.slice(0, 4).map((c) => `${c.label} by ${c.by}`).join('; ')}`, bad);
+    } else if (rule.check === 'pinned-height') {
+      const limit = rule.max ?? 0.12;
+      const p = m.pinned ?? { ratio: 0, px: 0, bars: [] };
+      if (p.ratio > limit) add(`pinned bars take ${p.px}px, ${p.ratio.toFixed(2)} of the height > ${limit}: ${p.bars.map((b) => `${b.label} (${b.edge}, ${b.bottom - b.top}px)`).join('; ')}`, p.bars);
+    } else if (rule.check === 'first-focus') {
+      if (!m.focus) add(`nothing holds the focus${rule.regions ? `; it belongs in ${rule.regions.join(', ')}` : ''}`);
+      else if (rule.regions && !m.focus.regions.some((r) => rule.regions.includes(r))) add(`the focus is on ${m.focus.label}, outside ${rule.regions.join(', ')}`, [m.focus]);
+    } else if (rule.check === 'focus-path') {
+      if (!m.focusPath) add('the keyboard was not walked (measure with auditViewports)');
+      else {
+        const bad = m.focusPath.filter((s) => !s.none && (!s.inView || s.coveredBy || (s.step > 0 && !s.ring)));
+        const why = (s) => [!s.inView && 'out of view', s.coveredBy && `under ${s.coveredBy}`, s.inView && !s.coveredBy && s.step > 0 && !s.ring && 'no ring'].filter(Boolean).join(', ');
+        if (bad.length > max) add(`${bad.length} focus stop(s) fail: ${bad.slice(0, 5).map((s) => `${s.step} ${s.label} (${why(s)})`).join('; ')}${bad.length > 5 ? ' ...' : ''}`, bad);
+      }
     } else throw new Error(`unknown layout check "${rule.check}" in rule ${rule.id}`);
   }
   return out;
@@ -353,6 +486,7 @@ export function summarize(m) {
     emptyRight: m.width.right,
     cutoff: m.cutoff.length,
     occluded: m.occluded.length,
+    pinned: Number((m.pinned?.ratio ?? 0).toFixed(2)),
     regions: m.regions.map((r) => `${r.id}:${r.state[0]}`).join(' '),
   };
 }
@@ -374,12 +508,16 @@ export async function auditViewports(page, { config, viewports, out = null, name
       for (const el of document.querySelectorAll('body *')) if (el.scrollTop > 0) el.scrollTop = 0;
     });
     const m = await page.evaluate(measureLayout, { regions: config.regions, content: config.content, interactive: config.interactive, ignore: config.ignore, exempt: config.exempt, root: config.root });
-    const violations = evaluateRules(m, config.rules ?? DEFAULT_RULES);
+    const rules = config.rules ?? DEFAULT_RULES;
     let screenshot = null;
     if (out) {
       screenshot = path.join(out, `${name}-${vp.width}x${vp.height}${vp.label ? `-${vp.label}` : ''}.png`);
       await page.screenshot({ path: screenshot, scale: 'css' });
     }
+    // The keyboard walk runs after the first view is measured and pictured (it scrolls and moves the focus)
+    const walks = rules.filter((r) => r.check === 'focus-path' && applies(r.when, m.viewport));
+    if (walks.length) m.focusPath = await walkFocus(page, { steps: Math.max(...walks.map((r) => r.steps ?? 12)), minRing: Math.max(...walks.map((r) => r.minRing ?? 2)) });
+    const violations = evaluateRules(m, rules);
     rows.push({ name, ...summarize(m), ...(vp.label ? { label: vp.label } : {}), violations, screenshot, measurement: m });
   }
   return rows;
@@ -398,6 +536,7 @@ export function printAudit(rows, log = console.log) {
     ['L/R px', (r) => `${r.emptyLeft}/${r.emptyRight}`, 9],
     ['cut', (r) => r.cutoff, 3],
     ['cover', (r) => r.occluded, 5],
+    ['pin', (r) => (r.pinned ?? 0).toFixed(2), 4],
     ['fails', (r) => r.violations.length, 5],
     ['regions (e=expanded c=collapsed b=below m=missing)', (r) => r.regions, 0],
   ];

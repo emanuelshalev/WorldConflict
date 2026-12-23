@@ -107,6 +107,112 @@ describe("layout audit: measurements in the browser", () => {
     expect(ig.interactive.total).toBe(2);
   });
 
+  it("pinned-height: measures the fixed and sticky bars at the top and bottom edges, not layers or columns", async () => {
+    const short = { width: 720, height: 450 };
+    const html = `<header class="top" style="position:sticky;top:0;height:40px;background:#000"></header>
+      <main style="height:1200px"><div class="toast" style="position:fixed;bottom:0;right:0;width:200px;height:50px"></div>
+      <div class="layer" style="position:fixed;inset:0;pointer-events:none"></div>
+      <nav class="side" style="position:fixed;top:0;bottom:0;left:0;width:400px"></nav></main>
+      <footer class="bottom" style="position:fixed;bottom:0;left:0;right:0;height:64px;background:#000"></footer>`;
+    const m = await measure(html, {}, short);
+    expect(m.pinned.bars.map((b: Any) => [b.label, b.edge])).toEqual([
+      ["header.top", "top"],
+      ["footer.bottom", "bottom"],
+    ]);
+    expect(m.pinned.px).toBe(104);
+    expect(m.pinned.ratio).toBeCloseTo(104 / 450, 3);
+    const rule = { id: "one-line", check: "pinned-height", max: 0.12, when: { maxHeight: 560 } };
+    const v = la.evaluateRules(m, [rule]);
+    expect(v.map((x: Any) => x.rule)).toEqual(["one-line"]);
+    expect(v[0].message).toMatch(/104px, 0\.23 of the height > 0\.12: header\.top \(top, 40px\); footer\.bottom \(bottom, 64px\)/);
+    // One pinned line passes; overlapping bars count once; a taller screen is not ruled
+    const one = await measure(`<header style="position:sticky;top:0;height:40px"><div style="position:sticky;top:0;height:30px"></div></header><main style="height:900px"></main>`, {}, short);
+    expect(one.pinned.px).toBe(40);
+    expect(la.evaluateRules(one, [rule])).toEqual([]);
+    expect(la.evaluateRules({ ...m, viewport: { width: 1440, height: 900 } }, [rule])).toEqual([]);
+    expect(la.summarize(m).pinned).toBe(0.23);
+  });
+
+  it("first-focus: the focus is inside a listed region when the state arrives", async () => {
+    const regions = [{ id: "answers", selector: "[data-region=answers]" }];
+    const html = (focusFirst: boolean) => `<button class="menu">Menu</button><div data-region="answers" role="group"><button class="a1">One</button><button>Two</button></div>
+      <script>${focusFirst ? "document.querySelector('.a1').focus()" : "document.querySelector('.menu').focus()"}</script>`;
+    const rule = { id: "focus-on-answers", check: "first-focus", regions: ["answers"] };
+    const good = await measure(html(true), { regions });
+    expect(good.focus).toEqual({ label: 'button.a1 "One"', regions: ["answers"] });
+    expect(la.evaluateRules(good, [rule])).toEqual([]);
+    const bad = await measure(html(false), { regions });
+    expect(la.evaluateRules(bad, [rule])[0].message).toBe('the focus is on button.menu "Menu", outside answers');
+    const none = await measure(`<div data-region="answers"><button>One</button></div>`, { regions });
+    expect(none.focus).toBeNull();
+    expect(la.evaluateRules(none, [rule])[0].message).toMatch(/^nothing holds the focus; it belongs in answers/);
+    expect(la.evaluateRules(good, [{ id: "any", check: "first-focus" }])).toEqual([]);
+  });
+
+  it("focus-path: walks Tab from the first focus; a stop out of view, under a bar or without a ring fails", async () => {
+    const ring = "button:focus-visible{outline:3px solid #ffb000;outline-offset:2px}";
+    const page2 = async (body: string, style = ring) => {
+      await page.setViewportSize({ width: 720, height: 450 });
+      await page.setContent(`<!doctype html><html><head>${BASE}<style>${style}</style></head><body>${body}</body></html>`);
+      await page.focus(".first");
+    };
+    // Good: a sticky top line, the page's scroll padding clears it, every control has a ring
+    await page2(`<header style="position:sticky;top:0;height:40px;background:#000;z-index:2"></header>
+      <style>html{scroll-padding-top:48px}</style>${buttons(12).replace('class="b"', 'class="b first"')}`);
+    let stops = await la.walkFocus(page, { steps: 8, settleMs: 0 });
+    expect(stops).toHaveLength(9);
+    expect(stops.every((s: Any) => s.inView && !s.coveredBy)).toBe(true);
+    expect(stops.slice(1).every((s: Any) => s.ring)).toBe(true);
+    // The focus and the scroll are put back
+    expect(await page.evaluate(() => [document.activeElement?.textContent, window.scrollY])).toEqual(["Item 1", 0]);
+    const vp = { width: 720, height: 450 };
+    const base = { viewport: vp, page: { scrolls: true, overflowPx: 0 }, scrollers: [], hidden: [], cutoff: [], occluded: [], width: { ratio: 1, left: 0, right: 0, largestGap: 0 }, regions: [] };
+    const rule = { id: "focus-never-covered", check: "focus-path", steps: 8 };
+    expect(la.evaluateRules({ ...base, focusPath: stops }, [rule])).toEqual([]);
+
+    // Bad: a fixed bottom bar with no scroll padding covers the stops the browser scrolls to
+    await page2(`${buttons(12).replace('class="b"', 'class="b first"')}<footer class="bar" style="position:fixed;bottom:0;left:0;right:0;height:120px;background:#000"></footer>`);
+    stops = await la.walkFocus(page, { steps: 10, settleMs: 0 });
+    let v = la.evaluateRules({ ...base, focusPath: stops }, [rule]);
+    expect(v).toHaveLength(1);
+    expect(v[0].message).toMatch(/^\d+ focus stop\(s\) fail: \d+ button\.b "Item \d+" \(under footer\.bar\)/);
+    expect(stops.filter((s: Any) => s.coveredBy).every((s: Any) => s.coveredBy === "footer.bar")).toBe(true);
+    // Bad: no ring on a Tab stop (the first focus came from a script, so its ring is not asked)
+    await page2(buttons(3).replace('class="b"', 'class="b first"'), "button:focus{outline:none}");
+    stops = await la.walkFocus(page, { steps: 2, settleMs: 0 });
+    v = la.evaluateRules({ ...base, focusPath: stops }, [rule]);
+    expect(v[0].message).toBe('2 focus stop(s) fail: 1 button.b "Item 2" (no ring); 2 button.b "Item 3" (no ring)');
+    // A box shadow ring counts as a ring; a soft shadow does not
+    await page2(buttons(3).replace('class="b"', 'class="b first"'), "button{box-shadow:0 2px 8px rgba(0,0,0,.4)}button:focus-visible{outline:none;box-shadow:0 0 0 3px #ffb000}");
+    expect((await la.walkFocus(page, { steps: 2, settleMs: 0 })).slice(1).map((s: Any) => s.ring)).toEqual([true, true]);
+    await page2(buttons(3).replace('class="b"', 'class="b first"'), "button{box-shadow:0 2px 8px rgba(0,0,0,.4)}button:focus-visible{outline:none}");
+    expect((await la.walkFocus(page, { steps: 2, settleMs: 0 })).slice(1).map((s: Any) => s.ring)).toEqual([false, false]);
+    // The walk ends when the focus leaves the last control; a measurement that was not walked fails
+    await page2(buttons(2).replace('class="b"', 'class="b first"'));
+    expect((await la.walkFocus(page, { steps: 6, settleMs: 0 })).map((s: Any) => s.step)).toEqual([0, 1]);
+    expect(la.evaluateRules(base, [rule])[0].message).toMatch(/not walked/);
+  });
+
+  it("auditViewports walks the keyboard where a focus-path rule applies, after the measurement", async () => {
+    await page.setContent(`<!doctype html><html><head>${BASE}<style>button:focus-visible{outline:3px solid #000}</style></head><body><div data-region="answers">${buttons(3)}</div><script>document.querySelector('.b').focus()</script></body></html>`);
+    const rows = await la.auditViewports(page, {
+      config: {
+        regions: [{ id: "answers", selector: "[data-region=answers]" }],
+        rules: [
+          { id: "first", check: "first-focus", regions: ["answers"] },
+          { id: "path", check: "focus-path", steps: 2, when: { maxHeight: 560 } },
+        ],
+      },
+      viewports: [{ width: 720, height: 450 }, { width: 1440, height: 900 }],
+      settleMs: 0,
+    });
+    expect(rows.map((r: Any) => r.violations)).toEqual([[], []]);
+    expect(rows[0].measurement.focusPath.map((s: Any) => s.step)).toEqual([0, 1, 2]);
+    expect(rows[1].measurement.focusPath).toBeUndefined();
+    // The walk put the focus back, so the second viewport still reads the first focus
+    expect(rows[1].measurement.focus.regions).toEqual(["answers"]);
+  });
+
   it("auditViewports resizes, measures, screenshots and evaluates per viewport", async () => {
     await page.setContent(`<!doctype html><html><head>${BASE}</head><body><div class="col" style="max-width:900px;margin:0 auto;height:100px"></div></body></html>`);
     const rows = await la.auditViewports(page, {
