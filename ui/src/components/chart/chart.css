@@ -1,0 +1,174 @@
+/* The chart (B2): the night chart every month is played on. Tokens from styles/v5.css. */
+.chart {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 55% 45%, #0c2436 0%, var(--v5-ocean) 68%);
+  color: var(--v5-ink);
+  font-family: var(--v5-f-ui);
+}
+.chart-land {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.chart-cam {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.chart-cam .c {
+  fill: var(--v5-land);
+  stroke: var(--v5-coast);
+  stroke-width: 0.7px;
+  vector-effect: non-scaling-stroke;
+}
+.chart-cam .c.subj {
+  fill: var(--v5-land-subj);
+  stroke: #8fc3e0;
+  stroke-width: 1.1px;
+}
+.chart-cam .c.home {
+  fill: var(--v5-land-home);
+  stroke: var(--v5-blue);
+  stroke-width: 1.1px;
+}
+.chart-cam .c.war {
+  fill: var(--v5-land-war);
+  stroke: #ff8a7e;
+  stroke-width: 1.2px;
+}
+.chart-cam .hatch {
+  fill: url(#v5-hatch);
+  stroke: none;
+  pointer-events: none;
+}
+.chart-cam .gr {
+  stroke: var(--v5-grid);
+  stroke-width: 0.6px;
+  vector-effect: non-scaling-stroke;
+  fill: none;
+}
+.chart-pin .v5-pulse {
+  fill: none;
+  stroke: var(--v5-war);
+  stroke-width: 2;
+}
+.chart-pin .dot {
+  fill: var(--v5-war);
+  stroke: var(--v5-ocean);
+  stroke-width: 1.5;
+}
+
+/* The frame's parts: compass, legend with its scale, the pin's callout, the result's plate */
+.chart-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.chart-compass {
+  position: absolute;
+  width: 2.4rem;
+  height: 2.4rem;
+  opacity: 0.8;
+  font-family: var(--v5-f-mono);
+}
+.chart-legend {
+  position: absolute;
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.45rem 0.6rem;
+  background: rgba(6, 18, 28, 0.86);
+  border: 1px solid var(--v5-line);
+  border-radius: 0.4rem;
+  font-size: 0.72rem;
+  color: var(--v5-ink-2);
+}
+.chart-legend .key {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.chart-legend svg {
+  width: 2.2rem;
+  height: 0.8rem;
+  flex: none;
+}
+.chart-legend .k-pen {
+  stroke: var(--v5-blue);
+  stroke-width: 1.6;
+  stroke-dasharray: 6 5;
+  opacity: 0.7;
+}
+.chart-legend .k-mine {
+  stroke: var(--v5-blue);
+  stroke-width: 2.8;
+}
+.chart-legend .k-war {
+  fill: rgba(224, 72, 60, 0.14);
+  stroke: #ff8a7e;
+}
+.chart-legend .scale {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--v5-f-mono);
+}
+.chart-legend .scale i {
+  display: block;
+  height: 0.4rem;
+  border: 1.5px solid var(--v5-ink-2);
+  border-top: 0;
+}
+.chart-callout {
+  position: absolute;
+  transform: translate(0, -50%);
+  max-width: 15rem;
+  padding: 0.45rem 0.6rem;
+  border-left: 3px solid var(--v5-war);
+  background: rgba(20, 8, 8, 0.88);
+  border-radius: var(--v5-r-xs);
+}
+.chart-callout .k {
+  display: block;
+  font: 700 0.62rem var(--v5-f-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--v5-war);
+}
+.chart-callout b {
+  font: 400 1.05rem/1.15 var(--v5-f-title);
+  color: #fff;
+}
+.chart-plate {
+  position: absolute;
+  z-index: 3;
+  padding: 0.35rem 0.7rem;
+  background: var(--v5-paper);
+  background-image: var(--v5-tex);
+  color: var(--v5-p-ink);
+  border-radius: var(--v5-r-xs);
+  box-shadow: 0 0.4rem 1rem rgba(0, 0, 0, 0.45);
+  font: 400 1.3rem/1.1 var(--v5-f-title);
+  transform: translateX(-50%) rotate(-1deg);
+  white-space: nowrap;
+}
+.chart-plate small {
+  display: block;
+  font: 700 0.58rem var(--v5-f-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--v5-p-ink-3);
+}
+.chart.is-small .chart-callout {
+  max-width: 8.5rem;
+  padding: 0.25rem 0.4rem;
+}
+.chart.is-small .chart-callout b {
+  font-size: 0.8rem;
+}
+.chart.is-small .chart-plate {
+  font-size: 0.95rem;
+  padding: 0.2rem 0.5rem;
+}
