@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { ConditionStatus, ObjectiveCondition, ObjectiveState } from '../store/gameStore';
 import { withArticle } from './format';
+import { fmtLevel, shownValue } from './numbers';
 
 /**
  * Goal line helpers (design-month.md 3.3): an objective's state, its metric in words, now and
@@ -87,12 +88,24 @@ export function metricWord(c: ConditionStatus, world?: GoalWorld | null): string
   return c.short ?? c.label;
 }
 
-const fmt = (v: number, unit?: string) => `${Math.round(v)}${unit === '%' ? '%' : ''}`;
+const fmt = (v: number, unit?: string) => fmtLevel(v, unit === '%' ? '%' : undefined);
+
+/**
+ * A goal's figure as the player sees it, agreeing with its state (layout 6.1 row 15, the design
+ * review 4.1): the formatter's whole number, the figure the goal tests. Every numeric goal is an
+ * "at least" test, so a goal not met whose figure rounds up to its need (49.6 shows 50%, needs
+ * 50%) reads "just under 50%", never a met-looking figure beside Off track.
+ */
+export function goalNow(c: ConditionStatus): string | null {
+  if (c.now === undefined) return null;
+  if (c.need !== undefined && !c.met && !c.failed && shownValue(c.now) >= shownValue(c.need) && c.now < c.need) return `just under ${fmt(c.need, c.unit)}`;
+  return fmt(c.now, c.unit);
+}
 
 /** "stability 62%, needs 78%", or null when the condition has no number. */
 export function nowNeed(c: ConditionStatus, world?: GoalWorld | null): string | null {
   if (c.now === undefined || c.need === undefined) return null;
-  return `${metricWord(c, world)} ${fmt(c.now, c.unit)}, needs ${fmt(c.need, c.unit)}`;
+  return `${metricWord(c, world)} ${goalNow(c)}, needs ${fmt(c.need, c.unit)}`;
 }
 
 /** This month's step: the engine's pick, else the off-track objective with the largest gap. */

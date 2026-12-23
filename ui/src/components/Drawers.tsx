@@ -6,6 +6,7 @@ import { useModalFocus } from '../lib/useModalFocus';
 import { primaryId, primaryItem } from '../lib/month';
 import { STATE_WORD, missionSummary, nowNeed, stateOf } from '../lib/goals';
 import { useScoreWhy } from '../lib/scoreWhy';
+import { fmtLevel, fmtSigned, levelChange } from '../lib/numbers';
 import { metCount } from '../lib/learn';
 import { useExplain } from './learn/explain';
 
@@ -153,7 +154,7 @@ function Relation({ id, name, value, level }: { id: string; name: string; value:
           {flag(id)} {name}
         </span>
         <span className="num" style={{ color: value >= 0 ? 'var(--ally)' : 'var(--rival)' }}>
-          {level.replace('_', ' ')} {Math.round(value)}
+          {level.replace('_', ' ')} {fmtLevel(value)}
         </span>
       </div>
       <div style={{ height: 4, background: 'var(--surface-3)', borderRadius: 999, marginTop: 6, position: 'relative' }}>
@@ -200,8 +201,9 @@ function ChroniclePanel() {
 function lastMonth(c: ConditionStatus, turn: number): string | null {
   if (c.now === undefined) return null;
   if (turn === 0 || c.trend === undefined) return 'Last month: first month';
-  const t = Math.round(c.trend);
-  return t === 0 ? 'Last month: no change' : `Last month: ${t > 0 ? '+' : ''}${t}`;
+  // The change of the shown figures (the band's month change for approval), with a real minus
+  const t = levelChange(c.now - c.trend, c.now);
+  return t === 0 ? 'Last month: no change' : `Last month: ${fmtSigned(t)}`;
 }
 
 /** One objective row of the Mission sheet: state, now and need, last month, and what helps now. */

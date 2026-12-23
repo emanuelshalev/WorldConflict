@@ -6,7 +6,7 @@ import { buildPages, type DebriefPage, type OutcomeCardData } from '../lib/debri
 import { monthLabel } from '../lib/format';
 import { OutcomeCard } from './OutcomeCard';
 import { StatCount } from './debriefParts';
-import { fmtValue, shownDelta, signed } from '../lib/numbers';
+import { fmtEffect, fmtPair } from '../lib/numbers';
 import './reel.css';
 import { STATUS_WORD } from '../lib/outcome';
 import './debrief.css';
@@ -26,7 +26,7 @@ const readDense = () => {
 function DenseTable({ pages }: { pages: DebriefPage[] }) {
   const rows = pages.flatMap((p) => p.cards.map((c) => ({ p, c })));
   const fmt = (c: OutcomeCardData) =>
-    c.facts.map((f: ReportFact) => (f.share ? `${f.label}, from this ${signed(shownDelta(f.before, f.after, f.unit, true))}` : `${f.label} ${fmtValue(f.before, f.unit)}→${fmtValue(f.after, f.unit)}`)).join(' · ');
+    c.facts.map((f: ReportFact) => (f.share ? `${f.label}, from this ${fmtEffect(f.after - f.before, f.unit)}` : `${f.label} ${fmtPair(f.before, f.after, f.unit)}`)).join(' · ');
   return (
     <div className="db-dense-wrap">
       <table className="db-dense">
@@ -111,7 +111,7 @@ export function MonthDebrief({ report, world, home, onDone, onNext, onBack, init
   if (!page) return null;
   const deltas = report.deltas;
   const stat = (k: string, label: string, i: number, suffix = '%') =>
-    deltas[k] ? <StatCount key={k} label={label} before={Math.round(deltas[k].before)} after={Math.round(deltas[k].after)} i={i} suffix={suffix} /> : null;
+    deltas[k] ? <StatCount key={k} label={label} before={deltas[k].before} after={deltas[k].after} i={i} suffix={suffix} /> : null;
   const [first, ...rest] = page?.cards ?? [];
   return (
     <div className="debrief" role="dialog" aria-modal="true" aria-label={`${monthLabel(world.date)}: what happened`}>

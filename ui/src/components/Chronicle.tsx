@@ -14,6 +14,8 @@ import { sceneForAction, sceneForCrisis, sceneForNews } from '../scenes/kinds';
 import { ExplainText } from './learn/ExplainText';
 import { monthScene } from '../lib/monthArt';
 import { paperStatusItems, STATUS_WORD } from '../lib/outcome';
+import { monthEndLevels, storyFigures } from '../lib/debrief';
+import { fmtChange, fmtLevel, levelChange } from '../lib/numbers';
 
 const MOMENT_COLOR: Record<string, string> = {
   'CLOSE CALL': '#b3261e',
@@ -178,14 +180,18 @@ export function Chronicle() {
           ? 'war_room'
           : undefined
     : undefined);
-  const delta = (k: string) => (report?.deltas[k] ? report.deltas[k].after - report.deltas[k].before : 0);
-  const fmt = (v: number, suffix = '') => (
-    <b className={v > 0.4 ? 'delta-up' : v < -0.4 ? 'delta-down' : ''} style={{ color: Math.abs(v) <= 0.4 ? undefined : undefined }}>
-      {v > 0 ? '+' : ''}
-      {v.toFixed(Math.abs(v) < 10 ? 1 : 0)}
-      {suffix}
-    </b>
-  );
+  // "Approval 57% (+7)": the month's level and change, the same figures as the state band and the
+  // result card (layout 6.1 row 11), whole, with a real minus; never a raw "+2.4"
+  const fmt = (k: string, unit?: string) => {
+    const d = report?.deltas[k];
+    if (!d) return null;
+    const c = levelChange(d.before, d.after);
+    return (
+      <b className={c > 0 ? 'delta-up' : c < 0 ? 'delta-down' : ''} data-paper-figure={k}>
+        {fmtLevel(d.after, unit)} ({fmtChange(d.before, d.after)})
+      </b>
+    );
+  };
   return (
     <div ref={ref} className="overlay paper-overlay" onClick={close} role="dialog" aria-modal="true" aria-label="Monthly report">
       <button type="button" className="wc-btn primary paper-next" onClick={(e) => {
@@ -227,7 +233,9 @@ export function Chronicle() {
               const src = hl?.ref === 'decision' ? report?.decisions[hl.index] : hl?.ref === 'order' ? report?.orders[hl.index] : undefined;
               const r = src?.reaction;
               const quoteText = r ? `${r.who}: "${r.line.replace(/^'|'$/g, '').replace(/"/g, "'")}"` : '';
-              const [body, next] = lead.description.replace(quoteText, '').split(' What next: ');
+              const [raw, next] = lead.description.replace(quoteText, '').split(' What next: ');
+              // F-05-88: the lead of your month names a month stat by the move's change or the month-end level
+              const body = report && lead.relatedCountries.includes(me.id) ? storyFigures(raw, src?.facts, monthEndLevels(report)) : raw;
               return (
                 <>
                   <ExplainText as="p" className="lede" text={body.replace(/\s{2,}/g, ' ').trim()} info where={lead.headline} />
@@ -251,15 +259,15 @@ export function Chronicle() {
             <div className="deltas">
               <div>
                 Approval
-                {fmt(delta('approval'))}
+                {fmt('approval', '%')}
               </div>
               <div>
                 Stability
-                {fmt(delta('stability'))}
+                {fmt('stability', '%')}
               </div>
               <div>
                 Legitimacy
-                {fmt(delta('legitimacy'))}
+                {fmt('legitimacy', '%')}
               </div>
               <div>
                 GDP
@@ -267,7 +275,7 @@ export function Chronicle() {
               </div>
               <div>
                 Score
-                {fmt(delta('score'))}
+                {fmt('score')}
               </div>
             </div>
             {report.moments.map((m) => (

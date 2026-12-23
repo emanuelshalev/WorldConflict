@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { fmtGap, fmtLevel } from '../../lib/numbers';
 
 /**
  * A small line chart drawn at its real pixel size (ResizeObserver), so its labels keep a 13 px
@@ -46,7 +47,8 @@ export interface MiniChartProps {
   showX?: boolean;
 }
 
-const fmtDefault = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
+/** Whole figures with a real minus; a value with a fraction keeps one decimal (the formatter). */
+const fmtDefault = (v: number) => (Number.isInteger(v) ? fmtLevel(v) : fmtGap(v));
 
 export function MiniChart({
   series,
@@ -264,7 +266,7 @@ export function MiniChart({
 }
 
 /** The table view of one or more series: one row per month. */
-export function SeriesTable({ series, xLabels, unit = '', format = fmtDefault, caption }: { series: ChartSeries[]; xLabels: string[]; unit?: string; format?: (v: number) => string; caption: string }) {
+export function SeriesTable({ series, xLabels, unit = '', format = fmtDefault, caption }: { series: ChartSeries[]; xLabels: string[]; unit?: string; format?: (v: number, id?: string) => string; caption: string }) {
   const n = Math.max(...series.map((s) => s.values.length), 0);
   return (
     <div className="rv-table-wrap" data-no-advance>
@@ -289,7 +291,7 @@ export function SeriesTable({ series, xLabels, unit = '', format = fmtDefault, c
               </th>
               {series.map((s) => (
                 <td key={s.id} className="num">
-                  {s.values[i] === undefined ? '' : `${format(s.values[i])}${unit}`}
+                  {s.values[i] === undefined ? '' : `${format(s.values[i], s.id)}${unit}`}
                 </td>
               ))}
             </tr>
