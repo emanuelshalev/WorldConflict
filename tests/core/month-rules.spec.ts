@@ -308,3 +308,31 @@ describe("S2 and the policies: the calendar's kinds once a month, and the harnes
     expect(stacked).toBeGreaterThan(0);
   });
 });
+
+describe("dated events: the content consultant's events reach their seats", () => {
+  const loader = createDataLoader();
+  const months = (from: string, to: string) => {
+    const [fy, fm] = from.split("-").map(Number);
+    const [ty, tm] = to.split("-").map(Number);
+    return (ty - fy) * 12 + (tm - fm);
+  };
+
+  it("every event of data/events is scheduled for each seat it names, in its month, in a Term and in Legacy; none elsewhere", () => {
+    let checked = 0;
+    for (const scenarioId of ["2025", "2026"])
+      for (const e of loader.loadEvents(scenarioId))
+        for (const mode of ["TERM", "LEGACY"] as const)
+          for (const seat of e.seats) {
+            const w = loader.newGame({ scenarioId, playerCountryId: seat, seed: 9, mode });
+            const turn = months(w.date, e.date);
+            if (turn < 0 || turn >= w.maxTurns) continue;
+            expect(w.origin?.events, `${scenarioId} ${mode} ${seat}`).toContain(e.id);
+            const where = [...w.director.scheduled.map((s) => [s.templateId, s.turn]), ...w.pendingDecisions.map((d) => [d.templateId, d.turn])];
+            expect(where, `${e.id} for ${seat}`).toContainEqual([e.templateId, turn]);
+            checked++;
+          }
+    expect(checked).toBeGreaterThanOrEqual(4);
+    // A seat no event names, and a flashpoint, schedule none
+    expect(loader.newGame({ scenarioId: "2026", playerCountryId: "DEU", seed: 9, mode: "TERM" }).origin?.events).toBeUndefined();
+  });
+});
