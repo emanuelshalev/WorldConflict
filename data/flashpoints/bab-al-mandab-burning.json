@@ -480,10 +480,10 @@
         "turn": 0,
         "templateId": "ye_counteroffensive",
         "headline": "Government brigades leave the strait to defend Aden",
-        "text": "The government's brigades have left the strait to defend Aden, and your columns are moving south along the coast. Your fighters hold Mokha and, if the movement's own media are to be believed, Perim island. Ammunition from Iran arrives slowly now; the blockade has seen to that.",
+        "text": "The government's brigades have left the strait to defend Aden, and your columns are moving south along the coast. Your fighters hold Mokha and, if the movement's own media are to be believed, Perim island. Saudi jets can reach every mile of the coast road, and ammunition from Iran arrives slowly now; the blockade has seen to that.",
         "decision": {
           "title": "Holding Mokha",
-          "situation": "Throwing reserves into Mokha holds the prize and burns men you cannot replace. Striking Saudi cities again punishes Riyadh and invites its full air force onto Sanaa. Falling back to the mountains preserves the army and gives up the coast you bled for.",
+          "situation": "Throwing reserves into Mokha holds the coast under Saudi air power and burns men you cannot replace. Striking Saudi cities again punishes Riyadh and invites its full air force onto Sanaa. Falling back to the mountains preserves the army and gives up the coast you bled for.",
           "affectedCountries": ["YEM", "SAU"],
           "urgency": "URGENT",
           "defaultOptionId": "fallback",
