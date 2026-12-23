@@ -102,9 +102,9 @@ export function capitalOutlook(state: GameState = useGameStore.getState(), free 
 
 /**
  * What choosing would leave (iteration 5 layout.md 5.2, the band's preview "3 → 1"): the band's
- * figure after this month's choices with one answer swapped in (a crisis or meeting option), or one
- * more order of a type. A card puts the result in `data-leaves` on its control; the state band
- * shows it while the control has the focus or the pointer.
+ * figure after this month's choices with one answer swapped in (a crisis or meeting option, in place
+ * of that card's current choice), or one more order of a type. A card puts the result in
+ * `data-leaves` on its control; the state band shows it while the control has the focus or the pointer.
  */
 export function leavesIf(change: { decisionId: string; optionId: string } | { orderType: string }, state: GameState = useGameStore.getState()): number | null {
   if ('orderType' in change) {

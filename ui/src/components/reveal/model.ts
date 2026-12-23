@@ -1,5 +1,6 @@
 import type { RevealPayload, SeriesView } from '../../store/gameStore';
 import { flag } from '../../lib/format';
+import { fmtLevel, fmtRate, fmtSigned } from '../../lib/numbers';
 import { monthCells, type MonthCell, type RevealCardData, publicSite } from '../../lib/shareCard';
 import { GLYPHS, glyphFor, INFAMY_HEX, TIER_HEX, tierRank } from './sealArt';
 import type { StoredRun } from '../../lib/runs';
@@ -90,14 +91,14 @@ export function seenHeadline(r: RevealPayload): string {
   return `A steady hand, ${a.start}% to ${a.end}%.`;
 }
 
+/** A signed figure with a real minus (the formatter): whole, or one decimal for growth (digits 1). */
 export function signed(n: number, digits = 0): string {
-  const v = digits ? n.toFixed(digits) : String(Math.round(n));
-  return n > 0 ? `+${v}` : v;
+  return digits ? fmtRate(n) : fmtSigned(n);
 }
 
+/** A series value as the formatter shows it: whole, growth with one decimal. */
 export function fmtValue(s: SeriesView, v: number): string {
-  if (s.id === 'realGrowth') return v.toFixed(1);
-  return String(Math.round(v));
+  return s.id === 'realGrowth' ? fmtLevel(v, '%/yr') : fmtLevel(v);
 }
 
 export function seriesColor(id: SeriesView['id']): string {

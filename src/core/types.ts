@@ -285,6 +285,9 @@ export const DecisionOptionSchema = z.object({
   followUp: z.object({ templateId: z.string(), delay: z.number().min(1) }).optional(),
   // Which advisor backs this option (UI shows faces/endorsements)
   backedBy: z.array(z.string()).default([]),
+  // The result's first line when this answer is taken, past tense, starting "You" or "Your"
+  // ("You answered Iran quietly, through Oman."); the result card falls back to "You chose: ..."
+  you: z.string().optional(),
 });
 export type DecisionOption = z.infer<typeof DecisionOptionSchema>;
 
@@ -299,6 +302,9 @@ export const PendingDecisionSchema = z.object({
   templateId: z.string().default("generic"),
   urgency: z.enum(["ROUTINE", "URGENT", "EXISTENTIAL"]).default("URGENT"),
   defaultOptionId: z.string().optional(), // what happens if the player does nothing
+  // The one plain question the card opens on ("Do you sign a ceasefire on the current front
+  // line?"), at most 90 characters filled; the screen falls back to the title when it is missing
+  ask: z.string().optional(),
 });
 export type PendingDecision = z.infer<typeof PendingDecisionSchema>;
 
@@ -307,6 +313,9 @@ export const MeetingSchema = PendingDecisionSchema.extend({
   kind: z.enum(["CALL", "STAFF", "VISIT", "PRESS"]),
   withCountry: z.string().optional(),
   speaker: z.string(),
+  // What a calling leader asks for (the month's rules S3): talks on terms in a war with you,
+  // take my side in his war, an answer to your move on him, me or my rival, the hot zone, trade
+  askKind: z.enum(["TERMS", "TAKE_SIDE", "YOUR_MOVE", "RIVAL", "HOT_ZONE", "TRADE"]).optional(),
 });
 export type Meeting = z.infer<typeof MeetingSchema>;
 
@@ -745,6 +754,11 @@ export const DirectorStateSchema = z.object({
       z.object({ turn: z.number(), front: z.number().optional(), rel: z.number() }),
     )
     .default({}),
+  // A third crisis held back one month (desk.ts): kept as it was built, put back next month with
+  // its turn and deadline moved by one; it draws nothing again
+  held: z.array(PendingDecisionSchema).default([]),
+  // Indexes (objectiveStatus order) of the goals that already paid their +1 capital (costs.ts)
+  goalsPaid: z.array(z.number()).default([]),
 });
 export type DirectorState = z.infer<typeof DirectorStateSchema>;
 
@@ -902,6 +916,18 @@ export const PlayerTurnReportSchema = z.object({
   missionBefore: z.array(z.number().nullable()).optional(),
   momentum: z.boolean().optional(),
   causesRepeated: z.array(z.string()).optional(), // causes that also moved last month
+  // Where the month's political capital went and what comes next month: start - spent + income
+  // + earned - lost = end. Earned is +1 the first month a goal is met (goal: objectiveStatus index)
+  capital: z
+    .object({
+      start: z.number(),
+      spent: z.number(),
+      income: z.number(),
+      earned: z.array(z.object({ goal: z.number(), label: z.string(), amount: z.number() })),
+      lost: z.number(),
+      end: z.number(),
+    })
+    .optional(),
 });
 export type PlayerTurnReport = z.infer<typeof PlayerTurnReportSchema>;
 
@@ -1039,6 +1065,12 @@ export const SessionOriginSchema = z.object({
   whatIf: z.boolean().optional(),
   // One Term "Start with": the era situation the opening crisis is about (opening.ts)
   opening: z.string().optional(),
+  // The month's rules the game was started under (replay.ts RULES); missing means version 1. A
+  // branch across versions is refused, since its recorded answers no longer match the calendar
+  rules: z.number().optional(),
+  // The dated events scheduled when the game started (data/events); missing means none. Replay
+  // schedules exactly these, so an event added later never enters a branch of an older game
+  events: z.array(z.string()).optional(),
 });
 export type SessionOrigin = z.infer<typeof SessionOriginSchema>;
 
@@ -1108,6 +1140,8 @@ export const WorldStateSchema = z.object({
     ledger: {},
     recentLines: [],
     calls: {},
+    held: [],
+    goalsPaid: [],
   }),
   turnReport: PlayerTurnReportSchema.nullable().default(null),
   outcome: z

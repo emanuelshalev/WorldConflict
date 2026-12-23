@@ -10,6 +10,7 @@ import { moodForVerdict } from './kinds';
 import { Stamp, type StampWord } from '../components/game/Stamp';
 import { ExplainText } from '../components/learn/ExplainText';
 import { STATUS_STAMP, STATUS_WORD } from '../lib/outcome';
+import { costWords } from '../lib/numbers';
 
 /**
  * R6 with F-02-2: the stamp is the engine's status for the player's own item (DONE, PARTLY,
@@ -29,9 +30,9 @@ const LINE_ICON: Record<string, typeof IconPhoneCall> = {
   THEM: IconArrowBackUp,
 };
 
-/** "Done, at a cost: Approval -2", "Failed: Russia rejected the ceasefire proposal". */
+/** "Done, at a cost: approval about −2", "Failed: Russia rejected the ceasefire proposal". */
 export function StatusLine({ status, reason }: { status: OutcomeStatus; reason?: string }) {
-  const why = (reason ?? '').replace(/^(Carried out|Your answer took effect)/, '').replace(/^[,:]\s*/, '').trim();
+  const why = costWords((reason ?? '').replace(/^(Carried out|Your answer took effect)/, '').replace(/^[,:]\s*/, '').trim());
   return (
     <p className={`db-status s-${status.toLowerCase()}`} data-status={status}>
       <b>{STATUS_WORD[status]}</b>

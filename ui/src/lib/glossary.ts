@@ -24,8 +24,9 @@ export const TERMS = {
     name: 'Political capital',
     compact: '◆ {n} left',
     token: '◆',
+    // The month's rules C2: one way to earn more, a goal met (+1 the first month, once per goal)
     definition:
-      'What your orders cost. You get +2 each month (+3 in a Flashpoint), up to ◆ 6. Unspent capital carries over.',
+      'What your orders cost. You get +2 each month (+3 in a Flashpoint) and +1 the first time you meet each goal, up to ◆ 6. Unspent capital carries over.',
     // "Capital city" is the map legend's city dot, not the resource. F-04-4: the band shows what
     // is left after this month's choices; "(what orders cost)" beside it read as the bank
     banned: [/\bpolitical capital \(what orders cost\)/i, /\bpolitical credit\b/i, /^\s*credits?\s*$/i, /\bPC\b/, /\bCap\b/, /\bCAP\b/, /(?<!Political |political )\bCapital\b(?! city)/],
@@ -59,6 +60,33 @@ export const TERMS = {
     definition:
       'Your standing out of 200: approval, stability, economy and security, moving 15% a month toward how things really are.',
     banned: [/\bLeadership score\b/i, /\bLeader score\b/i],
+  },
+  homeSupport: {
+    id: 'homeSupport',
+    // The score part that grows with approval (scoring.ts `approval`, 0 to 50 points): score
+    // points are never labelled Approval, which is a percentage (the month's rules R2)
+    name: 'Support at home',
+    compact: 'At home',
+    definition: 'The part of your score that grows with your approval, out of 50 points.',
+    banned: [],
+  },
+  free: {
+    id: 'free',
+    // C3 and design review 4.7: a free answer says "Free" in the same seal as a cost; a card's
+    // default (what leaving it does) is always free
+    name: 'Free',
+    compact: 'Free',
+    definition: 'Costs no political capital. What happens if you leave a card is always free.',
+    banned: [/^\s*◆\s*0\s*$/],
+  },
+  background: {
+    id: 'background',
+    // words.md section 5: the one-tap layer of a scene, in the same place on every scene. The
+    // Explainer's own "More" is the codex's layered explainer, not this
+    name: 'Background',
+    compact: 'Background',
+    definition: 'What happened, who is involved and what is at stake, in full.',
+    banned: [/^\s*Read more\s*$/i, /^\s*Details\s*$/i, /\bBackground and the full text\b/i],
   },
   approval: {
     id: 'approval',
@@ -163,6 +191,9 @@ export const TERMS = {
       /\bOn Approve\b/i,
       /\bto approve\b/i,
       /\bwaits? for your approval\b/i,
+      // Design review 4.5: the stack keeps the approveAll term; no "handle" wording for it
+      /\bLet your staff handle it\b/i,
+      /\bYour staff handle the rest\b/i,
     ],
   },
   orderIdeas: {

@@ -138,6 +138,8 @@ export interface DecisionOption {
   actions: Array<{ type: string; targetCountryId?: string }>;
   backedBy: string[];
   followUp?: { templateId: string; delay: number };
+  /** The result's first line when this answer is taken ("You answered Iran quietly, through Oman."). */
+  you?: string;
 }
 
 export interface PendingDecision {
@@ -151,13 +153,19 @@ export interface PendingDecision {
   templateId: string;
   urgency: 'ROUTINE' | 'URGENT' | 'EXISTENTIAL';
   defaultOptionId?: string;
+  /** The one plain question the card opens on; absent on older saves (show the title). */
+  ask?: string;
 }
+
+/** What a calling leader asks for (src/core/types.ts MeetingSchema askKind). */
+export type AskKind = 'TERMS' | 'TAKE_SIDE' | 'YOUR_MOVE' | 'RIVAL' | 'HOT_ZONE' | 'TRADE';
 
 /** A meeting on the leader's calendar (src/core/meetings.ts). */
 export interface Meeting extends PendingDecision {
   kind: 'CALL' | 'STAFF' | 'VISIT' | 'PRESS';
   withCountry?: string;
   speaker: string;
+  askKind?: AskKind;
 }
 /** Meetings the player can attend in person each month (MEETING_SLOTS in meetings.ts). */
 export const MEETING_SLOTS = 3;
@@ -214,6 +222,8 @@ export interface ConditionStatus {
   helps?: ObjectiveHelp[];
   /** This month's step objective. */
   step?: boolean;
+  /** Still pays +1 political capital the first month it is met (the "+1 ◆" on the goal). */
+  pays?: boolean;
 }
 
 /** Mirrors src/core/missionImpact.ts Impact: which objectives an option or order moves. */
@@ -259,6 +269,20 @@ export interface Advice {
   prices?: Record<string, Record<string, number>>;
   /** Political capital the staff leave for the calls (1 to 3). */
   reserve?: number;
+  /** The month as the screen stages it (advisors.ts MonthSequence); absent on older payloads. */
+  sequence?: MonthSequence;
+}
+
+/** Mirrors src/core/advisors.ts MonthSequence: at most three staged cards, then the stack. */
+export interface MonthSequence {
+  /** The big crisis id, null when none. */
+  lead: string | null;
+  /** "mission-move", or null when the engine proposes no order that pushes a goal. */
+  move: string | null;
+  /** At most one more card that is new: a second crisis or a meeting id. */
+  more: string | null;
+  /** Everything else, folded (meeting ids, agenda order); never a crisis. */
+  stack: string[];
 }
 
 /** Mirrors src/core/advisors.ts RoutineItem. */
@@ -415,6 +439,16 @@ export interface TurnReport {
   momentum?: boolean;
   /** Causes that also moved last month ("Still: ..."). */
   causesRepeated?: string[];
+  /** Where the month's capital went: start - spent + income + earned - lost = end (engine report). */
+  capital?: {
+    start: number;
+    spent: number;
+    income: number;
+    /** +1 the first month a goal is met (goal: index into objectiveStatus, label: its short name). */
+    earned: Array<{ goal: number; label: string; amount: number }>;
+    lost: number;
+    end: number;
+  };
 }
 
 export interface ReportFact {
@@ -531,6 +565,10 @@ export interface WorldState {
     leaderName?: string;
     whatIf?: boolean;
     opening?: string;
+    /** The month's rules version it started under (missing: 1); a branch across versions is refused. */
+    rules?: number;
+    /** The dated events scheduled at the start (missing: none). */
+    events?: string[];
   };
   /** The player's inputs per resolved month (MonthInputSchema). */
   inputs?: Array<{ actions: unknown[]; decisions: Array<{ decisionId: string; optionId: string }>; tier?: string }>;
@@ -540,7 +578,7 @@ export interface WorldState {
   flashpointId: string | null;
   objective: Objective | null;
   politicalCapital: number;
-  director: { closeCalls: number; rallies: number; inDanger: boolean; lowPoint: number; record?: Record<string, number>; counterIntelUntil?: number; denounceTurns?: number[]; ledger?: Record<string, Array<{ turn: number; value: number; target?: string }>>; shocks?: Array<{ kind: string; by?: string; target?: string; turn: number }> };
+  director: { closeCalls: number; rallies: number; inDanger: boolean; lowPoint: number; record?: Record<string, number>; counterIntelUntil?: number; denounceTurns?: number[]; ledger?: Record<string, Array<{ turn: number; value: number; target?: string }>>; shocks?: Array<{ kind: string; by?: string; target?: string; turn: number }>; held?: PendingDecision[]; goalsPaid?: number[] };
   turnReport: TurnReport | null;
   outcome: Outcome | null;
   pendingDecisions: PendingDecision[];
