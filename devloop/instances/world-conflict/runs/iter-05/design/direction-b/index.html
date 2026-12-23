@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>World Conflict, direction B: the Atlas</title>
-<meta name="claude:search" content="A clickable mockup of one month of a geopolitical strategy game played on a full-screen night chart of the Gulf: the camera flies in, each answer draws its route and its effects on the map, a glass side panel holds the decision and a plan panel the month's orders. The player picks answers, spends political capital and executes the month to see the results on the map. Also called a map-based game interface prototype or atlas screen.">
+<meta name="claude:search" content="A clickable prototype of one month of a geopolitical strategy game played on a full-screen night chart of the Gulf: a paper briefing sheet lies on the chart with the decision, each answer draws its route and its effects on the map, and a paper order slip holds the month's plan and the Execute button. The player picks answers, spends political capital and executes the month to see where the answers landed. Also called a map-based game interface prototype or atlas screen.">
 <link rel="stylesheet" href="assets/art.css">
 <style>
-/* Direction B, "the Atlas": the month is played on the map. A night chart of the Gulf fills the screen;
-   the decision docks beside it as a glass panel with a live feed, and every answer draws its own marks
-   on the chart: its action, the countries its effects name, with the engine's figures.
+/* Direction B, "the Atlas", revised into the agreed prototype after the concept test (Sam, Olivia, Ruth).
+   The month is played on a night chart of the Gulf. The decision is a paper briefing sheet lying on the chart
+   (the desk direction's craft: paper, serif type, stamps), and every answer draws its own marks on the chart.
    Fonts are the game's own (Geist, Geist Mono, Instrument Serif, Newsreader). */
 @font-face { font-family: 'Geist'; font-weight: 400 800; font-display: swap; src: url('assets/fonts/geist-latin-wght-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Geist Mono'; font-weight: 400 700; font-display: swap; src: url('assets/fonts/geist-mono-latin-wght-normal.woff2') format('woff2'); }
@@ -19,11 +19,16 @@
 @font-face { font-family: 'Newsreader'; font-style: italic; font-weight: 400 700; font-display: swap; src: url('assets/fonts/newsreader-latin-standard-italic.woff2') format('woff2'); }
 
 :root {
+  /* the chart (night) */
   --ocean: #061420; --ocean-2: #0a1e2d; --land: #15232c; --coast: #4f7f9b; --grid: rgba(110, 165, 200, .13);
-  --glass: rgba(6, 16, 24, .88); --glass-2: rgba(11, 26, 38, .94); --line: rgba(130, 180, 210, .2); --line-2: rgba(130, 180, 210, .38);
+  --glass: rgba(4, 12, 19, .92); --line: rgba(130, 180, 210, .2); --line-2: rgba(130, 180, 210, .38);
   --ink: #e8f0f4; --ink-2: #aabdca; --ink-3: #7b93a3;
   --amber: #f2a93b; --amber-ink: #1b1204; --war: #ff6b5e; --up: #5fd49a; --dn: #ff7a6e; --blue: #6cbcff; --blue-2: #2f86d6;
+  /* the paper (day) */
+  --paper: #efe6d2; --paper-2: #f7f1e4; --paper-3: #e4d8bd; --p-ink: #1f1b16; --p-ink-2: #4a4237; --p-ink-3: #6f6454; --p-line: #cdbf9f; --p-line-2: #b3a37f;
+  --stamp: #b3261e; --help: #1d6b43; --hurt: #a3221b; --brass: #8a5a00; --navy: #1d3b57;
   --f-ui: 'Geist', system-ui, sans-serif; --f-mono: 'Geist Mono', ui-monospace, monospace; --f-title: 'Instrument Serif', Georgia, serif; --f-body: 'Newsreader', Georgia, serif;
+  --tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .33 0 0 0 0 .27 0 0 0 0 .17 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
@@ -32,10 +37,11 @@ body { background: var(--ocean); color: var(--ink); font: 400 1rem/1.4 var(--f-u
 button { font: inherit; color: inherit; cursor: pointer; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.sheetp :focus-visible, .paperish :focus-visible { outline-color: var(--navy); }
 [tabindex="-1"]:focus { outline: none; }
 kbd { font: 700 .7rem var(--f-mono); border: 1px solid var(--line-2); border-radius: .2rem; padding: 0 .25rem; color: var(--ink-2); }
-
 .app { position: fixed; inset: 0; overflow: hidden; }
+.up { color: var(--up); } .dn { color: var(--dn); }
 
 /* ---------- The chart ---------- */
 #mapwrap { position: absolute; inset: 0; background: radial-gradient(ellipse at 55% 45%, #0c2436 0%, var(--ocean) 68%); overflow: hidden; }
@@ -57,24 +63,27 @@ kbd { font: 700 .7rem var(--f-mono); border: 1px solid var(--line-2); border-rad
 .lb.sea.small { font-size: .78rem; }
 .lb.city { transform: translate(.55rem, -50%); font: 600 .74rem var(--f-ui); color: #e2eef5; }
 .lb.tick { font: 500 .62rem var(--f-mono); color: #5f8197; transform: none; }
-.lb.mk { font: 700 .7rem var(--f-ui); letter-spacing: .02em; padding: .1rem .35rem; border-radius: .2rem; background: rgba(6,20,32,.8); color: var(--blue); transform: translate(-50%, -150%); }
-.lb.mk.red { color: var(--war); }
-.lb.mk.pen { opacity: .65; }
-.chip { position: absolute; display: inline-flex; align-items: center; gap: .3rem; transform: translate(-50%, 0); white-space: nowrap; font: 700 .72rem var(--f-mono); padding: .14rem .42rem .14rem .18rem; border-radius: 999px; background: rgba(6,20,32,.92); border: 1px solid var(--line-2); color: var(--ink); box-shadow: 0 .2rem .6rem rgba(0,0,0,.4); }
+.lb.mk { font: 700 .72rem var(--f-ui); padding: .12rem .4rem; border-radius: .2rem; background: rgba(6,20,32,.86); color: var(--blue); transform: translate(-50%, -150%); }
+.lb.mk.red { color: var(--war); } .lb.mk.green { color: var(--up); }
+.lb.mk.pen { opacity: .7; }
+.lb.mk.edge { transform: translate(0, -50%); }
+.chip { position: absolute; display: inline-flex; align-items: center; gap: .3rem; transform: translate(-50%, 0); white-space: nowrap; font: 700 .74rem var(--f-mono); padding: .14rem .45rem .14rem .2rem; border-radius: 999px; background: rgba(6,20,32,.94); border: 1px solid var(--line-2); color: var(--ink); box-shadow: 0 .2rem .6rem rgba(0,0,0,.4); }
 .chip.edge { transform: none; }
 .chip.up { color: var(--up); border-color: rgba(95,212,154,.55); }
 .chip.dn { color: var(--dn); border-color: rgba(255,122,110,.55); }
-.chip.pen { border-style: dashed; opacity: .82; }
-.chip.real { font-size: .78rem; padding: .2rem .55rem .2rem .22rem; }
-.chip .sn, .sn { display: inline-grid; place-items: center; width: 1.05rem; height: 1.05rem; border-radius: 999px; background: var(--blue-2); color: #fff; font: 700 .62rem var(--f-mono); flex: none; }
-.callout { position: absolute; transform: translate(0, -50%); max-width: 15rem; padding: .45rem .6rem; border-left: 3px solid var(--war); background: rgba(20,8,8,.86); border-radius: .2rem; }
+.chip.pen { border-style: dashed; opacity: .85; }
+.chip.real { font-size: .8rem; padding: .2rem .6rem; }
+.sn { display: inline-grid; place-items: center; width: 1.05rem; height: 1.05rem; border-radius: 999px; background: var(--blue-2); color: #fff; font: 700 .62rem var(--f-mono); flex: none; }
+.callout { position: absolute; transform: translate(0, -50%); max-width: 15rem; padding: .45rem .6rem; border-left: 3px solid var(--war); background: rgba(20,8,8,.88); border-radius: .2rem; }
 .callout .k { display: block; font: 700 .62rem var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--war); }
 .callout b { font: 400 1.05rem/1.15 var(--f-title); color: #fff; }
+.plate { position: absolute; z-index: 3; padding: .35rem .7rem; background: var(--paper); background-image: var(--tex); color: var(--p-ink); border-radius: .2rem; box-shadow: 0 .4rem 1rem rgba(0,0,0,.45); font: 400 1.3rem/1.1 var(--f-title); transform: rotate(-1deg); white-space: nowrap; }
+.plate small { display: block; font: 700 .58rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--p-ink-3); }
 .pulse { transform-box: fill-box; transform-origin: center; animation: pulse 2.4s ease-out infinite; }
 @keyframes pulse { 0% { transform: scale(.6); opacity: .9; } 80%, 100% { transform: scale(2.4); opacity: 0; } }
 html.wc-idle .pulse, html.wc-idle svg.art * { animation-play-state: paused !important; }
 #ov .ln { fill: none; stroke: var(--blue); stroke-linecap: round; }
-#ov .ln.pen { stroke-width: 1.6; stroke-dasharray: 6 5; opacity: .6; }
+#ov .ln.pen { stroke-width: 1.6; stroke-dasharray: 6 5; opacity: .65; }
 #ov .ln.mine { stroke-width: 2.8; filter: drop-shadow(0 0 4px rgba(108,188,255,.6)); }
 #ov .ln.pre { stroke-width: 2.4; stroke-dasharray: 7 4; stroke: #bfe2ff; }
 #ov .ln.done { stroke-width: 2.8; stroke: #dff0ff; filter: drop-shadow(0 0 5px rgba(108,188,255,.7)); }
@@ -84,241 +93,332 @@ html.wc-idle .pulse, html.wc-idle svg.art * { animation-play-state: paused !impo
 #ov .ln.dot.mine, #ov .ln.dot.done { stroke-dasharray: 1 4.5; stroke-width: 3.2; }
 
 /* Home inset, legend, compass */
-.inset { position: absolute; width: 15rem; background: rgba(6,18,28,.9); border: 1px solid var(--line-2); border-radius: .5rem; padding: .5rem .6rem .55rem; font-size: .76rem; z-index: 2; }
-.inset h3 { margin: 0; display: flex; justify-content: space-between; font: 700 .62rem var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--blue); }
+.inset { position: absolute; width: 15rem; background: rgba(6,18,28,.92); border: 1px solid var(--line-2); border-radius: .5rem; padding: .5rem .6rem .55rem; font-size: .76rem; z-index: 2; }
+.inset h3 { margin: 0; font: 700 .62rem var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--blue); }
 .inset .mini { position: relative; height: 6.2rem; margin-top: .3rem; }
 .inset .mini svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .inset .mini path { fill: #15232c; stroke: #4f7f9b; stroke-width: .6px; vector-effect: non-scaling-stroke; }
 .inset .mini path.home { fill: #123250; stroke: #6cbcff; }
 .inset ul { list-style: none; margin: .35rem 0 0; padding: 0; display: grid; gap: .25rem; }
 .inset li { display: flex; flex-wrap: wrap; gap: .25rem; align-items: center; color: var(--ink-2); }
-.inset li .chip { position: static; transform: none; font-size: .66rem; box-shadow: none; }
+.inset li .chip { position: static; transform: none; font-size: .68rem; box-shadow: none; }
 .inset .none { color: var(--ink-3); font-style: italic; }
-.legend { position: absolute; display: grid; gap: .25rem; padding: .45rem .6rem; background: rgba(6,18,28,.82); border: 1px solid var(--line); border-radius: .4rem; font-size: .7rem; color: var(--ink-2); z-index: 2; }
+.legend { position: absolute; display: grid; gap: .25rem; padding: .45rem .6rem; background: rgba(6,18,28,.86); border: 1px solid var(--line); border-radius: .4rem; font-size: .72rem; color: var(--ink-2); z-index: 2; }
 .legend .key { display: flex; align-items: center; gap: .45rem; }
 .legend svg { width: 2.2rem; height: .8rem; flex: none; }
 .legend .scale { display: flex; align-items: center; gap: .45rem; font-family: var(--f-mono); }
 .legend .scale i { display: block; height: .4rem; border: 1.5px solid var(--ink-2); border-top: 0; }
 .compass { position: absolute; width: 2.4rem; height: 2.4rem; z-index: 2; opacity: .8; }
 
-/* ---------- The state band ---------- */
-.band { position: absolute; top: 0; left: 0; right: 0; height: 3.6rem; display: flex; align-items: center; gap: .9rem; padding: 0 1rem; background: linear-gradient(180deg, rgba(3,10,16,.97), rgba(3,10,16,.82)); border-bottom: 1px solid var(--line); z-index: 10; }
-.who { display: flex; align-items: center; gap: .55rem; min-width: 0; }
+/* ---------- The state band (dark, one line) ---------- */
+.band { position: absolute; top: 0; left: 0; right: 0; height: 3.6rem; display: flex; align-items: center; gap: .9rem; padding: 0 1rem; background: linear-gradient(180deg, rgba(3,10,16,.98), rgba(3,10,16,.86)); border-bottom: 1px solid var(--line); z-index: 10; }
+.who { display: flex; align-items: center; gap: .55rem; min-width: 0; flex: none; }
 .flag { font: 700 .66rem var(--f-mono); border: 1px solid var(--blue); color: var(--blue); border-radius: .2rem; padding: .05rem .3rem; }
 .who b { display: block; font-size: .92rem; font-weight: 650; white-space: nowrap; }
 .who .mo { display: block; font: 500 .74rem var(--f-mono); color: var(--ink-2); white-space: nowrap; }
-.mission { display: flex; align-items: center; gap: .5rem; white-space: nowrap; background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 999px; padding: .3rem .8rem; font-size: .84rem; }
+.who .role-s { display: none; }
+.mission { display: flex; align-items: center; gap: .5rem; white-space: nowrap; background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 999px; padding: .3rem .8rem; font-size: .84rem; flex: none; }
 .mission b { color: var(--amber); font-weight: 650; }
 .pips { display: inline-flex; gap: .2rem; }
 .pip { width: .55rem; height: .55rem; border-radius: 999px; border: 1.5px solid var(--ink-3); }
 .pip.on { background: var(--up); border-color: var(--up); }
 .pip.close { border-color: var(--amber); }
-.spacer { flex: 1; }
-.cap { display: flex; align-items: center; gap: .55rem; padding: .25rem .6rem; border: 1px solid rgba(242,169,59,.35); border-radius: .5rem; background: rgba(242,169,59,.05); }
-.cap-l { font: 600 .66rem var(--f-ui); text-transform: uppercase; letter-spacing: .1em; color: var(--ink-2); line-height: 1.1; }
+.spacer { flex: 1; min-width: 0; }
+.cap { display: flex; align-items: center; gap: .55rem; padding: .25rem .6rem; border: 1px solid rgba(242,169,59,.35); border-radius: .5rem; background: rgba(242,169,59,.05); flex: none; white-space: nowrap; }
+.cap-l { font: 600 .66rem var(--f-ui); text-transform: uppercase; letter-spacing: .1em; color: var(--ink-2); line-height: 1.1; text-align: left; }
 .cap-l b { display: block; font: 700 1rem var(--f-mono); color: var(--amber); letter-spacing: 0; text-transform: none; }
 .capfig { display: none; font: 700 .85rem var(--f-mono); color: var(--amber); }
 .dia { display: inline-flex; gap: .2rem; }
 .dia svg, svg.pip2 { width: 1.15rem; height: 1.15rem; display: block; }
-.earn { background: none; border: 1px solid rgba(242,169,59,.4); color: var(--amber); border-radius: 999px; padding: .3rem .7rem; font-size: .78rem; white-space: nowrap; }
-.appr { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: .5rem; }
+.earn { background: none; border: 1px solid rgba(242,169,59,.4); color: var(--amber); border-radius: 999px; padding: .3rem .7rem; font-size: .78rem; white-space: nowrap; flex: none; }
+.appr { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: .5rem; flex: none; }
 .appr .al { font: 600 .66rem var(--f-ui); text-transform: uppercase; letter-spacing: .1em; color: var(--ink-2); grid-column: 1 / -1; }
 .appr b { font: 700 1.05rem var(--f-mono); }
 .meter { position: relative; width: 5.5rem; height: .45rem; border-radius: 999px; background: rgba(255,255,255,.1); overflow: visible; }
 .meter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--blue); }
 .meter em { position: absolute; top: -.2rem; bottom: -.2rem; width: 2px; background: var(--amber); }
+.stepn { display: none; }
 
-/* ---------- The docked panel (the decision) ---------- */
-.panel { position: absolute; left: 1rem; top: 4.3rem; bottom: 4.5rem; width: clamp(24rem, 30vw, 36rem); background: var(--glass); border: 1px solid var(--line); border-radius: .8rem; backdrop-filter: blur(6px); display: flex; flex-direction: column; overflow: hidden; z-index: 5; box-shadow: 0 1rem 2.4rem rgba(0,0,0,.45); }
-.feed { position: relative; flex: 1 1 14rem; min-height: 6.5rem; max-height: 17rem; margin: 0; overflow: hidden; background: #050a10; border-bottom: 1px solid var(--line); }
-.feed .scene, .feed .scene > svg, .feed > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.feed::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(6,16,24,.85), transparent 45%), repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px); pointer-events: none; }
-.feed .live { position: absolute; left: .7rem; top: .6rem; z-index: 2; display: inline-flex; align-items: center; gap: .4rem; font: 700 .64rem var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: #fff; background: rgba(0,0,0,.55); padding: .2rem .45rem; border-radius: .2rem; }
+/* ---------- Paper: the briefing sheet, the order slip, the inserts ---------- */
+.paperish { background-color: var(--paper); background-image: var(--tex), linear-gradient(180deg, var(--paper-2), var(--paper) 40%); color: var(--p-ink); border: 1px solid var(--p-line); box-shadow: 0 1.2rem 2.6rem rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.25); }
+.panel { position: absolute; left: 1rem; top: 4.3rem; bottom: 4.6rem; width: clamp(26rem, 32vw, 38rem); border-radius: .35rem; display: flex; flex-direction: column; overflow: hidden; z-index: 5; font-size: 1.0625rem; }
+.feed { position: relative; flex: none; height: clamp(7.5rem, 22vh, 15rem); margin: .8rem .8rem 0; overflow: hidden; background: #050a10; border: 5px solid #fbf8f1; box-shadow: 0 .3rem .7rem rgba(60,40,10,.35); transform: rotate(-.4deg); }
+.scene, .scene > svg, .feed > svg, .thumb > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.graded .scene > svg { filter: saturate(.7) brightness(.74) contrast(1.08); }
+.graded::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(4,14,24,.78), rgba(4,14,24,0) 52%), linear-gradient(160deg, rgba(20,60,100,.28), rgba(6,20,32,.38)); mix-blend-mode: multiply; }
+.feed .live { position: absolute; left: .6rem; top: .5rem; z-index: 2; display: inline-flex; align-items: center; gap: .4rem; font: 700 .62rem var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: #fff; background: rgba(0,0,0,.6); padding: .2rem .45rem; border-radius: .15rem; }
 .feed .live i { width: .5rem; height: .5rem; border-radius: 999px; background: var(--war); }
-.feed figcaption { position: absolute; left: .8rem; right: .8rem; bottom: .55rem; z-index: 2; font: 600 .7rem var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: #cfe0ea; }
-.feed .quote { position: absolute; left: 1rem; right: 1rem; top: 2.3rem; z-index: 2; margin: 0; font: italic 400 1.05rem/1.35 var(--f-body); color: #f2f6f8; }
-.feed .quote cite { display: block; margin-top: .3rem; font: 700 .64rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--blue); font-style: normal; }
-.pbody { flex: none; padding: .9rem 1.1rem 1rem; display: flex; flex-direction: column; min-height: 0; }
-.kick { font: 700 .68rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--war); }
-.kick.blue { color: var(--blue); }
+.feed figcaption { position: absolute; left: .7rem; right: .7rem; bottom: .45rem; z-index: 2; font: 600 .68rem var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: #e6eef3; }
+.newart { position: absolute; right: .5rem; top: .5rem; z-index: 2; font: 700 .58rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: #1b1204; background: var(--amber); padding: .15rem .4rem; border-radius: .15rem; }
+.pbody { flex: 1 1 auto; min-height: 0; padding: .75rem 1.2rem 1rem; display: flex; flex-direction: column; }
+.kick { font: 700 .7rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--stamp); }
+.kick.navy { color: var(--navy); }
 .title-row { display: flex; gap: .8rem; align-items: center; }
-.title-row .thumb { display: none; }
-.pbody h1 { margin: .15rem 0 0; font: 400 clamp(1.9rem, 2.4vw, 2.7rem)/1.02 var(--f-title); color: #fff; }
-.ask { margin: .4rem 0 0; font: 400 1.06rem/1.35 var(--f-body); color: #dde8ee; }
-.lede { margin: .45rem 0 0; font: 400 1rem/1.45 var(--f-body); color: #cdd9e0; }
-.bgline { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; margin-top: .45rem; font-size: .8rem; color: var(--ink-2); }
-.bglink, .linkbtn { background: none; border: 0; padding: 0; color: var(--blue); text-decoration: underline; text-underline-offset: .2em; font-size: .84rem; }
-.cards { display: grid; gap: .5rem; margin-top: .7rem; }
-.rc { position: relative; border: 1px solid var(--line); border-radius: .55rem; background: rgba(255,255,255,.035); }
-.rc .pick { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: .55rem; width: 100%; text-align: left; background: none; border: 0; padding: .6rem .7rem .2rem; border-radius: .55rem; }
-.rc .pick:hover { background: rgba(108,188,255,.06); }
-.rc .key { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 1px solid var(--line-2); border-radius: .3rem; font: 700 .78rem var(--f-mono); color: var(--ink-2); }
-.rc .lab { display: block; font: 650 1rem/1.2 var(--f-ui); color: #fff; }
-.rc .desc { display: block; margin-top: .15rem; font: 400 .86rem/1.35 var(--f-body); color: var(--ink-2); }
-.rc .tags { display: flex; flex-wrap: wrap; gap: .15rem .7rem; margin-top: .3rem; }
-.tg { font-size: .8rem; }
+.thumb { display: block; position: relative; flex: none; width: 8.4rem; aspect-ratio: 16 / 9; overflow: hidden; border: 4px solid #fbf8f1; background: #050a10; box-shadow: 0 .2rem .5rem rgba(60,40,10,.35); transform: rotate(-1.2deg); }
+.thumb .newart { font-size: .5rem; padding: .1rem .25rem; right: .2rem; top: .2rem; }
+.paybadge { display: inline-block; margin-left: .35rem; font: 700 .64rem var(--f-mono); color: var(--brass); border: 1px solid var(--brass); border-radius: 999px; padding: 0 .35rem; letter-spacing: 0; text-transform: none; }
+.rec { display: block; margin-top: .15rem; font-size: .8rem; color: var(--navy); }
+.stamp.leave { color: #4f6376; border-style: dashed; transform: none; letter-spacing: .08em; }
+.shortline { margin: .45rem 0 0; font-size: .86rem; color: var(--brass); }
+.panel-next { display: none; }
+.pbody h1 { margin: .1rem 0 0; font: 400 clamp(2rem, 2.5vw, 2.8rem)/1.02 var(--f-title); color: var(--p-ink); }
+.ask { margin: .35rem 0 0; font: 500 1.2rem/1.32 var(--f-body); color: var(--p-ink); }
+.goalline { margin: .35rem 0 0; font: 500 .95rem/1.3 var(--f-ui); color: var(--p-ink-2); }
+.goalline b { color: var(--p-ink); }
+.lede { margin: .4rem 0 0; font: 400 1.08rem/1.42 var(--f-body); color: var(--p-ink-2); }
+.bgline { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .9rem; margin-top: .4rem; font-size: .86rem; color: var(--p-ink-3); }
+.bglink, .linkbtn { background: none; border: 0; padding: 0; color: var(--navy); text-decoration: underline; text-underline-offset: .2em; font-size: .92rem; font-weight: 600; }
+.bglink[aria-expanded="true"] { text-decoration-style: double; }
+.cards { display: grid; gap: .5rem; margin-top: .65rem; }
+.rc { position: relative; border: 1px solid var(--p-line); border-radius: .3rem; background: rgba(255,253,247,.62); box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 .1rem .3rem rgba(80,60,20,.12); }
+.rc .pick { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: .2rem .6rem; width: 100%; text-align: left; background: none; border: 0; padding: .55rem .75rem .15rem; border-radius: .3rem; color: var(--p-ink); }
+.rc .pick:hover { background: rgba(29,59,87,.05); }
+.rc .key { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 1px solid var(--p-line-2); border-radius: .25rem; font: 700 .78rem var(--f-mono); color: var(--p-ink-3); background: rgba(255,255,255,.5); }
+.rc .lab { display: block; font: 650 1.1rem/1.22 var(--f-ui); color: var(--p-ink); }
+.rc .gloss { display: block; margin-top: .05rem; font: italic 400 .86rem/1.3 var(--f-body); color: var(--p-ink-3); }
+.rc .tags { display: flex; flex-wrap: wrap; gap: .1rem .8rem; margin-top: .25rem; }
+.tg { font-size: .88rem; line-height: 1.3; }
 .tg i { font: 700 .66rem var(--f-mono); font-style: normal; text-transform: uppercase; letter-spacing: .06em; margin-right: .25rem; }
-.tg.h { color: var(--up); } .tg.x { color: var(--dn); } .tg.nil { color: var(--ink-3); }
-.rc .by { display: block; margin-top: .2rem; font-size: .74rem; color: var(--ink-3); }
-.rc .cost { font: 700 .8rem var(--f-mono); color: var(--amber); display: inline-flex; align-items: center; gap: .2rem; white-space: nowrap; }
-.rc .cost.free { color: var(--ink-3); font-weight: 600; }
-.rc .cost svg { width: 1rem; height: 1rem; }
-.rc-foot { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: 0 .7rem .45rem 2.85rem; min-height: 1.6rem; }
-.flip { background: none; border: 1px solid var(--line-2); border-radius: 999px; padding: .1rem .55rem; font-size: .72rem; color: var(--ink-2); }
-.badge { font: 700 .64rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: #061420; background: var(--blue); border-radius: 999px; padding: .12rem .5rem; }
-.pencil { font: italic 400 .8rem var(--f-body); color: var(--ink-2); }
-.rc.is-default { border-style: dashed; border-color: var(--line-2); }
-.rc.is-sel { border-color: var(--blue); background: rgba(108,188,255,.09); box-shadow: 0 0 0 1px rgba(108,188,255,.35), 0 .4rem 1.2rem rgba(0,0,0,.3); }
-.rc.is-blocked { opacity: .55; }
-.rc .blocked { display: block; margin-top: .25rem; font-size: .74rem; color: var(--dn); }
-.fxbox { margin: 0 .7rem .6rem 2.85rem; padding: .45rem .6rem; border-left: 2px solid var(--blue-2); background: rgba(108,188,255,.06); font-size: .8rem; }
-.fxbox h4 { margin: 0 0 .25rem; font: 700 .64rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
-.fxbox ul { list-style: none; margin: 0; padding: 0; }
-.fxbox li { display: flex; justify-content: space-between; gap: 1rem; padding: .08rem 0; }
-.fxbox b { font-family: var(--f-mono); }
-.fxbox .why { margin: .3rem 0 0; color: var(--ink-2); font-style: italic; }
-.up { color: var(--up); } .dn { color: var(--dn); }
-.skipline { margin: .6rem 0 0; font-size: .8rem; color: var(--ink-2); }
-.skipline b { color: var(--ink); font-weight: 600; }
-.goals { display: grid; gap: .3rem; margin-top: .7rem; }
-.goal { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr) auto; gap: .5rem; align-items: baseline; font-size: .84rem; padding: .25rem 0; border-bottom: 1px solid var(--line); }
-.goal .st { font: 700 .64rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; }
-.goal .st.on { color: var(--up); } .goal .st.off { color: var(--dn); } .goal .st.close { color: var(--amber); }
-.goal .fig { font: 500 .74rem var(--f-mono); color: var(--ink-2); }
-.go { display: flex; gap: .6rem; margin-top: .9rem; }
-.btn { background: rgba(255,255,255,.06); border: 1px solid var(--line-2); border-radius: .45rem; padding: .45rem .85rem; font-size: .86rem; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.tg.h { color: var(--help); } .tg.x { color: var(--hurt); } .tg.nil { color: var(--p-ink-3); }
+.seal { font: 700 .82rem var(--f-mono); color: var(--brass); display: inline-flex; align-items: center; gap: .15rem; white-space: nowrap; align-self: start; margin-top: .1rem; }
+.seal.free { color: var(--p-ink-3); font: 600 .84rem var(--f-ui); }
+.seal svg { width: 1rem; height: 1rem; }
+.rc-foot { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: 0 .75rem .4rem 2.95rem; min-height: 1.7rem; }
+.flip { background: none; border: 0; padding: .1rem 0; font-size: .82rem; color: var(--navy); text-decoration: underline; text-underline-offset: .2em; }
+.stamp { display: inline-block; font: 800 .66rem/1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; padding: .22rem .45rem; border: 2px solid currentColor; border-radius: .15rem; transform: rotate(-3deg); }
+.stamp.mine { color: var(--stamp); background: rgba(179,38,30,.06); }
+.stamp.staff { color: #5d6f80; border-style: dashed; }
+.rc.is-sel { border-color: var(--stamp); background: rgba(255,250,240,.92); box-shadow: 0 0 0 1px rgba(179,38,30,.35), 0 .3rem .8rem rgba(80,40,10,.18); }
+.rc.is-blocked .pick > .body, .rc.is-blocked .seal { opacity: .7; }
+.blocked { display: flex; flex-wrap: wrap; gap: .2rem .6rem; align-items: center; margin: 0 .75rem .5rem 2.95rem; font-size: .84rem; color: var(--hurt); }
+.blocked .fix { background: var(--navy); color: #fff; border: 0; border-radius: .25rem; padding: .25rem .55rem; font-size: .8rem; font-weight: 600; }
+.fxbox { display: none; }
+.skipline { margin: .55rem 0 0; font-size: .9rem; color: var(--p-ink-2); }
+.skipline b { color: var(--p-ink); font-weight: 650; }
+.goalcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; margin-top: .7rem; }
+.gc { border: 1px solid var(--p-line); background: rgba(255,253,247,.6); border-radius: .3rem; padding: .45rem .6rem .5rem; border-top: 3px solid var(--p-line-2); }
+.gc.on { border-top-color: var(--help); } .gc.off { border-top-color: var(--hurt); } .gc.close { border-top-color: var(--brass); } .gc.wait { border-top-color: #6c7f90; }
+.gc .st { font: 700 .64rem var(--f-mono); letter-spacing: .1em; text-transform: uppercase; }
+.gc.on .st { color: var(--help); } .gc.off .st { color: var(--hurt); } .gc.close .st { color: var(--brass); } .gc.wait .st { color: #4f6376; }
+.gc b { display: block; font: 650 .95rem/1.2 var(--f-ui); color: var(--p-ink); margin-top: .1rem; }
+.gc span.why { display: block; font: 400 .82rem/1.3 var(--f-body); color: var(--p-ink-3); margin-top: .1rem; }
+.gc.bonus { background: transparent; border-style: dashed; }
+.go { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
+.btn { background: rgba(255,255,255,.06); border: 1px solid var(--line-2); border-radius: .4rem; padding: .5rem .9rem; font-size: .9rem; font-weight: 600; color: var(--ink); white-space: nowrap; }
 .btn:hover { background: rgba(255,255,255,.1); }
-.btn.brass { background: var(--amber); color: var(--amber-ink); border-color: var(--amber); }
-.cal { margin-top: .55rem; display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; font-size: .74rem; }
-.cal .h { font: 700 .64rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); margin-right: .2rem; }
-.cal span.m { border: 1px solid var(--line-2); border-radius: .3rem; padding: .1rem .4rem; color: var(--ink-2); }
-.cal span.m.you { border-color: var(--blue); color: var(--blue); }
-.cal span.m.off { border-style: dashed; color: var(--ink-3); text-decoration: line-through; }
+.paperish .btn { background: rgba(255,255,255,.55); border-color: var(--p-line-2); color: var(--p-ink); }
+.paperish .btn:hover { background: #fff; }
+.btn.brass, .paperish .btn.brass { background: var(--amber); color: var(--amber-ink); border-color: #c98a22; }
+.btn.navy, .paperish .btn.navy { background: var(--navy); color: #fff; border-color: var(--navy); }
 
-/* ---------- The result in the panel ---------- */
-.lead { position: relative; flex: 1 1 auto; min-height: 9rem; margin: 0; overflow: hidden; background: #050a10; }
-.lead .scene, .lead .scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lead::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(6,16,24,.95) 0%, rgba(6,16,24,.5) 38%, transparent 65%); pointer-events: none; }
-.lead .lower { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 1rem 1.1rem .9rem; }
-.lead .k { font: 700 .66rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--amber); }
-.lead h2 { margin: .25rem 0 0; font: 400 clamp(1.8rem, 2.3vw, 2.6rem)/1.04 var(--f-title); color: #fff; }
-.lead q { display: block; margin-top: .45rem; font: italic 400 1.02rem/1.35 var(--f-body); color: #e7eef2; }
-.lead cite { display: block; margin-top: .2rem; font: 700 .64rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--blue); font-style: normal; }
-.bigstamp { position: absolute; right: 1rem; top: 1rem; z-index: 3; padding: .3rem .7rem; border: 3px solid var(--up); color: var(--up); border-radius: .3rem; font: 800 1.2rem/1 var(--f-mono); letter-spacing: .2em; text-transform: uppercase; transform: rotate(-8deg); background: rgba(6,20,32,.6); }
-.bigstamp.FAILED { border-color: var(--dn); color: var(--dn); }
-.yourcall { padding: .7rem 1.1rem .9rem; font-size: .86rem; color: var(--ink-2); }
-.yourcall b { color: #fff; font-size: .98rem; }
+/* ---------- The result in the briefing sheet ---------- */
+.lead { position: relative; flex: none; height: clamp(8rem, 26vh, 17rem); margin: .8rem .8rem 0; overflow: hidden; background: #050a10; border: 5px solid #fbf8f1; box-shadow: 0 .3rem .7rem rgba(60,40,10,.35); }
+.bigstamp { position: absolute; right: .8rem; top: .8rem; z-index: 3; padding: .3rem .7rem; border: 3px solid #e8f0f4; color: #e8f0f4; border-radius: .2rem; font: 800 1.15rem/1 var(--f-mono); letter-spacing: .2em; text-transform: uppercase; transform: rotate(-8deg); background: rgba(179,38,30,.85); }
+.bigstamp.FAILED { background: rgba(60,60,60,.85); }
+.outcome { padding: .7rem 1.2rem 1rem; display: flex; flex-direction: column; gap: .45rem; flex: 1 1 auto; min-height: 0; }
+.outcome .k { font: 700 .68rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--p-ink-3); }
+.outcome h2 { margin: 0; font: 400 clamp(1.9rem, 2.5vw, 2.7rem)/1.04 var(--f-title); color: var(--p-ink); }
+.outcome .status { font: 600 .98rem/1.3 var(--f-ui); color: var(--p-ink-2); }
+.outcome .status b { color: var(--stamp); text-transform: uppercase; letter-spacing: .08em; font: 800 .8rem var(--f-mono); margin-right: .35rem; }
+.bigfig { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .1rem .8rem; align-items: center; border-top: 1px solid var(--p-line); border-bottom: 1px solid var(--p-line); padding: .45rem 0; }
+.bigfig .n { font: 400 3rem/1 var(--f-title); color: var(--help); grid-row: 1 / span 2; }
+.bigfig .n.dn { color: var(--hurt); }
+.bigfig .w { font: 650 .98rem/1.25 var(--f-ui); color: var(--p-ink); }
+.bigfig .g { font-size: .86rem; color: var(--help); }
+.voice { margin: 0; font: italic 400 1.08rem/1.35 var(--f-body); color: var(--p-ink); }
+.voice cite { display: block; margin-top: .15rem; font: 700 .64rem var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink-3); font-style: normal; }
+.world { font-size: .9rem; color: var(--p-ink-2); }
+.missionline { font-size: .9rem; color: var(--p-ink-2); }
+.missionline b { color: var(--p-ink); }
 
-/* ---------- The plan panel (what will happen) ---------- */
-.plan { position: absolute; right: 1rem; top: 4.3rem; bottom: 4.5rem; width: clamp(17rem, 19vw, 24rem); background: var(--glass); border: 1px solid var(--line); border-radius: .8rem; backdrop-filter: blur(6px); display: flex; flex-direction: column; padding: .9rem; gap: .6rem; z-index: 5; overflow: hidden; box-shadow: 0 1rem 2.4rem rgba(0,0,0,.45); }
-.plan h2 { margin: 0; font: 400 1.6rem/1 var(--f-title); color: #fff; }
-.plan .sub { margin: -.3rem 0 0; font-size: .74rem; color: var(--ink-3); }
+/* ---------- The order slip (what will happen) ---------- */
+.plan { position: absolute; right: 1rem; top: 4.3rem; bottom: 4.6rem; width: clamp(17.5rem, 19vw, 24rem); border-radius: .35rem; display: flex; flex-direction: column; z-index: 5; overflow: hidden; }
+.plan-top { flex: 1 1 auto; min-height: 0; overflow: hidden; padding: .9rem .95rem .4rem; display: flex; flex-direction: column; gap: .55rem; }
+.plan-foot { flex: none; padding: .55rem .95rem .9rem; display: grid; gap: .45rem; border-top: 1px dashed var(--p-line-2); }
+.plan h2 { margin: 0; font: 400 1.7rem/1 var(--f-title); color: var(--p-ink); }
+.plan .sub { margin: -.25rem 0 0; font-size: .8rem; color: var(--p-ink-3); }
 .slips { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
-.slip { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto; gap: .1rem .5rem; width: 100%; text-align: left; background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: .45rem; padding: .45rem .55rem; }
-.slip.pencilled { border-style: dashed; }
-.slip.mine { border-color: rgba(108,188,255,.6); background: rgba(108,188,255,.07); }
-.slip .sn { grid-row: 1 / span 3; margin-top: .1rem; }
-.slip .lab { font: 700 .6rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
-.slip .ans { font-weight: 650; font-size: .9rem; grid-column: 2; }
-.slip .how { font-size: .74rem; color: var(--ink-2); grid-column: 2; }
-.slip .how b { color: var(--blue); font: 700 .62rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; }
-.slip .c { grid-column: 3; grid-row: 1 / span 3; align-self: center; font: 700 .76rem var(--f-mono); color: var(--amber); display: inline-flex; align-items: center; gap: .2rem; }
-.slip .c.free { color: var(--ink-3); }
-.slip .c svg { width: .9rem; height: .9rem; }
-.slip svg.lg { grid-row: 1 / span 3; width: 1.4rem; height: .7rem; align-self: center; }
-.ledger { border-top: 1px solid var(--line); padding-top: .5rem; display: grid; gap: .15rem; font-size: .8rem; color: var(--ink-2); }
-.ledger .row { display: flex; justify-content: space-between; }
-.ledger .row b { font-family: var(--f-mono); color: var(--ink); }
-.ledger .tot b { color: var(--amber); }
-.ledger .warn { color: var(--dn); }
-.plan .sp { flex: 1; }
+.slip { display: grid; grid-template-columns: 1.3rem minmax(0, 1fr) auto; gap: .05rem .5rem; width: 100%; text-align: left; background: rgba(255,253,247,.6); border: 1px dashed var(--p-line-2); border-radius: .3rem; padding: .4rem .55rem; color: var(--p-ink); }
+.slip.mine { border-style: solid; border-color: rgba(179,38,30,.5); }
+.slip .sn { grid-row: 1 / span 3; margin-top: .1rem; background: var(--navy); }
+.slip .lab { font: 700 .62rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--p-ink-3); }
+.slip .ans { font-weight: 650; font-size: .94rem; line-height: 1.25; grid-column: 2; }
+.slip .how { font-size: .78rem; color: var(--p-ink-3); grid-column: 2; }
+.slip .how b { color: var(--stamp); font: 800 .62rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; }
+.slip .c { grid-column: 3; grid-row: 1 / span 3; align-self: center; }
+.ledger { border-top: 1px solid var(--p-line); padding-top: .45rem; display: grid; gap: .12rem; font-size: .86rem; color: var(--p-ink-2); }
+.ledger .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; align-items: baseline; }
+.ledger .row b { font: 700 .9rem var(--f-mono); color: var(--p-ink); white-space: nowrap; }
+.ledger .tot b { color: var(--brass); }
+.ledger .warn { color: var(--hurt); }
+.ledger .linkbtn { justify-self: start; font-size: .84rem; margin-top: .15rem; }
 .choose-all { width: 100%; }
-.execute-btn { width: 100%; border: 0; border-radius: .55rem; padding: .7rem .9rem; background: var(--amber); color: var(--amber-ink); font: 750 1.08rem var(--f-ui); box-shadow: 0 .4rem 1.2rem rgba(242,169,59,.25); }
-.execute-btn small { display: block; font: 500 .74rem var(--f-ui); opacity: .8; margin-top: .1rem; }
-.review { display: none; }
-.brief h3 { margin: .5rem 0 .2rem; font: 700 .62rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
-.figs { list-style: none; margin: 0; padding: 0; font-size: .84rem; }
-.figs li { display: grid; grid-template-columns: minmax(0, 1fr) auto 3.2rem; gap: .5rem; padding: .18rem 0; border-bottom: 1px solid var(--line); }
-.figs .ft { font-family: var(--f-mono); color: var(--ink-2); }
-.figs .d { font-family: var(--f-mono); font-weight: 700; text-align: right; }
-.figs li.split { display: block; font-size: .72rem; color: var(--ink-3); border: 0; padding-top: 0; }
-.moves { list-style: none; margin: 0; padding: 0; display: grid; gap: .2rem; font-size: .78rem; color: var(--ink-2); }
-.moves li { display: flex; gap: .4rem; align-items: baseline; }
-.moves .st { font: 700 .56rem var(--f-mono); letter-spacing: .1em; text-transform: uppercase; border: 1px solid var(--up); color: var(--up); border-radius: .2rem; padding: 0 .25rem; flex: none; }
-.moves .st.staff { border-color: var(--ink-3); color: var(--ink-3); }
-.moves b { color: var(--ink); font-weight: 600; }
-.brief .goals { margin-top: .1rem; gap: .1rem; }
-.brief .goal { font-size: .76rem; padding: .12rem 0; grid-template-columns: 4.8rem minmax(0, 1fr) auto; }
-.nextm { font-size: .78rem; color: var(--ink-2); }
-.nextm b { color: var(--ink); }
+.execute-btn { width: 100%; border: 0; border-radius: .45rem; padding: .7rem .9rem; background: var(--amber); color: var(--amber-ink); font: 750 1.1rem var(--f-ui); box-shadow: 0 .4rem 1.2rem rgba(242,169,59,.3); }
+.execute-btn small { display: block; font: 500 .76rem var(--f-ui); opacity: .82; margin-top: .1rem; }
+.review, .phone-next, .pbar-left { display: none; }
+.moves { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; font-size: .86rem; color: var(--p-ink-2); }
+.moves li { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); gap: .4rem; align-items: baseline; }
+.who-tag { font: 800 .58rem var(--f-mono); letter-spacing: .1em; text-transform: uppercase; border: 1.5px solid var(--stamp); color: var(--stamp); border-radius: .15rem; padding: .05rem .25rem; text-align: center; }
+.who-tag.min { border-color: #6c7f90; color: #4f6376; }
+.moves b { color: var(--p-ink); font-weight: 650; }
+.brief-on .plan-top { overflow: auto; }
+.brief h3 { margin: .2rem 0 .25rem; font: 700 .64rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--p-ink-3); }
+.brief .goalcards { grid-template-columns: 1fr; gap: .3rem; margin-top: 0; }
+.brief .gc { padding: .3rem .5rem .35rem; }
+.brief .gc b { font-size: .86rem; display: inline; margin-left: .3rem; }
+.brief .gc span.why { font-size: .78rem; }
+.nextm { font-size: .86rem; color: var(--p-ink-2); margin: .2rem 0 0; }
+.nextm b { color: var(--p-ink); }
 .acts { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
-.acts .brass { grid-column: 1 / -1; }
+.acts .wide { grid-column: 1 / -1; }
+.plan-foot .acts .btn { padding-left: .4rem; padding-right: .4rem; white-space: normal; min-width: 0; }
 
-/* ---------- The route bar: the month's order ---------- */
-.route { position: absolute; left: 1rem; right: 1rem; bottom: .75rem; height: 3rem; display: flex; align-items: center; gap: .6rem; z-index: 6; }
-.route ol { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: .4rem; min-width: 0; }
-.route li { display: flex; align-items: center; gap: .4rem; }
-.route li + li::before { content: ''; width: 1.4rem; border-top: 2px dotted var(--line-2); }
-.wp { display: flex; align-items: center; gap: .45rem; background: var(--glass-2); border: 1px solid var(--line); border-radius: 999px; padding: .3rem .8rem .3rem .3rem; max-width: 20rem; }
+/* ---------- The step strip (the month's order) ---------- */
+.route { position: absolute; left: 1rem; right: 1rem; bottom: .8rem; height: 3rem; display: flex; align-items: center; gap: .7rem; z-index: 6; }
+.route ol { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: .35rem; flex: none; }
+.route li { display: flex; align-items: center; gap: .35rem; }
+.route li + li::before { content: ''; width: 1rem; border-top: 2px dotted var(--line-2); }
+.wp { display: flex; align-items: center; gap: .45rem; background: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: .28rem .85rem .28rem .3rem; white-space: nowrap; }
 .wp .n { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 999px; border: 1.5px dashed var(--ink-3); font: 700 .74rem var(--f-mono); flex: none; }
 .wp.done .n { border: 0; background: var(--blue-2); color: #fff; }
 .wp[aria-current] { border-color: var(--amber); }
 .wp[aria-current] .n { border-color: var(--amber); color: var(--amber); }
 .wp.done[aria-current] .n { color: #fff; }
-.wp .t { font-size: .82rem; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wp .s { display: block; font-size: .7rem; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 9rem; }
-.wp .short { display: none; }
-.see-all { background: var(--glass-2); border: 1px dashed var(--line-2); border-radius: 999px; padding: .35rem .8rem; font-size: .8rem; color: var(--ink-2); white-space: nowrap; }
-.see-all b { color: var(--amber); }
-.see-all .sa-s { display: none; }
-.nav { margin-left: auto; display: flex; align-items: center; gap: .45rem; }
-.nav .crumb { font: 600 .72rem var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); margin-right: .3rem; white-space: nowrap; }
-.nav .bar-left, .nav .bar-exec, .nav .bar-review, .nav .bar-res { display: none; }
-.nav .bar-exec { width: auto; padding: .4rem .8rem; font-size: .88rem; white-space: nowrap; }
-.hint { font-size: .7rem; color: var(--ink-3); white-space: nowrap; }
+.wp .t { display: block; font-size: .84rem; font-weight: 650; text-align: left; }
+.wp .s { display: block; font-size: .7rem; color: var(--ink-3); text-align: left; }
+.wp.done .s { color: var(--blue); }
+.wp .t.short { display: none; }
+.see-all { background: var(--glass); border: 1px dashed var(--line-2); border-radius: 999px; padding: .4rem .85rem; font-size: .82rem; color: var(--ink-2); white-space: nowrap; flex: none; }
+.see-all b { color: var(--ink); font-weight: 650; }
+.nav { margin-left: auto; display: flex; align-items: center; gap: .45rem; flex: none; }
+.hint { font-size: .72rem; color: var(--ink-3); white-space: nowrap; display: none; }
+.nav .bar-left, .nav .bar-exec { display: none; }
+.nav .bar-exec { width: auto; padding: .4rem .8rem; font-size: .9rem; white-space: nowrap; }
+.nx-long { display: none; }
+@media (min-width: 1440px) { .nx-long { display: inline; } }
+/* Key hints only with a mouse or trackpad, never on a touch screen */
+.rc .key { visibility: hidden; }
+@media (hover: hover) and (pointer: fine) and (min-width: 701px) { .rc .key { visibility: visible; } }
+@media (hover: hover) and (pointer: fine) and (min-width: 1280px) { .hint { display: inline; } }
+@media (min-width: 701px) { html.kbd .rc .key { visibility: visible; } }
 
-/* ---------- Sheets ---------- */
+/* ---------- "How much?" and the background: beside the sheet, never over the answers ---------- */
+#fxpop { position: fixed; z-index: 30; width: 21rem; max-width: calc(100vw - 1rem); border-radius: .35rem; padding: .8rem .95rem .85rem; font-size: .92rem; }
+#fxpop[hidden], #bgdock[hidden] { display: none; }
+#fxpop h4, .fxbox h4 { margin: 0 2.2rem .35rem 0; font: 400 1.35rem/1.1 var(--f-title); color: var(--p-ink); }
+.fxin p { margin: .25rem 0; font: 400 .98rem/1.4 var(--f-body); color: var(--p-ink-2); }
+.fxin ul { list-style: none; margin: .4rem 0; padding: 0; border-top: 1px solid var(--p-line); }
+.fxin li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem 1rem; padding: .22rem 0; border-bottom: 1px solid var(--p-line); }
+.fxin li b { font-family: var(--f-mono); white-space: nowrap; }
+.fxin li b.up { color: var(--help); } .fxin li b.dn { color: var(--hurt); }
+.fxin li small { grid-column: 1 / -1; color: var(--p-ink-3); font-size: .78rem; }
+.fxin .why { font-style: italic; }
+.xbtn { position: absolute; right: .6rem; top: .6rem; background: rgba(255,255,255,.6); border: 1px solid var(--p-line-2); border-radius: .3rem; padding: .25rem .55rem; font-size: .8rem; color: var(--p-ink); }
+#bgdock { position: absolute; z-index: 7; border-radius: .35rem; padding: 1rem 1.2rem 1.2rem; overflow: auto; }
+#bgdock h2, .sheet-bg h2 { margin: 0 4rem .5rem 0; font: 400 1.9rem/1.05 var(--f-title); color: var(--p-ink); }
+.bgtext h3 { margin: .9rem 0 .25rem; font: 700 .64rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--p-ink-3); }
+.bgtext p { margin: .25rem 0; font: 400 1.04rem/1.5 var(--f-body); color: var(--p-ink-2); }
+.bgtext dl { margin: .2rem 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .2rem .7rem; font-size: .92rem; }
+.bgtext dt { font-weight: 650; color: var(--p-ink); }
+.bgtext dd { margin: 0; color: var(--p-ink-2); font-family: var(--f-body); }
+
+/* ---------- Sheets (modal) ---------- */
 #veil { position: fixed; inset: 0; z-index: 50; background: rgba(2,8,12,.66); display: grid; place-items: center; padding: 1rem; }
 #veil[hidden] { display: none; }
-#sheet { position: relative; width: min(44rem, 100%); max-height: calc(100vh - 2rem); overflow: auto; background: var(--glass-2); border: 1px solid var(--line-2); border-radius: .8rem; padding: 1.2rem 1.4rem; box-shadow: 0 1.4rem 3rem rgba(0,0,0,.6); }
-#sheet h2 { margin: 0 0 .5rem; font: 400 2rem/1.05 var(--f-title); color: #fff; padding-right: 4rem; }
-#sheet h3 { margin: 1rem 0 .3rem; font: 700 .66rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
-#sheet p { margin: .3rem 0; font: 400 1rem/1.5 var(--f-body); color: #d9e4ea; }
-#sheet .x { position: absolute; right: .9rem; top: .9rem; }
-.placeholder { border: 2px dashed var(--amber); border-radius: .4rem; padding: .6rem .8rem; color: var(--amber); font-size: .9rem; }
-.placeholder b { display: inline-block; margin-right: .4rem; font: 700 .7rem var(--f-mono); letter-spacing: .14em; background: var(--amber); color: var(--amber-ink); padding: .05rem .35rem; border-radius: .2rem; }
-.stack { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .4rem; }
-.stack li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .15rem .8rem; padding: .5rem .6rem; border: 1px solid var(--line); border-radius: .4rem; font-size: .86rem; }
-.stack .who2 { font: 700 .62rem var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); grid-column: 1 / -1; }
-.stack .c { font-family: var(--f-mono); color: var(--amber); }
-.stack .note { grid-column: 1 / -1; font-size: .76rem; color: var(--ink-2); }
-#sheet.paper { background: #f1ebde; color: #1f1b16; border-color: #cdbf9f; width: min(64rem, 100%); }
-#sheet.paper .x { color: #1f1b16; background: #fff; border-color: #cdbf9f; }
-.paper .mast { font: 400 3rem/1 var(--f-title); text-align: center; color: #1f1b16; }
-.paper .dl { display: flex; justify-content: space-between; border-top: 2px solid #1f1b16; border-bottom: 1px solid #1f1b16; padding: .3rem 0; margin: .6rem 0 1rem; font: 700 .7rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; }
-.paper .leadst { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.2rem; }
-.paper .pic { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
-.paper .pic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.paper .cat { font: 700 .66rem var(--f-mono); letter-spacing: .12em; color: #a3221b; }
-.paper h4 { margin: .2rem 0; font: 400 1.8rem/1.05 var(--f-title); }
-.paper h5 { margin: .2rem 0; font: 400 1.2rem/1.1 var(--f-title); }
-.paper p { color: #2b251e !important; font-size: .92rem !important; }
-.paper .more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; border-top: 1px solid #1f1b16; margin-top: 1rem; padding-top: .8rem; }
+#sheet { position: relative; width: min(44rem, 100%); max-height: calc(100vh - 2rem); overflow: auto; border-radius: .4rem; padding: 1.2rem 1.4rem; }
+#sheet h2 { margin: 0 5rem .5rem 0; font: 400 2rem/1.05 var(--f-title); color: var(--p-ink); }
+#sheet h3 { margin: 1rem 0 .3rem; font: 700 .66rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--p-ink-3); }
+#sheet p { margin: .3rem 0; font: 400 1.02rem/1.5 var(--f-body); color: var(--p-ink-2); }
+.captab { width: 100%; border-collapse: collapse; font-size: .95rem; margin: .4rem 0; }
+.captab td { padding: .35rem 0; border-bottom: 1px solid var(--p-line); }
+.captab td:last-child { text-align: right; font: 700 .95rem var(--f-mono); white-space: nowrap; }
+.captab tr.tot td { color: var(--brass); }
+.earnbox { border: 2px solid var(--brass); border-radius: .3rem; padding: .6rem .8rem; background: rgba(138,90,0,.06); }
+.earnbox b { color: var(--p-ink); }
+.stack { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .45rem; }
+.stack li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .15rem .8rem; padding: .55rem .7rem; border: 1px solid var(--p-line); border-radius: .3rem; font-size: .92rem; background: rgba(255,253,247,.6); }
+.stack .who2 { font: 700 .62rem var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink-3); grid-column: 1 / -1; }
+.stack .note { grid-column: 1 / -1; font-size: .82rem; color: var(--p-ink-3); }
+.stack .wait { grid-column: 1 / -1; font-size: .84rem; color: var(--brass); }
+.figs { list-style: none; margin: 0; padding: 0; font-size: .95rem; }
+.figs li { display: grid; grid-template-columns: minmax(0, 1fr) auto 3rem; gap: .2rem .8rem; padding: .3rem 0; border-bottom: 1px solid var(--p-line); }
+.figs .ft { font-family: var(--f-mono); color: var(--p-ink-2); white-space: nowrap; }
+.figs .d { font: 700 .95rem var(--f-mono); text-align: right; }
+.figs .d.up { color: var(--help); } .figs .d.dn { color: var(--hurt); }
+.figs small { grid-column: 1 / -1; color: var(--p-ink-3); font-size: .8rem; }
+#sheet.news { width: min(64rem, 100%); }
+.mast { font: 400 3rem/1 var(--f-title); text-align: center; color: var(--p-ink); }
+.dl { display: flex; justify-content: space-between; border-top: 2px solid var(--p-ink); border-bottom: 1px solid var(--p-ink); padding: .3rem 0; margin: .6rem 0 1rem; font: 700 .7rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; }
+.leadst { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.2rem; }
+.pic { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
+.cat { font: 700 .66rem var(--f-mono); letter-spacing: .12em; color: #a3221b; text-transform: uppercase; }
+.news h4 { margin: .2rem 0; font: 400 1.8rem/1.05 var(--f-title); }
+.news h5 { margin: .2rem 0; font: 400 1.2rem/1.1 var(--f-title); }
+.more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; border-top: 1px solid var(--p-ink); margin-top: 1rem; padding-top: .8rem; }
+.proposed { display: inline-block; font: 700 .56rem var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: #1b1204; background: var(--amber); padding: .05rem .3rem; border-radius: .15rem; margin-left: .3rem; vertical-align: middle; }
+.really { border: 1px solid var(--p-ink); padding: .5rem .7rem; margin-top: .6rem; }
+.really ul { margin: .2rem 0 0; padding-left: 1.1rem; font: 400 .95rem/1.4 var(--f-body); }
 
 /* ---------- Notes view ---------- */
 .notes-on [data-note] { outline: 1.5px dashed #2f8fd0 !important; outline-offset: 2px; }
 .notes-on [data-note]::before { content: attr(data-n); position: absolute; z-index: 40; transform: translate(-.4rem, -.4rem); min-width: 1.2rem; height: 1.2rem; padding: 0 .25rem; border-radius: 999px; background: #2f8fd0; color: #fff; font: 700 .68rem/1.2rem var(--f-mono); text-align: center; }
-.notes-panel { position: fixed; right: 0; top: 0; bottom: 0; width: min(25rem, 92vw); z-index: 60; overflow: auto; background: #0d1620; color: #dce8f3; border-left: 2px solid #2f8fd0; padding: 1rem 1.1rem; font-size: .82rem; line-height: 1.45; transform: translateX(100%); transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1); }
-.notes-panel.open { transform: none; }
+.notes-panel { position: fixed; right: 0; top: 0; bottom: 0; width: min(25rem, 92vw); z-index: 60; overflow: auto; background: #0d1620; color: #dce8f3; border-left: 2px solid #2f8fd0; padding: 1rem 1.1rem; font-size: .82rem; line-height: 1.45; transform: translateX(100%); visibility: hidden; transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 280ms; }
+.notes-panel.open { transform: none; visibility: visible; transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1); }
 .notes-panel h2 { margin: 0 0 .5rem; font-size: 1rem; }
 .notes-panel ol { margin: 0; padding-left: 1.4rem; }
 .notes-panel li { margin-bottom: .55rem; }
 .notes-panel li.here { color: #fff; }
 .notes-panel li:not(.here) { opacity: .6; }
 .notes-panel b { color: #8fd0ff; }
-.notes-toggle { position: fixed; right: 0; top: 46%; z-index: 61; border: 0; border-radius: .6rem 0 0 .6rem; min-height: 44px; padding: .7rem .6rem; background: #2f8fd0; color: #fff; font-weight: 700; font-size: .74rem; writing-mode: vertical-rl; }
-.notes-panel.open + .notes-toggle { right: min(25rem, 92vw); }
+.termband { margin: .5rem 0 .9rem; padding: .45rem .6rem; border: 1px solid #2f8fd0; border-radius: .3rem; font: 500 .74rem var(--f-mono); color: #e8f0f4; background: #061420; }
+.notes-toggle { flex: none; border: 0; border-radius: 999px; padding: .3rem .7rem; background: #2f8fd0; color: #fff; font-weight: 700; font-size: .74rem; }
+.rc .desc { display: none; margin-top: .1rem; font: 400 .95rem/1.35 var(--f-body); color: var(--p-ink-2); }
+.rc .fxline { display: none; margin-top: .2rem; font: 500 .8rem var(--f-mono); color: var(--p-ink-3); }
+.rc .fxline .up { color: var(--help); } .rc .fxline .dn { color: var(--hurt); }
+@media (min-width: 1800px) and (min-height: 1000px) { .rc .desc, .rc .fxline { display: block; } }
+@media (min-width: 701px) and (min-height: 561px) { .panel { bottom: auto; max-height: calc(100% - 8.9rem); } .panel.is-result { bottom: 4.6rem; max-height: none; } }
 @media (prefers-reduced-motion: reduce) { .pulse, svg.art * { animation: none !important; } .notes-panel { transition: none; } }
+
+/* ---------- Up to 1366 wide (1024x768 tablet, 1280, 1366): one tidy band, nothing clipped ---------- */
+@media (max-width: 1366px) and (min-width: 701px) {
+  .band { gap: .6rem; padding: 0 .8rem; }
+  .who .role { display: none; } .who .role-s { display: inline; }
+  .mission .lbl, .mission .ot { display: none; }
+  .mission { padding: .28rem .65rem; gap: .4rem; }
+  .meter { width: 3.6rem; }
+  .route { gap: .5rem; left: .8rem; right: .8rem; }
+  .route li + li::before { width: .5rem; }
+  .wp { padding: .25rem .65rem .25rem .25rem; }
+  .see-all { padding: .4rem .7rem; }
+  .see-all .sa-x { display: none; }
+}
+@media (max-width: 1100px) and (min-width: 701px) {
+  .earn { display: none; }
+  .cap-l { font-size: .6rem; }
+  .panel { width: 26rem; left: .8rem; font-size: 1rem; }
+  .plan { width: 17.5rem; right: .8rem; }
+  .pbody { padding: .6rem 1rem .8rem; }
+  .pbody h1 { font-size: 1.9rem; }
+  .ask { font-size: 1.1rem; }
+  .rc .lab { font-size: 1.02rem; }
+  .tg { font-size: .84rem; }
+  .goalcards { gap: .35rem; }
+  .gc { padding: .35rem .5rem .4rem; }
+}
+@media (max-height: 820px) and (min-width: 701px) and (min-height: 561px) {
+  .plan .sub { display: none; }
+  .brief .moves .mv2, .brief .gc span.why { display: none; }
+  .brief .moves { gap: .15rem; font-size: .82rem; }
+  .brief .gc { padding: .2rem .45rem .25rem; }
+  .plan-top { gap: .4rem; padding-top: .7rem; }
+  .ledger { gap: 0; font-size: .82rem; }
+  .feed { height: 7.2rem; }
+  .lead { height: 9rem; }
+  .cards { gap: .4rem; margin-top: .5rem; }
+  .plan h2 { font-size: 1.45rem; }
+  .slip { padding: .32rem .5rem; }
+  .execute-btn { padding: .6rem .8rem; }
+}
 
 /* ---------- The very wide screen (3440x1440): the chart gets the room ---------- */
 @media (min-width: 2400px) {
@@ -327,119 +427,128 @@ html.wc-idle .pulse, html.wc-idle svg.art * { animation-play-state: paused !impo
 }
 @media (min-width: 2400px) and (max-height: 1300px) { html { font-size: 17px; } }
 
-/* ---------- The short screen, 720x450 and keyboard (Victor): answers in the first view ---------- */
+/* ---------- The short screen, 720x450 and keyboard: answers in the first view ---------- */
 @media (max-height: 560px) and (min-width: 701px) {
   html { font-size: 13.5px; }
   .band { height: 2.9rem; gap: .6rem; padding: 0 .7rem; }
-  .who .mo, .who b .role { display: none; }
-  .who b { font-size: .82rem; }
+  .who .mo, .who b { display: none; }
   .mission .lbl, .mission b, .mission .ot { display: none; }
   .mission { padding: .2rem .55rem; }
-  .cap-l { display: none; }
-  .capfig { display: inline; }
+  .cap-l { display: none; } .capfig { display: inline; }
+  .earn { display: none; }
   .dia svg { width: 1rem; height: 1rem; }
-  .meter { width: 3.6rem; }
-  .appr .al { display: none; }
-  #mapwrap { right: auto; width: 37%; top: 2.9rem; bottom: 2.9rem; }
-  .panel { left: 37%; right: 0; top: 2.9rem; bottom: 2.9rem; width: auto; border-radius: 0; border-width: 0 0 0 1px; box-shadow: none; }
+  .meter { width: 3.6rem; } .appr .al { display: none; }
+  body { overflow: auto; }
+  .app { position: relative; inset: auto; overflow: visible; display: flex; flex-direction: column; min-height: 100vh; }
+  .band { position: sticky; top: 0; order: 0; }
+  #mapwrap { position: fixed; left: 0; right: auto; width: 240px; top: 2.9rem; bottom: 0; }
+  .route { order: 1; position: static; margin-left: 240px; height: auto; padding: .35rem .6rem; background: rgba(3,10,16,.97); border-bottom: 1px solid var(--line); gap: .4rem; }
+  .panel { order: 2; position: static; margin-left: 240px; width: auto; border-radius: 0; box-shadow: none; font-size: 1rem; overflow: visible; flex: 1 0 auto; }
   .plan { display: none; }
-  .route { left: 0; right: 0; bottom: 0; height: 2.9rem; padding: 0 .6rem; background: rgba(3,10,16,.96); border-top: 1px solid var(--line); gap: .4rem; }
-  .route li + li::before { width: .5rem; }
+  #seeall, .nav .btn:not(.bar-exec), .hint { display: none !important; }
+  .panel-next { display: inline-block; }
+  .route li + li::before { width: .4rem; }
   .wp { padding: .2rem .55rem .2rem .2rem; }
-  .wp .long, .wp .s { display: none; }
-  .wp .short { display: inline; }
-  .see-all small, .hint { display: none; }
-  .see-all .sa-l { display: none; } .see-all .sa-s { display: inline; }
-  .see-all { padding: .25rem .55rem; }
-  .nav .crumb { display: none; }
+  .wp .t.long, .wp .s { display: none; } .wp .t.short { display: inline; }
+  .see-all { padding: .25rem .55rem; } .see-all .sa-x, .see-all .sa-l { display: none; }
   .nav .bar-left { display: inline; font: 700 .8rem var(--f-mono); color: var(--amber); }
-  .nav .bar-exec, .nav .bar-review { display: inline-block; }
-  .nav .bar-res { display: inline-block; padding: .3rem .7rem; }
-  .nx-long { display: none; }
-  .feed { display: none; }
-  .pbody { padding: .55rem .8rem .5rem; overflow: auto; flex: 1 1 auto; }
-  .title-row .thumb { display: block; position: relative; flex: none; width: 6.6rem; aspect-ratio: 16 / 9; overflow: hidden; border-radius: .3rem; border: 1px solid var(--line-2); background: #050a10; }
-  .title-row .thumb .scene, .title-row .thumb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .pbody h1 { font-size: 1.7rem; }
-  .ask { font-size: .94rem; margin-top: .25rem; }
-  .bgline { margin-top: .25rem; }
-  .who-asks { display: none; }
-  .cards { margin-top: .45rem; gap: .35rem; }
-  .rc .pick { padding: .35rem .55rem .1rem; grid-template-columns: 1.4rem minmax(0, 1fr) auto; gap: .45rem; }
-  .rc .desc, .rc .by { display: none; }
-  .rc .lab { font-size: .92rem; }
-  .rc .tags { margin-top: .1rem; }
-  .tg { font-size: .74rem; }
-  .rc-foot { padding: 0 .55rem .3rem 2.4rem; min-height: 1.3rem; }
-  .skipline { margin-top: .35rem; font-size: .74rem; }
-  .goals { margin-top: .4rem; gap: 0; }
-  .goal { padding: .12rem 0; font-size: .78rem; }
-  .lede { font-size: .9rem; }
-  .go { margin-top: .5rem; }
+  .nav .bar-exec { display: inline-block; }
+  .feed, .lead { display: none; }
+  .pbody { padding: .4rem .8rem .4rem; }
+  .thumb { width: 5rem; border-width: 3px; }
+  .pbody h1 { font-size: 1.6rem; }
+  .rc .rec { display: none; }
+  .panel-next { margin-top: .35rem; padding: .35rem .8rem; }
+  .ask { font-size: 1.05rem; margin-top: .2rem; }
+  .goalline { margin-top: .2rem; font-size: .86rem; }
+  .bgline { margin-top: .2rem; }
+  .cards { margin-top: .4rem; gap: .3rem; }
+  .rc .pick { padding: .3rem .55rem .05rem; grid-template-columns: 1.4rem minmax(0, 1fr) auto; gap: .1rem .45rem; }
+  .rc .lab { font-size: 1rem; }
+  .rc .gloss { font-size: .78rem; }
+  .rc .tags { margin-top: .05rem; }
+  .tg { font-size: .8rem; }
+  .rc-foot { padding: 0 .55rem .25rem 2.4rem; min-height: 1.4rem; }
+  .skipline { margin-top: .3rem; font-size: .82rem; }
+  .goalcards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; margin-top: .4rem; }
+  .gc { padding: .25rem .4rem .3rem; } .gc b { font-size: .84rem; } .gc span.why { font-size: .74rem; }
+  .lede { font-size: .95rem; margin-top: .2rem; }
+  .go { margin-top: .45rem; }
   .inset .mini, .legend, .compass { display: none; }
   .inset { width: auto; max-width: 92%; padding: .3rem .45rem; font-size: .7rem; }
-  .lead { flex: none; height: 10rem; }
-  .lead h2 { font-size: 1.5rem; }
-  .lead q { font-size: .88rem; }
-  .panel.is-result { overflow: auto; }
-  .panel .brief { padding: .4rem .8rem .8rem; }
-  .brief .acts { display: none; }
-  .lb.cty.big { font-size: .82rem; }
-  .lb.sea { font-size: .72rem; }
-  .lb.city { font-size: .66rem; }
-  .callout { max-width: 9rem; padding: .3rem .4rem; }
-  .callout b { font-size: .86rem; }
-  .chip { font-size: .62rem; }
+  .panel.is-result { overflow: visible; }
+  .outcome { padding: .5rem .8rem; gap: .3rem; }
+  .outcome h2 { font-size: 1.6rem; }
+  .bigfig .n { font-size: 2.2rem; }
+  .short-brief { padding: 0 .8rem .8rem; }
+  .lb.cty.big { font-size: .82rem; } .lb.sea { font-size: .72rem; } .lb.city { font-size: .66rem; }
+  .callout { max-width: 9rem; padding: .3rem .4rem; } .callout b { font-size: .86rem; }
+  .chip { font-size: .64rem; }
+  .plate { font-size: 1rem; }
 }
 
-/* ---------- The phone, 390x844: the chart is a band, the decision below, Execute at the thumb ---------- */
+/* ---------- The phone, 390x844: one pinned line, the chart band, the sheet, one pinned button ---------- */
 @media (max-width: 700px) {
   html { font-size: 15px; }
   body { overflow: auto; }
-  .app { position: relative; inset: auto; overflow: visible; padding-bottom: 4.6rem; display: flex; flex-direction: column; }
+  .app { position: relative; inset: auto; overflow: visible; padding-bottom: 4.4rem; display: flex; flex-direction: column; }
   .band { order: 0; } #mapwrap { order: 1; } .route { order: 2; } .panel { order: 3; } .plan { order: 4; }
-  .band { position: sticky; top: 0; height: auto; display: grid; grid-template-columns: auto auto 1fr auto; grid-template-areas: "who who who appr" "cap earn mission mission"; gap: .35rem .45rem; padding: .4rem .65rem; }
-  .who { grid-area: who; } .appr { grid-area: appr; } .cap { grid-area: cap; padding: .15rem .35rem; gap: .3rem; } .earn { grid-area: earn; font-size: .68rem; padding: .15rem .45rem; } .mission { grid-area: mission; justify-self: end; padding: .15rem .5rem; font-size: .76rem; gap: .35rem; }
-  .who .mo { font-size: .7rem; }
-  .who b .role { display: none; }
-  .mission .lbl, .mission b, .mission .ot { display: none; }
-  .cap-l { display: none; }
-  .capfig { display: inline; }
-  .dia svg { width: .95rem; height: .95rem; }
-  .appr { grid-template-columns: auto auto; }
-  .appr .al { grid-column: auto; }
-  .meter { display: none; }
-  #mapwrap { position: relative; inset: auto; height: 12.5rem; }
-  .route { position: static; height: auto; padding: .45rem .65rem 0; flex-wrap: wrap; gap: .35rem; }
-  .route ol { gap: .25rem; }
-  .route li + li::before { width: .4rem; }
-  .wp { padding: .2rem .55rem .2rem .2rem; }
-  .wp .long, .wp .s { display: none; }
-  .wp .short { display: inline; }
-  .see-all { padding: .25rem .6rem; font-size: .74rem; }
-  .see-all small, .hint, .nav { display: none; }
-  .panel { position: static; width: auto; margin: .5rem .55rem 0; border-radius: .6rem; backdrop-filter: none; background: var(--glass-2); box-shadow: none; }
+  .band { position: sticky; top: 0; height: 2.6rem; gap: .5rem; padding: 0 .6rem; }
+  .who b, .who .flag { display: none; }
+  .who .mo { font-size: .74rem; color: var(--ink); }
+  .mission .lbl, .mission b, .mission .ot, .pips { display: none; }
+  .mission { padding: .15rem .5rem; font-size: .74rem; }
+  .cap { padding: .15rem .4rem; gap: .3rem; } .cap-l { display: none; } .capfig { display: inline; font-size: .8rem; }
+  .dia { display: none; }
+  .earn, .meter { display: none; }
+  .appr { grid-template-columns: auto auto; } .appr .al { grid-column: auto; font-size: .6rem; } .appr b { font-size: .86rem; }
+  #mapwrap { position: relative; inset: auto; height: 186px; flex: none; }
+  .route { position: static; height: auto; padding: .35rem .55rem 0; gap: .3rem; flex-wrap: nowrap; }
+  .route ol { gap: .15rem; }
+  .route li + li::before { width: .3rem; }
+  .wp { padding: .15rem .5rem .15rem .15rem; gap: .3rem; }
+  .wp .n { width: 1.3rem; height: 1.3rem; font-size: .68rem; }
+  .wp .t.long, .wp .s { display: none; } .wp .t.short { display: inline; font-size: .78rem; }
+  .see-all { padding: .25rem .55rem; font-size: .74rem; margin-left: auto; } .see-all .sa-x, .see-all .sa-l { display: none; }
+  .nav { display: none; }
+  .panel { position: static; width: auto; margin: .45rem .45rem 0; border-radius: .3rem; font-size: 1rem; overflow: visible; }
   .feed { display: none; }
-  .is-open .feed, .is-result .lead { display: block; }
-  .is-open .feed { flex: none; height: 9rem; }
-  .pbody { padding: .7rem .8rem .8rem; }
-  .pbody h1 { font-size: 2rem; }
-  .ask { font-size: 1rem; }
-  .who-asks { display: none; }
-  .rc .desc, .rc .by { display: none; }
-  .rc .pick { padding: .45rem .6rem .1rem; }
-  .rc-foot { padding: 0 .6rem .4rem 2.6rem; }
-  .plan { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto; flex-direction: row; align-items: center; gap: .5rem; padding: .55rem .65rem calc(.55rem + env(safe-area-inset-bottom)); border-radius: 0; border-width: 1px 0 0; background: rgba(3,10,16,.97); z-index: 20; }
-  .plan h2, .plan .sub, .slips, .choose-all, .plan .sp { display: none; }
-  .ledger { border: 0; padding: 0; display: flex; }
-  .ledger .row { display: none; }
-  .ledger .tot { display: flex; gap: .4rem; align-items: center; font-size: .74rem; }
+  .is-open .feed { display: block; height: 8.5rem; }
+  .pbody { padding: .55rem .75rem .7rem; }
+  .pbody h1 { font-size: 1.75rem; }
+  .thumb { width: 4.6rem; border-width: 3px; }
+  .ask { font-size: 1.06rem; margin-top: .2rem; }
+  .goalline { font-size: .86rem; margin-top: .2rem; }
+  .bgline { margin-top: .25rem; }
+  .cards { gap: .35rem; margin-top: .45rem; }
+  .rc .pick { padding: .4rem .55rem .05rem; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem .5rem; }
+  .rc .key { display: none; }
+  .rc .lab { font-size: 1rem; }
+  .rc .gloss { font-size: .78rem; }
+  .tg { font-size: .8rem; }
+  .rc-foot { padding: 0 .55rem .3rem; min-height: 1.45rem; }
+  .blocked { margin-left: .55rem; }
+  .skipline { font-size: .82rem; margin-top: .4rem; }
+  .fxbox { margin: 0 .55rem .5rem; padding: .5rem .6rem; border-top: 1px dashed var(--p-line-2); scroll-margin-bottom: 6rem; }
+  .fxbox.open { display: block; }
+  .fxbox h4 { font-size: 1.1rem; }
+  .goalcards { gap: .35rem; margin-top: .5rem; }
+  .plan { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto; flex-direction: row; align-items: center; gap: .5rem; padding: .5rem .6rem calc(.5rem + env(safe-area-inset-bottom)); border-radius: 0; border-width: 1px 0 0; background: rgba(3,10,16,.97); background-image: none; box-shadow: none; z-index: 20; }
+  .plan-top { display: none; }
+  .plan-foot { display: flex; align-items: center; gap: .5rem; padding: 0; border: 0; flex: 1; }
+  .choose-all { display: none; }
+  .pbar-left { display: inline; font: 700 .78rem var(--f-mono); color: var(--amber); white-space: nowrap; }
   .review { display: inline-block; }
-  .execute-btn { flex: 1; width: auto; padding: .6rem .7rem; }
+  .plan .btn { color: var(--ink); background: rgba(255,255,255,.08); border-color: var(--line-2); }
+  .phone-next { display: block; flex: 1; }
+  .phone-next.btn.brass { background: var(--amber); color: var(--amber-ink); padding: .6rem .7rem; font-size: .95rem; }
+  .execute-btn { display: none; flex: 1; width: auto; padding: .6rem .7rem; font-size: 1rem; }
+  .plan.on-call .execute-btn { display: block; } .plan.on-call .phone-next { display: none; }
   .execute-btn small { display: none; }
-  .plan.brief-on { position: static; flex-direction: column; align-items: stretch; margin: .5rem .55rem; border-radius: .6rem; border-width: 1px; }
-  .plan.brief-on .acts { grid-template-columns: 1fr; }
-  .lead { flex: none; height: 15rem; }
+  .plan.brief-on { position: static; flex-direction: column; align-items: stretch; margin: .5rem .45rem; border-radius: .3rem; border-width: 1px; background-color: var(--paper); background-image: var(--tex); }
+  .plan.brief-on .plan-top { display: flex; }
+  .plan.brief-on .plan-foot { display: grid; border-top: 1px dashed var(--p-line-2); padding: .5rem .75rem .75rem; }
+  .is-result .lead { display: block; height: 10rem; }
   .inset .mini, .legend, .compass { display: none; }
   .inset { width: auto; max-width: 70%; padding: .25rem .4rem; font-size: .66rem; }
   .inset h3 { font-size: .56rem; }
@@ -448,10 +557,12 @@ html.wc-idle .pulse, html.wc-idle svg.art * { animation-play-state: paused !impo
   .lb.sea { font-size: .7rem; }
   .lb.sea.small, .lb.tick { display: none; }
   .lb.city { font-size: .62rem; }
-  .callout { max-width: 8.5rem; padding: .25rem .4rem; }
-  .callout b { font-size: .8rem; }
+  .callout { max-width: 8.5rem; padding: .25rem .4rem; } .callout b { font-size: .8rem; }
   .chip { font-size: .6rem; }
-  .paper .leadst, .paper .more { grid-template-columns: 1fr; }
+  .plate { font-size: .95rem; padding: .2rem .5rem; }
+  .leadst, .more { grid-template-columns: 1fr; }
+  #veil { align-items: end; padding: 0; }
+  #sheet { border-radius: .6rem .6rem 0 0; max-height: 88vh; padding: 1rem; }
 }
 </style>
 </head>
@@ -461,6 +572,7 @@ html.wc-idle .pulse, html.wc-idle svg.art * { animation-play-state: paused !impo
     <pattern id="hatch-war" patternUnits="userSpaceOnUse" width=".9" height=".9" patternTransform="rotate(45)"><rect width=".9" height=".9" fill="rgba(224,72,60,.14)"/><line x1="0" y1="0" x2="0" y2=".9" stroke="rgba(255,120,108,.7)" stroke-width=".2"/></pattern>
     <pattern id="hatch-key" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" fill="rgba(224,72,60,.14)"/><line x1="0" y1="0" x2="0" y2="5" stroke="rgba(255,120,108,.8)" stroke-width="1.4"/></pattern>
     <symbol id="pip-full" viewBox="0 0 20 20"><path d="M10 1.6 18.4 10 10 18.4 1.6 10Z" fill="#f2a93b" stroke="#ffd58a" stroke-width="1"/><path d="M10 5.4 14.6 10 10 14.6 5.4 10Z" fill="none" stroke="rgba(27,18,4,.45)" stroke-width="1"/></symbol>
+    <symbol id="pip-ink" viewBox="0 0 20 20"><path d="M10 1.6 18.4 10 10 18.4 1.6 10Z" fill="#c98a22" stroke="#8a5a00" stroke-width="1.2"/></symbol>
     <symbol id="pip-placed" viewBox="0 0 20 20"><path d="M10 1.6 18.4 10 10 18.4 1.6 10Z" fill="rgba(242,169,59,.12)" stroke="#f2a93b" stroke-width="1.4" stroke-dasharray="2.2 1.6"/></symbol>
     <symbol id="pip-next" viewBox="0 0 20 20"><path d="M10 1.6 18.4 10 10 18.4 1.6 10Z" fill="none" stroke="#5f7686" stroke-width="1.2" stroke-dasharray="1 2.4"/></symbol>
   </defs>
@@ -475,18 +587,20 @@ html.wc-idle .pulse, html.wc-idle svg.art * { animation-play-state: paused !impo
     <svg id="compass" class="compass" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="rgba(6,18,28,.7)" stroke="#4f7f9b"/><path d="M20 5 24 20 20 18 16 20Z" fill="#e8f0f4"/><path d="M20 35 24 20 20 22 16 20Z" fill="#4f7f9b"/><text x="20" y="13.5" text-anchor="middle" font-size="5.5" font-family="Geist Mono" fill="#061420" font-weight="700">N</text></svg>
   </div>
   <header class="band" data-region="state">
-    <div class="who" data-note="month"><span class="flag">US</span><div><b><span class="role">President of the United States</span></b><span class="mo" id="mo"></span></div></div>
+    <div class="who" data-note="month"><span class="flag">US</span><div><b><span class="role">President of the United States</span><span class="role-s">US President</span></b><span class="mo" id="mo"></span></div></div>
     <button class="mission" id="missionBtn" data-note="mission"></button>
     <span class="spacer"></span>
-    <div class="cap" data-point="capital" data-note="capital" id="cap"></div>
-    <button class="earn" id="earnBtn" data-note="earn">How to earn more</button>
+    <button class="cap" data-point="capital" data-note="capital" id="cap" data-sheet="earn"></button>
+    <button class="earn" id="earnBtn" data-note="earn" data-sheet="earn">How to get more</button>
     <div class="appr" data-note="approval"><span class="al">Approval</span><span class="meter" aria-hidden="true"><i id="apprFill"></i><em id="apprNeed"></em></span><b id="apprV"></b></div>
   </header>
-  <section id="stage" class="panel" data-region="item" aria-labelledby="h-step"></section>
-  <aside id="plan" class="plan" data-region="plan" aria-label="What will happen"></aside>
-  <nav class="route" aria-label="This month"><ol id="route" data-region="list"></ol><span id="seeall"></span><div id="bar" class="nav" data-region="bar"></div></nav>
+  <section id="stage" class="panel paperish" data-region="item" aria-labelledby="h-step"></section>
+  <aside id="plan" class="plan paperish" data-region="plan" aria-label="What will happen"></aside>
+  <aside id="bgdock" class="paperish" data-scroll="reading" data-note="background" aria-labelledby="bgH" hidden></aside>
+  <nav class="route month-bar" aria-label="This month"><ol id="route" data-region="list" data-note="steps"></ol><span id="seeall"></span><div id="bar" class="nav" data-region="bar"></div></nav>
 </div>
-<div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetH"></div></div>
+<aside id="fxpop" class="paperish" role="dialog" aria-labelledby="fxH" data-note="effects" hidden></aside>
+<div id="veil" hidden><div id="sheet" class="paperish sheetp" data-scroll="reading" role="dialog" aria-modal="true" aria-labelledby="sheetH"></div></div>
 
 <script src="assets/fixture.js"></script>
 <script src="assets/map.js"></script>
@@ -499,21 +613,30 @@ html.wc-idle .pulse, html.wc-idle svg.art * { animation-play-state: paused !impo
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function pip(v) { return '<svg class="pip2" viewBox="0 0 20 20" aria-hidden="true"><use href="#pip-' + v + '"/></svg>'; }
-  function costHTML(pc) { if (!pc) return '<span class="cost free">Free</span>'; var h = ''; for (var i = 0; i < pc; i++) h += pip('full'); return '<span class="cost" title="Costs ' + pc + ' political capital">' + h + pc + '<span class="sr"> political capital</span></span>'; }
-  function scene(kind) { return '<div class="scene">' + (SC[kind] || '') + '</div>'; }
+  /** The cost seal: diamonds with the figure, or "Free" in words. */
+  function seal(pc) { if (!pc) return '<span class="seal free">Free</span>'; var h = ''; for (var i = 0; i < pc; i++) h += pip('ink'); return '<span class="seal" title="Costs ' + pc + ' capital">' + h + pc + '<span class="sr"> capital</span></span>'; }
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var monthName = MONTHS[Number(F.month.date.slice(5, 7)) - 1] + ' ' + F.month.date.slice(0, 4);
-  var TITLES = { crisis: F.crisis.title, move: 'Your mission move', call: 'Secure line: ' + F.call.speaker.replace('Supreme Leader ', '') };
-  var SHORTT = { crisis: 'Crisis', move: 'Mission', call: 'Call' };
+  var monthShort = MONTHS[Number(F.month.date.slice(5, 7)) - 1].slice(0, 3) + ' ' + F.month.date.slice(0, 4);
   var NUM = { crisis: 1, move: 2, call: 3 };
-  var ASK = 'A tanker burns off Fujairah. Do you strike back, guard the tankers, or answer Tehran quietly?';
-  var CALL_ASK = 'Tehran is on the secure line asking for terms. Do you take the call?';
-  var MOVE_ASK = 'One order this month for your mission. Which one, or none?';
+  /* Step names, at most three words each (layout 3.2) */
+  var STEP = { crisis: F.crisis.title, move: 'Your first move', call: 'Iran calls' };
+  var STEP_S = { crisis: 'Crisis', move: 'Move', call: 'Call' };
+  var CALLER = "Iran's Supreme Leader";
+  /* Ask lines: the content consultant's (ask-lines.json: us_midterm_clock; meetings call:war:terms) */
+  var ASK = 'Iran hit a tanker: do you end your pause on strikes?';
+  var CALL_ASK = CALLER + ' asks for your terms to end the war: do you talk?';
+  var MOVE_ASK = 'Which move for your mission this month?';
+  /* "You ..." result lines, past tense, at most 8 words (words section 2): a NEW content field per answer */
+  var YOU = { strike: 'You hit the IRGC navy at Bandar Abbas.', escort: 'You sent more escorts and held your fire.', oman: 'You answered Iran quietly, through Oman.' };
+  var LEFT = 'You left it: more escorts, no strikes.';
+  var YOU_MOVE = { 'order:0': 'You spoke to the nation.', 'order:1': 'You courted the UAE.' };
+  var YOU_CALL = { talks: 'You offered Iran talks on a ceasefire.', firm: 'You told Iran: stop the attacks first.', hangup: 'You hung up on Iran.', deputy: 'Your foreign ministry took Iran\'s call.' };
+  var DEPUTY = { CALL: 'your foreign ministry takes the call', STAFF: 'your Defence Minister runs it', VISIT: 'your foreign minister hosts' };
+  var GLOSS = { strike: 'IRGC: ' + M.TERMS.IRGC + '.' };
 
-  /* B adds three notes to the shared ones */
-  M.NOTES.camera = 'The chart and its camera: one SVG drawn from ui/public/world.geojson (Mercator), flown from the world to the Gulf in 420 ms (DUR.travel) as the month opens, transform only. The free area between the panels is what the camera fits, so the panels never cover the subject. Lines of latitude and longitude and the 200 km scale bar are computed from the projection. Interface art, no data change.';
-  M.NOTES.places = 'Places: a NEW optional `places` list per flashpoint (name and longitude and latitude: Fujairah, Bandar Abbas, Muscat, Abu Dhabi, the strait, and where US forces stage), so every mark is data and the same every time. Capitals come from the country data. Today these points are in this mockup only.';
-  M.NOTES.route = 'The route: the month\'s three subjects as numbered stops (crisis, mission move, one more card), the same numbers on the map marks and the plan. Interface only.';
+  M.NOTES.background = 'Background (layout R-6), one tap away under the ask on every scene, and in the same place: a paper insert beside the briefing sheet, over the chart, never over the answers (1024x768, 1366x768, 1440x900, 1920x1080: the free chart area between the sheet and the order slip; 3440x1440: its own column); over the chart column at 720x450; a sheet from the bottom on the phone. It stays open on later scenes until closed; Close returns the focus to its button. Words: the event, the situation in full, the hook, who is who.';
+  M.NOTES.term = 'A Term month (48 months, the full campaign): the band reads "Month 5 of 48 · March 2027", income is 2 a month (cap 6), the mission button counts the Term goals, and the month has the same three cards. The Atlas chart frames the seat\'s region instead of one flashpoint. The figures here are the Hormuz flashpoint\'s (12 months, income 3). See the sample band at the top of this panel.';
 
   /* ---------------- The chart ---------------- */
   var P = MAP.places;
@@ -553,127 +676,119 @@ html.wc-idle .pulse, html.wc-idle svg.art * { animation-play-state: paused !impo
     h += '<path class="hatch" d="' + MAP.paths.IRN.d + '"/>';
     $('#land').innerHTML = h;
   }
+  /* The camera flies in at the month's start: 280 ms (the layout's 300 ms budget), skippable, off with reduced motion */
   function setCamera(fly) {
     var wrap = $('#mapwrap'), W = wrap.clientWidth, H = wrap.clientHeight;
     $('#atlas').setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     $('#ov').setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     R = freeRect();
     var md = mode(), pad = md === 'phone' ? 6 : md === 'short' ? 8 : 26;
-    var to = fit(FOCUS[md], R, pad), cam = $('#cam');
+    var box = md === 'wide' && R.w < 520 ? FOCUS.short : FOCUS[md];
+    var to = fit(box, R, pad), cam = $('#cam');
     cam.style.transform = T(to);
     view = to;
     if (fly && !M.reduced() && cam.animate) {
       var from = fit([0, 60, 1000, 420], R, pad);
-      var mk = Math.sqrt(from.k * to.k), fb = FOCUS[md], cx = fb[0] + fb[2] / 2, cy = fb[1] + fb[3] / 2;
+      var mk = Math.sqrt(from.k * to.k), fb = box, cx = fb[0] + fb[2] / 2, cy = fb[1] + fb[3] / 2;
       var sx = (from.tx + cx * from.k + to.tx + cx * to.k) / 2, sy = (from.ty + cy * from.k + to.ty + cy * to.k) / 2;
       var mid = { k: mk, tx: sx - cx * mk, ty: sy - cy * mk };
-      cam.animate([{ transform: T(from) }, { transform: T(mid), offset: .55 }, { transform: T(to) }], { duration: M.DUR.travel, easing: M.EASE.out });
-      M.anim($('#ov'), [{ opacity: 0 }, { opacity: 1 }], { duration: M.DUR.move, delay: M.DUR.travel - 80 });
-      M.anim($('#labels'), [{ opacity: 0 }, { opacity: 1 }], { duration: M.DUR.move, delay: M.DUR.travel - 80 });
+      cam.animate([{ transform: T(from) }, { transform: T(mid), offset: .55 }, { transform: T(to) }], { duration: M.DUR.move, easing: M.EASE.out });
+      M.anim($('#ov'), [{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 100 });
+      M.anim($('#labels'), [{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 100 });
     }
   }
 
-  /* Marks: each answer draws only what its own data says (its action, the countries its effects name) */
+  /* Marks: each answer draws only what its own data says (its action, the countries its effects name).
+     Lines from the United States enter from the chart's western edge, the way a route from Washington arrives. */
   var preview = null;
   function curve(a, b, bend) {
     var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1];
     var cx = mx - dy * bend, cy = my + dx * bend;
     return { d: 'M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + ' Q' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + b[0].toFixed(1) + ' ' + b[1].toFixed(1), mid: [(a[0] + 2 * cx + b[0]) / 4, (a[1] + 2 * cy + b[1]) / 4] };
   }
-  function homeAnchor() {
-    var ins = $('#inset'), md = mode();
-    if (md === 'phone' || md === 'short' || !ins) return [R.x + 4, R.y + 18];
-    var wr = $('#mapwrap').getBoundingClientRect(), r = ins.getBoundingClientRect();
-    return [r.right - wr.left, r.top - wr.top + r.height * .32];
-  }
-  function badge(p, n, cls) { return '<g class="bd ' + cls + '"><circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="9" fill="#2f86d6" stroke="#061420" stroke-width="2"/><text x="' + p[0].toFixed(1) + '" y="' + (p[1] + 3.6).toFixed(1) + '" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="10" fill="#fff">' + n + '</text></g>'; }
-  /** The line, dots and words an answer puts on the chart (px), and its chips (anchored). */
+  function westEdge(lat) { return [R.x + 2, Math.max(R.y + 30, Math.min(R.y + R.h - 30, pr([0, latY(lat)])[1]))]; }
+  function badge(p, n) { return '<g><circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="9" fill="#2f86d6" stroke="#061420" stroke-width="2"/><text x="' + p[0].toFixed(1) + '" y="' + (p[1] + 3.6).toFixed(1) + '" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="10" fill="#fff">' + n + '</text></g>'; }
   function marksFor(subject, id, style) {
     var o = M.option(subject, id) || {}, n = NUM[subject], svg = '', lab = '', chips = [];
     var ln = function (d, extra) { return '<path class="ln ' + style + ' ' + (extra || '') + '" d="' + d + '"/>'; };
-    var mk = function (p, t, red, dx, dy) { return '<div class="lb mk' + (red ? ' red' : '') + (style === 'pen' ? ' pen' : '') + '" style="left:' + (p[0] + (dx || 0)).toFixed(1) + 'px;top:' + (p[1] + (dy || 0)).toFixed(1) + 'px">' + esc(t) + '</div>'; };
+    var mk = function (p, t, cls, dx, dy) { return '<div class="lb mk ' + (cls || '') + (style === 'pen' ? ' pen' : '') + '" style="left:' + (p[0] + (dx || 0)).toFixed(1) + 'px;top:' + (p[1] + (dy || 0)).toFixed(1) + 'px">' + esc(t) + '</div>'; };
     if (subject === 'crisis' && id === 'strike') {
       var a = pr(PLACES['US forces']), b = pr(PLACES['Bandar Abbas']), c = curve(a, b, .28);
       svg += ln(c.d, 'red') + '<path d="M' + (b[0] - 6) + ' ' + (b[1] - 6) + 'l12 12M' + (b[0] + 6) + ' ' + (b[1] - 6) + 'l-12 12" stroke="#ff6b5e" stroke-width="3" stroke-linecap="round"/>' +
-        '<rect x="' + (a[0] - 5) + '" y="' + (a[1] - 5) + '" width="10" height="10" fill="#6cbcff" transform="rotate(45 ' + a[0] + ' ' + a[1] + ')"/>' + badge(c.mid, n, style);
-      lab += mk(b, 'Strike: Bandar Abbas', true, 0, -4) + mk(a, 'US forces', false, 0, 30);
+        '<rect x="' + (a[0] - 5) + '" y="' + (a[1] - 5) + '" width="10" height="10" fill="#6cbcff" transform="rotate(45 ' + a[0] + ' ' + a[1] + ')"/>' + badge(c.mid, n);
+      lab += mk(b, 'Strike: Bandar Abbas', 'red', 0, -4) + mk(a, 'US carrier group', '', 0, 30);
     } else if (subject === 'crisis' && id === 'escort') {
       var pts = [[680, 330], [668.5, 322.6], [657.8, 312.8], [647, 307.8], [636, 305.8]].map(pr);
       svg += ln('M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L'));
       for (var i = 0; i < pts.length - 1; i++) { var p0 = pts[i], p1 = pts[i + 1], ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) * 180 / Math.PI, m = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2]; svg += '<path d="M-7 -5 L4 0 L-7 5 Z" fill="#6cbcff" transform="translate(' + m[0].toFixed(1) + ' ' + m[1].toFixed(1) + ') rotate(' + ang.toFixed(1) + ')"/>'; }
-      svg += badge(pts[1], n, style);
-      lab += mk(pts[0], 'Escorted convoys', false, -10, 34);
+      svg += badge(pts[1], n);
+      lab += mk(pts[0], 'Escorted convoys', '', -10, 34);
     } else if (subject === 'crisis' && id === 'oman') {
       var mu = pr(PLACES.Muscat), te = pr(PLACES.Tehran), c2 = curve(mu, te, -.2);
-      svg += ln(c2.d, 'dot') + '<circle cx="' + mu[0] + '" cy="' + mu[1] + '" r="5" fill="#6cbcff" stroke="#061420" stroke-width="2"/>' + badge(c2.mid, n, style);
-      lab += mk(c2.mid, 'Reply via Muscat', false, 0, -8);
+      svg += ln(c2.d, 'dot') + '<circle cx="' + mu[0] + '" cy="' + mu[1] + '" r="5" fill="#6cbcff" stroke="#061420" stroke-width="2"/>' + badge(c2.mid, n);
+      lab += mk(c2.mid, 'Reply via Oman', '', 0, -8);
     } else if (subject === 'move' && o.action && o.action.targetCountryId) {
-      var h = homeAnchor(), t = pr(PLACES[CAPITAL[o.action.targetCountryId]]), c3 = curve(h, t, .12);
-      svg += ln(c3.d, 'green') + '<circle cx="' + t[0] + '" cy="' + t[1] + '" r="5" fill="#5fd49a" stroke="#061420" stroke-width="2"/>' + badge(c3.mid, n, style);
-      lab += mk(t, o.label, false, -20, 30);
+      var w0 = westEdge(30), t = pr(PLACES[CAPITAL[o.action.targetCountryId]]), c3 = curve(w0, t, .14);
+      svg += ln(c3.d, 'green') + '<circle cx="' + t[0] + '" cy="' + t[1] + '" r="5" fill="#5fd49a" stroke="#061420" stroke-width="2"/>' + badge(c3.mid, n);
+      lab += mk(t, 'Court the UAE', 'green', 0, 32) + mk(w0, '← from the United States', 'green edge', 6, -14);
     } else if (subject === 'call' && id !== F.call.defaultId) {
-      var h2 = homeAnchor(), t2 = pr(PLACES.Tehran), c4 = curve(h2, t2, -.1);
-      svg += ln(c4.d, 'dot' + (id === 'talks' ? '' : ' red')) + badge(c4.mid, n, style);
-      lab += mk([c4.mid[0] + 70, c4.mid[1] + 40], 'Secure line: ' + o.label, id !== 'talks', 0, 0);
+      var te2 = pr(PLACES.Tehran), w1 = westEdge(37.5), c4 = curve(te2, w1, .08);
+      svg += ln(c4.d, 'dot' + (id === 'talks' ? '' : ' red')) + badge(c4.mid, n);
+      lab += mk(w1, '← secure line to the United States', (id === 'talks' ? '' : 'red') + ' edge', 6, -14);
     }
-    // chips: countries from relations effects, the rest at home; move cards (no sizes) give their helps
     var eff = o.effects || {};
     Object.keys(eff).forEach(function (k) {
       var v = eff[k]; if (!v || k === 'pc') return;
       if (k.indexOf('relations:') === 0) { var cid = k.slice(10); chips.push({ at: cid, text: (M.SHORT[cid] || M.NAMES[cid] || cid) + "'s view " + M.signed(v), cls: v > 0 ? 'up' : 'dn' }); }
-      else { var lbl = M.effectRows((function () { var e = {}; e[k] = v; return e; })())[0]; chips.push({ at: 'home', text: lbl.label + ' ' + lbl.text, cls: lbl.good ? 'up' : 'dn' }); }
+      else { var lbl = M.effectRows((function () { var e = {}; e[k] = v; return e; })())[0]; chips.push({ at: 'home', text: lbl.label + ' ' + lbl.text, cls: lbl.good === false ? 'dn' : 'up' }); }
     });
     if (o.tensionDelta) chips.push({ at: 'HRM', text: 'World tension ' + M.signed(o.tensionDelta), cls: o.tensionDelta < 0 ? 'up' : 'dn' });
     if (subject === 'move') {
       var at = o.action && o.action.targetCountryId ? o.action.targetCountryId : 'home';
       (o.helps || []).forEach(function (hh) { chips.push({ at: at, text: '✓ ' + hh, cls: 'up' }); });
-      (o.bonusHelps || []).forEach(function (hh) { chips.push({ at: at, text: '✓ Bonus: ' + hh, cls: 'up' }); });
     }
     return { svg: svg, lab: lab, chips: chips };
   }
   function placeChip(at, count) {
-    var p = pr(ANCHOR[at] || ANCHOR.IRN), arrow = '';
-    var edge = false; if (p[0] < R.x + 40) { p[0] = R.x + 6; arrow = '← '; edge = true; var ins = $('#inset'); if (ins && ins.style.display !== 'none' && ins.offsetHeight) p[1] = Math.max(p[1], R.y + ins.offsetHeight + 30); }
+    var p = pr(ANCHOR[at] || ANCHOR.IRN), arrow = '', edge = false;
+    if (p[0] < R.x + 40) { p[0] = R.x + 6; arrow = '← '; edge = true; var ins = $('#inset'); if (ins && ins.style.display !== 'none' && ins.offsetHeight) p[1] = Math.max(p[1], R.y + ins.offsetHeight + 30); }
     if (p[1] < R.y + 10) { p[1] = R.y + 14; arrow = arrow || '↑ '; }
     var n = count[at] = (count[at] || 0) + 1;
     return { x: p[0], y: p[1] + (n - 1) * (mode() === 'phone' || mode() === 'short' ? 20 : 24), arrow: arrow, cls: edge ? ' edge' : '' };
   }
   function drawOverlay() {
     var md = mode(), svg = '', html = '', count = {}, home = [];
-    // lines of latitude and longitude at the edges of the free area
     if (md !== 'phone') {
       for (var lon = 40; lon <= 75; lon += 5) { var px = pr([lonX(lon), 0])[0]; if (px > R.x + 30 && px < R.x + R.w - 30) html += '<div class="lb tick" style="left:' + (px + 3) + 'px;top:' + (R.y + 4) + 'px">' + lon + '°E</div>'; }
       for (var lat = 15; lat <= 40; lat += 5) { var py = pr([0, latY(lat)])[1]; if (py > R.y + 20 && py < R.y + R.h - 20) html += '<div class="lb tick" style="left:' + (R.x + R.w - 34) + 'px;top:' + (py + 2) + 'px">' + lat + '°N</div>'; }
     }
     LABELS.forEach(function (l) { if (md === 'phone' && /minor/.test(l.cls)) return; var p = pr(l.w); if (!inR(p, -6)) return; html += '<div class="lb ' + l.cls + '" style="left:' + p[0].toFixed(1) + 'px;top:' + p[1].toFixed(1) + 'px">' + esc(l.t) + '</div>'; });
     CITIES.forEach(function (c) { var p = pr(PLACES[c]); if (!inR(p)) return; svg += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3" fill="#e8f0f4" stroke="#061420" stroke-width="1.5"/>'; html += '<div class="lb city" style="left:' + p[0].toFixed(1) + 'px;top:' + p[1].toFixed(1) + 'px">' + c + '</div>'; });
-    // tonight's event: the tanker off Fujairah
     var fu = pr(PLACES.Fujairah);
     svg += '<circle class="pulse" cx="' + fu[0].toFixed(1) + '" cy="' + fu[1].toFixed(1) + '" r="9" fill="none" stroke="#ff6b5e" stroke-width="2"/><circle cx="' + fu[0].toFixed(1) + '" cy="' + fu[1].toFixed(1) + '" r="4.5" fill="#ff6b5e" stroke="#061420" stroke-width="1.5"/>';
-    if (S.step !== 'open') { html += '<div class="lb mk red" style="left:' + fu[0].toFixed(1) + 'px;top:' + (fu[1] + 26).toFixed(1) + 'px">Tanker hit</div>'; }
-    if (S.step === 'open') {
+    if (S.step !== 'open') html += '<div class="lb mk red" style="left:' + (fu[0] + 8).toFixed(1) + 'px;top:' + (fu[1] + 30).toFixed(1) + 'px">Tanker hit</div>';
+    else {
       var cx = Math.min(fu[0] + (md === 'wide' || md === 'ultra' ? 60 : 22), R.x + R.w - (md === 'phone' ? 130 : md === 'short' ? 140 : 250)), cy = Math.min(fu[1] + (md === 'phone' ? 34 : 70), R.y + R.h - 30);
       svg += '<path d="M' + fu[0].toFixed(1) + ' ' + fu[1].toFixed(1) + ' L' + cx.toFixed(1) + ' ' + cy.toFixed(1) + '" stroke="#ff6b5e" stroke-width="1.2"/>';
       html += '<div class="callout" style="left:' + cx.toFixed(1) + 'px;top:' + cy.toFixed(1) + 'px" data-note="opening"><span class="k">Tonight</span><b>' + esc(F.event.title.split(': ').pop().replace(/^./, function (c) { return c.toUpperCase(); })) + '</b></div>';
     }
-    // the plan on the chart: each subject's current answer; the step you are on shows its chips
     var subjects = ['crisis', 'move', 'call'];
     if (S.step === 'result') {
       var small = md === 'phone' || md === 'short';
       subjects.forEach(function (s) { var mm = marksFor(s, S.pick[s], 'done'); svg += mm.svg; if (!small) html += mm.lab; });
       var r = M.result().r;
       (r.yourView || []).forEach(function (v) {
-        if (Math.abs(v.after - v.before) < .05) return;
-        var pc = placeChip(v.id, count), d = v.after - v.before;
-        var nm = M.SHORT[v.id] || M.NAMES[v.id] || v.id;
-        html += '<div class="chip real ' + (d > 0 ? 'up' : 'dn') + pc.cls + '" style="left:' + pc.x.toFixed(1) + 'px;top:' + pc.y.toFixed(1) + 'px">' + pc.arrow + esc(small ? nm + ' ' + M.num(v.before) + ' → ' + M.num(v.after) : nm + "'s view " + M.num(v.before) + ' → ' + M.num(v.after) + ' (' + M.signed(d) + ')') + '</div>';
+        var d = M.delta(v.before, v.after); if (!d) return;
+        var pc = placeChip(v.id, count), nm = M.SHORT[v.id] || M.NAMES[v.id] || v.id;
+        html += '<div class="chip real ' + (d > 0 ? 'up' : 'dn') + pc.cls + '" style="left:' + pc.x.toFixed(1) + 'px;top:' + pc.y.toFixed(1) + 'px">' + pc.arrow + esc(nm + "'s view " + M.num(v.before) + ' → ' + M.num(v.after)) + '</div>';
       });
       var war = (r.wars || []).filter(function (w) { return w.vs === 'IRN'; })[0];
-      if (war) { var pw = placeChip('IRN', count); html += '<div class="chip real ' + (war.frontAfter > war.frontBefore ? 'up' : 'dn') + '" style="left:' + pw.x.toFixed(1) + 'px;top:' + pw.y.toFixed(1) + 'px" data-note="front">Front with Iran ' + war.frontBefore + ' → ' + war.frontAfter + '</div>'; }
+      if (war) { var pw = placeChip('IRN', count); html += '<div class="chip real ' + (war.frontAfter > war.frontBefore ? 'up' : 'dn') + '" style="left:' + pw.x.toFixed(1) + 'px;top:' + pw.y.toFixed(1) + 'px" data-note="front">The front ' + war.frontBefore + ' → ' + war.frontAfter + '</div>'; }
       var pt = placeChip('HRM', count), td = r.tension.after - r.tension.before;
       html += '<div class="chip real ' + (td < 0 ? 'up' : 'dn') + '" style="left:' + pt.x.toFixed(1) + 'px;top:' + pt.y.toFixed(1) + 'px">World tension ' + r.tension.before + ' → ' + r.tension.after + '</div>';
       var ap = M.result().approval;
-      home.push('<li><span class="chip real ' + (ap.total > 0 ? 'up' : 'dn') + '">Approval ' + M.pct(ap.before) + ' → ' + M.pct(ap.after) + '</span><span>' + M.signed(ap.total) + ': your choices ' + M.signed(ap.choices) + ', the rest ' + M.signed(ap.rest) + '</span></li>');
+      home.push('<li><span class="chip real ' + (ap.total > 0 ? 'up' : 'dn') + '">Approval ' + M.pct(ap.before) + ' → ' + M.pct(ap.after) + '</span></li>');
+      html += '<div class="plate" data-note="landed" style="left:' + (R.x + R.w / 2).toFixed(1) + 'px;top:' + (R.y + (small ? 8 : 14)).toFixed(1) + 'px;transform:translateX(-50%) rotate(-1deg)"><small>' + esc(monthName) + '</small>Where your answers landed</div>';
     } else {
       subjects.forEach(function (s) {
         var isPrev = preview && preview.s === s && preview.id !== S.pick[s];
@@ -694,10 +809,11 @@ html.wc-idle .pulse, html.wc-idle svg.art * { animation-play-state: paused !impo
     }
     $('#ov').innerHTML = svg;
     $('#labels').innerHTML = html;
-    keepInside();
     renderInset(home);
+    keepInside();
+    declutter();
   }
-  /* Chips and marks stay inside the free area of the chart: measured after they are placed */
+  /* Chips and marks stay inside the free area of the chart */
   function keepInside() {
     var wr = $('#mapwrap').getBoundingClientRect();
     $$('#labels .chip, #labels .lb.mk, #labels .callout').forEach(function (el) {
@@ -706,11 +822,30 @@ html.wc-idle .pulse, html.wc-idle svg.art * { animation-play-state: paused !impo
       if (dx) el.style.left = (parseFloat(el.style.left) + dx).toFixed(1) + 'px';
     });
   }
+  /* Pinned labels never overlap: names, the inset, the legend and the plate stay; marks and chips move down (or up) */
+  function declutter() {
+    var wr = $('#mapwrap').getBoundingClientRect(), bottom = wr.top + R.y + R.h - 4, topL = wr.top + R.y + 4;
+    var fixed = $$('#labels .lb.city, #labels .lb.cty.big, #labels .lb.war, #labels .plate, #inset, #legend, #compass').filter(function (el) { return el.offsetParent !== null && getComputedStyle(el).display !== 'none'; }).map(function (el) { return el.getBoundingClientRect(); });
+    var placed = fixed.slice();
+    var leftL = wr.left + R.x + 2, rightL = wr.left + R.x + R.w - 2;
+    var cover = function (r) { var a = 0; placed.forEach(function (q) { var w = Math.min(r.right, q.right + 2) - Math.max(r.left, q.left - 2), h = Math.min(r.bottom, q.bottom + 2) - Math.max(r.top, q.top - 2); if (w > 0 && h > 0) a += w * h; }); return a; };
+    $$('#labels .callout, #labels .lb.mk, #labels .chip').forEach(function (el) {
+      var r = el.getBoundingClientRect(), h = r.height + 3, best = null;
+      var dys = [0, h, -h, 2 * h, -2 * h, 3 * h, -3 * h, 4 * h, -4 * h], dxs = [0, 30, -30, 60, -60, 100, -100];
+      for (var a = 0; a < dxs.length && !(best && best.c === 0); a++) for (var b = 0; b < dys.length; b++) {
+        var q = { left: r.left + dxs[a], right: r.right + dxs[a], top: r.top + dys[b], bottom: r.bottom + dys[b] };
+        if (q.top < topL || q.bottom > bottom || q.left < leftL || q.right > rightL) continue;
+        var c = cover(q); if (!best || c < best.c) best = { c: c, dx: dxs[a], dy: dys[b] }; if (c === 0) break;
+      }
+      if (best && (best.dx || best.dy)) { el.style.left = (parseFloat(el.style.left) + best.dx).toFixed(1) + 'px'; el.style.top = (parseFloat(el.style.top) + best.dy).toFixed(1) + 'px'; }
+      placed.push(el.getBoundingClientRect());
+    });
+  }
   function renderInset(rows) {
     var md = mode(), ins = $('#inset');
-    var addr = S.pick.move === 'order:0' && S.step !== 'result' ? S.mine.move ? 'mine' : 'pen' : S.step === 'result' && S.pick.move === 'order:0' ? 'done' : '';
+    var addr = S.pick.move === 'order:0';
     var mini = '';
-    if (md === 'wide' || md === 'ultra') {
+    if ((md === 'wide' || md === 'ultra') && R.w >= 560) {
       var box = [150, 222, 176, 108];
       var ids = ['USA', 'CAN', 'MEX', 'CUB'].filter(function (i) { return MAP.paths[i]; });
       var wa = P.Washington;
@@ -719,12 +854,12 @@ html.wc-idle .pulse, html.wc-idle svg.art * { animation-play-state: paused !impo
         '<circle cx="' + wa[0] + '" cy="' + wa[1] + '" r="1.4" fill="#e8f0f4"/><text x="' + (wa[0] - 3) + '" y="' + (wa[1] + 9) + '" font-size="8" text-anchor="end" fill="#e8f0f4" font-family="Geist">Washington' + (addr ? ': National address' : '') + '</text></svg></div>';
     }
     var empty = S.step === 'result' ? '' : '<li class="none">' + (S.pick.move === 'hold' ? 'No order at home this month' : '') + '</li>';
-    ins.innerHTML = '<h3><span>Home · ' + esc(F.player.name) + '</span>' + '' + '</h3>' + mini + '<ul>' + (rows.length ? rows.join('') : (md === 'phone' || md === 'short') ? '' : empty) + '</ul>';
-    ins.style.display = (md === 'phone' || md === 'short') ? 'none' : '';
+    ins.innerHTML = '<h3>Home · ' + esc(F.player.name) + '</h3>' + mini + '<ul>' + (rows.length ? rows.join('') : (md === 'phone' || md === 'short') ? '' : empty) + '</ul>';
+    ins.style.display = (md === 'phone' || md === 'short' || (S.step === 'result' && R.w < 560)) ? 'none' : '';
     ins.style.left = (R.x + 12) + 'px'; ins.style.top = (R.y + 12) + 'px';
     var lg = $('#legend');
     var kmPx = 200 / (0.36 * 111.32 * Math.cos(26 * Math.PI / 180)) * view.k;
-    lg.innerHTML = '<div class="key"><svg viewBox="0 0 34 10"><line x1="1" y1="5" x2="33" y2="5" stroke="#6cbcff" stroke-width="1.6" stroke-dasharray="6 5" opacity=".7"/></svg>Pencilled in: runs if you do nothing</div>' +
+    lg.innerHTML = '<div class="key"><svg viewBox="0 0 34 10"><line x1="1" y1="5" x2="33" y2="5" stroke="#6cbcff" stroke-width="1.6" stroke-dasharray="6 5" opacity=".7"/></svg>If you leave it</div>' +
       '<div class="key"><svg viewBox="0 0 34 10"><line x1="1" y1="5" x2="33" y2="5" stroke="#6cbcff" stroke-width="2.8"/></svg>Your pick</div>' +
       '<div class="key"><svg viewBox="0 0 34 10"><rect x="1" y="1" width="32" height="8" fill="url(#hatch-key)" stroke="#ff8a7e"/></svg>At war with you</div>' +
       '<div class="scale" data-note="camera"><i style="width:' + kmPx.toFixed(0) + 'px"></i>200 km</div>';
@@ -732,107 +867,97 @@ html.wc-idle .pulse, html.wc-idle svg.art * { animation-play-state: paused !impo
     var cp = $('#compass'); cp.style.left = (R.x + R.w - 52) + 'px'; cp.style.top = (R.y + 22) + 'px';
   }
 
+  /* ---------------- Goals: the state in words, and the reason ---------------- */
+  function goalState(g) {
+    var fig = g.now == null ? '' : g.unit === '%' ? M.pct(g.now) + ', needs ' + g.need + '%' : M.num(g.now) + ', needs ' + g.need;
+    if (g.state === 'on_track') return { cls: 'on', word: '✓ On track', why: fig || 'Holding so far; it counts at the end.' };
+    if (g.state === 'close') return { cls: 'close', word: '○ Close', why: fig };
+    if (g.now == null) return { cls: 'wait', word: '○ Not yet', why: 'The war is still on. It counts at the end of the game.' };
+    return { cls: 'off', word: '✕ Off track', why: fig };
+  }
+  function goalCards(goals, withBonus) {
+    return goals.filter(function (g) { return withBonus || !g.bonus; }).map(function (g) {
+      var st = goalState(g);
+      var pays = !g.bonus && g.state !== 'on_track' && PAYS.indexOf(g.short) >= 0;
+      return '<div class="gc ' + st.cls + (g.bonus ? ' bonus' : '') + '"><span class="st">' + st.word + (g.bonus ? ' · bonus' : '') + (pays ? '<span class="paybadge" title="Meet it: +1 capital, once">+1 ◆</span>' : '') + '</span><b>' + esc(g.short) + '</b><span class="why">' + esc(st.why) + '</span></div>';
+    }).join('');
+  }
+  var PAYS = M.goalsThatPay().map(function (g) { return g.short; });
+  function goalsOnTrack(goals) { return goals.filter(function (g) { return !g.bonus && g.state === 'on_track'; }).length; }
+
   /* ---------------- The state band ---------------- */
-  function goalsOnTrack() { return F.mission.goals.filter(function (g) { return !g.bonus && g.state === 'on_track'; }).length; }
   function renderBand() {
-    $('#mo').textContent = 'Month ' + (F.month.turn + 1) + ' of ' + F.month.maxTurns + ' · ' + monthName;
-    var prim = F.mission.goals.filter(function (g) { return !g.bonus; });
-    $('#missionBtn').innerHTML = '<span class="lbl">Mission:</span> <b>' + esc(F.mission.title) + '</b> <span class="pips" aria-hidden="true">' + prim.map(function (g) { return '<span class="pip ' + (g.state === 'on_track' ? 'on' : g.state === 'close' ? 'close' : '') + '"></span>'; }).join('') + '</span> ' + goalsOnTrack() + ' of ' + prim.length + '<span class="ot"> on track</span>';
-    var c = M.capital(), res = S.step === 'result';
+    var res = S.step === 'result', goals = res ? M.result().r.objectives : F.mission.goals;
+    $('#mo').textContent = 'Month ' + (F.month.turn + 1) + ' of ' + F.month.maxTurns + ' · ' + (mode() === 'phone' ? monthShort : monthName);
+    var prim = goals.filter(function (g) { return !g.bonus; });
+    $('#missionBtn').innerHTML = '<span class="lbl">Mission:</span> <b>' + esc(F.mission.title) + '</b> <span class="pips" aria-hidden="true">' + prim.map(function (g) { return '<span class="pip ' + (g.state === 'on_track' ? 'on' : g.state === 'close' ? 'close' : '') + '"></span>'; }).join('') + '</span> ' + goalsOnTrack(goals) + ' of ' + prim.length + '<span class="ot"> on track</span>';
+    var c = M.capital();
     if (res) { var RR = M.result().r; c = { left: RR.capitalNext, bank: RR.capitalNext, cap: F.capital.cap, spent: 0 }; }
     var d = ''; for (var i = 0; i < c.cap; i++) d += pip(i < c.left ? 'full' : i < c.bank ? 'placed' : 'next');
-    $('#cap').innerHTML = '<span class="cap-l">' + (res ? 'Next month' : 'Political capital') + '<b data-capital-line>' + c.left + ' of ' + c.cap + (c.spent ? ' (' + c.spent + ' placed)' : '') + '</b></span><span class="capfig" aria-hidden="true">' + c.left + '/' + c.cap + '</span><span class="dia" role="img" aria-label="Political capital: ' + c.left + ' left of ' + c.bank + ' this month, cap ' + c.cap + '">' + d + '</span>';
+    $('#cap').innerHTML = '<span class="cap-l">' + (res ? 'Capital next month' : 'Capital') + '<b data-capital-line>' + c.left + (res ? '' : ' left') + ' of ' + c.cap + '</b></span><span class="capfig" aria-hidden="true">◆ ' + c.left + '/' + c.cap + '</span><span class="dia" aria-hidden="true">' + d + '</span>';
+    $('#cap').setAttribute('aria-label', (res ? 'Capital next month: ' : 'Capital: ') + c.left + ' of ' + c.cap + (c.spent ? ', ' + c.spent + ' placed this month' : '') + '. How it comes in');
     var ap = res ? M.result().r.deltas.approval.after : F.stats.approval, need = (F.mission.goals.filter(function (g) { return g.unit === '%' && !g.bonus; })[0] || {}).need;
     $('#apprV').textContent = M.pct(ap);
     $('#apprFill').style.width = Math.max(0, Math.min(100, ap)) + '%';
     $('#apprNeed').style.left = (need || 0) + '%'; $('#apprNeed').title = 'Your mission needs ' + need + '%';
   }
 
-  /* ---------------- The route and the bar ---------------- */
-  function subjLine(k) { var o = M.option(k, S.pick[k]); return (S.mine[k] ? 'Your pick: ' : 'Pencilled in: ') + o.label; }
+  /* ---------------- The step strip and the bar ---------------- */
   function renderRoute() {
-    var rows = M.staffRows(), sc = rows.reduce(function (s, r) { return s + r.pc; }, 0);
     $('#route').innerHTML = ['crisis', 'move', 'call'].map(function (k, i) {
-      return '<li><button class="wp' + (S.mine[k] ? ' done' : '') + '" data-go="' + k + '"' + (S.step === k ? ' aria-current="step"' : '') + '><span class="n">' + (i + 1) + '</span><span><span class="t long">' + esc(TITLES[k]) + '</span><span class="t short">' + SHORTT[k] + '</span><span class="s">' + esc(subjLine(k)) + '</span></span></button></li>';
-    }).join('');
-    $('#seeall').innerHTML = '<button class="see-all" data-sheet="staff" data-note="staff"><span class="sa-l">Your staff handles </span><span class="sa-s">Staff: </span><b>' + (rows.length + 1) + ' more</b> <small>· 3 meetings and 1 order idea · ' + (sc ? sc + ' political capital' : 'free') + '</small></button>';
+      return '<li><button class="wp' + (S.mine[k] ? ' done' : '') + '" data-go="' + k + '"' + (S.step === k ? ' aria-current="step"' : '') + ' aria-label="Step ' + (i + 1) + ', ' + esc(STEP[k]) + ': ' + (S.mine[k] ? 'your pick, done' : 'to decide') + '"><span class="n">' + (S.mine[k] ? '✓' : i + 1) + '</span><span><span class="t long">' + esc(STEP[k]) + '</span><span class="t short">' + STEP_S[k] + '</span><span class="s">' + (S.mine[k] ? 'Your pick' : 'To decide') + '</span></span></button></li>';
+    }).join('') + (mode() === 'short' && S.step !== 'result' ? '<li><button class="execute-btn bar-exec" data-exec style="display:inline-block">Execute month ' + (F.month.turn + 1) + '</button></li>' : '');
+    $('#seeall').innerHTML = '<button class="see-all" data-sheet="staff" data-note="staff"><span class="sa-l">Your ministers take </span><b>3</b><span class="sa-x"> more</span> · Free ›</button>';
   }
+  function nextOf(step) { return { open: 'crisis', crisis: 'move', move: 'call' }[step]; }
   function renderBar() {
-    var i = ['crisis', 'move', 'call'].indexOf(S.step), c = M.capital();
-    var crumb = S.step === 'open' ? 'The month opens' : S.step === 'result' ? 'The morning after' : (i + 1) + ' of 3';
-    var prev = { crisis: 'open', move: 'crisis', call: 'move' }[S.step];
-    var next = { open: 'crisis', crisis: 'move', move: 'call' }[S.step];
-    $('#bar').innerHTML = '<span class="hint" data-note="keys"><kbd>1</kbd>-<kbd>4</kbd> choose · <kbd>Enter</kbd> next · <kbd>B</kbd> background</span><span class="crumb">' + crumb + '</span>' +
-      (S.step !== 'result' ? '<span class="bar-left" aria-label="Political capital left">◆ ' + c.left + ' left</span>' : '') +
+    var c = M.capital(), prev = { crisis: 'open', move: 'crisis', call: 'move' }[S.step], next = nextOf(S.step);
+    $('#bar').innerHTML = '<span class="hint" data-note="keys"><kbd>1</kbd>-<kbd>4</kbd> choose · <kbd>J</kbd> next · <kbd>B</kbd> background</span>' +
+      (S.step !== 'result' ? '<span class="bar-left" aria-label="Capital left">◆ ' + c.left + ' left</span>' : '') +
       (prev ? '<button class="btn" data-go="' + prev + '">Back</button>' : '') +
-      (next ? '<button class="btn" data-go="' + next + '">Next<span class="nx-long">: ' + esc(next === 'crisis' ? F.crisis.title : TITLES[next]) + '</span></button>' : '') +
-      (S.step !== 'result' ? '<button class="btn bar-review" data-sheet="plan">Review</button><button class="execute-btn bar-exec" data-exec>Execute month ' + (F.month.turn + 1) + '</button>' : '<button class="btn bar-res" data-sheet="paper">Read the paper</button><button class="btn bar-res" data-sheet="nextmonth">Next month</button>');
+      (next ? '<button class="btn brass" data-go="' + next + '" data-next>Next<span class="nx-long">: ' + esc(STEP[next]) + '</span> ›</button>' : '') +
+      (S.step === 'result' ? '<button class="btn brass" data-sheet="nextmonth">Next month ›</button>' : '');
   }
 
-  /* ---------------- A route card per answer ---------------- */
+  /* ---------------- An answer card ---------------- */
+  function tagsHTML(o) {
+    var s = '';
+    if ((o.helps || []).length) s += '<span class="tg h"><i>✓ Helps</i>' + esc(o.helps.join(', ')) + '</span>';
+    if ((o.bonusHelps || []).length) s += '<span class="tg h"><i>✓ Bonus</i>' + esc(o.bonusHelps.join(', ')) + '</span>';
+    if ((o.hurts || []).length) s += '<span class="tg x"><i>✕ Hurts</i>' + esc(o.hurts.join(', ')) + '</span>';
+    return s || '<span class="tg nil">Touches no goal of your mission</span>';
+  }
+  function fxHTML(subject, o, hid) {
+    var w = M.words(subject, o), fx = M.effectRows(o.effects || {}, o.tensionDelta), seen = {};
+    var by = o.advisers && o.advisers.length ? 'Backed by your ' + o.advisers.join(' and ') + '.' : '';
+    return '<h4 id="' + (hid || '') + '">' + esc(w.label) + '</h4><div class="fxin">' + (w.description ? '<p>' + esc(w.description) + '</p>' : '') +
+      '<ul>' + (fx.length ? fx.map(function (r) { var once = r.term && !seen[r.term]; if (r.term) seen[r.term] = 1; return '<li><span>' + esc(r.label) + '</span><b class="' + (r.good === false ? 'dn' : r.good ? 'up' : '') + '">' + esc(r.text) + '</b>' + (once ? '<small>' + esc(M.TERMS[r.term]) + '</small>' : '') + '</li>'; }).join('') : '<li><span>No figure the game gives before the month runs</span></li>') +
+      '<li><span>Capital</span><b>' + (o.pc ? '◆ ' + o.pc : 'Free') + '</b></li></ul>' +
+      (by ? '<p>' + esc(by) + '</p>' : '') + (o.why ? '<p class="why">' + esc(o.why) + '</p>' : '') + (w.fixed ? '<p class="why">Proposed words: the game says "' + esc(o.label) + '" today (see Notes).</p>' : '') + '</div>';
+  }
+  function sizesLine(o) { var fx = M.effectRows(o.effects || {}, o.tensionDelta); return fx.length ? '<span class="fxline" data-note="effects">' + fx.map(function (r) { return '<span class="' + (r.good === false ? 'dn' : r.good ? 'up' : '') + '">' + esc(r.label) + ' ' + esc(r.text) + '</span>'; }).join(' · ') + '</span>' : ''; }
   function card(subject, o, i) {
-    var sel = S.pick[subject] === o.id, mine = sel && S.mine[subject], def = M.DEFAULTS[subject] === o.id && !S.mine[subject];
+    var w = M.words(subject, o), sel = S.pick[subject] === o.id, mine = sel && S.mine[subject], isDef = M.DEFAULTS[subject] === o.id;
     var can = sel || M.affordable(subject, o.id);
-    var tags = (o.helps || []).map(function (h) { return '<span class="tg h"><i>✓ Helps</i>' + esc(h) + '</span>'; }).join('') + (o.hurts || []).map(function (h) { return '<span class="tg x"><i>✕ Hurts</i>' + esc(h) + '</span>'; }).join('') + (o.bonusHelps || []).map(function (h) { return '<span class="tg h"><i>✓ Bonus</i>' + esc(h) + '</span>'; }).join('');
-    if (!tags) tags = '<span class="tg nil"><i>•</i>Touches no goal of your mission</span>';
-    var fx = M.effectRows(o.effects || {}, o.tensionDelta);
-    var back = '<h4>How much: ' + esc(o.label) + '</h4><ul>' + (fx.length ? fx.map(function (r) { return '<li><span>' + esc(r.label) + '</span><b class="' + (r.good ? 'up' : 'dn') + '">' + r.text + '</b></li>'; }).join('') : '<li><span>No figure the engine gives before the month runs</span></li>') + '<li><span>Political capital</span><b>' + (o.pc ? '−' + o.pc : '0') + '</b></li></ul>' + (o.why ? '<p class="why">' + esc((o.advisers && o.advisers[0] ? o.advisers[0] + ': ' : '') + o.why) + '</p>' : '');
-    var desc = o.description || '';
-    var by = o.advisers && o.advisers.length ? 'Backed by your ' + o.advisers.join(' and ') : '';
-    return '<div class="rc' + (mine ? ' is-sel' : '') + (def ? ' is-default' : '') + (can ? '' : ' is-blocked') + '" data-card="' + o.id + '">' +
+    var stamp = (mine ? '<span class="stamp mine" data-note="stamp">Your pick</span>' : '') + (isDef && subject !== 'move' ? '<span class="stamp leave" data-note="default">If you leave it</span>' : '') || '<span></span>';
+    var rec = o.advisers && o.advisers.length ? '<span class="rec" data-note="recommended">Recommended by your ' + esc(o.advisers.join(' and ')) + '</span>' : '';
+    var block = '';
+    if (!can) {
+      var fx = M.fixFor(subject, o.id), f = fx.frees[0];
+      block = '<div class="blocked" role="note">Needs ◆ ' + fx.need + ' more.' + (f ? ' <button class="fix" data-fix="' + f.subject + '">Free it: leave ' + esc(STEP[f.subject]) + ' as it was (Free)</button>' : '') + '</div>';
+    }
+    return '<div class="rc' + (mine ? ' is-sel' : '') + (can ? '' : ' is-blocked') + '" data-card="' + o.id + '">' +
       '<button class="pick" data-choose="' + subject + ':' + o.id + '" aria-pressed="' + sel + '"' + (can ? '' : ' aria-disabled="true"') + ' data-note="answer">' +
-      '<span class="key" aria-hidden="true">' + (i + 1) + '</span><span class="body"><span class="sr">Answer ' + (i + 1) + ': </span><span class="lab">' + esc(o.label) + '</span>' + (desc ? '<span class="desc">' + esc(desc) + '</span>' : '') +
-      '<span class="tags" data-note="tags">' + tags + '</span>' + (by ? '<span class="by" data-note="backers">' + esc(by) + '</span>' : '') +
-      (can ? '' : '<span class="blocked">Needs ' + o.pc + ' political capital, you have ' + M.capital().left + ' left. Change another pick to free it.</span>') + '</span>' + costHTML(o.pc) + '</button>' +
-      '<div class="rc-foot">' + (def ? '<span class="pencil" data-note="default">Pencilled in: ' + (subject === 'crisis' ? 'the cabinet\'s pick' : subject === 'call' ? 'if you do nothing' : 'no order') + '</span>' : mine ? '<span class="badge">Your pick</span>' : '<span></span>') +
-      '<button class="flip" data-flip="' + o.id + '" aria-expanded="false" data-note="effects">How much?</button></div><div class="fxbox" hidden>' + back + '</div></div>';
+      '<span class="key" aria-hidden="true">' + (i + 1) + '</span><span class="body"><span class="sr">Answer ' + (i + 1) + ': </span><span class="lab"' + (w.fixed ? ' data-note="words"' : '') + '>' + esc(w.label) + '</span>' + (GLOSS[o.id] ? '<span class="gloss" data-note="terms">' + esc(GLOSS[o.id]) + '</span>' : '') +
+      (w.description ? '<span class="desc">' + esc(w.description) + '</span>' : '') + '<span class="tags" data-note="tags">' + tagsHTML(o) + '</span>' + rec + sizesLine(o) + '</span>' + seal(o.pc) + '</button>' + block +
+      '<div class="rc-foot"><span style="display:flex;gap:.4rem;flex-wrap:wrap">' + stamp + '</span><button class="flip" data-flip="' + subject + ':' + o.id + '" aria-expanded="false" data-note="effects">How much?</button></div><div class="fxbox">' + fxHTML(subject, o) + '</div></div>';
   }
 
-  /* ---------------- The steps in the panel ---------------- */
-  function goalsHTML(goals) {
-    return goals.filter(function (g) { return !g.bonus; }).map(function (g) {
-      var stt = g.state === 'on_track' ? ['on', '✓ On track'] : g.state === 'close' ? ['close', '○ Close'] : ['off', '○ Off track'];
-      var fig = g.now != null ? (g.unit === '%' ? M.num(g.now) + '%, needs ' + g.need + '%' : M.num(g.now) + ', needs ' + g.need) : '';
-      return '<div class="goal"><span class="st ' + stt[0] + '">' + stt[1] + '</span><span>' + esc(g.short) + '</span><span class="fig">' + fig + '</span></div>';
-    }).join('');
-  }
-  function feed(kind, live, cap, extra) { return '<figure class="feed" data-note="scene">' + (kind === 'call' ? callArt() : scene(kind)) + '<span class="live"><i></i>' + esc(live) + '</span>' + (extra || '') + (cap ? '<figcaption>' + esc(cap) + '</figcaption>' : '') + '</figure>'; }
-  function thumb(kind) { return '<div class="thumb" aria-hidden="true">' + (kind === 'call' ? callArt() : scene(kind)) + '</div>'; }
-  function stageOpen() {
-    return feed('war_room', 'Live · Situation Room', 'The Situation Room, tonight') +
-      '<div class="pbody"><div class="title-row">' + thumb('war_room') + '<div><div class="kick">The month opens · ' + esc(monthName) + '</div><h1 id="h-step" tabindex="-1" data-note="opening">' + esc(F.event.title) + '</h1></div></div>' +
-      '<p class="lede" data-note="opening">' + esc(F.event.description) + '</p>' +
-      '<div class="goals" data-note="mission" aria-label="Your mission, ' + esc(F.mission.title) + '">' + goalsHTML(F.mission.goals) + '</div>' +
-      '<div class="go"><button class="btn brass" data-go="crisis">To the January clock</button><button class="btn" data-sheet="background">The full story</button></div></div>';
-  }
-  function stageCrisis() {
-    var kind = S.mine.crisis ? M.sceneFor('crisis', S.pick.crisis) : 'war_room';
-    return feed(kind, 'Live · ' + (S.mine.crisis ? 'your answer' : 'War room'), S.mine.crisis ? M.crisisOpt(S.pick.crisis).label : 'War room · ' + F.event.title.split(':')[0]) +
-      '<div class="pbody"><div class="title-row">' + thumb(kind) + '<div><div class="kick" data-note="crisisTitle">Crisis · ' + esc(F.crisis.urgency.toLowerCase()) + ' · Iran, United Arab Emirates</div><h1 id="h-step" tabindex="-1" data-note="crisisTitle">' + esc(F.crisis.title) + '</h1></div></div>' +
-      '<p class="ask" data-note="ask">' + esc(ASK) + '</p>' +
-      '<div class="bgline"><button class="bglink" data-sheet="background" data-note="hook">Background: the full story <kbd>B</kbd></button><span class="who-asks">The cabinet would escort, the Foreign Minister would reply via Muscat.</span></div>' +
-      '<div class="cards" data-note="cost">' + F.crisis.options.map(function (o, i) { return card('crisis', o, i); }).join('') + '</div>' +
-      '<p class="skipline" data-note="default">If you leave it: <b>the cabinet\'s pick, ' + esc(M.crisisOpt(F.crisis.defaultId).label) + '</b> (free). It costs ' + esc(F.crisis.skip.hurts.join(', ')) + '.' + (S.pick.crisis !== F.crisis.defaultId ? ' <button class="linkbtn" data-choose="crisis:' + F.crisis.defaultId + '" data-unmine="crisis">Leave it to the cabinet</button>' : '') + '</p></div>';
-  }
-  function stageMove() {
-    var kind = M.sceneFor('move', S.pick.move);
-    return feed(kind, 'Live · your mission', M.moveCard(S.pick.move).label) +
-      '<div class="pbody"><div class="title-row">' + thumb(kind) + '<div><div class="kick blue">Your mission · ' + esc(F.mission.title) + '</div><h1 id="h-step" tabindex="-1" data-note="move">Your mission move</h1></div></div>' +
-      '<p class="ask" data-note="ask">' + esc(MOVE_ASK) + '</p>' +
-      '<div class="bgline"><button class="bglink" data-sheet="mission">Your five goals and where they stand</button></div>' +
-      '<div class="cards" data-note="move">' + F.move.cards.map(function (o, i) { return card('move', o, i); }).join('') + '</div>' +
-      '<p class="skipline">If you leave it: <b>no order this month</b>, and no political capital is spent on it.</p></div>';
-  }
-  function stageCall() {
-    var c = F.call, taken = S.pick.call !== F.call.defaultId, rows = M.staffRows();
-    var cal = '<div class="cal" data-note="calendar"><span class="h">Calendar ' + M.meetingsAttended() + ' of ' + F.calendar.limit + '</span>' + (taken ? '<span class="m you">Call: Iran</span>' : '') +
-      rows.map(function (r) { return r.calendarFull ? '<span class="m off" title="' + esc(r.answer) + '">' + esc(r.title.replace(/^.*?: /, '')) + '</span>' : '<span class="m">' + esc(r.kind === 'STAFF' ? 'Staff' : r.kind === 'VISIT' ? 'Visit' : 'Call') + ': ' + esc(r.kind === 'STAFF' ? r.title.replace(/^.*?: /, '') : r.speaker.split(' ').slice(-1)[0]) + '</span>'; }).join('') +
-      '<span>' + (taken ? 'Full: the UAE visit goes to your foreign minister.' : 'Take the call and the UAE visit goes to your foreign minister.') + '</span></div>';
-    return feed('call', 'Secure line · Tehran', '', '<p class="quote" data-note="call">' + esc(c.situation) + '<cite>' + esc(c.speaker) + '</cite></p>') +
-      '<div class="pbody"><div class="title-row">' + thumb('call') + '<div><div class="kick">One more card · new this month</div><h1 id="h-step" tabindex="-1" data-note="call">' + esc(c.title) + '</h1></div></div>' +
-      '<p class="ask" data-note="ask">' + esc(CALL_ASK) + '</p>' + cal +
-      '<div class="cards">' + c.options.map(function (o, i) { return card('call', o, i); }).join('') + '</div></div>';
-  }
+  /* ---------------- Scenes and art ---------------- */
+  function art(kind) { return kind === 'call' ? callArt() : kind === 'escort' ? escortArt() : (SC[kind] || ''); }
+  function scene(kind) { return '<div class="scene">' + art(kind) + '</div>' + (kind === 'escort' ? '<span class="newart" data-note="escort">New scene to build</span>' : ''); }
+  function feed(kind, live, cap) { return '<figure class="feed graded" data-note="scene">' + scene(kind) + '<span class="live"><i></i>' + esc(live) + '</span>' + (cap ? '<figcaption>' + esc(cap) + '</figcaption>' : '') + '</figure>'; }
+  function thumb(kind) { return '<div class="thumb graded" aria-hidden="true">' + scene(kind) + '</div>'; }
   /* My own art for the secure line: a signal on a dark console, a lock, no person */
   function callArt() {
     var bars = '';
@@ -840,197 +965,391 @@ html.wc-idle .pulse, html.wc-idle svg.art * { animation-play-state: paused !impo
     return '<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="cg" cx="70%" cy="30%" r="80%"><stop offset="0" stop-color="#16324a"/><stop offset="1" stop-color="#050a10"/></radialGradient></defs><rect width="640" height="360" fill="url(#cg)"/>' +
       '<g stroke="rgba(108,188,255,.12)">' + [60, 120, 180, 240, 300].map(function (y) { return '<line x1="0" y1="' + y + '" x2="640" y2="' + y + '"/>'; }).join('') + '</g>' + bars +
       '<g transform="translate(590 300)"><rect x="-18" y="-4" width="36" height="30" rx="5" fill="none" stroke="#6cbcff" stroke-width="3"/><path d="M-10 -4 v-8 a10 10 0 0 1 20 0 v8" fill="none" stroke="#6cbcff" stroke-width="3"/><circle cx="0" cy="11" r="4" fill="#6cbcff"/></g>' +
-      '<text x="30" y="312" font-family="Geist Mono" font-size="15" letter-spacing="3" fill="#6cbcff">ENCRYPTED · TEHRAN → WASHINGTON</text></svg>';
+      '<text x="30" y="312" font-family="Geist Mono" font-size="15" letter-spacing="3" fill="#6cbcff">ENCRYPTED · IRAN TO THE UNITED STATES</text></svg>';
   }
-  function factRow(label, before, after, unit, goodUp) {
-    var d = after - before, good = goodUp === false ? d < 0 : d > 0;
-    return '<li><span>' + esc(label) + '</span><span class="ft">' + M.num(before) + (unit || '') + ' → ' + M.num(after) + (unit || '') + '</span><span class="d ' + (Math.abs(d) < .05 ? '' : good ? 'up' : 'dn') + '">' + M.signed(d) + '</span></li>';
-  }
-  function stageResult() {
-    var R2 = M.result(), L = R2.lead;
-    var kind = M.sceneFor('crisis', S.pick.crisis);
-    var leadFx = (L.facts || []).map(function (f) { return '<span class="' + (f.after - f.before > 0 ? 'up' : 'dn') + '">' + esc(f.label) + ' ' + M.signed(f.after - f.before) + '</span>'; }).join(' · ');
-    return '<figure class="lead" data-note="lead">' + scene(kind) + '<span class="bigstamp ' + esc(L.status) + '" data-note="stamp">' + esc(M.stampWord(L.status)) + '</span>' +
-      '<div class="lower"><div class="k">' + esc(monthName) + ' · what your choice did</div><h2 id="h-step" tabindex="-1">' + esc(L.headline) + '</h2>' +
-      (L.reaction ? '<q>' + esc(L.reaction.line) + '</q><cite>' + esc(L.reaction.who) + '</cite>' : '') + '</div></figure>' +
-      '<div class="yourcall">Your call on ' + esc(L.title) + ': <b>' + esc(L.choice) + '</b><br>' + leadFx + '</div>' +
-      '<div class="brief short-brief"></div>';
-  }
-  function briefHTML() {
-    var R2 = M.result(), r = R2.r, ap = R2.approval;
-    var IRN = (r.yourView || []).filter(function (v) { return v.id === 'IRN'; })[0], ARE = (r.yourView || []).filter(function (v) { return v.id === 'ARE'; })[0];
-    var others = r.orders.map(function (o) { var a = (o.facts || []).filter(function (f) { return f.label === 'Approval'; })[0]; return '<li><span class="st">' + esc(M.stampWord(o.status)) + '</span><span><b>' + esc(o.label) + '</b>: ' + esc(o.detail) + (a ? ' (approval ' + M.signed(a.after - a.before) + ')' : '') + '</span></li>'; }).join('') +
-      r.decisions.slice(1).map(function (d) { var isCall = d.title.indexOf(F.call.speaker) >= 0, w = isCall && S.mine.call ? 'You' : d.attended ? 'Staff' : 'Minister'; return '<li><span class="st' + (w === 'You' ? '' : ' staff') + '">' + w + '</span><span><b>' + esc(d.title.replace(/^.*?: /, '')) + '</b>: ' + esc(d.choice.replace(/ \(you did not attend\)$/, '')) + '</span></li>'; }).join('');
-    var war = (r.wars || []).filter(function (w) { return w.vs === 'IRN'; })[0];
-    var nx = r.next && r.next[0] ? r.next[0].title : '';
-    return '<h3>This month in figures</h3><ul class="figs" data-note="figure">' + factRow('Approval', ap.before, ap.after, '%') + '<li class="split">' + M.signed(ap.total) + ': your choices together ' + M.signed(ap.choices) + ', everything else ' + M.signed(ap.rest) + '</li>' +
-      (IRN ? factRow("Iran's view of you", IRN.before, IRN.after) : '') + (ARE ? factRow("UAE's view of you", ARE.before, ARE.after) : '') +
-      factRow('World tension', r.tension.before, r.tension.after, '', false) + (war ? '<li><span>The front with Iran</span><span class="ft">' + war.frontBefore + ' → ' + war.frontAfter + '</span><span class="d ' + (war.frontAfter > war.frontBefore ? 'up' : 'dn') + '">' + M.signed(war.frontAfter - war.frontBefore) + '</span></li>' : '') +
-      factRow('Score', r.deltas.score.before, r.deltas.score.after) + '</ul>' +
-      '<h3>Your other moves</h3><ul class="moves" data-note="others">' + others + '</ul>' +
-      '<h3>Your mission after the month</h3><div class="goals" data-note="goalsAfter">' + goalsHTML(r.objectives) + '</div>' +
-      '<p class="nextm" data-note="next">Next month: <b>' + esc(nx) + '</b> · you start with ' + r.capitalNext + ' political capital</p>';
+  /* My own sketch for the missing naval escort scene: a tanker and two escorts at night. Marked as new art to build. */
+  function escortArt() {
+    var ship = function (x, y, s, fill) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M-60 0 L60 0 L48 14 L-52 14 Z" fill="' + fill + '"/><rect x="-28" y="-14" width="30" height="14" fill="' + fill + '"/><rect x="-8" y="-26" width="8" height="12" fill="' + fill + '"/><path d="M14 -6 L40 -6 L40 0 L14 0Z" fill="' + fill + '"/></g>'; };
+    var tanker = '<g transform="translate(330 214)"><path d="M-150 0 L150 0 L132 26 L-140 26 Z" fill="#0c1822"/><rect x="92" y="-30" width="40" height="30" fill="#0c1822"/><rect x="104" y="-46" width="12" height="16" fill="#0c1822"/><rect x="-130" y="-8" width="210" height="8" fill="#13222e"/><circle cx="112" cy="-20" r="2.5" fill="#f2a93b"/></g>';
+    var wake = function (x, y, w) { return '<path d="M' + x + ' ' + y + ' q' + (w / 2) + ' 8 ' + w + ' 0" stroke="rgba(180,215,235,.35)" stroke-width="2" fill="none"/>'; };
+    return '<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="es" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2236"/><stop offset=".55" stop-color="#173a55"/><stop offset=".56" stop-color="#0a1a28"/><stop offset="1" stop-color="#050c14"/></linearGradient></defs><rect width="640" height="360" fill="url(#es)"/>' +
+      '<circle cx="520" cy="70" r="16" fill="#cfe3f0" opacity=".85"/><path d="M0 200 L640 200" stroke="rgba(160,200,225,.25)"/>' +
+      tanker + ship(120, 238, .9, '#0f202c') + ship(540, 250, 1.05, '#0f202c') + wake(40, 258, 120) + wake(470, 272, 150) + wake(160, 244, 300) +
+      '<path d="M120 216 l0 -26" stroke="#6cbcff" stroke-width="1.5"/><circle cx="120" cy="188" r="3" fill="#ff6b5e"/><path d="M540 222 l0 -30" stroke="#6cbcff" stroke-width="1.5"/><circle cx="540" cy="190" r="3" fill="#5fd49a"/>' +
+      '<text x="24" y="336" font-family="Geist Mono" font-size="13" letter-spacing="2.5" fill="#9fc6e0">CONVOY UNDER ESCORT · GULF OF OMAN</text></svg>';
   }
 
-  /* ---------------- The plan panel ---------------- */
-  function lineGlyph(mine) { return '<svg class="lg" viewBox="0 0 28 10" aria-hidden="true"><line x1="1" y1="5" x2="27" y2="5" stroke="#6cbcff" stroke-width="' + (mine ? 2.8 : 1.6) + '"' + (mine ? '' : ' stroke-dasharray="5 4" opacity=".75"') + '/></svg>'; }
+  /* ---------------- The steps in the briefing sheet ---------------- */
+  function bgButton() { return '<button class="bglink" data-bg aria-expanded="' + (!!S.bg) + '" aria-controls="bgdock" data-note="background">Background</button>'; }
+  function nextHere() { var nx = nextOf(S.step); return nx ? '<button class="btn brass panel-next" data-go="' + nx + '">Next: ' + esc(STEP[nx]) + ' ›</button>' : ''; }
+  function stageOpen() {
+    var sent = F.mission.briefing.split('. ').slice(1, 2).join('') + '.';
+    return '<div class="pbody"><div class="title-row">' + thumb('war_room') + '<div><div class="kick">Your briefing · month 1</div><h1 id="h-step" tabindex="-1" data-note="opening">' + esc(F.mission.title) + '</h1></div></div>' +
+      '<p class="lede" data-note="mission">' + esc(sent.replace('Tehran', 'Iran')) + '</p>' +
+      '<div class="goalcards" data-note="mission" aria-label="Your mission goals">' + goalCards(F.mission.goals) + '</div>' +
+      '<div class="go"><button class="btn brass" data-go="crisis" data-first>Take office ›</button>' + bgButton() + '</div></div>';
+  }
+  function stageCrisis() {
+    var kind = S.mine.crisis ? M.sceneFor('crisis', S.pick.crisis) : 'war_room';
+    return '<div class="pbody"><div class="title-row">' + thumb(kind) + '<div><div class="kick" data-note="crisisTitle">Crisis · Iran</div><h1 id="h-step" tabindex="-1" data-note="crisisTitle">' + esc(F.crisis.title) + '</h1></div></div>' +
+      '<p class="ask" data-note="ask">' + esc(ASK) + '</p>' +
+      '<div class="bgline">' + bgButton() + '</div>' +
+      '<div class="cards" data-region="answers" data-note="cost">' + F.crisis.options.map(function (o, i) { return card('crisis', o, i); }).join('') + '</div>' +
+      nextHere() + '</div>';
+  }
+  function stageMove() {
+    var kind = M.sceneFor('move', S.pick.move), g = F.mission.goals.filter(function (x) { return x.short === 'Voters stay on side'; })[0], st = goalState(g);
+    return '<div class="pbody"><div class="title-row">' + thumb(kind) + '<div><div class="kick navy">Your move</div><h1 id="h-step" tabindex="-1" data-note="move">' + STEP.move + '</h1></div></div>' +
+      '<p class="goalline" data-note="mission"><b>' + esc(g.short) + ':</b> approval ' + esc(st.why) + ' · ' + esc(st.word.replace(/^\S+ /, '')) + '</p>' +
+      '<p class="ask" data-note="ask">' + esc(MOVE_ASK) + '</p>' +
+      '<div class="bgline">' + bgButton() + '</div>' +
+      '<div class="cards" data-region="answers" data-note="move">' + visOptions('move').map(function (o, i) { return card('move', o, i); }).join('') + '</div>' +
+      '<p class="skipline" data-note="default">If you leave it: <b>no order this month</b> (Free).' + (S.pick.move !== 'hold' ? ' <button class="linkbtn" data-unmine="move">No order this month</button>' : '') + '</p>' + nextHere() + '</div>';
+  }
+  function visOptions(subject) { return M.options(subject).filter(function (o) { return o.id !== 'hold'; }); }
+  function stageCall() {
+    var c = F.call;
+    return '<div class="pbody"><div class="title-row">' + thumb('call') + '<div><div class="kick" data-note="call">Secure line · Iran</div><h1 id="h-step" tabindex="-1" data-note="call">' + esc(CALLER) + ' calls</h1></div></div>' +
+      '<p class="ask" data-note="ask">' + esc(CALL_ASK) + '</p>' +
+      '<div class="bgline">' + bgButton() + '</div>' +
+      '<div class="cards" data-region="answers">' + c.options.map(function (o, i) { return card('call', o, i); }).join('') + '</div>' +
+      '</div>';
+  }
+
+  /* ---------------- The result: one big plain line, led by your own move ---------------- */
+  function goodSign(f) { var d = f.after - f.before; return /tension/i.test(f.label) ? d < 0 : d > 0; }
+  function factWords(f) { var pc = f.unit === '%' || /approval|mobilization|stability/i.test(f.label); return M.num(f.before, pc) + (pc ? '%' : '') + ' → ' + M.num(f.after, pc) + (pc ? '%' : ''); }
+  function factDelta(f) { var pc = f.unit === '%' || /approval|mobilization|stability/i.test(f.label); return M.delta(f.before, f.after, pc); }
+  function resultParts() {
+    var R2 = M.result(), r = R2.r, L = R2.lead, facts = L.facts || [];
+    var costLabel = /at a cost: (.+?) [-+−]?\d/.exec(L.reason || ''), cost = costLabel ? facts.filter(function (f) { return f.label === costLabel[1]; })[0] : null;
+    var big = facts.filter(function (f) { return f !== cost && goodSign(f) && factDelta(f) !== 0; })[0] || cost;
+    var opt = M.crisisOpt(S.pick.crisis), helps = (opt.helps || [])[0];
+    var war = (r.wars || []).filter(function (w) { return w.vs === 'IRN'; })[0];
+    var usedTension = (cost && /tension/i.test(cost.label)) || (big && /tension/i.test(big.label));
+    var world = !usedTension ? 'World tension ' + (r.tension.after < r.tension.before ? 'fell' : 'rose') + ' from ' + r.tension.before + ' to ' + r.tension.after + '.' : war ? 'The front with Iran moved from ' + war.frontBefore + ' to ' + war.frontAfter + '.' : '';
+    var goal = helps ? r.objectives.filter(function (g) { return g.short === helps; })[0] : null;
+    return { r: r, L: L, cost: cost, big: big, helps: helps, goal: goal, world: world };
+  }
+  /** The same fact as the month ended (views, approval, tension), so the card and the chart show one figure */
+  function monthEnd(f, r) {
+    var m = /^(.+?)'s? view of you$/.exec(f.label), id = null;
+    if (m) { Object.keys(M.NAMES).forEach(function (k) { if (M.NAMES[k] === m[1] || (m[1] === 'United Arab Emirates' && k === 'ARE')) id = k; }); var v = (r.yourView || []).filter(function (x) { return x.id === id; })[0]; if (v) return { label: f.label, before: v.before, after: v.after }; }
+    if (f.label === 'Approval') return { label: f.label, before: r.deltas.approval.before, after: r.deltas.approval.after, unit: '%' };
+    if (f.label === 'World tension') return { label: f.label, before: r.tension.before, after: r.tension.after };
+    return f;
+  }
+  function stageResult() {
+    var p = resultParts(), L = p.L, kind = M.sceneFor('crisis', S.pick.crisis);
+    var line = S.mine.crisis ? YOU[S.pick.crisis] : LEFT;
+    var status = '<b>' + esc(M.stampWord(L.status)) + '</b>' + (p.cost ? 'at a cost: ' + esc(p.cost.label.toLowerCase()) + ' about ' + M.sgn(Math.round(p.cost.after - p.cost.before)) + ' from this answer' : esc((L.reason || '').replace(/^Your answer took effect\.?/, 'Your answer took effect.')));
+    var bf = p.big ? monthEnd(p.big, p.r) : null;
+    var vo = L.reaction ? '<blockquote class="voice" data-note="lead">“' + esc(L.reaction.line.replace(/^'+|'+$/g, '')) + '”<cite>' + esc(M.people(L.reaction.who)) + '</cite></blockquote>' : '';
+    var gs = p.goal ? goalState(p.goal) : null;
+    var prim = p.r.objectives.filter(function (g) { return !g.bonus; });
+    return '<figure class="lead graded" data-note="scene">' + scene(kind) + '<span class="bigstamp ' + esc(L.status) + '" data-note="stamp">' + esc(M.stampWord(L.status)) + '</span></figure>' +
+      '<div class="outcome result-card"><div class="k">' + esc(monthName) + ' · ' + (S.mine.crisis ? 'You chose: ' + esc(M.words('crisis', M.crisisOpt(S.pick.crisis)).label) : 'Left to your staff') + '</div>' +
+      '<h2 id="h-step" class="rc-sentence" tabindex="-1" data-note="lead">' + esc(line) + '</h2>' +
+      '<div class="status" data-note="lead">' + status + '</div>' +
+      (bf && p.big !== p.cost ? '<div class="bigfig" data-note="figure"><span class="n' + (goodSign(bf) ? '' : ' dn') + '">' + factWords(bf) + '</span><span class="w">' + esc(bf.label.replace("United Arab Emirates'", "The UAE's")) + '</span><span class="g">' + (p.helps ? '✓ Helps: ' + esc(p.helps) : '') + '</span></div>' : '') +
+      vo + (p.world ? '<div class="world">' + esc(p.world) + '</div>' : '') +
+      '<div class="missionline" data-note="goalsAfter">' + (gs ? '<b>' + esc(p.goal.short) + ':</b> ' + esc(gs.word.replace(/^\S+ /, '')) + ', ' + esc(gs.why.charAt(0).toLowerCase() + gs.why.slice(1)) + ' · ' : '') + goalsOnTrack(p.r.objectives) + ' of ' + prim.length + ' goals on track</div>' +
+      '<div class="go"><button class="btn" data-sheet="figures" data-note="figure">All the figures</button><button class="btn brass rc-next" data-sheet="nextmonth" data-resnext>Next month ›</button></div></div>' +
+      '<div class="brief short-brief"></div>';
+  }
+  function otherMoves() {
+    var r = M.result().r, rows = [];
+    r.orders.forEach(function (o) {
+      var key = S.pick.move, f = (o.facts || [])[0];
+      rows.push(['You', YOU_MOVE[key] || o.label, f ? f.label.replace("United Arab Emirates'", "UAE's") + ' ' + M.sgn(factDelta(f)) : o.detail]);
+    });
+    r.decisions.slice(1).forEach(function (d) {
+      var isCall = d.title.indexOf(F.call.speaker) >= 0;
+      if (isCall) { rows.push([S.pick.call === 'deputy' ? 'Minister' : 'You', YOU_CALL[S.pick.call], S.pick.call === 'deputy' ? '' : M.people(d.headline) + '.']); return; }
+      var t = M.people(d.title.replace(/^.*?: /, '')).replace(/^The /, 'the ');
+      var who = /Staff meeting/.test(d.title) ? 'Your Defence Minister ran the meeting on the front.' : /State visit/.test(d.title) ? 'Your foreign minister hosted ' + t + '.' : 'Your foreign ministry took the call from ' + t + '.';
+      rows.push(['Minister', who, '']);
+    });
+    return rows;
+  }
+  function briefHTML() {
+    var r = M.result().r, nx = r.next && r.next[0] ? r.next[0].title : '';
+    return '<h3>Your other moves</h3><ul class="moves" data-note="others">' + otherMoves().map(function (m) { return '<li><span class="who-tag' + (m[0] === 'You' ? '' : ' min') + '">' + m[0] + '</span><span><b>' + esc(m[1]) + '</b> <span class="mv2">' + esc(m[2]) + '</span></span></li>'; }).join('') + '</ul>' +
+      '<h3>Your mission after the month</h3><div class="goalcards" data-note="goalsAfter">' + goalCards(r.objectives) + '</div>' +
+      '<p class="nextm" data-note="next">Month 2 opens on <b>' + esc(nx) + '</b>, with ◆ ' + r.capitalNext + ' capital.</p>';
+  }
+
+  /* ---------------- The order slip ---------------- */
   function renderPlan() {
     var pl = $('#plan');
     pl.classList.toggle('brief-on', S.step === 'result');
+    pl.classList.toggle('on-call', S.step === 'call');
     if (S.step === 'result') {
-      pl.innerHTML = '<h2>The morning brief</h2><div class="brief">' + briefHTML() + '</div><span class="sp"></span><div class="acts"><button class="btn" data-sheet="paper" data-note="paper">Read the paper</button><button class="btn" data-again>Play month 1 again</button><button class="btn brass" data-sheet="nextmonth">Next month</button></div>';
+      pl.innerHTML = '<div class="plan-top" data-scroll="reading"><h2>The morning brief</h2><div class="brief">' + briefHTML() + '</div></div><div class="plan-foot"><div class="acts"><button class="btn" data-sheet="paper" data-note="paper">Read the paper</button><button class="btn" data-again>Replay month 1</button></div></div>';
       return;
     }
-    var c = M.capital(), rows = M.staffRows(), sc = rows.reduce(function (s, r) { return s + r.pc; }, 0);
-    var slip = function (k, lab) {
-      var o = M.option(k, S.pick[k]);
-      return '<li><button class="slip' + (S.mine[k] ? ' mine' : ' pencilled') + '" data-go="' + k + '"><span class="sn">' + NUM[k] + '</span><span class="lab">' + esc(lab) + '</span><span class="ans">' + esc(o.label) + '</span><span class="how">' + (S.mine[k] ? '<b>Your pick</b>' : 'Pencilled in, runs if you do nothing') + '</span><span class="c' + (o.pc ? '' : ' free') + '">' + (o.pc ? pip('full') + o.pc : 'free') + '</span></button></li>';
+    var c = M.capital(), next = nextOf(S.step);
+    var slip = function (k) {
+      var o = M.option(k, S.pick[k]), w = M.words(k, o);
+      return '<li><button class="slip' + (S.mine[k] ? ' mine' : '') + '" data-go="' + k + '"><span class="sn">' + NUM[k] + '</span><span class="lab">' + esc(STEP[k]) + '</span><span class="ans">' + esc(w.label) + '</span><span class="how">' + (S.mine[k] ? '<b>Your pick</b>' : 'If you leave it') + '</span><span class="c">' + seal(o.pc) + '</span></button></li>';
     };
-    pl.innerHTML = '<h2>What will happen</h2><p class="sub">Dashed on the chart: pencilled in. Solid: your pick.</p><ul class="slips" data-note="plan">' + slip('crisis', TITLES.crisis) + slip('move', 'Mission move') + slip('call', 'Secure line') +
-      '<li><button class="slip staff pencilled" data-sheet="staff"><span class="sn" style="background:#3c5262">+</span><span class="lab">Your staff</span><span class="ans">3 meetings, ' + rows.filter(function (r) { return r.calendarFull; }).length + ' sent to a minister</span><span class="how">Order idea not sent: ' + esc(F.orderIdea.label) + '</span><span class="c' + (sc ? '' : ' free') + '">' + (sc ? pip('full') + sc : 'free') + '</span></button></li></ul>' +
-      '<div class="ledger" data-note="capital"><div class="row"><span>Political capital now</span><b>' + c.bank + '</b></div><div class="row"><span>Placed this month</span><b>' + (c.spent ? '−' + c.spent : '0') + '</b></div><div class="row tot"><span>Left after Execute</span><b>' + c.left + '</b></div><div class="row"><span>Next month (+' + c.income + ', up to ' + c.cap + ')</span><b>' + c.next + '</b></div>' + (c.lost ? '<div class="row warn"><span>Lost at the cap if unspent</span><b>' + c.lost + '</b></div>' : '') + '</div>' +
-      '<span class="sp"></span><button class="btn choose-all" data-allpicks>Choose all recommended (3)</button>' +
-      '<button class="btn review" data-sheet="plan">Review</button><button class="execute-btn" data-exec data-note="execute">Execute month ' + (F.month.turn + 1) + '<small>ends the month: your picks and the pencilled ones run</small></button>';
+    pl.innerHTML = '<div class="plan-top"><h2 id="planH" tabindex="-1">What will happen</h2><p class="sub">On the chart: dashed if you leave it, solid your pick.</p><ul class="slips" data-note="plan">' + slip('crisis') + slip('move') + slip('call') +
+      '<li><button class="slip" data-sheet="staff"><span class="sn" style="background:#6c7f90">+</span><span class="lab">Your ministers</span><span class="ans">Take 3 more</span><span class="how">' + (c.left < 1 ? 'Short of capital: they take the free answer on the UAE visit' : 'Never spend your capital without you') + '</span><span class="c">' + seal(0) + '</span></button></li></ul>' +
+      '<div class="ledger" data-note="capital"><div class="row"><span>You have</span><b>◆ ' + c.bank + '</b></div><div class="row"><span>Your picks spend</span><b>' + (c.spent ? '−' + c.spent : '0') + '</b></div><div class="row tot"><span>Left at Execute</span><b>◆ ' + c.left + '</b></div><div class="row"><span>Next month, +' + c.income + ' (most 6)</span><b>◆ ' + c.next + '</b></div>' + (c.lost ? '<div class="row warn"><span>Lost over the cap</span><b>' + c.lost + '</b></div>' : '') + '<button class="linkbtn" data-sheet="earn">How to get more ›</button></div></div>' +
+      '<div class="plan-foot"><button class="btn choose-all" data-allpicks data-note="recommended">Choose all recommended (3) · ◆ 2</button>' +
+      '<span class="pbar-left">◆ ' + c.left + ' left</span><button class="btn review" data-sheet="plan">Review</button>' + (next ? '<button class="btn brass phone-next" data-go="' + next + '" data-next>Next: ' + esc(STEP[next]) + ' ›</button>' : '') +
+      '<button class="execute-btn" data-exec data-step="execute" data-note="execute">Execute month ' + (F.month.turn + 1) + '<small>Ends the month</small></button></div>';
+  }
+
+  /* ---------------- The background: beside the sheet, never over the answers ---------------- */
+  function bgContent() {
+    var who = '<h3>Who is who</h3><dl><dt>' + esc(CALLER) + '</dt><dd>Mojtaba Khamenei, head of Iran\'s state.</dd><dt>IRGC</dt><dd>' + esc(M.TERMS.IRGC) + '.</dd><dt>Fujairah</dt><dd>A UAE oil port on the Gulf of Oman, outside the strait.</dd><dt>The front</dt><dd>' + esc(M.TERMS.front) + '.</dd></dl>';
+    if (S.step === 'move') return '<h2 id="bgH">Your mission, ' + esc(F.mission.title) + '</h2><div class="bgtext"><p>' + esc(F.mission.briefing) + '</p><h3>The goals</h3><div class="goalcards">' + goalCards(F.mission.goals, true) + '</div></div>';
+    if (S.step === 'call') return '<h2 id="bgH">' + esc(CALLER) + ' calls</h2><div class="bgtext"><h3>What he said</h3><p>' + esc(F.call.situation) + '</p><h3>Between you</h3><p>Iran and the United States are at war. Tehran is also answering the Vice President\'s letter, through Oman.</p>' + who + '</div>';
+    return '<h2 id="bgH">The full story</h2><div class="bgtext"><h3>Tonight</h3><p><b>' + esc(F.event.title) + '.</b> ' + esc(F.event.description) + '</p><h3>The choice in full</h3><p>' + esc(F.crisis.situation) + '</p><h3>How it got here</h3><p>' + esc(F.hook) + '</p>' + who + '</div>';
+  }
+  function placeBg() {
+    var d = $('#bgdock'), md = mode();
+    if (!S.bg || md === 'phone' || S.step === 'result') { d.hidden = true; return; }
+    d.innerHTML = '<button class="xbtn" data-bgclose>Close</button>' + bgContent();
+    d.hidden = false;
+    var app = $('#app').getBoundingClientRect(), a = $('#stage').getBoundingClientRect(), b = $('#plan').getBoundingClientRect();
+    if (md === 'short') { var m = $('#mapwrap').getBoundingClientRect(); d.style.cssText = 'left:' + (m.left + 6) + 'px;top:' + (m.top + 6) + 'px;width:' + (m.width - 12) + 'px;height:' + (m.height - 12) + 'px'; return; }
+    var free = b.left - a.right - 20, width = Math.max(17 * 16, Math.min(free, 36 * parseFloat(getComputedStyle(document.documentElement).fontSize))), left = b.left - 10 - width;
+    d.style.cssText = 'left:' + (left - app.left) + 'px;top:' + (a.top - app.top) + 'px;width:' + width + 'px;height:' + a.height + 'px';
+  }
+  function toggleBg(on) {
+    S.bg = on;
+    if (mode() === 'phone') { if (on) { S.bg = false; openSheet('background'); } return; }
+    placeBg(); setBgButtons();
+    if (on) { M.anim($('#bgdock'), [{ opacity: 0, transform: 'translateX(-12px)' }, { opacity: 1, transform: 'none' }], { duration: 200 }); $('#bgdock .xbtn').focus(); }
+    else { var bt = $('#stage [data-bg]'); if (bt) bt.focus(); }
+  }
+  function setBgButtons() { $$('[data-bg]').forEach(function (b) { b.setAttribute('aria-expanded', String(!!S.bg)); }); }
+
+  /* ---------------- "How much?": beside the sheet (inline on the phone) ---------------- */
+  var fxOpen = null;
+  function openFx(key, btn) {
+    var p = key.split(':'), subject = p[0], id = p.slice(1).join(':'), o = M.option(subject, id), pop = $('#fxpop');
+    closeFx(true);
+    if (mode() === 'phone') {
+      var box = $('.fxbox', btn.closest('.rc')); box.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); btn.textContent = 'Hide figures'; fxOpen = { key: key, btn: btn, inline: box };
+      box.scrollIntoView({ block: 'nearest', behavior: M.reduced() ? 'auto' : 'smooth' });
+      return;
+    }
+    pop.innerHTML = '<button class="xbtn" data-fxclose>Close</button>' + fxHTML(subject, o, 'fxH');
+    pop.style.width = mode() === 'short' ? Math.max(180, $('#stage').getBoundingClientRect().left - 14) + 'px' : '';
+    pop.hidden = false;
+    var card = btn.closest('.rc').getBoundingClientRect(), st = $('#stage').getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+    var left = mode() === 'short' ? Math.max(6, st.left - pw - 8) : st.right + 10;
+    var top = Math.max(8, Math.min(card.top, window.innerHeight - ph - 8));
+    pop.style.left = left + 'px'; pop.style.top = top + 'px';
+    btn.setAttribute('aria-expanded', 'true'); btn.textContent = 'Hide figures';
+    fxOpen = { key: key, btn: btn };
+    M.anim(pop, [{ opacity: 0, transform: 'translateX(-8px)' }, { opacity: 1, transform: 'none' }], { duration: M.DUR.quick });
+  }
+  function closeFx(silent) {
+    if (!fxOpen) return;
+    if (fxOpen.inline) fxOpen.inline.classList.remove('open'); else $('#fxpop').hidden = true;
+    if (fxOpen.btn && fxOpen.btn.isConnected) { fxOpen.btn.setAttribute('aria-expanded', 'false'); fxOpen.btn.textContent = 'How much?'; if (!silent) fxOpen.btn.focus(); }
+    fxOpen = null;
   }
 
   /* ---------------- Sheets ---------------- */
+  function figuresHTML() {
+    var R2 = M.result(), r = R2.r, ap = R2.approval, rows = [];
+    var row = function (label, b, a, pct, goodDown, term) { var d = M.delta(b, a, pct), good = goodDown ? d < 0 : d > 0; return '<li><span>' + esc(label) + '</span><span class="ft">' + M.num(b, pct) + (pct ? '%' : '') + ' → ' + M.num(a, pct) + (pct ? '%' : '') + '</span><span class="d ' + (d ? good ? 'up' : 'dn' : '') + '">' + M.sgn(d) + '</span>' + (term ? '<small>' + esc(term) + '</small>' : '') + '</li>'; };
+    rows.push(row('Approval', ap.before, ap.after, true, false, 'Your choices together about ' + M.sgn(ap.choices) + ', everything else about ' + M.sgn(ap.rest) + '.'));
+    rows.push(row('Stability at home', r.deltas.stability.before, r.deltas.stability.after, true));
+    (r.yourView || []).forEach(function (v) { rows.push(row(M.poss(v.id) + ' view of you', v.before, v.after, false, false, v === r.yourView[0] ? M.TERMS.view + '.' : '')); });
+    rows.push(row('World tension', r.tension.before, r.tension.after, false, true, M.TERMS.tension + '.'));
+    var war = (r.wars || []).filter(function (w) { return w.vs === 'IRN'; })[0];
+    if (war) rows.push(row('The front with Iran', war.frontBefore, war.frontAfter, false, false, M.TERMS.front + '.'));
+    rows.push(row('Score', r.deltas.score.before, r.deltas.score.after, false, false, M.TERMS.score + '.'));
+    return '<ul class="figs" data-note="figure">' + rows.join('') + '</ul>';
+  }
+  function plain(s) {
+    s = String(s).replace(/President Trump/g, 'the President').replace(/Trump('s)?/g, function (m, p1, at) { return (at === 0 || /[.:!?]\s*$/.test(s.slice(0, at)) ? 'The President' : 'the President') + (p1 || ''); });
+    return M.people(s.replace(/^the President/, 'The President').replace(/Reply via Muscat/g, 'Reply through Oman').replace(/Demand a full withdrawal/g, 'Demand they stop first'));
+  }
+  function pair(desc) { var m = /Fighting between (.+?) and (.+?) claimed/.exec(desc || ''); return m ? m[1] + ' and ' + m[2] : ''; }
   function openSheet(kind) {
     var sh = $('#sheet'), h = '', c = M.capital();
-    sh.classList.toggle('paper', kind === 'paper');
-    if (kind === 'background') h = '<h2 id="sheetH">The full story</h2><h3>Tonight</h3><p><b>' + esc(F.event.title) + '.</b> ' + esc(F.event.description) + '</p><h3>The choice in full</h3><p>' + esc(F.crisis.situation) + '</p><h3>How it got here</h3><p>' + esc(F.hook) + '</p>';
-    else if (kind === 'earn') h = '<h2 id="sheetH">Political capital: how it comes in</h2><p>Every order and some answers cost political capital: the favours and attention a leader spends. You have <b>' + c.bank + '</b> this month and <b>' + c.left + '</b> left after your picks.</p><h3>What you get</h3><p>+' + c.income + ' at the start of every month in a Flashpoint (2 in a longer game, one more with an Analyst on staff).</p><h3>What you keep</h3><p>Whatever you do not spend carries over, up to ' + c.cap + '. Above ' + c.cap + ' it is lost, so holding pays only up to the cap.</p><h3>Earning more</h3><div class="placeholder" data-note="earn"><b>PLACEHOLDER</b>The game designer\'s earning rule goes here (being written now): what you can do in a month to gain capital, and what it costs you.</div>';
-    else if (kind === 'staff') { var rows = M.staffRows(); h = '<h2 id="sheetH">What your staff takes this month</h2><p>Three meetings a month. You have ' + M.meetingsAttended() + ' of ' + F.calendar.limit + ' booked.</p><ul class="stack">' + rows.map(function (r) { return '<li><span class="who2">' + esc(r.kind === 'STAFF' ? 'Staff meeting' : r.kind === 'VISIT' ? 'State visit' : 'Phone call') + ' · ' + esc(r.speaker) + '</span><span>' + esc(r.title.replace(/^.*?: /, '')) + ': <b>' + esc(r.answer) + '</b></span><span class="c">' + (r.pc ? r.pc + ' capital' : 'free') + '</span>' + (r.calendarFull ? '<span class="note">Your calendar is full, so your minister hosts. ' + esc(r.deputyDesc) + '</span>' : r.hurts.length ? '<span class="note">✕ Hurts ' + esc(r.hurts.join(', ')) + '</span>' : r.helps.length ? '<span class="note">✓ Helps ' + esc(r.helps.join(', ')) + '</span>' : '') + '</li>'; }).join('') + '<li><span class="who2">Order idea · ' + esc(F.orderIdea.who) + '</span><span>' + esc(F.orderIdea.label) + ': <b>not sent</b></span><span class="c">' + F.orderIdea.pc + ' capital</span><span class="note">' + esc(F.orderIdea.why) + '</span></li></ul>'; }
-    else if (kind === 'mission') h = '<h2 id="sheetH">Your mission: ' + esc(F.mission.title) + '</h2><p>' + esc(F.mission.briefing) + '</p><div class="goals">' + goalsHTML(F.mission.goals) + '</div>';
-    else if (kind === 'plan') { sh.innerHTML = '<button class="btn x" data-close>Close</button>'; var p = $('#plan').cloneNode(true); p.removeAttribute('data-region'); p.removeAttribute('id'); p.className = ''; p.style.cssText = 'display:flex;flex-direction:column;gap:.6rem'; $$('.review', p).forEach(function (n) { n.remove(); }); $$('h2', p).forEach(function (n) { n.id = 'sheetH'; n.style.cssText = 'display:block;font:400 2rem/1.05 var(--f-title)'; }); $$('.slips', p).forEach(function (n) { n.style.cssText = 'display:grid'; }); $$('.choose-all', p).forEach(function (n) { n.style.cssText = 'display:block'; }); $$('.ledger', p).forEach(function (n) { n.style.cssText = 'display:grid'; }); $$('.ledger .row', p).forEach(function (n) { n.style.display = 'flex'; }); $$('.execute-btn small', p).forEach(function (n) { n.style.display = 'block'; }); $$('.sub', p).forEach(function (n) { n.style.display = 'block'; }); sh.appendChild(p); show(); return; }
-    else if (kind === 'paper') { var R2 = M.result(), n = R2.r.news; h = '<div class="mast" id="sheetH">The World Chronicle</div><div class="dl"><span>' + esc(monthName) + '</span><span>World tension ' + R2.r.tension.after + ' of 100</span><span>Month 1 of 12</span></div><div class="leadst"><div class="pic">' + (SC[n[0].category === 'WAR' ? 'deployment' : M.sceneFor('crisis', S.pick.crisis)]) + '</div><div><div class="cat">' + esc(n[0].category) + '</div><h4>' + esc(n[0].headline) + '</h4><p>' + esc(n[0].description) + '</p></div></div><div class="more">' + n.slice(1, 4).map(function (s) { return '<div><div class="cat">' + esc(s.category) + '</div><h5>' + esc(s.headline) + '</h5><p>' + esc(s.description) + '</p></div>'; }).join('') + '</div>'; }
-    else if (kind === 'nextmonth') h = '<h2 id="sheetH">Month 2 is not in this mockup</h2><p>This page plays one real month. Month 2 would open on <b>' + esc(M.result().r.next[0].title) + '</b>, with ' + M.result().r.capitalNext + ' political capital.</p>';
-    sh.innerHTML = '<button class="btn x" data-close>Close</button>' + h;
+    sh.classList.toggle('news', kind === 'paper');
+    if (kind === 'background') h = '<div class="sheet-bg">' + bgContent() + '</div>';
+    else if (kind === 'earn') {
+      var pay = M.goalsThatPay();
+      h = '<h2 id="sheetH">Capital: what you have, and how to get more</h2><p>Orders and some answers cost capital: the favours and attention a leader can spend. What you get if you leave a card is always free.</p>' +
+        '<table class="captab" data-note="capital"><tr><td>You have</td><td>◆ ' + c.bank + '</td></tr><tr><td>This month\'s choices spend</td><td>' + (c.spent ? '−' + c.spent : '0') + '</td></tr><tr class="tot"><td>Left at Execute</td><td>◆ ' + c.left + '</td></tr><tr><td>Next month you get</td><td>+' + c.income + '</td></tr><tr><td>The most you can hold (more is lost)</td><td>◆ ' + c.cap + '</td></tr></table>' +
+        '<h3>How to get more</h3><div class="earnbox" data-note="earn"><p><b>Meet a goal: +1 (' + pay.length + ' goals still pay).</b> The first month each of your mission\'s goals is met, you get one more, once for each goal. It arrives with next month\'s capital, and the most you can hold is still ' + c.cap + '.</p><p>Goals that can still pay: <b>' + esc(pay.map(function (g) { return g.short; }).join(', ')) + '</b> (' + pay.length + ').</p></div>' +
+        '<p>This mission gives ' + c.income + ' a month; a full four-year term gives 2.</p>';
+    }
+    else if (kind === 'staff') {
+      var rows = M.staffRows(), left = c.left;
+      h = '<h2 id="sheetH">Your ministers take 3 more</h2><p>Each meeting goes to a minister on its free answer. Left alone, this costs nothing: your ministers never spend your capital without you.</p><ul class="stack" data-note="staff">' + rows.map(function (r) {
+        var fx = M.effectRows(r.effects); var eff = fx.length ? fx.map(function (x) { return x.label + ' ' + x.text; }).join(', ') : 'No change';
+        return '<li><span class="who2">' + esc(r.kind === 'STAFF' ? 'Staff meeting' : r.kind === 'VISIT' ? 'State visit' : 'Phone call') + ' · ' + esc(r.speaker) + '</span><span>' + esc(M.people(r.title.replace(/^.*?: /, ''))) + ': <b>' + esc(DEPUTY[r.kind] || r.answer) + '</b></span>' + seal(0) + '<span class="note">' + esc(r.desc) + ' ' + esc(eff) + '.</span>' +
+          (r.suggestionPc ? '<span class="wait">' + (left < r.suggestionPc ? 'Short of capital: your ministers take the free answer on the ' + (r.kind === 'VISIT' ? 'UAE visit' : 'meeting') + '. Leave one of your paid picks to afford "' + esc(r.suggestion) + '" (◆ ' + r.suggestionPc + ').' : 'Recommended: "' + esc(r.suggestion) + '" (◆ ' + r.suggestionPc + '). Your ministers take the free answer unless you choose it.') + '</span>' : '') + '</li>';
+      }).join('') + '<li><span class="who2">Order idea · ' + esc(F.orderIdea.who) + '</span><span>' + esc(F.orderIdea.label) + ': <b>not sent</b></span>' + seal(F.orderIdea.pc) + '<span class="wait">It costs ◆ ' + F.orderIdea.pc + ', so it waits for you. ' + esc(F.orderIdea.why) + '</span></li></ul>';
+    }
+    else if (kind === 'mission') h = '<h2 id="sheetH">Your mission: ' + esc(F.mission.title) + '</h2><p>' + esc(F.mission.briefing) + '</p><div class="goalcards">' + goalCards(S.step === 'result' ? M.result().r.objectives : F.mission.goals, true) + '</div>';
+    else if (kind === 'figures') h = '<h2 id="sheetH">All the figures</h2><p>' + esc(monthName) + ', before and after the month. Whole numbers; each change is the difference of the two figures shown.</p>' + figuresHTML() + '<h3>Your moves</h3><ul class="moves">' + [['You', S.mine.crisis ? YOU[S.pick.crisis] : LEFT, '']].concat(otherMoves()).map(function (m) { return '<li><span class="who-tag' + (m[0] === 'You' ? '' : ' min') + '">' + m[0] + '</span><span><b>' + esc(m[1]) + '</b> ' + esc(m[2]) + '</span></li>'; }).join('') + '</ul>';
+    else if (kind === 'plan') { sh.innerHTML = '<button class="xbtn" data-close>Close</button>'; var p = $('#plan .plan-top').cloneNode(true); p.style.cssText = 'display:flex;flex-direction:column;gap:.6rem;padding:0'; $$('h2', p).forEach(function (n) { n.id = 'sheetH'; n.removeAttribute('tabindex'); }); sh.appendChild(p); var ex = document.createElement('button'); ex.className = 'execute-btn'; ex.setAttribute('data-exec', ''); ex.style.cssText = 'display:block;margin-top:.8rem'; ex.textContent = 'Execute month ' + (F.month.turn + 1); sh.appendChild(ex); show(); return; }
+    else if (kind === 'paper') {
+      var R2 = M.result(), n = R2.r.news, pause = S.pick.crisis !== 'strike';
+      var stories = n.slice(1).map(function (s) {
+        var pr2 = pair(s.description), usIran = pr2 === 'United States and Iran', hd = s.headline, prop = false;
+        if (usIran && pause) { hd = 'The war with Iran grinds on while the President keeps the pause'; prop = true; }
+        return '<div><div class="cat">' + esc(s.category.toLowerCase()) + (pr2 ? ' · ' + esc(pr2) : '') + '</div><h5>' + esc(hd.charAt(0) + hd.slice(1).toLowerCase().replace(/\b(united states|iran|israel|saudi arabia|yemen|russia|ukraine)\b/g, function (w) { return w.replace(/\b\w/g, function (x) { return x.toUpperCase(); }); })) + (prop ? '<span class="proposed">Proposed wording</span>' : '') + '</h5><p>' + esc(plain(s.description)) + '</p></div>';
+      }).slice(0, 3);
+      var really = [S.mine.crisis ? YOU[S.pick.crisis] : LEFT].concat(otherMoves().map(function (m) { return m[1]; }));
+      h = '<div class="mast" id="sheetH">The World Chronicle</div><div class="dl"><span>' + esc(monthName) + '</span><span>World tension ' + R2.r.tension.after + ' of 100</span><span>Month 1 of 12</span></div><div class="leadst"><div class="pic graded">' + scene(M.sceneFor('crisis', S.pick.crisis)) + '</div><div><div class="cat">' + esc(n[0].category.toLowerCase()) + '</div><h4>' + esc(plain(n[0].headline)) + '</h4><p>' + esc(plain(n[0].description)) + '</p><div class="really" data-note="paper"><div class="cat">What really happened</div><ul>' + really.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div></div></div><div class="more">' + stories.join('') + '</div>';
+    }
+    else if (kind === 'nextmonth') h = '<h2 id="sheetH">Month 2 is not in this prototype</h2><p>This page plays one real month. Month 2 would open on <b>' + esc(M.result().r.next[0].title) + '</b>, with ◆ ' + M.result().r.capitalNext + ' capital.</p>';
+    sh.innerHTML = '<button class="xbtn" data-close>Close</button>' + h;
     show();
   }
   var lastFocus = null;
-  function show() { lastFocus = document.activeElement; $('#veil').hidden = false; M.anim($('#sheet'), [{ opacity: 0, transform: 'translateY(16px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: M.DUR.move }); $('#sheet .x').focus(); notesNumber(); }
-  function closeSheet() { $('#veil').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+  function show() { lastFocus = document.activeElement; $('#veil').hidden = false; $('#sheet').scrollTop = 0; M.anim($('#sheet'), [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 240 }); $('#sheet .xbtn').focus(); notesNumber(); }
+  function closeSheet() { $('#veil').hidden = true; if (lastFocus && lastFocus.focus && lastFocus.isConnected) lastFocus.focus(); }
 
-  /* ---------------- Rendering and motion ---------------- */
+  /* ---------------- Rendering and motion (each step at most 300 ms, skippable) ---------------- */
   function renderStage(enter) {
     var st = $('#stage');
-    st.className = 'panel' + (S.step === 'open' ? ' is-open' : '') + (S.step === 'result' ? ' is-result' : '');
+    st.className = 'panel paperish' + (S.step === 'open' ? ' is-open' : '') + (S.step === 'result' ? ' is-result result-overlay' : '');
     st.innerHTML = S.step === 'open' ? stageOpen() : S.step === 'crisis' ? stageCrisis() : S.step === 'move' ? stageMove() : S.step === 'call' ? stageCall() : stageResult();
-    var sb = $('.short-brief', st); if (sb) { sb.innerHTML = briefHTML() + '<div class="acts"><button class="btn" data-again>Play month 1 again</button></div>'; sb.style.display = mode() === 'short' ? '' : 'none'; }
+    var sb = $('.short-brief', st); if (sb) { sb.innerHTML = briefHTML() + '<div class="acts"><button class="btn" data-sheet="paper">Read the paper</button><button class="btn" data-again>Replay month 1</button></div>'; sb.style.display = mode() === 'short' ? '' : 'none'; }
     if (enter) entrance();
   }
   function entrance() {
     var st = $('#stage');
     if (S.step === 'result') {
-      M.anim($('.lead', st), [{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: M.DUR.move });
-      M.anim($('.bigstamp', st), [{ opacity: 0, transform: 'scale(1.8) rotate(-16deg)' }, { opacity: 1, transform: 'rotate(-8deg)' }], { duration: M.DUR.move, easing: M.EASE.stamp, delay: 160 });
-      M.wave($$('#plan .brief > *'), 'translateY(8px)', { delay: 80, step: 30, duration: 240 });
-      M.wave($$('#labels .chip'), 'translateY(6px) scale(.9)', { delay: 200, step: 50, duration: 240 });
+      M.anim($('.lead', st), [{ opacity: 0, transform: 'scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: M.DUR.move });
+      M.anim($('.bigstamp', st), [{ opacity: 0, transform: 'scale(1.6) rotate(-14deg)' }, { opacity: 1, transform: 'rotate(-8deg)' }], { duration: 240, easing: M.EASE.stamp, delay: 40 });
+      M.wave($$('#labels .chip'), 'translateY(6px)', { delay: 40, step: 20, duration: 200 });
       return;
     }
-    M.anim($('.pbody', st), [{ opacity: 0, transform: 'translateX(-14px)' }, { opacity: 1, transform: 'none' }], { duration: M.DUR.move });
-    M.wave($$('.rc', st), 'translateX(-10px)', { delay: 100, step: 40, duration: 240 });
+    M.anim($('.pbody', st), [{ opacity: 0, transform: 'translateX(-12px)' }, { opacity: 1, transform: 'none' }], { duration: M.DUR.move });
   }
-  function rerender(enter) { renderBand(); renderRoute(); renderBar(); renderStage(enter); renderPlan(); setCamera(false); drawOverlay(); notesNumber(); }
+  function rerender(enter) { closeFx(true); renderBand(); renderRoute(); renderBar(); renderStage(enter); renderPlan(); setCamera(false); drawOverlay(); placeBg(); notesNumber(); }
+  /* Focus starts on the first answer of each card (layout 3.3); the result focuses Next month */
+  function focusArrival() {
+    var t = S.step === 'open' ? $('#stage [data-first]') : S.step === 'result' ? $('#stage [data-resnext]') : $('#stage .rc .pick');
+    if (t) t.focus({ preventScroll: true });
+  }
   function go(step) {
     if (step === S.step) return;
     S.step = step; preview = null;
     rerender(true);
-    var h = $('#h-step'); if (h) h.focus({ preventScroll: mode() !== 'phone' });
+    focusArrival();
     if (mode() === 'phone') window.scrollTo(0, 0);
-    M.anim($('#labels'), [{ opacity: .3 }, { opacity: 1 }], { duration: M.DUR.move });
   }
   function choose(subject, id) {
     var o = M.option(subject, id);
-    if (S.pick[subject] !== id && !M.affordable(subject, id)) { var el = $('[data-card="' + id + '"]'); if (el) M.anim(el, [{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 260, fade: false }); return; }
+    if (S.pick[subject] !== id && !M.affordable(subject, id)) { var el = $('[data-card="' + id + '"] .blocked'); if (el) M.anim(el, [{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 220, fade: false }); return; }
     var before = M.capital().left;
     M.choose(subject, id); preview = null;
     rerender(false);
     var cardEl = $('[data-card="' + id + '"]');
-    var b = $('.badge', cardEl); if (b) M.anim(b, [{ opacity: 0, transform: 'scale(1.6)' }, { opacity: 1, transform: 'none' }], { duration: M.DUR.move, easing: M.EASE.stamp });
-    var g = $('#ov .mk-' + subject); if (g) M.anim(g, [{ opacity: 0 }, { opacity: 1 }], { duration: M.DUR.move });
-    if (o.pc && M.capital().left < before && cardEl) M.fly($('#cap .dia svg'), $('#cap .dia'), $('.cost', cardEl) || cardEl, { duration: M.DUR.travel });
-    var sl = $('#plan [data-go="' + subject + '"]'); if (sl) M.anim(sl, [{ opacity: .2, transform: 'translateX(18px)' }, { opacity: 1, transform: 'none' }], { duration: M.DUR.move, delay: 60 });
-    var pk = $('[data-card="' + id + '"] .pick'); if (pk) pk.focus({ preventScroll: true });
+    var b = $('.stamp.mine', cardEl); if (b) M.anim(b, [{ opacity: 0, transform: 'scale(1.7) rotate(-10deg)' }, { opacity: 1, transform: 'rotate(-3deg)' }], { duration: 220, easing: M.EASE.stamp });
+    var g = $('#ov .mk-' + subject); if (g) M.anim(g, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+    if (o.pc && M.capital().left < before && cardEl) M.fly($('#cap .dia svg'), $('#cap .dia'), $('.seal', cardEl) || cardEl, { duration: M.DUR.move });
+    var sl = $('#plan [data-go="' + subject + '"]'); if (sl) M.anim(sl, [{ opacity: .3, transform: 'translateX(14px)' }, { opacity: 1, transform: 'none' }], { duration: 240 });
+    /* after a choice the focus moves on: to Next, or on the last card to the plan's heading (never to Execute itself) */
+    var nb = mode() === 'phone' ? $('#plan .phone-next') : $('#bar [data-next]');
+    if (S.step === 'call') nb = mode() === 'short' ? $('#bar .bar-exec') : mode() === 'phone' ? $('#plan .review') : $('#planH');
+    if (nb && nb.offsetParent !== null) nb.focus({ preventScroll: true });
   }
   function execute() {
-    $$('#plan .slip').forEach(function (s, i) { M.anim(s, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(24px)' }], { duration: 200, delay: i * 30, fill: 'forwards', fade: false }); });
-    S.executed = true;
-    setTimeout(function () { go('result'); }, M.reduced() ? 0 : 240);
+    $$('#plan .slip').forEach(function (s, i) { M.anim(s, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(20px)' }], { duration: 160, delay: i * 25, fill: 'forwards', fade: false }); });
+    S.executed = true; S.bg = false;
+    setTimeout(function () { go('result'); }, M.reduced() ? 0 : 200);
   }
-  /* Hover or focus an answer: the chart draws its marks; the feed shows its scene */
+  /* Hover or focus an answer: the chart draws its marks; the picture shows its scene */
   function previewAt(e) {
     var bt = e.target.closest && e.target.closest('.rc .pick'); if (!bt) return;
     var p = bt.dataset.choose.split(':'), id = p.slice(1).join(':');
     if (preview && preview.s === p[0] && preview.id === id) return;
     preview = { s: p[0], id: id };
     drawOverlay();
-    var fd = $('.feed'); if (fd && (p[0] === 'crisis' || p[0] === 'move')) { var k = M.sceneFor(p[0], id); var sc = $('.scene', fd); if (sc) sc.innerHTML = SC[k] || ''; var cap = $('figcaption', fd); if (cap) cap.textContent = M.option(p[0], id).label; }
+    var fd = $('#stage .thumb'); if (fd && (p[0] === 'crisis' || p[0] === 'move')) { var k = M.sceneFor(p[0], id); var sc = $('.scene', fd); if (sc) sc.innerHTML = art(k); var na = $('.newart', fd); if (na) na.remove(); if (k === 'escort') sc.insertAdjacentHTML('afterend', '<span class="newart" data-note="escort">New scene to build</span>'); var cap = $('figcaption', fd); if (cap) cap.textContent = M.option(p[0], id).label; }
   }
   function previewOff(e) {
     if (!preview) return;
     var to = e.relatedTarget; if (to && to.closest && to.closest('.rc')) return;
     preview = null; drawOverlay();
-    var fd = $('.feed'); if (fd && (S.step === 'crisis' || S.step === 'move')) { var k = S.step === 'crisis' && !S.mine.crisis ? 'war_room' : M.sceneFor(S.step, S.pick[S.step]); var sc = $('.scene', fd); if (sc) sc.innerHTML = SC[k] || ''; var cap = $('figcaption', fd); if (cap) cap.textContent = S.step === 'crisis' && !S.mine.crisis ? 'War room · ' + F.event.title.split(':')[0] : M.option(S.step, S.pick[S.step]).label; }
+    var fd = $('#stage .thumb'); if (fd && (S.step === 'crisis' || S.step === 'move')) { var k = S.step === 'crisis' && !S.mine.crisis ? 'war_room' : M.sceneFor(S.step, S.pick[S.step]); var sc = $('.scene', fd); if (sc) sc.innerHTML = art(k); var na = $('.newart', fd); if (na) na.remove(); if (k === 'escort') sc.insertAdjacentHTML('afterend', '<span class="newart">New scene to build</span>'); var cap = $('figcaption', fd); if (cap) cap.textContent = S.step === 'crisis' && !S.mine.crisis ? 'War room · tonight' : M.option(S.step, S.pick[S.step]).label; }
   }
   document.addEventListener('mouseover', previewAt); document.addEventListener('focusin', previewAt);
   document.addEventListener('mouseout', function (e) { if (e.target.closest && e.target.closest('.rc')) previewOff(e); });
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('button'); if (!t) { if (e.target === $('#veil')) closeSheet(); return; }
-    if (t.dataset.go) return go(t.dataset.go);
-    if (t.dataset.choose) { var p = t.dataset.choose.split(':'); var id = p.slice(1).join(':'); if (t.dataset.unmine) { M.choose(p[0], id); S.mine[p[0]] = false; rerender(false); return; } return choose(p[0], id); }
-    if (t.dataset.flip) { var cd = t.closest('.rc'), bx = $('.fxbox', cd), on = bx.hidden; bx.hidden = !on; t.setAttribute('aria-expanded', on); t.textContent = on ? 'Hide figures' : 'How much?'; if (on) M.anim(bx, [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: M.DUR.quick }); return; }
-    if (t.dataset.sheet) return openSheet(t.dataset.sheet);
+    var t = e.target.closest('button');
+    if (!t) { if (e.target === $('#veil')) closeSheet(); return; }
+    if (t.hasAttribute('data-fxclose')) return closeFx();
+    if (t.hasAttribute('data-bgclose')) return toggleBg(false);
+    if (t.hasAttribute('data-bg')) return toggleBg(!S.bg);
+    if (t.dataset.go) { if (!$('#veil').hidden) closeSheet(); return go(t.dataset.go); }
+    if (t.dataset.unmine) { var k = t.dataset.unmine; M.choose(k, M.DEFAULTS[k]); S.mine[k] = false; rerender(false); return; }
+    if (t.dataset.fix) { var fk = t.dataset.fix; M.choose(fk, M.DEFAULTS[fk]); S.mine[fk] = false; rerender(false); return; }
+    if (t.dataset.choose) { var p = t.dataset.choose.split(':'), cid = p.slice(1).join(':'); if (p[0] === 'move' && S.pick.move === cid && S.mine.move) { M.choose('move', 'hold'); rerender(false); return; } return choose(p[0], cid); }
+    if (t.dataset.flip) { if (fxOpen && fxOpen.key === t.dataset.flip) return closeFx(); return openFx(t.dataset.flip, t); }
+    if (t.dataset.sheet) { closeFx(true); return openSheet(t.dataset.sheet); }
     if (t.hasAttribute('data-close')) return closeSheet();
     if (t.hasAttribute('data-exec')) { closeSheet(); return execute(); }
-    if (t.hasAttribute('data-allpicks')) { M.staffPicks(); rerender(false); $$('#plan .slip').forEach(function (s, i) { M.anim(s, [{ opacity: .2, transform: 'translateX(18px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: i * 40 }); }); return; }
-    if (t.hasAttribute('data-again')) { M.reset(); preview = null; rerender(true); $('#h-step').focus(); return; }
+    if (t.hasAttribute('data-allpicks')) { M.staffPicks(); rerender(false); $$('#plan .slip').forEach(function (s, i) { M.anim(s, [{ opacity: .3, transform: 'translateX(14px)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: i * 30 }); }); return; }
+    if (t.hasAttribute('data-again')) { closeSheet(); M.reset(); S.bg = false; preview = null; rerender(true); focusArrival(); return; }
     if (t.id === 'missionBtn') return openSheet('mission');
-    if (t.id === 'earnBtn') return openSheet('earn');
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { if (!$('#veil').hidden) { closeSheet(); e.preventDefault(); } return; }
+    if (e.key === 'Tab' || /^[1-4jkbJKB]$/.test(e.key)) document.documentElement.classList.add('kbd');
+    if (e.key === 'Escape') { if (!$('#veil').hidden) { closeSheet(); e.preventDefault(); } else if (fxOpen) { closeFx(); e.preventDefault(); } else if (S.bg) { toggleBg(false); e.preventDefault(); } return; }
     if (!$('#veil').hidden) { if (e.key === 'Tab') { var f = $$('#sheet button'); if (f.length) { var i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { f[f.length - 1].focus(); e.preventDefault(); } else if (!e.shiftKey && i === f.length - 1) { f[0].focus(); e.preventDefault(); } } } return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     var subj = ['crisis', 'move', 'call'].indexOf(S.step) >= 0 ? S.step : null;
-    if (subj && /^[1-4]$/.test(e.key)) {
-      var o = M.options(subj)[Number(e.key) - 1];
-      if (o) {
-        choose(subj, o.id);
-        var nxt = { crisis: 'move', move: 'call' }[S.step], nb = nxt ? $('#bar [data-go="' + nxt + '"]') : null;
-        if (S.step === 'call') nb = $('#plan .execute-btn').offsetParent ? $('#plan .execute-btn') : $('.bar-exec');
-        if (nb && nb.offsetParent) nb.focus(); else { var hs = $('#h-step'); if (hs) hs.focus({ preventScroll: true }); }
-        e.preventDefault();
-      }
-      return;
-    }
-    if (e.key === 'b' || e.key === 'B') { if (S.step === 'crisis' || S.step === 'open') { openSheet('background'); e.preventDefault(); } return; }
-    if (e.key === 'Enter' && document.activeElement && document.activeElement.tagName !== 'BUTTON') { var nx = { open: 'crisis', crisis: 'move', move: 'call' }[S.step]; if (nx) { go(nx); e.preventDefault(); } }
-    if (e.key === 'ArrowRight' && document.activeElement.tagName !== 'BUTTON') { var n2 = { open: 'crisis', crisis: 'move', move: 'call' }[S.step]; if (n2) go(n2); }
-    if (e.key === 'ArrowLeft' && document.activeElement.tagName !== 'BUTTON') { var p2 = { crisis: 'open', move: 'crisis', call: 'move' }[S.step]; if (p2) go(p2); }
+    if (subj && /^[1-4]$/.test(e.key)) { var o = visOptions(subj)[Number(e.key) - 1]; if (o) { choose(subj, o.id); e.preventDefault(); } return; }
+    if (e.key === 'b' || e.key === 'B') { if (S.step !== 'result') { toggleBg(!S.bg); e.preventDefault(); } return; }
+    if (e.key === 'j' || e.key === 'J') { var nx = nextOf(S.step); if (nx) { go(nx); e.preventDefault(); } return; }
+    if (e.key === 'k' || e.key === 'K') { var pv = { crisis: 'open', move: 'crisis', call: 'move' }[S.step]; if (pv) { go(pv); e.preventDefault(); } return; }
   });
-  var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { setCamera(false); drawOverlay(); var sb = $('.short-brief'); if (sb) sb.style.display = mode() === 'short' ? '' : 'none'; }, 60); });
+  var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { closeFx(true); placeNotes(); renderBand(); setCamera(false); drawOverlay(); placeBg(); var sb = $('.short-brief'); if (sb) sb.style.display = mode() === 'short' ? '' : 'none'; }, 60); });
 
   /* ---------------- The notes view ---------------- */
   var NKEYS = Object.keys(M.NOTES);
   function notesNumber() {
     if (!document.body.classList.contains('notes-on')) return;
     $$('[data-note]').forEach(function (el) { el.setAttribute('data-n', NKEYS.indexOf(el.dataset.note) + 1); if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; });
-    var here = {}; $$('[data-note]').forEach(function (el) { here[el.dataset.note] = 1; });
+    var here = {}; $$('[data-note]').forEach(function (el) { if (el.offsetParent !== null) here[el.dataset.note] = 1; });
     $$('#notesList li').forEach(function (li) { li.classList.toggle('here', !!here[li.dataset.k]); });
   }
   {
     if (M.notesOn) document.body.classList.add('notes-on');
-    var panel = document.createElement('aside'); panel.className = 'notes-panel' + (M.notesOn ? ' open' : ''); panel.id = 'notesPanel'; panel.setAttribute('aria-label', 'Notes: what feeds each element');
-    panel.innerHTML = '<h2>Notes: what feeds each element</h2><p style="margin:0 0 .6rem;color:#9fb6c9">Numbers match the blue badges. Bright rows are on screen now. Engine and data changes are named; everything else is the payload of a real game (seed ' + F.seed + ').</p><ol id="notesList">' + NKEYS.map(function (k) { return '<li data-k="' + k + '"><b>' + k + '</b>: ' + esc(M.NOTES[k]) + '</li>'; }).join('') + '</ol>' +
-      '<p style="color:#9fb6c9">Direction B also adds: the night chart, the glass panels, the route stops, the line styles (dashed pencilled in, solid your pick), the live-feed frame and the secure-line signal art are new interface art (my own SVG and CSS). The chips on the chart before Execute are the answer\'s own effect sizes; after Execute they are the real results. The order\'s story line "Approval 41" is a mid-month figure, so the brief shows the order\'s change instead (goal C5).</p>';
+    var panel = document.createElement('aside'); panel.className = 'notes-panel' + (M.notesOn ? ' open' : ''); panel.id = 'notesPanel'; panel.setAttribute('aria-label', 'Notes: what feeds each element'); panel.setAttribute('data-scroll', 'reading');
+    panel.innerHTML = '<h2>Notes: what feeds each element</h2><p style="margin:0 0 .6rem;color:#9fb6c9">Numbers match the blue badges. Bright rows are on screen now. Engine and data changes are named; everything else is the payload of a real game (seed ' + F.seed + '), its results computed by the game\'s own routes with the other meetings left to the ministers.</p>' +
+      '<div class="termband" data-note="term">A Term month, for comparison:<br>US President · Month 5 of 48 · March 2027 · ◆ 3 left of 6 (+2 a month) · Term goals 2 of 5 on track · Approval 51%</div>' +
+      '<ol id="notesList">' + NKEYS.map(function (k) { return '<li data-k="' + k + '"><b>' + k + '</b>: ' + esc(M.NOTES[k]) + '</li>'; }).join('') + '</ol>' +
+      '<p style="color:#9fb6c9">New interface art in this direction (my own SVG and CSS): the night chart, the paper sheets and their texture, the stamps, the step strip, the line styles (dashed if you leave it, solid your pick), the picture frame and its night grade over the game\'s scenes, the secure-line signal and the escort sketch. The chips on the chart before Execute are the answer\'s own effect sizes; after Execute they are the real results. The answer you get if you leave a card is marked "If you leave it" on its own card; the recommended answer keeps "Recommended by" (the design review 4.3; the glossary bans "staff pick").</p>';
     document.body.appendChild(panel);
-    var tg = document.createElement('button'); tg.className = 'notes-toggle'; tg.textContent = 'Notes'; tg.setAttribute('aria-controls', 'notesPanel'); tg.setAttribute('aria-expanded', String(M.notesOn)); tg.addEventListener('click', function () { var on = panel.classList.toggle('open'); document.body.classList.toggle('notes-on', on); tg.setAttribute('aria-expanded', String(on)); notesNumber(); }); document.body.appendChild(tg);
+    var tg = document.createElement('button'); tg.className = 'notes-toggle'; tg.id = 'notesTg'; tg.textContent = 'Notes'; tg.setAttribute('aria-controls', 'notesPanel'); tg.setAttribute('aria-expanded', String(M.notesOn)); tg.addEventListener('click', function () { var on = panel.classList.toggle('open'); document.body.classList.toggle('notes-on', on); tg.setAttribute('aria-expanded', String(on)); notesNumber(); });
+    panel.insertAdjacentHTML('afterbegin', '<button class="btn" data-notesclose style="float:right;color:#dce8f3">Close</button>');
+    panel.addEventListener('click', function (e) { if (e.target.closest('[data-notesclose]')) tg.click(); });
+    document.body.appendChild(tg); placeNotes();
   }
+  function placeNotes() { var tg = $('#notesTg'); if (!tg) return; var host = mode() === 'phone' ? $('.route') : $('.band'); if (tg.parentNode !== host) host.appendChild(tg); }
 
   drawLand();
   renderBand(); renderRoute(); renderBar(); renderStage(false); renderPlan();
   setCamera(true); drawOverlay(); notesNumber();
   entrance();
+  focusArrival();
+  /* A state by its address, for the audit and for review: #crisis, #crisis+bg, #crisis+how, #call, #result */
+  (function () {
+    var parts = location.hash.slice(1).split('+'), st = parts[0];
+    if (st === 'result') { M.staffPicks(); S.step = 'call'; go('result'); return; }
+    if (['crisis', 'move', 'call'].indexOf(st) < 0) return;
+    go(st);
+    if (parts.indexOf('bg') >= 0) toggleBg(true);
+    if (parts.indexOf('how') >= 0) { var f = $('#stage [data-flip]'); if (f) openFx(f.dataset.flip, f); }
+  })();
 })();
 </script>
 </body>
