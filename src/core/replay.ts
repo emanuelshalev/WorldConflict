@@ -73,6 +73,8 @@ export function replayTo(
     flashpointId: o.flashpointId ?? undefined,
     whatIf: o.whatIf,
     opening: o.opening,
+    // Exactly the dated events this game started with (missing means none)
+    events: o.events ?? [],
   });
   const engine = new TurnEngine();
   for (let i = 0; i < month; i++) {

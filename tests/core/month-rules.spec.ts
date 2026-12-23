@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { crisisOrder } from "../../src/core/advisors.js";
 import { DESK_CRISES, holdBack, mayWait, putBack, TELEGRAPHS } from "../../src/core/desk.js";
+import { createDataLoader, type DatedEvent } from "../../src/core/data-loader.js";
+import { replayTo } from "../../src/core/replay.js";
 import { TurnEngine } from "../../src/core/turn.js";
 import type { Action, PendingDecision, WorldState } from "../../src/core/types.js";
 import { generateDeterministicIntents } from "../../src/agents/fallback.js";
@@ -203,5 +205,67 @@ describe("R1: the player's own bold move leads the month, hit or miss", () => {
       }
     }
     expect(checked).toBeGreaterThan(0);
+  });
+});
+
+describe("dated events: an open world meets recent history in its real month", () => {
+  const loader = createDataLoader();
+  const fp = loader.loadAvailableFlashpoints().find((f) => Object.values(f.scripted).some((s) => s.length));
+  const sc = fp && Object.values(fp.scripted).find((s) => s.length)?.[0];
+  if (!sc) throw new Error("no scripted crisis to copy");
+  const plus = (date: string, n: number) => {
+    const [y, m] = date.split("-").map(Number);
+    const t = y * 12 + (m - 1) + n;
+    return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`;
+  };
+  const start = loader.newGame({ scenarioId: "2026", playerCountryId: "USA", seed: 7, mode: "TERM" }).date;
+  const event = (id: string, months: number, seats: string[]): DatedEvent => ({
+    id,
+    date: plus(start, months),
+    seats,
+    sources: ["one", "two"],
+    reality: { text: "What happened.", sources: ["one"] },
+    templateId: `event_${id}`,
+    headline: sc.headline,
+    text: sc.text,
+    decision: { ...structuredClone(sc.decision), title: `Event ${id}` },
+  });
+  const EVENTS = [event("now", 0, ["USA"]), event("later", 2, ["USA", "IND"]), event("elsewhere", 1, ["IND"]), event("past", -1, ["USA"])];
+  const withEvents = () => {
+    const l = createDataLoader();
+    l.loadEvents = () => EVENTS;
+    return l;
+  };
+
+  it("schedules the seat's events in their month, a first-month event on the first desk", () => {
+    const w = withEvents().newGame({ scenarioId: "2026", playerCountryId: "USA", seed: 7, mode: "TERM" });
+    expect(w.origin?.events).toEqual(["now", "later"]);
+    expect(w.pendingDecisions.map((d) => d.title)).toEqual(["Event now"]);
+    expect(w.director.scheduled.filter((s) => s.templateId.startsWith("event_")).map((s) => [s.templateId, s.turn])).toEqual([["event_later", 2]]);
+    // None for a seat no event names
+    expect(withEvents().newGame({ scenarioId: "2026", playerCountryId: "DEU", seed: 7, mode: "TERM" }).origin?.events).toBeUndefined();
+  });
+
+  it("a replay schedules exactly the events its game started with, never one added later", () => {
+    const l = withEvents();
+    const w = l.newGame({ scenarioId: "2026", playerCountryId: "USA", seed: 7, mode: "TERM" });
+    const old = { ...w, origin: { ...w.origin, events: ["later"] } } as WorldState;
+    const replayed = replayTo(l, old, 0, (_i, x) => generateDeterministicIntents(x));
+    expect(replayed.origin?.events).toEqual(["later"]);
+    expect(replayed.pendingDecisions.some((d) => d.title === "Event now")).toBe(false);
+    // A save from before dated events (no origin.events) replays with none
+    const { events: _e, ...origin } = w.origin ?? ({} as NonNullable<WorldState["origin"]>);
+    const none = replayTo(l, { ...w, origin } as WorldState, 0, (_i, x) => generateDeterministicIntents(x));
+    expect(none.director.scheduled.some((s) => s.templateId.startsWith("event_"))).toBe(false);
+  });
+
+  it("scheduling draws nothing: the same game with and without events plays the same world apart from them", () => {
+    const a = createDataLoader().newGame({ scenarioId: "2026", playerCountryId: "IND", seed: 3, mode: "TERM" });
+    const l = createDataLoader();
+    l.loadEvents = () => [event("far", 30, ["IND"])];
+    const b = l.newGame({ scenarioId: "2026", playerCountryId: "IND", seed: 3, mode: "TERM" });
+    expect(b.director.scheduled.map((s) => s.templateId)).toEqual([...a.director.scheduled.map((s) => s.templateId), "event_far"]);
+    expect(b.pendingDecisions).toEqual(a.pendingDecisions);
+    expect(b.agenda).toEqual(a.agenda);
   });
 });
