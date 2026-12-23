@@ -12,7 +12,7 @@
  *   and callhold (always the mission card / always the calm card): callhold beats callpush by at
  *   most 8 points pooled (call-trap) and 25 on any seat (call-trap-seat), callhold >= 65% pooled
  *   (calm-floor), callpush <= 90% pooled (push-ceiling); callpush minus callhold (target 15) is
- *   printed, informative. The control-seed guards (staff <= 2 of 7, guided cap <= 30 of 84 months) are
+ *   printed, informative. The control-seed guards (staff <= 2 of 7, guided cap <= 37 of 84 months, the 45% band) are
  *   in tests/core/your-call.spec.ts.
  * Known gaps are read from tests/balance/exemptions.json: an exempt check is measured and printed
  * but does not fail.
