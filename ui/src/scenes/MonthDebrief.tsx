@@ -6,7 +6,7 @@ import { buildPages, type DebriefPage, type OutcomeCardData } from '../lib/debri
 import { monthLabel } from '../lib/format';
 import { OutcomeCard } from './OutcomeCard';
 import { StatCount } from './debriefParts';
-import { fmtEffect, fmtPair } from '../lib/numbers';
+import { fmtForecast, fmtPair } from '../lib/numbers';
 import './reel.css';
 import { STATUS_WORD } from '../lib/outcome';
 import './debrief.css';
@@ -26,7 +26,7 @@ const readDense = () => {
 function DenseTable({ pages }: { pages: DebriefPage[] }) {
   const rows = pages.flatMap((p) => p.cards.map((c) => ({ p, c })));
   const fmt = (c: OutcomeCardData) =>
-    c.facts.map((f: ReportFact) => (f.share ? `${f.label}, from this ${fmtEffect(f.after - f.before, f.unit)}` : `${f.label} ${fmtPair(f.before, f.after, f.unit)}`)).join(' · ');
+    c.facts.map((f: ReportFact) => (f.share ? `${f.label}, from this ${fmtForecast(f.after - f.before, f.unit)}` : `${f.label} ${fmtPair(f.before, f.after, f.unit)}`)).join(' · ');
   return (
     <div className="db-dense-wrap">
       <table className="db-dense">

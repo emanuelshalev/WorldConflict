@@ -6,6 +6,7 @@ vi.hoisted(() => {
   (globalThis as unknown as { window: unknown }).window ??= { location: { search: "" }, innerWidth: 1440 };
 });
 import { buildPages, yourMoveCard } from "../ui/src/lib/debrief.js";
+import { moveLine } from "../ui/src/lib/resultChips.js";
 import { resultBig, resultWord, statusOf } from "../ui/src/lib/outcome.js";
 import { drawRevealCard, drawRevealPortrait, type RevealCardData } from "../ui/src/lib/shareCard.js";
 import type { TurnReport, WorldState } from "../ui/src/store/gameStore.js";
@@ -115,8 +116,9 @@ describe("the result card", () => {
     expect(own?.lines[0]?.text).toBe("You left it open: Break the strike went ahead by default");
     const all = buildPages(r, world).flatMap((p) => p.cards);
     for (const c of all) expect(`${c.headline} ${c.lines.map((l) => l.text).join(" ")}`).not.toMatch(/Trump's answer|^You: /);
-    // The result card's "You chose" line reads "Left open" for it (ResultCard.tsx leftOpen)
-    expect(readFileSync("ui/src/scenes/ResultCard.tsx", "utf-8")).toContain("{leftOpen ? 'Left open' : `You ${ho ? 'ordered' : 'chose'}`}");
+    // The result card's first line reads "Left open" for it, never "You chose" (lib/resultChips moveLine)
+    expect(moveLine(r as never)).toEqual({ line: "Left open: Break the strike.", kicker: null, left: true });
+    expect(readFileSync("ui/src/scenes/ResultCard.tsx", "utf-8")).toContain("moveLine(report)");
   });
 
   it("Priya: a -9 under a done choice reads 'Done, at a cost', never 'A step forward'", () => {

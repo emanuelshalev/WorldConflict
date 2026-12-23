@@ -83,7 +83,9 @@ describe("one source for the month's numbers", () => {
       { label: "Global tension", before: 74, after: 75, good: false },
       { label: "North Korea's view of you", before: -85, after: -75, good: true },
     ]);
-    expect(facts.map((f) => !!f.share)).toEqual([true, true, false]);
+    // F-05-93 (iteration 5): a view is a fact the month keeps a total of too, so the move shows its share
+    expect(facts.map((f) => !!f.share)).toEqual([true, true, true]);
+    expect(shareFacts([{ label: "Mobilization", before: 40, after: 55, unit: "%" }])[0].share).toBeUndefined();
     expect(isMonthStat("World tension")).toBe(true);
   });
 
@@ -325,10 +327,18 @@ describe("closing scene and score count (QA3R-3g, 2i)", () => {
 
 // QA3R-6a (phone): the STEP ACHIEVED stamp sat over the big number's label on the result card.
 describe("the result card stamp never sits on the big number (QA3R-6a)", () => {
-  it("with a big number the stamp moves to the top corner", () => {
+  it("the big figure sits on the sheet, the stamps on the picture, one at its top and one at its foot", () => {
+    // iteration 5: the big figure moved from the picture to the sheet (the month-end pair, F-05-93)
+    const tsx = readFileSync("ui/src/scenes/ResultCard.tsx", "utf-8");
+    const body = tsx.indexOf('className="rc-body"');
+    const picture = tsx.slice(tsx.indexOf("rc-visual"), body);
+    expect(picture).toContain("rc-done");
+    expect(picture).toContain("rc-step");
+    expect(picture).not.toContain("rc-big");
+    expect(tsx.indexOf("rc-big-num")).toBeGreaterThan(body);
     const css = readFileSync("ui/src/scenes/result.css", "utf-8");
-    expect(css).toMatch(/\.rc-visual:has\(\.rc-big\) \.rc-step \{[^}]*top:/);
-    expect(css).toMatch(/\.rc-big \{[^}]*bottom:/);
+    expect(css).toMatch(/\.rc-step \{[^}]*top:/);
+    expect(css).toMatch(/\.rc-done \{[^}]*bottom:/);
   });
 });
 

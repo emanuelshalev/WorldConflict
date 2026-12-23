@@ -54,7 +54,23 @@ export function stateOf(c: ConditionStatus): ObjectiveState {
 /** What metricWord needs from the world to name a relation goal's direction. */
 export interface GoalWorld {
   objective?: { primary: ObjectiveCondition[]; bonus?: ObjectiveCondition[] } | null;
-  countries: Array<{ id: string; name: string }>;
+  countries: Array<{ id: string; name: string; approval?: number; stability?: number; legitimacy?: number; relations?: Record<string, number> }>;
+  playerCountryId?: string;
+}
+
+/**
+ * A goal's own figure, unrounded where the world has it. The engine sends a goal's figure at one
+ * decimal (objectives.ts), so an approval of 69.49 arrives as 69.5 and would show 70% beside the
+ * band's 69% (the same-figure guard, CO-UKR-MAYA1 month 5): the player's own stat or view from
+ * the world is the band's figure. Only taken when it is the same figure to one decimal.
+ */
+export function goalValue(c: ConditionStatus, world?: GoalWorld | null): number | undefined {
+  if (c.now === undefined || !world?.objective || !world.playerCountryId) return c.now;
+  const cond = [...world.objective.primary, ...(world.objective.bonus ?? [])].find((x) => x.label === c.label);
+  const me = world.countries.find((x) => x.id === world.playerCountryId);
+  if (!cond || !me) return c.now;
+  const raw = cond.kind === 'STAT_MIN' ? me[cond.stat ?? 'approval'] : cond.kind === 'RELATION_MIN' && cond.targetId ? me.relations?.[cond.targetId] : undefined;
+  return typeof raw === 'number' && Math.abs(raw - c.now) <= 0.051 ? raw : c.now;
 }
 
 /**
@@ -96,16 +112,17 @@ const fmt = (v: number, unit?: string) => fmtLevel(v, unit === '%' ? '%' : undef
  * "at least" test, so a goal not met whose figure rounds up to its need (49.6 shows 50%, needs
  * 50%) reads "just under 50%", never a met-looking figure beside Off track.
  */
-export function goalNow(c: ConditionStatus): string | null {
-  if (c.now === undefined) return null;
-  if (c.need !== undefined && !c.met && !c.failed && shownValue(c.now) >= shownValue(c.need) && c.now < c.need) return `just under ${fmt(c.need, c.unit)}`;
-  return fmt(c.now, c.unit);
+export function goalNow(c: ConditionStatus, world?: GoalWorld | null): string | null {
+  const now = goalValue(c, world);
+  if (now === undefined) return null;
+  if (c.need !== undefined && !c.met && !c.failed && shownValue(now) >= shownValue(c.need) && now < c.need) return `just under ${fmt(c.need, c.unit)}`;
+  return fmt(now, c.unit);
 }
 
 /** "stability 62%, needs 78%", or null when the condition has no number. */
 export function nowNeed(c: ConditionStatus, world?: GoalWorld | null): string | null {
   if (c.now === undefined || c.need === undefined) return null;
-  return `${metricWord(c, world)} ${goalNow(c)}, needs ${fmt(c.need, c.unit)}`;
+  return `${metricWord(c, world)} ${goalNow(c, world)}, needs ${fmt(c.need, c.unit)}`;
 }
 
 /** This month's step: the engine's pick, else the off-track objective with the largest gap. */

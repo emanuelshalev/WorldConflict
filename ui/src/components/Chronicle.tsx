@@ -12,7 +12,7 @@ import '../scenes/result.css';
 import { SceneFrame } from '../scenes/SceneFrame';
 import { sceneForAction, sceneForCrisis, sceneForNews } from '../scenes/kinds';
 import { ExplainText } from './learn/ExplainText';
-import { monthScene } from '../lib/monthArt';
+import { resultArt } from '../lib/resultChips';
 import { paperStatusItems, STATUS_WORD } from '../lib/outcome';
 import { monthEndLevels, storyFigures } from '../lib/debrief';
 import { fmtChange, fmtLevel, levelChange } from '../lib/numbers';
@@ -164,7 +164,7 @@ export function Chronicle() {
   const hd = hl?.ref === 'decision' ? report?.decisions[hl.index] : undefined;
   const ho = hl?.ref === 'order' ? report?.orders[hl.index] : undefined;
   // The same picture as the result card when the lead is your month (lib/monthArt)
-  const shared = lead?.relatedCountries.includes(me.id) && report && (hd || ho) ? monthScene(report, world, useGameStore.getState().saveId) : undefined;
+  const shared = lead?.relatedCountries.includes(me.id) && report && (hd || ho) ? resultArt(report, world, useGameStore.getState().saveId) : undefined;
   const leadScene = shared ?? (lead?.relatedCountries.includes(me.id)
     ? hd
       ? hd.kind === 'CALL' || hd.kind === 'VISIT'

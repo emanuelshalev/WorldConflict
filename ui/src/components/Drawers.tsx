@@ -4,7 +4,7 @@ import { type ConditionStatus, countryName, orderKey, queueOrder, useGameStore, 
 import { flag, monthLabel } from '../lib/format';
 import { useModalFocus } from '../lib/useModalFocus';
 import { primaryId, primaryItem } from '../lib/month';
-import { STATE_WORD, missionSummary, nowNeed, stateOf } from '../lib/goals';
+import { STATE_WORD, goalValue, missionSummary, nowNeed, stateOf } from '../lib/goals';
 import { useScoreWhy } from '../lib/scoreWhy';
 import { fmtLevel, fmtSigned, levelChange } from '../lib/numbers';
 import { metCount } from '../lib/learn';
@@ -202,7 +202,8 @@ function lastMonth(c: ConditionStatus, turn: number): string | null {
   if (c.now === undefined) return null;
   if (turn === 0 || c.trend === undefined) return 'Last month: first month';
   // The change of the shown figures (the band's month change for approval), with a real minus
-  const t = levelChange(c.now - c.trend, c.now);
+  const now = goalValue(c, useGameStore.getState().worldState) ?? c.now;
+  const t = levelChange(now - c.trend, now);
   return t === 0 ? 'Last month: no change' : `Last month: ${fmtSigned(t)}`;
 }
 

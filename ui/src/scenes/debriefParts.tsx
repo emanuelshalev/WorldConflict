@@ -1,5 +1,5 @@
 import { useCountUp } from '../lib/useCountUp';
-import { factTone, fmtChange, fmtEffect, fmtLevel, fmtValue } from '../lib/numbers';
+import { factTone, fmtChange, fmtForecast, fmtLevel, fmtValue } from '../lib/numbers';
 import type { ReportFact } from '../store/gameStore';
 
 /**
@@ -21,7 +21,7 @@ export function FactRow({ f, i }: { f: ReportFact; i: number }) {
           {/ from your move$/.test(f.label) ? '' : ', from this'}
         </span>
         <span className="fact-nums num">
-          <em className="fact-chip">{fmtEffect(f.after - f.before, f.unit)}</em>
+          <em className="fact-chip">{fmtForecast(f.after - f.before, f.unit)}</em>
           {unit && <small>{unit}</small>}
         </span>
       </li>

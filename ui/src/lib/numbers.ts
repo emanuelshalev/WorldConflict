@@ -34,9 +34,16 @@ export function isMonthStat(label: string): boolean {
   return MONTH_STAT.test(label.trim());
 }
 
-/** A card's facts: month stats become the move's share (a signed change), the rest stay as they are. */
+/** A fact the month keeps a total of (start to end, on the result and the chart): a month stat or a view. */
+const MONTH_TOTAL = /(^|\s)view of you$|^your view of /i;
+
+/**
+ * A card's facts: a fact the month keeps a total of becomes the move's share, said "about +8, from
+ * this" (F-05-93: an answer's own before and after for Iran's view read −100 → −92 while the month
+ * ended at −91, two figures for one fact); the rest (mobilization, forces) stay as they are.
+ */
 export function shareFacts(facts: ReportFact[] | undefined): ReportFact[] {
-  return (facts ?? []).map((f) => (isMonthStat(f.label) ? { ...f, share: true } : f));
+  return (facts ?? []).map((f) => (isMonthStat(f.label) || MONTH_TOTAL.test(f.label.trim()) ? { ...f, share: true } : f));
 }
 
 /** Whether a rise in this fact is good for the player. */
