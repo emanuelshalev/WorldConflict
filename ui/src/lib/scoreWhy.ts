@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { ScoreMove, ScorePart } from '../store/gameStore';
+import { fmtSigned } from './numbers';
 
 /** Why your score moved (design-month.md 6.1): the one-line explanation and the sheet's open state. */
 
@@ -8,7 +9,8 @@ export const useScoreWhy = create<{ open: boolean; show: (open: boolean) => void
 export const PART_NAME: Record<keyof ScoreMove['components'], string> = { economic: 'Economy', security: 'Security', approval: 'Approval', prestige: 'Standing' };
 export const SCORE_ORDER: Array<keyof ScoreMove['components']> = ['economic', 'security', 'approval', 'prestige'];
 export const r = (v: number) => Math.round(v);
-export const signed = (v: number) => `${v > 0 ? '+' : v < 0 ? '-' : ''}${Math.abs(Math.round(v))}`;
+/** Score points, signed with a real minus (the formatter). */
+export const signed = (v: number) => fmtSigned(v);
 
 /** The terms that move a part, biggest first, without the fixed base. */
 export function movers(p: ScorePart) {

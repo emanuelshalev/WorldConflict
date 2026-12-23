@@ -5,7 +5,7 @@ import type { SceneKind } from '../scenes/kinds';
 import { actionFamily, cleanChoice, guardFamily, leftOpenChoice, sceneForAction, sceneForDecision, sceneForOutcome } from '../scenes/kinds';
 import type { MapEffect } from '../scenes/OutcomeMap';
 import { mapEffect } from './mapEffect';
-import { shareFacts } from './numbers';
+import { fmtEffect, fmtLevel, fmtPair, shareFacts, shownValue } from './numbers';
 
 /**
  * The month debrief: the turn report grouped into at most three pages (the month's highlight,
@@ -71,6 +71,65 @@ function pickReaction(id: string, list: Array<Reaction | undefined>, rel?: { bef
   return own.find(agrees) ?? all.find((r) => agrees(r) && DOMESTIC_VOICES.test(r.who) && !rel);
 }
 
+/** The month-end level of each month stat a story line can name (approval, stability, legitimacy, tension). */
+export type MonthEnd = Partial<Record<'approval' | 'stability' | 'legitimacy' | 'tension', number>>;
+
+/** The month-end levels of a report: the same figures as the state band and the result card. */
+export function monthEndLevels(report: Pick<TurnReport, 'deltas' | 'tension'>): MonthEnd {
+  return {
+    approval: report.deltas.approval?.after,
+    stability: report.deltas.stability?.after,
+    legitimacy: report.deltas.legitimacy?.after,
+    tension: report.tension?.after,
+  };
+}
+
+const STAT = '(approval|stability|legitimacy|global tension|world tension)';
+const NUM = '(-?\\d+(?:\\.\\d+)?)%?';
+/** "Approval climbs to 41", "global tension hits 78": a month stat told by a level in the middle of the month. */
+const LEVEL_VERB = new RegExp(`\\b${STAT}\\s+(climbs|slips|rallies|slides|hits|eases|rises|falls)(?:\\s+to)?\\s+${NUM}`, 'gi');
+/** "Approval 41, legitimacy 60": the same, with no verb. */
+const LEVEL_BARE = new RegExp(`\\b${STAT}\\s+${NUM}(?!\\d|\\.\\d)`, 'gi');
+/** "Approval rose from 40 to 43": a move's own measured levels, which are not the month's. */
+const ROSE_FELL = /\b(rose|fell) from (-?\d+(?:\.\d+)?)%? to (-?\d+(?:\.\d+)?)%?/g;
+/** "1.23% a year": a rate keeps one decimal. */
+const RATE = /(\d+\.\d{2,})%/g;
+
+/**
+ * A move's story line in the formatter's figures (F-05-88): the engine writes a month stat by its
+ * level at the moment the order ran ("Approval climbs to 41"), while the month ends at another
+ * figure, so the result and the state band disagreed on one screen. The level becomes the move's
+ * own change ("Approval climbs by 3"), or, with no measured fact, the month-end level, the band's
+ * figure ("approval 42%"). A level pair a move measured ("rose from 40 to 43") becomes its change.
+ */
+export function storyFigures(text: string, facts: ReportFact[] = [], end: MonthEnd = {}): string {
+  const key = (stat: string) => (/tension/i.test(stat) ? 'tension' : (stat.toLowerCase() as 'approval' | 'stability' | 'legitimacy'));
+  const own = (stat: string) => facts.find((f) => (/tension/i.test(stat) ? /tension/i.test(f.label) : f.label.toLowerCase() === stat.toLowerCase()));
+  const level = (stat: string, raw: string) => {
+    const v = end[key(stat)] ?? Number(raw);
+    return fmtLevel(v, key(stat) === 'tension' ? undefined : '%');
+  };
+  return text
+    .replace(LEVEL_VERB, (_m, stat: string, verb: string, raw: string) => {
+      const f = own(stat);
+      const d = f ? f.after - f.before : 0;
+      const word = verb.toLowerCase() === 'hits' ? (d < 0 ? 'falls' : 'rises') : verb;
+      // With no measured change the direction is unknown: a level the verb says it hit is where it stands
+      if (!f) return verb.toLowerCase() === 'hits' ? `${stat} stands at ${level(stat, raw)}` : `${stat} ${verb} to ${level(stat, raw)}`;
+      const n = Math.abs(shownValue(d));
+      return `${stat} ${word}${n ? ` by ${n}` : d ? ' a little' : ''}`;
+    })
+    .replace(LEVEL_BARE, (_m, stat: string, raw: string) => {
+      const f = own(stat);
+      return f ? `${stat} ${fmtEffect(f.after - f.before)}` : `${stat} ${level(stat, raw)}`;
+    })
+    .replace(ROSE_FELL, (_m, verb: string, a: string, b: string) => {
+      const n = Math.abs(shownValue(Number(b)) - shownValue(Number(a)));
+      return n ? `${verb} by ${n}` : `${verb} a little`;
+    })
+    .replace(RATE, (_m, v: string) => `${(Math.round(Number(v) * 10) / 10).toFixed(1)}%`);
+}
+
 const KIND_WORD: Record<string, string> = { CALL: 'Call', VISIT: 'State visit', STAFF: 'Staff meeting', PRESS: 'Interview', CRISIS: 'Crisis' };
 
 /** The card's verdict is its engine status, never a tally of the colours of its numbers (F-02-2). */
@@ -116,7 +175,7 @@ function decisionCard(d: Decision, i: number): OutcomeCardData {
 
 const HEADLINE_SUFFIX: Partial<Record<OutcomeStatus, string>> = { FAILED: ': it failed', REFUSED: ': refused', NO_EFFECT: ': no effect', PARTLY: ': partly done' };
 
-function orderCard(o: Order, i: number): OutcomeCardData {
+function orderCard(o: Order, i: number, end: MonthEnd = {}): OutcomeCardData {
   const status = statusOf(o) ?? 'DONE';
   const verdict = verdictOf(status);
   return {
@@ -126,7 +185,7 @@ function orderCard(o: Order, i: number): OutcomeCardData {
     kicker: `Order${o.target ? ` · ${countryName(o.target)}` : ''}`,
     country: o.target,
     headline: o.label + (HEADLINE_SUFFIX[status] ?? ''),
-    lines: [{ text: (o.story ?? o.detail).replace(/\.\.+/g, '.'), icon: o.type, ok: o.ok }],
+    lines: [{ text: storyFigures((o.story ?? o.detail).replace(/\.\.+/g, '.'), o.facts, end), icon: o.type, ok: o.ok }],
     reaction: o.reaction,
     facts: shareFacts(o.facts),
     watch: o.watch,
@@ -141,7 +200,7 @@ const HOSTILE = /DENOUNCE|DECLARE_WAR|AIRSTRIKE|DEPLOY_BORDER|BREAK_ALLIANCE|NUC
 /** The player's acts of war (engine turn.ts ACTS_OF_WAR): they lead the country's card. */
 const ACT_OF_WAR = /^(DIPLOMACY_DECLARE_WAR|MILITARY_AIRSTRIKE|NUCLEAR_STRIKE)$/;
 
-function countryCard(id: string, decisions: Array<[Decision, number]>, orders: Array<[Order, number]>, moveList: Array<{ type: string; label: string; target?: string }>, rel?: { before: number; after: number }, home?: string, ownRel?: { before: number; after: number }): OutcomeCardData {
+function countryCard(id: string, decisions: Array<[Decision, number]>, orders: Array<[Order, number]>, moveList: Array<{ type: string; label: string; target?: string }>, rel?: { before: number; after: number }, home?: string, ownRel?: { before: number; after: number }, end: MonthEnd = {}): OutcomeCardData {
   const moves = moveList.map((m) => m.label);
   const hostile = moveList.some((m) => HOSTILE.test(m.type));
   const relDelta = rel ? rel.after - rel.before : 0;
@@ -154,7 +213,7 @@ function countryCard(id: string, decisions: Array<[Decision, number]>, orders: A
   const act = orders.find(([o]) => ACT_OF_WAR.test(o.type ?? '') && statusOf(o) !== 'REFUSED');
   if (act) orders = [act, ...orders.filter((x) => x !== act)];
   const failLeads = !!failed && (!act || act === failed);
-  const lead: OutcomeCardData = act ? orderCard(act[0], act[1]) : failed ? orderCard(failed[0], failed[1]) : decisions[0] ? decisionCard(decisions[0][0], decisions[0][1]) : orders[0] ? orderCard(orders[0][0], orders[0][1]) : {
+  const lead: OutcomeCardData = act ? orderCard(act[0], act[1], end) : failed ? orderCard(failed[0], failed[1], end) : decisions[0] ? decisionCard(decisions[0][0], decisions[0][1]) : orders[0] ? orderCard(orders[0][0], orders[0][1], end) : {
     key: `c-${id}`,
     kicker: countryName(id),
     country: id,
@@ -231,14 +290,15 @@ function repeatLine(report: TurnReport, c: OutcomeCardData): string {
   const label = order ? order.label : (report.decisions[i]?.choice ?? c.headline);
   const count = order?.again && order.again > 1 ? ` (${ordinal(order.again)} in 6 months)` : '';
   const f = c.facts[0];
-  const d = f ? Math.round((f.after - f.before) * 10) / 10 : 0;
-  const fact = f && d ? `: ${f.label} ${d > 0 ? '+' : ''}${d}` : ': the same result as last month';
+  const d = f ? f.after - f.before : 0;
+  const fact = f && Math.abs(d) >= 0.05 ? `: ${f.label} ${fmtEffect(d, f.unit)}` : ': the same result as last month';
   const less = order?.type && DIMINISHING.has(order.type) && (order.again ?? 0) >= 2 ? ', smaller each time' : '';
   return `${label} again${count}${fact}${less}`;
 }
 
 export function buildPages(report: TurnReport, world: WorldState): DebriefPage[] {
   const home = world.playerCountryId;
+  const end = monthEndLevels(report);
   const decisions = report.decisions.map((d, i) => [d, i] as [Decision, number]);
   const orders = report.orders.map((o, i) => [o, i] as [Order, number]);
   const relations = new Map((report.relations ?? []).map((r) => [r.id, r]));
@@ -249,7 +309,7 @@ export function buildPages(report: TurnReport, world: WorldState): DebriefPage[]
   const h = report.highlight;
   let highlight: OutcomeCardData | null = null;
   if (h?.ref === 'decision' && report.decisions[h.index]) highlight = decisionCard(report.decisions[h.index], h.index);
-  else if (h?.ref === 'order' && report.orders[h.index]) highlight = orderCard(report.orders[h.index], h.index);
+  else if (h?.ref === 'order' && report.orders[h.index]) highlight = orderCard(report.orders[h.index], h.index, end);
   else if (h?.ref === 'war' && report.wars?.[h.index]) {
     const w = report.wars[h.index];
     const moved = w.frontAfter - w.frontBefore;
@@ -282,7 +342,7 @@ export function buildPages(report: TurnReport, world: WorldState): DebriefPage[]
   };
   const diplomacy = [...byCountry.entries()]
     .sort((a, b) => weight(b[0], b[1]) - weight(a[0], a[1]))
-    .map(([id, v]) => countryCard(id, v.d, v.o, v.m, relations.get(id), home, yourView.get(id)));
+    .map(([id, v]) => countryCard(id, v.d, v.o, v.m, relations.get(id), home, yourView.get(id), end));
   // Staff-handled meetings: the ones that moved something get a line; routine ones one count (R4)
   const deputyMeetings = decisions.filter(([d]) => d.attended === false && d.kind !== 'CRISIS');
   const routine = deputyMeetings.filter(([d]) => !d.watch && !(d.facts ?? []).length).length;
@@ -292,13 +352,13 @@ export function buildPages(report: TurnReport, world: WorldState): DebriefPage[]
   ];
   const inCard = new Set([...byCountry.keys()]);
   const abroad = (report.world ?? []).filter((m) => m.target !== home && !inCard.has(m.actor)).slice(0, 4).map((m) => m.label);
-  const movers = (report.relations ?? []).filter((r) => !inCard.has(r.id)).slice(0, 3).map((r) => `${countryName(r.id)}'s view of you: ${r.before} → ${r.after}`);
+  const movers = (report.relations ?? []).filter((r) => !inCard.has(r.id)).slice(0, 3).map((r) => `${countryName(r.id)}'s view of you: ${fmtPair(r.before, r.after)}`);
 
   // 3. Home and security
   const homeCards: OutcomeCardData[] = [
     ...decisions.filter(([d]) => !d.withCountry && d.attended !== false).map(([d, i]) => decisionCard(d, i)),
     ...decisions.filter(([d]) => d.kind === 'CRISIS' && d.attended === false).map(([d, i]) => decisionCard(d, i)),
-    ...orders.filter(([o]) => !o.target || o.target === home).map(([o, i]) => orderCard(o, i)),
+    ...orders.filter(([o]) => !o.target || o.target === home).map(([o, i]) => orderCard(o, i, end)),
     ...(report.wars ?? []).map((w, i) => ({
       key: `w${i}`,
       kicker: `War · ${countryName(w.vs)}`,
@@ -368,5 +428,5 @@ export function yourMoveCard(report: TurnReport): OutcomeCardData | null {
     return d ? decisionCard(d, ref.index) : null;
   }
   const o = report.orders[ref.index];
-  return o ? orderCard(o, ref.index) : null;
+  return o ? orderCard(o, ref.index, monthEndLevels(report)) : null;
 }

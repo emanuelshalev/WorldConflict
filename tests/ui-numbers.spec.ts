@@ -70,7 +70,7 @@ describe("one source for the month's numbers", () => {
     expect(fmtValue(71.1)).toBe("71");
     expect(fmtValue(1.234, "%/yr")).toBe("1.2");
     expect(shownDelta(74, 70.4)).toBe(-4);
-    expect(shownDelta(74, 71.1, undefined, true)).toBe(-2.9);
+    expect(shownDelta(74, 71.1, undefined, true)).toBe(-3);
     const s = splitMonth(74, 70.4, -0.4);
     expect(s).toEqual({ total: -4, yours: -4, rest: 0 });
     const t = splitMonth(74, 70.4, -1.4);
@@ -83,7 +83,9 @@ describe("one source for the month's numbers", () => {
       { label: "Global tension", before: 74, after: 75, good: false },
       { label: "North Korea's view of you", before: -85, after: -75, good: true },
     ]);
-    expect(facts.map((f) => !!f.share)).toEqual([true, true, false]);
+    // F-05-93 (iteration 5): a view is a fact the month keeps a total of too, so the move shows its share
+    expect(facts.map((f) => !!f.share)).toEqual([true, true, true]);
+    expect(shareFacts([{ label: "Mobilization", before: 40, after: 55, unit: "%" }])[0].share).toBeUndefined();
     expect(isMonthStat("World tension")).toBe(true);
   });
 
@@ -158,6 +160,14 @@ describe("the formatter: a level, a change, a forecast, a rate", () => {
     expect(fmtEffect(5.4)).toBe("+5");
     expect(fmtEffect(0.2)).toBe("a little up");
     expect(fmtEffect(-0.2)).toBe("a little down");
+    // B2: the war call's "Offer talks" carries approval -0.5, and Math.round(-0.5) is -0
+    expect(fmtForecast(-0.5)).toBe("a little down");
+    expect(fmtForecast(0.5)).toBe("about +1");
+    expect(fmtForecast(-0.49)).toBe("a little down");
+    expect(fmtForecast(-0.51)).toBe(`about ${MINUS}1`);
+    expect(fmtEffect(-0.5)).toBe("a little down");
+    expect(fmtEffect(0)).toBe("no change");
+    expect(fmtForecast(-0.05, "%/yr")).toBe("a little down");
   });
 
   it("one decimal only on a rate and on the verdict's gap", () => {
@@ -317,10 +327,18 @@ describe("closing scene and score count (QA3R-3g, 2i)", () => {
 
 // QA3R-6a (phone): the STEP ACHIEVED stamp sat over the big number's label on the result card.
 describe("the result card stamp never sits on the big number (QA3R-6a)", () => {
-  it("with a big number the stamp moves to the top corner", () => {
+  it("the big figure sits on the sheet, the stamps on the picture, one at its top and one at its foot", () => {
+    // iteration 5: the big figure moved from the picture to the sheet (the month-end pair, F-05-93)
+    const tsx = readFileSync("ui/src/scenes/ResultCard.tsx", "utf-8");
+    const body = tsx.indexOf('className="rc-body"');
+    const picture = tsx.slice(tsx.indexOf("rc-visual"), body);
+    expect(picture).toContain("rc-done");
+    expect(picture).toContain("rc-step");
+    expect(picture).not.toContain("rc-big");
+    expect(tsx.indexOf("rc-big-num")).toBeGreaterThan(body);
     const css = readFileSync("ui/src/scenes/result.css", "utf-8");
-    expect(css).toMatch(/\.rc-visual:has\(\.rc-big\) \.rc-step \{[^}]*top:/);
-    expect(css).toMatch(/\.rc-big \{[^}]*bottom:/);
+    expect(css).toMatch(/\.rc-step \{[^}]*top:/);
+    expect(css).toMatch(/\.rc-done \{[^}]*bottom:/);
   });
 });
 
@@ -344,5 +362,44 @@ describe("moment axis labels never overlap (QA3R-6a)", () => {
           }
     }
     expect(readFileSync("ui/src/components/reveal/stages.tsx", "utf-8")).toContain("placeAxisLabels(");
+  });
+});
+
+// Iteration 5: the formatter on every surface B4 owns. F-05-88: the national address story line
+// showed approval at the moment the order ran (41) while the month ended elsewhere. F-05-81: the
+// reveal's approval caption left the start out of its low and high (Priya: "start 56, low 65").
+describe("the formatter on the month's surfaces (F-05-88, F-05-81)", () => {
+  it("a story line names a month stat by the move's change or the month-end level, never a mid-month level", async () => {
+    const { storyFigures } = await import("../ui/src/lib/debrief.js");
+    const facts = [{ label: "Approval", before: 38.2, after: 41.4, good: true }];
+    expect(storyFigures("You address the nation from your desk. Approval climbs to 41.", facts, { approval: 39.2 })).toBe("You address the nation from your desk. Approval climbs by 3.");
+    expect(storyFigures("Prime time, every channel: your message lands. Approval 41, legitimacy 60.", facts, { approval: 39.2, legitimacy: 61.4 })).toBe(
+      "Prime time, every channel: your message lands. Approval +3, legitimacy 61%.",
+    );
+    expect(storyFigures("War. Approval rallies to 52; global tension hits 78.", [], { approval: 49.6, tension: 81 })).toBe("War. Approval rallies to 50%; global tension stands at 81.");
+    expect(storyFigures("Approval rose from 40 to 43, and Iran's view of you fell from -100 to -92.")).toBe("Approval rose by 3, and Iran's view of you fell by 8.");
+    expect(storyFigures("Long-run growth edges up to 1.27% a year.")).toBe("Long-run growth edges up to 1.3% a year.");
+  });
+
+  it("the cost note is whole, said with about, with a real minus", async () => {
+    const { costWords } = await import("../ui/src/lib/numbers.js");
+    expect(costWords("at a cost: Approval -2.4")).toBe("at a cost: approval about −2");
+    expect(costWords("at a cost: Iran's view of you -0.3")).toBe("at a cost: Iran's view of you a little down");
+  });
+
+  it("a goal's figure agrees with its state at the threshold: just under, never a met-looking figure", async () => {
+    const { goalNow, nowNeed } = await import("../ui/src/lib/goals.js");
+    const c = (now: number, met: boolean) => ({ label: "Voters stay on side (approval 50%+)", short: "Voters stay on side", met, failed: false, bonus: false, now, need: 50, unit: "%" as const });
+    expect(goalNow(c(49.96, false))).toBe("just under 50%");
+    expect(goalNow(c(49.96, true))).toBe("50%");
+    expect(goalNow(c(49.4, false))).toBe("49%");
+    expect(goalNow(c(57.4, true))).toBe("57%");
+    expect(nowNeed(c(49.6, false))).toBe("approval just under 50%, needs 50%");
+  });
+
+  it("the reveal's approval caption takes the start into its low and high", () => {
+    const src = readFileSync("ui/src/components/reveal/stages.tsx", "utf-8");
+    expect(src).toMatch(/low \{fmtLevel\(Math\.min\(a\.start, a\.min\)\)\}/);
+    expect(src).toMatch(/high \{fmtLevel\(Math\.max\(a\.start, a\.max\)\)\}/);
   });
 });
