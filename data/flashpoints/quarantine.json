@@ -400,9 +400,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "comply",
           "options": [
-            {"id": "escort", "label": "Escort with the navy", "description": "Frigates alongside every tanker. Defiance, with a hair trigger.", "effects": {"approval": 6, "relations:CHN": -10, "mobilization": 8, "stability": -3}, "tensionDelta": 8, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "comply", "label": "Comply under protest", "description": "Let them stamp the papers. The gas arrives; so does the precedent.", "effects": {"approval": -10, "legitimacy": -4, "relations:CHN": 5, "stability": 2}, "tensionDelta": -3, "backedBy": ["DOMESTIC_ADVISOR"]},
-            {"id": "reflag", "label": "Reflag the tankers", "description": "Japanese and American flags on Taiwan's lifeline. Clever, expensive, and their call, not yours.", "effects": {"relations:USA": 5, "relations:JPN": 5, "relations:CHN": -8, "gdp": -0.5}, "tensionDelta": 4, "backedBy": ["FOREIGN_MINISTER"]}
+            {"id": "escort", "label": "Escort with the navy", "description": "Frigates alongside every tanker. Defiance, with a hair trigger.", "you": "You escorted the tankers with the navy.", "effects": {"approval": 6, "relations:CHN": -10, "mobilization": 8, "stability": -3}, "tensionDelta": 8, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "comply", "label": "Comply under protest", "description": "Let them stamp the papers. The gas arrives; so does the precedent.", "you": "You complied under protest.", "effects": {"approval": -10, "legitimacy": -4, "relations:CHN": 5, "stability": 2}, "tensionDelta": -3, "backedBy": ["DOMESTIC_ADVISOR"]},
+            {"id": "reflag", "label": "Reflag the tankers", "description": "Japanese and American flags on Taiwan's lifeline. Clever, expensive, and their call, not yours.", "you": "You reflagged the tankers.", "effects": {"relations:USA": 5, "relations:JPN": 5, "relations:CHN": -8, "gdp": -0.5}, "tensionDelta": 4, "backedBy": ["FOREIGN_MINISTER"]}
           ]
         }
       },
@@ -418,9 +418,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "ration",
           "options": [
-            {"id": "ration", "label": "Rotating blackouts", "description": "Fabs first, homes later. The economy survives; the public mood does not.", "effects": {"stability": -7, "approval": -5, "growth": -0.6}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]},
-            {"id": "coal", "label": "Fire up the coal plants", "description": "Smog over Taichung, power in Taipei. Greens and the south furious.", "effects": {"approval": -4, "gdp": -0.4, "stability": 2}, "tensionDelta": 0, "backedBy": ["DOMESTIC_ADVISOR"]},
-            {"id": "japan", "label": "Borrow Japan's stockpile", "description": "Ask Tokyo for emergency cargoes. Solidarity, and a target painted on Japan.", "effects": {"relations:JPN": 6, "pc": -1, "gdp": -0.3, "stability": 3}, "tensionDelta": 3, "backedBy": ["FOREIGN_MINISTER"]}
+            {"id": "ration", "label": "Rotating blackouts", "description": "Fabs first, homes later. The economy survives; the public mood does not.", "you": "You ordered rotating blackouts.", "effects": {"stability": -7, "approval": -5, "growth": -0.6}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]},
+            {"id": "coal", "label": "Fire up the coal plants", "description": "Smog over Taichung, power in Taipei. Greens and the south furious.", "you": "You fired up the coal plants.", "effects": {"approval": -4, "gdp": -0.4, "stability": 2}, "tensionDelta": 0, "backedBy": ["DOMESTIC_ADVISOR"]},
+            {"id": "japan", "label": "Borrow Japan's stockpile", "description": "Ask Tokyo for emergency cargoes. Solidarity, and a target painted on Japan.", "you": "You borrowed from Japan's stockpile.", "effects": {"relations:JPN": 6, "pc": -1, "gdp": -0.3, "stability": 3}, "tensionDelta": 3, "backedBy": ["FOREIGN_MINISTER"]}
           ]
         }
       },
@@ -436,9 +436,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "silent",
           "options": [
-            {"id": "public", "label": "Ask publicly", "description": "Put the question to Tokyo in front of the world. Allies or alibis, you will find out.", "effects": {"relations:JPN": 8, "relations:CHN": -12, "approval": 5}, "tensionDelta": 10, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "quiet", "label": "Ask through back channels", "description": "A discreet note to Tokyo. Deniable, and easy to decline.", "effects": {"relations:JPN": 3, "approval": -3}, "tensionDelta": 2, "backedBy": ["INTELLIGENCE_CHIEF"]},
-            {"id": "silent", "label": "Don't ask", "description": "Spare Tokyo the dilemma. Beijing notes you stand alone.", "effects": {"approval": -6, "relations:JPN": -4, "stability": -2}, "tensionDelta": -2, "backedBy": ["DOMESTIC_ADVISOR"]}
+            {"id": "public", "label": "Ask publicly", "description": "Put the question to Tokyo in front of the world. Allies or alibis, you will find out.", "you": "You asked Tokyo publicly for help.", "effects": {"relations:JPN": 8, "relations:CHN": -12, "approval": 5}, "tensionDelta": 10, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "quiet", "label": "Ask through back channels", "description": "A discreet note to Tokyo. Deniable, and easy to decline.", "you": "You asked Tokyo through back channels.", "effects": {"relations:JPN": 3, "approval": -3}, "tensionDelta": 2, "backedBy": ["INTELLIGENCE_CHIEF"]},
+            {"id": "silent", "label": "Don't ask", "description": "Spare Tokyo the dilemma. Beijing notes you stand alone.", "you": "You did not ask Tokyo.", "effects": {"approval": -6, "relations:JPN": -4, "stability": -2}, "tensionDelta": -2, "backedBy": ["DOMESTIC_ADVISOR"]}
           ]
         }
       },
@@ -454,9 +454,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "drop",
           "options": [
-            {"id": "force", "label": "Force it through", "description": "Emergency decree and a referendum call. Money now, a constitutional fight for years.", "effects": {"stability": -10, "legitimacy": -6, "relations:USA": 10, "approval": -10}, "tensionDelta": 3, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "half", "label": "Settle for half", "description": "A deal with the opposition. Calm in Taipei, frowns in Washington.", "effects": {"approval": -12, "stability": -4, "relations:USA": -4}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "drop", "label": "Let it die", "description": "No crisis at home. A big one in every allied capital.", "effects": {"relations:USA": -12, "approval": -14, "stability": -3}, "tensionDelta": 0, "backedBy": ["DOMESTIC_ADVISOR"]}
+            {"id": "force", "label": "Force it through", "description": "Emergency decree and a referendum call. Money now, a constitutional fight for years.", "you": "You forced the emergency budget through.", "effects": {"stability": -10, "legitimacy": -6, "relations:USA": 10, "approval": -10}, "tensionDelta": 3, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "half", "label": "Settle for half", "description": "A deal with the opposition. Calm in Taipei, frowns in Washington.", "you": "You settled for half the budget.", "effects": {"approval": -12, "stability": -4, "relations:USA": -4}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "drop", "label": "Let it die", "description": "No crisis at home. A big one in every allied capital.", "you": "You let the emergency budget die.", "effects": {"relations:USA": -12, "approval": -14, "stability": -3}, "tensionDelta": 0, "backedBy": ["DOMESTIC_ADVISOR"]}
           ]
         }
       },
@@ -472,9 +472,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "pullback",
           "options": [
-            {"id": "respond", "label": "Respond in kind", "description": "Warning shots of your own and full mobilisation. Courage, and the trigger Beijing wanted.", "effects": {"approval": 5, "mobilization": 10, "stability": -4, "relations:CHN": -15, "relations:USA": -6}, "tensionDelta": 14, "actions": [{"type": "MILITARY_MOBILIZE"}], "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "broadcast", "label": "Hold fire, release the video", "description": "The world sees who shot first. Your navy sees a government that would not let it shoot back.", "effects": {"relations:USA": 6, "relations:JPN": 5, "approval": -4, "stability": -3}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "pullback", "label": "Pull escorts back", "description": "Retreat to the 12-mile line. No more incidents; no more escorts.", "effects": {"approval": -9, "stability": -4, "relations:USA": -5, "growth": -0.4}, "tensionDelta": -4, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "respond", "label": "Respond in kind", "description": "Warning shots of your own and full mobilisation. Courage, and the trigger Beijing wanted.", "you": "You fired warning shots back and mobilised.", "effects": {"approval": 5, "mobilization": 10, "stability": -4, "relations:CHN": -15, "relations:USA": -6}, "tensionDelta": 14, "actions": [{"type": "MILITARY_MOBILIZE"}], "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "broadcast", "label": "Hold fire, release the video", "description": "The world sees who shot first. Your navy sees a government that would not let it shoot back.", "you": "You held fire and released the video.", "effects": {"relations:USA": 6, "relations:JPN": 5, "approval": -4, "stability": -3}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "pullback", "label": "Pull escorts back", "description": "Retreat to the 12-mile line. No more incidents; no more escorts.", "you": "You pulled the escorts back.", "effects": {"approval": -9, "stability": -4, "relations:USA": -5, "growth": -0.4}, "tensionDelta": -4, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       },
@@ -490,9 +490,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "refuse",
           "options": [
-            {"id": "accept", "label": "File the manifests", "description": "The tankers move. The sovereignty argument does not survive the paperwork.", "effects": {"approval": -12, "legitimacy": -8, "stability": 6, "relations:CHN": 12, "relations:USA": -8, "growth": 0.4}, "tensionDelta": -8, "backedBy": ["FINANCE_MINISTER"]},
-            {"id": "refuse", "label": "Refuse and call for escorts", "description": "No papers, no jurisdiction. Ask the world to sail with you.", "effects": {"relations:USA": 6, "stability": -6, "approval": 3, "growth": -0.4}, "tensionDelta": 6, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "talks", "label": "Offer talks, no preconditions", "description": "Meet them halfway, at a table. Your own party may not follow.", "effects": {"legitimacy": -5, "relations:CHN": 8, "approval": -2, "relations:USA": 4}, "tensionDelta": -6, "backedBy": ["FOREIGN_MINISTER"]}
+            {"id": "accept", "label": "File the manifests", "description": "The tankers move. The sovereignty argument does not survive the paperwork.", "you": "You filed the manifests with Beijing.", "effects": {"approval": -12, "legitimacy": -8, "stability": 6, "relations:CHN": 12, "relations:USA": -8, "growth": 0.4}, "tensionDelta": -8, "backedBy": ["FINANCE_MINISTER"]},
+            {"id": "refuse", "label": "Refuse and call for escorts", "description": "No papers, no jurisdiction. Ask the world to sail with you.", "you": "You refused and called for escorts.", "effects": {"relations:USA": 6, "stability": -6, "approval": 3, "growth": -0.4}, "tensionDelta": 6, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "talks", "label": "Offer talks, no preconditions", "description": "Meet them halfway, at a table. Your own party may not follow.", "you": "You offered talks with no preconditions.", "effects": {"legitimacy": -5, "relations:CHN": 8, "approval": -2, "relations:USA": 4}, "tensionDelta": -6, "backedBy": ["FOREIGN_MINISTER"]}
           ]
         }
       }
@@ -510,9 +510,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "paper",
           "options": [
-            {"id": "all", "label": "Inspect every energy cargo", "description": "Every LNG tanker, every time. Fast pressure, fast reactions.", "effects": {"approval": 5, "relations:TWN": -10, "relations:USA": -8, "relations:JPN": -6}, "tensionDelta": 8, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "selective", "label": "Selective boardings", "description": "One ship in five, chosen at random, lawyers on board. Strangulation in slow motion.", "effects": {"approval": 2, "relations:TWN": -4, "growth": -0.1}, "tensionDelta": 3, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "paper", "label": "Keep it on paper", "description": "Announce, don't enforce. The world relaxes; the Politburo hawks do not.", "effects": {"approval": -5, "legitimacy": -3}, "tensionDelta": -3, "backedBy": ["FINANCE_MINISTER"]}
+            {"id": "all", "label": "Inspect every energy cargo", "description": "Every LNG tanker, every time. Fast pressure, fast reactions.", "you": "You inspected every energy cargo.", "effects": {"approval": 5, "relations:TWN": -10, "relations:USA": -8, "relations:JPN": -6}, "tensionDelta": 8, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "selective", "label": "Selective boardings", "description": "One ship in five, chosen at random, lawyers on board. Strangulation in slow motion.", "you": "You ordered selective boardings.", "effects": {"approval": 2, "relations:TWN": -4, "growth": -0.1}, "tensionDelta": 3, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "paper", "label": "Keep it on paper", "description": "Announce, don't enforce. The world relaxes; the Politburo hawks do not.", "you": "You kept the quarantine on paper.", "effects": {"approval": -5, "legitimacy": -3}, "tensionDelta": -3, "backedBy": ["FINANCE_MINISTER"]}
           ]
         }
       },
@@ -528,9 +528,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "purge",
           "options": [
-            {"id": "loyalists", "label": "Promote loyalists", "description": "Young officers who owe you everything. Loyal, certainly; competent, perhaps.", "effects": {"stability": 3, "coupShield": 3, "mobilization": -5}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "veterans", "label": "Recall the veterans", "description": "Old hands back in uniform. Readiness up; so are questions about whose men they are.", "effects": {"mobilization": 6, "legitimacy": -3, "approval": 2}, "tensionDelta": 2, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "purge", "label": "Another anti-corruption wave", "description": "Clean house again. Nobody will plot; nobody will plan either.", "effects": {"coupShield": 4, "stability": -6, "approval": -3, "mobilization": -6}, "tensionDelta": 0, "backedBy": ["INTELLIGENCE_CHIEF"]}
+            {"id": "loyalists", "label": "Promote loyalists", "description": "Young officers who owe you everything. Loyal, certainly; competent, perhaps.", "you": "You promoted loyalists.", "effects": {"stability": 3, "coupShield": 3, "mobilization": -5}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "veterans", "label": "Recall the veterans", "description": "Old hands back in uniform. Readiness up; so are questions about whose men they are.", "you": "You recalled the veterans.", "effects": {"mobilization": 6, "legitimacy": -3, "approval": 2}, "tensionDelta": 2, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "purge", "label": "Another anti-corruption wave", "description": "Clean house again. Nobody will plot; nobody will plan either.", "you": "You ordered another anti-corruption wave.", "effects": {"coupShield": 4, "stability": -6, "approval": -3, "mobilization": -6}, "tensionDelta": 0, "backedBy": ["INTELLIGENCE_CHIEF"]}
           ]
         }
       },
@@ -546,9 +546,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "talks",
           "options": [
-            {"id": "embargo", "label": "Full rare-earth embargo", "description": "Turn off the magnets. Japanese factories stall, and so do some of yours.", "effects": {"relations:JPN": -12, "gdp": -0.4, "approval": 6}, "tensionDelta": 6, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "tourism", "label": "Seafood and tourist bans", "description": "The familiar punishment. Painful for Hokkaido fishermen, mild for Tokyo.", "effects": {"relations:JPN": -6, "approval": 3, "growth": -0.1}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "talks", "label": "Quiet talks with Tokyo", "description": "Offer calm in exchange for restraint. The nationalists online will not be quiet.", "effects": {"relations:JPN": 6, "approval": -6, "legitimacy": -3}, "tensionDelta": -4, "backedBy": ["FINANCE_MINISTER"]}
+            {"id": "embargo", "label": "Full rare-earth embargo", "description": "Turn off the magnets. Japanese factories stall, and so do some of yours.", "you": "You imposed a full rare-earth embargo on Japan.", "effects": {"relations:JPN": -12, "gdp": -0.4, "approval": 6}, "tensionDelta": 6, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "tourism", "label": "Seafood and tourist bans", "description": "The familiar punishment. Painful for Hokkaido fishermen, mild for Tokyo.", "you": "You banned Japanese seafood and tourism.", "effects": {"relations:JPN": -6, "approval": 3, "growth": -0.1}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "talks", "label": "Quiet talks with Tokyo", "description": "Offer calm in exchange for restraint. The nationalists online will not be quiet.", "you": "You opened quiet talks with Tokyo.", "effects": {"relations:JPN": 6, "approval": -6, "legitimacy": -3}, "tensionDelta": -4, "backedBy": ["FINANCE_MINISTER"]}
           ]
         }
       },
@@ -564,9 +564,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "shadow",
           "options": [
-            {"id": "shadow", "label": "Shadow and let them pass", "description": "Film them all the way in. No collision, no quarantine, no face.", "effects": {"approval": -10, "legitimacy": -6, "stability": -3}, "tensionDelta": -3, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "block", "label": "Block with coast guard hulls", "description": "White hulls across their bows. Whoever blinks loses; whoever doesn't may start a war.", "effects": {"approval": 6, "relations:USA": -10, "relations:JPN": -8, "stability": -5, "mobilization": 8}, "tensionDelta": 12, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "pause", "label": "Announce a pause for talks", "description": "Suspend inspections 'to create conditions' for talks with Taipei's opposition.", "effects": {"relations:TWN": 10, "relations:USA": 5, "approval": -6, "growth": 0.2}, "tensionDelta": -8, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "shadow", "label": "Shadow and let them pass", "description": "Film them all the way in. No collision, no quarantine, no face.", "you": "You shadowed the convoy and let it pass.", "effects": {"approval": -10, "legitimacy": -6, "stability": -3}, "tensionDelta": -3, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "block", "label": "Block with coast guard hulls", "description": "White hulls across their bows. Whoever blinks loses; whoever doesn't may start a war.", "you": "You blocked the convoy with coast guard hulls.", "effects": {"approval": 6, "relations:USA": -10, "relations:JPN": -8, "stability": -5, "mobilization": 8}, "tensionDelta": 12, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "pause", "label": "Announce a pause for talks", "description": "Suspend inspections 'to create conditions' for talks with Taipei's opposition.", "you": "You paused inspections for talks.", "effects": {"relations:TWN": 10, "relations:USA": 5, "approval": -6, "growth": 0.2}, "tensionDelta": -8, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       },
@@ -582,9 +582,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "demand",
           "options": [
-            {"id": "accept", "label": "Accept the talks", "description": "Negotiate with the legislature, not the president. Divide and talk.", "effects": {"relations:TWN": 12, "relations:USA": 5, "approval": -4}, "tensionDelta": -10, "actions": [{"type": "DIPLOMACY_IMPROVE_RELATIONS", "targetCountryId": "TWN"}], "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "demand", "label": "Inspections first", "description": "Accept the customs regime, then we talk. Pressure, and a humiliated opposition.", "effects": {"approval": 4, "relations:TWN": -6, "relations:USA": -4}, "tensionDelta": 4, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "lift", "label": "Lift it as goodwill", "description": "End the quarantine on your terms and claim the peace. The hawks will remember.", "effects": {"growth": 0.5, "approval": -8, "relations:USA": 8, "relations:JPN": 6}, "tensionDelta": -12, "backedBy": ["FINANCE_MINISTER"]}
+            {"id": "accept", "label": "Accept the talks", "description": "Negotiate with the legislature, not the president. Divide and talk.", "you": "You accepted talks with Taiwan's opposition.", "effects": {"relations:TWN": 12, "relations:USA": 5, "approval": -4}, "tensionDelta": -10, "actions": [{"type": "DIPLOMACY_IMPROVE_RELATIONS", "targetCountryId": "TWN"}], "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "demand", "label": "Inspections first", "description": "Accept the customs regime, then we talk. Pressure, and a humiliated opposition.", "you": "You demanded inspections first.", "effects": {"approval": 4, "relations:TWN": -6, "relations:USA": -4}, "tensionDelta": 4, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "lift", "label": "Lift it as goodwill", "description": "End the quarantine on your terms and claim the peace. The hawks will remember.", "you": "You lifted the quarantine as goodwill.", "effects": {"growth": 0.5, "approval": -8, "relations:USA": 8, "relations:JPN": 6}, "tensionDelta": -12, "backedBy": ["FINANCE_MINISTER"]}
           ]
         }
       }
@@ -602,9 +602,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "disavow",
           "options": [
-            {"id": "escort", "label": "Announce escorts", "description": "The Navy sails with Taiwan's tankers. Clarity at last, and a collision course.", "effects": {"relations:TWN": 10, "relations:CHN": -12, "relations:JPN": 4, "mobilization": 6, "approval": -2}, "tensionDelta": 8, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "trade", "label": "Offer Beijing a trade deal", "description": "Tariff relief if the inspections end. Business, and an invitation to repeat.", "effects": {"relations:CHN": 10, "relations:TWN": -8, "growth": 0.3, "approval": 2}, "tensionDelta": -4, "backedBy": ["FINANCE_MINISTER"]},
-            {"id": "disavow", "label": "Make Taipei disavow independence", "description": "Lean on Lai, not Xi. Beijing is pleased; Tokyo and Taipei are appalled.", "effects": {"relations:CHN": 8, "relations:TWN": -12, "relations:JPN": -5, "approval": -3}, "tensionDelta": -2, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "escort", "label": "Announce escorts", "description": "The Navy sails with Taiwan's tankers. Clarity at last, and a collision course.", "you": "You announced escorts for Taiwan's tankers.", "effects": {"relations:TWN": 10, "relations:CHN": -12, "relations:JPN": 4, "mobilization": 6, "approval": -2}, "tensionDelta": 8, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "trade", "label": "Offer Beijing a trade deal", "description": "Tariff relief if the inspections end. Business, and an invitation to repeat.", "you": "You offered Beijing a trade deal.", "effects": {"relations:CHN": 10, "relations:TWN": -8, "growth": 0.3, "approval": 2}, "tensionDelta": -4, "backedBy": ["FINANCE_MINISTER"]},
+            {"id": "disavow", "label": "Make Taipei disavow independence", "description": "Lean on Lai, not Xi. Beijing is pleased; Tokyo and Taipei are appalled.", "you": "You pressed Taipei to disavow independence.", "effects": {"relations:CHN": 8, "relations:TWN": -12, "relations:JPN": -5, "approval": -3}, "tensionDelta": -2, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       },
@@ -620,9 +620,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "accept",
           "options": [
-            {"id": "accept", "label": "Take the deal", "description": "Farmers win, the trade deficit shrinks, allies take notes.", "effects": {"growth": 0.3, "approval": 4, "relations:TWN": -8, "relations:JPN": -5, "relationsAllies": -2}, "tensionDelta": -3, "backedBy": ["FINANCE_MINISTER"]},
-            {"id": "refuse", "label": "Politely decline", "description": "Not for sale. The farm belt grumbles.", "effects": {"approval": -4, "growth": -0.1, "relations:TWN": 3}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "chips", "label": "Counter with chip controls", "description": "Tighten semiconductor export controls. Leverage, and pricier phones.", "effects": {"relations:CHN": -10, "growth": -0.3, "relations:TWN": 6, "approval": -2}, "tensionDelta": 4, "backedBy": ["DEFENSE_MINISTER"]}
+            {"id": "accept", "label": "Take the deal", "description": "Farmers win, the trade deficit shrinks, allies take notes.", "you": "You took the soybean deal.", "effects": {"growth": 0.3, "approval": 4, "relations:TWN": -8, "relations:JPN": -5, "relationsAllies": -2}, "tensionDelta": -3, "backedBy": ["FINANCE_MINISTER"]},
+            {"id": "refuse", "label": "Politely decline", "description": "Not for sale. The farm belt grumbles.", "you": "You declined the soybean deal.", "effects": {"approval": -4, "growth": -0.1, "relations:TWN": 3}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "chips", "label": "Counter with chip controls", "description": "Tighten semiconductor export controls. Leverage, and pricier phones.", "you": "You tightened chip export controls.", "effects": {"relations:CHN": -10, "growth": -0.3, "relations:TWN": 6, "approval": -2}, "tensionDelta": 4, "backedBy": ["DEFENSE_MINISTER"]}
           ]
         }
       },
@@ -638,9 +638,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "gulf",
           "options": [
-            {"id": "pivot", "label": "Swing a carrier to the Pacific", "description": "Asia first. Iran breathes easier; so do your Gulf critics.", "effects": {"relations:TWN": 6, "relations:SAU": -6, "relations:ARE": -6, "approval": -6, "stability": -4}, "tensionDelta": 4, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "gulf", "label": "Hold the Gulf", "description": "Finish one war first. Taipei and Tokyo hear 'later'.", "effects": {"relations:TWN": -8, "relations:JPN": -6, "approval": -5, "stability": -3}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "japan", "label": "Ask Japan to lead escorts", "description": "Tokyo's ships, your intelligence. Burden-sharing with a history lesson attached.", "effects": {"relations:JPN": 6, "relations:CHN": -8, "approval": -4, "stability": -3}, "tensionDelta": 6, "backedBy": ["FOREIGN_MINISTER"]}
+            {"id": "pivot", "label": "Swing a carrier to the Pacific", "description": "Asia first. Iran breathes easier; so do your Gulf critics.", "you": "You swung a carrier to the Pacific.", "effects": {"relations:TWN": 6, "relations:SAU": -6, "relations:ARE": -6, "approval": -6, "stability": -4}, "tensionDelta": 4, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "gulf", "label": "Hold the Gulf", "description": "Finish one war first. Taipei and Tokyo hear 'later'.", "you": "You held the carrier in the Gulf.", "effects": {"relations:TWN": -8, "relations:JPN": -6, "approval": -5, "stability": -3}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "japan", "label": "Ask Japan to lead escorts", "description": "Tokyo's ships, your intelligence. Burden-sharing with a history lesson attached.", "you": "You asked Japan to lead the escorts.", "effects": {"relations:JPN": 6, "relations:CHN": -8, "approval": -4, "stability": -3}, "tensionDelta": 6, "backedBy": ["FOREIGN_MINISTER"]}
           ]
         }
       },
@@ -656,9 +656,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "standdown",
           "options": [
-            {"id": "run", "label": "Run the convoy", "description": "Warships, tankers, no stops. History's most expensive game of chicken.", "effects": {"relations:CHN": -12, "relations:TWN": 10, "relationsAllies": 4, "approval": 3}, "tensionDelta": 10, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "charter", "label": "Civilian charter only", "description": "American-flagged tankers, no escorts. A test of Beijing's nerve, not yours.", "effects": {"relations:TWN": 4, "approval": -3, "relations:CHN": -4}, "tensionDelta": 3, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "standdown", "label": "Stand down", "description": "No convoy. Peace in the Strait, panic in Tokyo.", "effects": {"relations:TWN": -12, "relationsAllies": -5, "approval": -5}, "tensionDelta": -3, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "run", "label": "Run the convoy", "description": "Warships, tankers, no stops. History's most expensive game of chicken.", "you": "You ran the convoy through.", "effects": {"relations:CHN": -12, "relations:TWN": 10, "relationsAllies": 4, "approval": 3}, "tensionDelta": 10, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "charter", "label": "Civilian charter only", "description": "American-flagged tankers, no escorts. A test of Beijing's nerve, not yours.", "you": "You sent civilian tankers without escorts.", "effects": {"relations:TWN": 4, "approval": -3, "relations:CHN": -4}, "tensionDelta": 3, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "standdown", "label": "Stand down", "description": "No convoy. Peace in the Strait, panic in Tokyo.", "you": "You stood the convoy down.", "effects": {"relations:TWN": -12, "relationsAllies": -5, "approval": -5}, "tensionDelta": -3, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       },
@@ -674,9 +674,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "summit",
           "options": [
-            {"id": "summit", "label": "Go to the summit", "description": "Ease the quarantine, freeze the arms. A deal, a photo, and a very quiet Taipei.", "effects": {"relations:CHN": 12, "relations:TWN": -10, "relations:JPN": -5, "approval": 4}, "tensionDelta": -10, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "first", "label": "Inspections end first", "description": "No summit while ships are boarded. Principled, and the crisis goes on.", "effects": {"relations:CHN": -6, "relations:TWN": 6, "approval": 1}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "sanction", "label": "Sanction China's shipping lines", "description": "COSCO on the blacklist. Leverage, and higher prices on every shelf.", "effects": {"relations:CHN": -12, "growth": -0.4, "relations:TWN": 6, "approval": -2}, "tensionDelta": 6, "backedBy": ["DEFENSE_MINISTER"]}
+            {"id": "summit", "label": "Go to the summit", "description": "Ease the quarantine, freeze the arms. A deal, a photo, and a very quiet Taipei.", "you": "You went to the summit.", "effects": {"relations:CHN": 12, "relations:TWN": -10, "relations:JPN": -5, "approval": 4}, "tensionDelta": -10, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "first", "label": "Inspections end first", "description": "No summit while ships are boarded. Principled, and the crisis goes on.", "you": "You demanded the inspections end first.", "effects": {"relations:CHN": -6, "relations:TWN": 6, "approval": 1}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "sanction", "label": "Sanction China's shipping lines", "description": "COSCO on the blacklist. Leverage, and higher prices on every shelf.", "you": "You sanctioned China's shipping lines.", "effects": {"relations:CHN": -12, "growth": -0.4, "relations:TWN": 6, "approval": -2}, "tensionDelta": 6, "backedBy": ["DEFENSE_MINISTER"]}
           ]
         }
       }

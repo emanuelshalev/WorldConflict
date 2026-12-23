@@ -396,9 +396,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "escort",
           "options": [
-            {"id": "strike", "label": "Hit the IRGC navy now", "description": "Retaliatory strikes on Bandar Abbas. Hawks cheer, the pause dies, oil spikes again.", "effects": {"approval": 3, "relations:IRN": -10, "relations:ARE": -4, "growth": -0.2}, "tensionDelta": 8, "actions": [{"type": "MILITARY_AIRSTRIKE", "targetCountryId": "IRN", "params": {"targetType": "MILITARY"}}], "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "escort", "label": "More escorts, no strikes", "description": "Keep the pause and the convoys. Shipping insurers are not reassured.", "effects": {"approval": -3, "mobilization": 5, "growth": -0.3}, "tensionDelta": 2, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "oman", "label": "Reply via Muscat", "description": "A quiet answer to Tehran's quiet answer. Hawks will call it appeasement, if they find out.", "effects": {"approval": -5, "relations:IRN": 8, "relations:ISR": -6}, "tensionDelta": -5, "backedBy": ["FOREIGN_MINISTER"]}
+            {"id": "strike", "label": "Hit the IRGC navy now", "description": "Retaliatory strikes on Bandar Abbas. Hawks cheer, the pause dies, oil spikes again.", "you": "You hit the IRGC navy at Bandar Abbas.", "effects": {"approval": 3, "relations:IRN": -10, "relations:ARE": -4, "growth": -0.2}, "tensionDelta": 8, "actions": [{"type": "MILITARY_AIRSTRIKE", "targetCountryId": "IRN", "params": {"targetType": "MILITARY"}}], "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "escort", "label": "More escorts, no strikes", "description": "Keep the pause and the convoys. Shipping insurers are not reassured.", "you": "You added escorts and held off strikes.", "effects": {"approval": -3, "mobilization": 5, "growth": -0.3}, "tensionDelta": 2, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "oman", "label": "Reply through Oman", "description": "A quiet answer to Tehran's quiet answer. Hawks will call it appeasement, if they find out.", "you": "You answered Iran quietly, through Oman.", "effects": {"approval": -5, "relations:IRN": 8, "relations:ISR": -6}, "tensionDelta": -5, "backedBy": ["FOREIGN_MINISTER"]}
           ]
         }
       },
@@ -414,9 +414,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "wait",
           "options": [
-            {"id": "convoy", "label": "Full convoy operation", "description": "Destroyers alongside every tanker. Traffic recovers, slowly; a sailor's death is now a matter of time.", "effects": {"mobilization": 8, "growth": 0.3, "approval": 2, "relations:ARE": 5, "relations:SAU": 4}, "tensionDelta": 3, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "bases", "label": "Strike the IRGC naval bases", "description": "Punish the mining. Iranian missiles may answer on your Gulf hosts.", "effects": {"approval": 5, "relations:IRN": -12, "relations:ARE": -6, "relations:SAU": -4}, "tensionDelta": 8, "actions": [{"type": "MILITARY_AIRSTRIKE", "targetCountryId": "IRN", "params": {"targetType": "MILITARY"}}], "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "wait", "label": "Wait for the minehunters", "description": "Close the lane and clear it properly. Oil and your critics both rise.", "effects": {"approval": -5, "growth": -0.4}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]}
+            {"id": "convoy", "label": "Full convoy operation", "description": "Destroyers alongside every tanker. Traffic recovers, slowly; a sailor's death is now a matter of time.", "you": "You ordered a full convoy operation.", "effects": {"mobilization": 8, "growth": 0.3, "approval": 2, "relations:ARE": 5, "relations:SAU": 4}, "tensionDelta": 3, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "bases", "label": "Strike the IRGC naval bases", "description": "Punish the mining. Iranian missiles may answer on your Gulf hosts.", "you": "You struck the IRGC naval bases.", "effects": {"approval": 5, "relations:IRN": -12, "relations:ARE": -6, "relations:SAU": -4}, "tensionDelta": 8, "actions": [{"type": "MILITARY_AIRSTRIKE", "targetCountryId": "IRN", "params": {"targetType": "MILITARY"}}], "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "wait", "label": "Wait for the minehunters", "description": "Close the lane and clear it properly. Oil and your critics both rise.", "you": "You closed the lane for the minehunters.", "effects": {"approval": -5, "growth": -0.4}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]}
           ]
         }
       },
@@ -432,9 +432,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "walk",
           "options": [
-            {"id": "accept", "label": "Accept the framework", "description": "Inspectors in, blockade off, war over on paper. Israel and your hawks call it a surrender.", "effects": {"relations:IRN": 14, "relations:ISR": -12, "approval": -4, "growth": 0.4}, "tensionDelta": -10, "actions": [{"type": "DIPLOMACY_PROPOSE_CEASEFIRE", "targetCountryId": "IRN"}], "backedBy": ["FOREIGN_MINISTER", "FINANCE_MINISTER"]},
-            {"id": "zero", "label": "Counter: zero enrichment", "description": "The maximal ask. Popular in the Senate, fatal in Tehran.", "effects": {"relations:IRN": -8, "approval": 3, "relations:ISR": 4}, "tensionDelta": 2, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "walk", "label": "Walk away", "description": "No talks. The blockade does the talking, and the oil price answers.", "effects": {"approval": -2, "growth": -0.3, "relations:ARE": -4}, "tensionDelta": 5, "backedBy": ["DEFENSE_MINISTER"]}
+            {"id": "accept", "label": "Accept the framework", "description": "Inspectors in, blockade off, war over on paper. Israel and your hawks call it a surrender.", "you": "You accepted the Qatari framework.", "effects": {"relations:IRN": 14, "relations:ISR": -12, "approval": -4, "growth": 0.4}, "tensionDelta": -10, "actions": [{"type": "DIPLOMACY_PROPOSE_CEASEFIRE", "targetCountryId": "IRN"}], "backedBy": ["FOREIGN_MINISTER", "FINANCE_MINISTER"]},
+            {"id": "zero", "label": "Counter: zero enrichment", "description": "The maximal ask. Popular in the Senate, fatal in Tehran.", "you": "You countered with zero enrichment.", "effects": {"relations:IRN": -8, "approval": 3, "relations:ISR": 4}, "tensionDelta": 2, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "walk", "label": "Walk away", "description": "No talks. The blockade does the talking, and the oil price answers.", "you": "You walked away from the talks.", "effects": {"approval": -2, "growth": -0.3, "relations:ARE": -4}, "tensionDelta": 5, "backedBy": ["DEFENSE_MINISTER"]}
           ]
         }
       },
@@ -450,9 +450,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "monitor",
           "options": [
-            {"id": "bunker", "label": "Bunker-busters on Isfahan", "description": "Massive Ordnance Penetrators on the portals. The programme slips; the war hardens.", "effects": {"approval": 2, "relations:IRN": -14, "relations:ISR": 8, "relationsRivals": -4}, "tensionDelta": 10, "actions": [{"type": "MILITARY_AIRSTRIKE", "targetCountryId": "IRN", "params": {"targetType": "NUCLEAR"}}], "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "raid", "label": "Send in the raiders", "description": "Seize the canisters on the ground. Glory or Desert One, nothing in between.", "effects": {"approval": -6, "stability": -5, "relations:IRN": -12, "mobilization": 10}, "tensionDelta": 12, "actions": [{"type": "MILITARY_AIRSTRIKE", "targetCountryId": "IRN", "params": {"targetType": "NUCLEAR"}}, {"type": "MILITARY_AIRSTRIKE", "targetCountryId": "IRN", "params": {"targetType": "NUCLEAR"}}], "followUp": {"templateId": "rescue_outcome", "delay": 1}, "backedBy": ["INTELLIGENCE_CHIEF"]},
-            {"id": "monitor", "label": "Watch and wait", "description": "Satellites, sensors and patience. If it is a breakout, you will know when the world does.", "effects": {"approval": -6, "stability": -6, "relations:ISR": -6}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]}
+            {"id": "bunker", "label": "Bunker-busters on Isfahan", "description": "Massive Ordnance Penetrators on the portals. The programme slips; the war hardens.", "you": "You dropped bunker-busters on Isfahan.", "effects": {"approval": 2, "relations:IRN": -14, "relations:ISR": 8, "relationsRivals": -4}, "tensionDelta": 10, "actions": [{"type": "MILITARY_AIRSTRIKE", "targetCountryId": "IRN", "params": {"targetType": "NUCLEAR"}}], "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "raid", "label": "Send in the raiders", "description": "Seize the canisters on the ground. Glory or Desert One, nothing in between.", "you": "You sent raiders into Isfahan.", "effects": {"approval": -6, "stability": -5, "relations:IRN": -12, "mobilization": 10}, "tensionDelta": 12, "actions": [{"type": "MILITARY_AIRSTRIKE", "targetCountryId": "IRN", "params": {"targetType": "NUCLEAR"}}, {"type": "MILITARY_AIRSTRIKE", "targetCountryId": "IRN", "params": {"targetType": "NUCLEAR"}}], "followUp": {"templateId": "rescue_outcome", "delay": 1}, "backedBy": ["INTELLIGENCE_CHIEF"]},
+            {"id": "monitor", "label": "Watch and wait", "description": "Satellites, sensors and patience. If it is a breakout, you will know when the world does.", "you": "You watched Isfahan and waited.", "effects": {"approval": -6, "stability": -6, "relations:ISR": -6}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]}
           ]
         }
       },
@@ -468,9 +468,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "reject",
           "options": [
-            {"id": "deal", "label": "Take the bargain", "description": "Peace, cheaper oil, fewer bases. The Gulf states wonder who protects them now.", "effects": {"relations:IRN": 15, "relations:ISR": -12, "relations:ARE": -6, "approval": 4, "growth": 0.5, "ceasefire:IRN": 1}, "tensionDelta": -12, "backedBy": ["FINANCE_MINISTER", "FOREIGN_MINISTER"]},
-            {"id": "half", "label": "Stockpile yes, bases no", "description": "Take the uranium, keep the bases. Tehran may walk; it may not.", "effects": {"relations:IRN": 4, "relations:PAK": 5, "approval": 2}, "tensionDelta": -4, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "reject", "label": "Maximum pressure", "description": "No deal with the regime that killed American sailors. The blockade stays; so does the war.", "effects": {"approval": -6, "growth": -0.4, "relations:ISR": 6}, "tensionDelta": 6, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "deal", "label": "Take the bargain", "description": "Peace, cheaper oil, fewer bases. The Gulf states wonder who protects them now.", "you": "You took the grand bargain.", "effects": {"relations:IRN": 15, "relations:ISR": -12, "relations:ARE": -6, "approval": 4, "growth": 0.5, "ceasefire:IRN": 1}, "tensionDelta": -12, "backedBy": ["FINANCE_MINISTER", "FOREIGN_MINISTER"]},
+            {"id": "half", "label": "Stockpile yes, bases no", "description": "Take the uranium, keep the bases. Tehran may walk; it may not.", "you": "You took the stockpile and kept the bases.", "effects": {"relations:IRN": 4, "relations:PAK": 5, "approval": 2}, "tensionDelta": -4, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "reject", "label": "Maximum pressure", "description": "No deal with the regime that killed American sailors. The blockade stays; so does the war.", "you": "You kept up maximum pressure.", "effects": {"approval": -6, "growth": -0.4, "relations:ISR": 6}, "tensionDelta": 6, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       }
@@ -488,16 +488,16 @@
           "urgency": "URGENT",
           "defaultOptionId": "fire",
           "options": [
-            {"id": "engage", "label": "Engage through Muscat", "description": "A cautious yes. Traders cheer the rial; the Guards mutter about 'Westoxified' diplomats.", "effects": {"relations:USA": 8, "approval": 5, "legitimacy": -4, "coupShield": -1}, "tensionDelta": -6, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "fire", "label": "Answer with fire", "description": "Another tanker burns. Pride restored, blockade tightened, rial in free fall.", "effects": {"legitimacy": 4, "approval": -4, "growth": -0.6, "relations:ARE": -8}, "tensionDelta": 8, "backedBy": ["DEFENSE_MINISTER", "CHIEF_OF_STAFF"]},
-            {"id": "proxies", "label": "Let the proxies talk", "description": "Iraqi militias and Houthi drones do the signalling. Deniable, until it isn't.", "effects": {"relations:USA": -6, "relations:SAU": -6, "intel": 4, "legitimacy": 2}, "tensionDelta": 4, "actions": [{"type": "INTEL_SABOTAGE", "targetCountryId": "ARE"}], "backedBy": ["INTELLIGENCE_CHIEF"]}
+            {"id": "engage", "label": "Engage through Oman", "description": "A cautious yes. Traders cheer the rial; the Guards mutter about 'Westoxified' diplomats.", "you": "You answered Washington through Oman.", "effects": {"relations:USA": 8, "approval": 5, "legitimacy": -4, "coupShield": -1}, "tensionDelta": -6, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "fire", "label": "Answer with fire", "description": "Another tanker burns. Pride restored, blockade tightened, rial in free fall.", "you": "You answered Washington with fire.", "effects": {"legitimacy": 4, "approval": -4, "growth": -0.6, "relations:ARE": -8}, "tensionDelta": 8, "backedBy": ["DEFENSE_MINISTER", "CHIEF_OF_STAFF"]},
+            {"id": "proxies", "label": "Let the proxies talk", "description": "Iraqi militias and Houthi drones do the signalling. Deniable, until it isn't.", "you": "You let your allies' militias and drones answer.", "effects": {"relations:USA": -6, "relations:SAU": -6, "intel": 4, "legitimacy": 2}, "tensionDelta": 4, "actions": [{"type": "INTEL_SABOTAGE", "targetCountryId": "ARE"}], "backedBy": ["INTELLIGENCE_CHIEF"]}
           ]
         }
       },
       {
         "turn": 2,
         "templateId": "ir_rial",
-        "headline": "The rial collapses past a million to the dollar; bazaar on strike",
+        "headline": "The rial hits a new low against the dollar; bazaar on strike",
         "text": "The Tehran bazaar has shut its shutters for the third day. Truck drivers in Isfahan have joined. The blockade has cut fuel imports and the rationing cards do not cover diesel. The Basij commanders ask for orders.",
         "decision": {
           "title": "The bazaar strikes",
@@ -506,9 +506,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "crush",
           "options": [
-            {"id": "pay", "label": "Pay the merchants", "description": "Subsidised dollars and tax relief. The treasury bleeds; the bazaar reopens.", "effects": {"stability": 5, "approval": 4, "gdp": -1.5, "growth": -0.3}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]},
-            {"id": "crush", "label": "Send in the Basij", "description": "Batons, arrests, a televised confession or two. Order now, fury later.", "effects": {"stability": -4, "approval": -8, "legitimacy": -3, "coupShield": 2}, "tensionDelta": 0, "followUp": {"templateId": "crackdown_aftermath", "delay": 2}, "backedBy": ["INTELLIGENCE_CHIEF"]},
-            {"id": "reserves", "label": "Blame Washington, open the reserves", "description": "Fuel from strategic stocks and a nationwide sermon on the American siege.", "effects": {"approval": 5, "legitimacy": 3, "mobilization": -5, "gdp": -0.8}, "tensionDelta": 2, "backedBy": ["DOMESTIC_ADVISOR"]}
+            {"id": "pay", "label": "Pay the merchants", "description": "Subsidised dollars and tax relief. The treasury bleeds; the bazaar reopens.", "you": "You paid off the merchants.", "effects": {"stability": 5, "approval": 4, "gdp": -1.5, "growth": -0.3}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]},
+            {"id": "crush", "label": "Send in the Basij", "description": "Batons, arrests, a televised confession or two. Order now, fury later.", "you": "You sent in the Basij.", "effects": {"stability": -4, "approval": -8, "legitimacy": -3, "coupShield": 2}, "tensionDelta": 0, "followUp": {"templateId": "crackdown_aftermath", "delay": 2}, "backedBy": ["INTELLIGENCE_CHIEF"]},
+            {"id": "reserves", "label": "Blame Washington, open the reserves", "description": "Fuel from strategic stocks and a nationwide sermon on the American siege.", "you": "You blamed Washington and opened the reserves.", "effects": {"approval": 5, "legitimacy": 3, "mobilization": -5, "gdp": -0.8}, "tensionDelta": 2, "backedBy": ["DOMESTIC_ADVISOR"]}
           ]
         }
       },
@@ -524,9 +524,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "silence",
           "options": [
-            {"id": "council", "label": "Hand power to a Guards council", "description": "The generals run the war and the streets. The clerics run the sermons.", "effects": {"stability": -3, "legitimacy": -9, "coupShield": 4, "mobilization": 6, "approval": -4}, "tensionDelta": 3, "backedBy": ["DEFENSE_MINISTER", "INTELLIGENCE_CHIEF"]},
-            {"id": "experts", "label": "Let the Assembly deliberate", "description": "Clerical process in public. Legitimate, slow, and an open invitation to factions.", "effects": {"legitimacy": 5, "stability": -8, "approval": -3}, "tensionDelta": 0, "followUp": {"templateId": "coup_plot", "delay": 2}, "backedBy": ["DOMESTIC_ADVISOR"]},
-            {"id": "silence", "label": "Say nothing", "description": "Release another video. Hope the rumours tire before the people do.", "effects": {"legitimacy": -8, "stability": -8, "approval": -6}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "council", "label": "Hand power to a Guards council", "description": "The generals run the war and the streets. The clerics run the sermons.", "you": "You handed power to a Guards council.", "effects": {"stability": -3, "legitimacy": -9, "coupShield": 4, "mobilization": 6, "approval": -4}, "tensionDelta": 3, "backedBy": ["DEFENSE_MINISTER", "INTELLIGENCE_CHIEF"]},
+            {"id": "experts", "label": "Let the Assembly deliberate", "description": "Clerical process in public. Legitimate, slow, and an open invitation to factions.", "you": "You let the Assembly of Experts deliberate.", "effects": {"legitimacy": 5, "stability": -8, "approval": -3}, "tensionDelta": 0, "followUp": {"templateId": "coup_plot", "delay": 2}, "backedBy": ["DOMESTIC_ADVISOR"]},
+            {"id": "silence", "label": "Say nothing", "description": "Release another video. Hope the rumours tire before the people do.", "you": "You said nothing and released another video.", "effects": {"legitimacy": -8, "stability": -8, "approval": -6}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       },
@@ -542,9 +542,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "ambiguity",
           "options": [
-            {"id": "dash", "label": "Order the dash", "description": "Fund the crash programme. Deterrence, or the excuse they have been waiting for.", "effects": {"legitimacy": 5, "approval": 3, "relations:USA": -12, "relations:CHN": -8}, "tensionDelta": 12, "actions": [{"type": "NUCLEAR_FUND_PROGRAM"}], "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "seals", "label": "Stockpile for the blockade", "description": "Dilute under IAEA seals in exchange for open ports. The hardliners call it a second Turkmenchay.", "effects": {"relations:USA": 14, "relations:CHN": 6, "legitimacy": -7, "growth": 0.6}, "tensionDelta": -10, "actions": [{"type": "DIPLOMACY_PROPOSE_CEASEFIRE", "targetCountryId": "USA"}], "backedBy": ["FOREIGN_MINISTER", "FINANCE_MINISTER"]},
-            {"id": "ambiguity", "label": "Keep them guessing", "description": "No test, no deal, no inspectors. The strike planners in Washington and Tel Aviv keep planning.", "effects": {"stability": -5, "approval": -4, "relations:CHN": -4}, "tensionDelta": 4, "backedBy": ["INTELLIGENCE_CHIEF"]}
+            {"id": "dash", "label": "Order the dash", "description": "Fund the crash programme. Deterrence, or the excuse they have been waiting for.", "you": "You ordered the dash for a weapon.", "effects": {"legitimacy": 5, "approval": 3, "relations:USA": -12, "relations:CHN": -8}, "tensionDelta": 12, "actions": [{"type": "NUCLEAR_FUND_PROGRAM"}], "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "seals", "label": "Stockpile for the blockade", "description": "Dilute under IAEA seals in exchange for open ports. The hardliners call it a second Turkmenchay.", "you": "You offered the stockpile under IAEA seals.", "effects": {"relations:USA": 14, "relations:CHN": 6, "legitimacy": -7, "growth": 0.6}, "tensionDelta": -10, "actions": [{"type": "DIPLOMACY_PROPOSE_CEASEFIRE", "targetCountryId": "USA"}], "backedBy": ["FOREIGN_MINISTER", "FINANCE_MINISTER"]},
+            {"id": "ambiguity", "label": "Keep them guessing", "description": "No test, no deal, no inspectors. The strike planners in Washington and Tel Aviv keep planning.", "you": "You kept them guessing.", "effects": {"stability": -5, "approval": -4, "relations:CHN": -4}, "tensionDelta": 4, "backedBy": ["INTELLIGENCE_CHIEF"]}
           ]
         }
       },
@@ -560,9 +560,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "refuse",
           "options": [
-            {"id": "accept", "label": "Take Beijing's deal", "description": "Cash flow and a giant at your side. Jask becomes a little bit Chinese.", "effects": {"relations:CHN": 12, "growth": 0.8, "gdp": 1, "legitimacy": -4, "relations:USA": -6}, "tensionDelta": 3, "backedBy": ["FINANCE_MINISTER"]},
-            {"id": "haggle", "label": "Haggle over the port", "description": "Oil yes, Jask no. The envoy smiles and says he will consult.", "effects": {"relations:CHN": 4, "growth": 0.3}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "refuse", "label": "Neither East nor West", "description": "The founding slogan, and an empty treasury.", "effects": {"legitimacy": 3, "approval": -6, "growth": -0.4, "relations:CHN": -6}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "accept", "label": "Take Beijing's deal", "description": "Cash flow and a giant at your side. Jask becomes a little bit Chinese.", "you": "You took Beijing's deal.", "effects": {"relations:CHN": 12, "growth": 0.8, "gdp": 1, "legitimacy": -4, "relations:USA": -6}, "tensionDelta": 3, "backedBy": ["FINANCE_MINISTER"]},
+            {"id": "haggle", "label": "Haggle over the port", "description": "Oil yes, Jask no. The envoy smiles and says he will consult.", "you": "You haggled over the port of Jask.", "effects": {"relations:CHN": 4, "growth": 0.3}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "refuse", "label": "Neither East nor West", "description": "The founding slogan, and an empty treasury.", "you": "You refused both East and West.", "effects": {"legitimacy": 3, "approval": -6, "growth": -0.4, "relations:CHN": -6}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       }
@@ -580,9 +580,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "dhafra",
           "options": [
-            {"id": "dhafra", "label": "More US jets at Al Dhafra", "description": "Lean on the superpower. Protection, and a bigger bullseye.", "effects": {"relations:USA": 6, "relations:IRN": -10, "stability": -4, "approval": -2}, "tensionDelta": 4, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "ambassador", "label": "Take the Iranian meeting", "description": "Coffee with the enemy. Washington asks pointed questions; the strikes may pause.", "effects": {"relations:IRN": 10, "relations:USA": -6, "relations:ISR": -5, "stability": 3}, "tensionDelta": -4, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "retaliate", "label": "A quiet strike of our own", "description": "Hit the launch site. Deterrence restored, deniability gone.", "effects": {"approval": 6, "relations:IRN": -14, "relations:USA": 4, "stability": -3}, "tensionDelta": 7, "actions": [{"type": "INTEL_SABOTAGE", "targetCountryId": "IRN"}], "backedBy": ["INTELLIGENCE_CHIEF"]}
+            {"id": "dhafra", "label": "More US jets at Al Dhafra", "description": "Lean on the superpower. Protection, and a bigger bullseye.", "you": "You asked for more American jets.", "effects": {"relations:USA": 6, "relations:IRN": -10, "stability": -4, "approval": -2}, "tensionDelta": 4, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "ambassador", "label": "Take the Iranian meeting", "description": "Coffee with the enemy. Washington asks pointed questions; the strikes may pause.", "you": "You took the Iranian meeting.", "effects": {"relations:IRN": 10, "relations:USA": -6, "relations:ISR": -5, "stability": 3}, "tensionDelta": -4, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "retaliate", "label": "A quiet strike of our own", "description": "Hit the launch site. Deterrence restored, deniability gone.", "you": "You struck the launch site quietly.", "effects": {"approval": 6, "relations:IRN": -14, "relations:USA": 4, "stability": -3}, "tensionDelta": 7, "actions": [{"type": "INTEL_SABOTAGE", "targetCountryId": "IRN"}], "backedBy": ["INTELLIGENCE_CHIEF"]}
           ]
         }
       },
@@ -598,9 +598,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "ride",
           "options": [
-            {"id": "guarantee", "label": "State insurance for every hull", "description": "Abu Dhabi underwrites the Gulf. Ships return; the bill is open-ended.", "effects": {"gdp": -0.8, "growth": 0.6, "approval": 4}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]},
-            {"id": "reflag", "label": "Reflag under the Stars and Stripes", "description": "Operation Earnest Will, 2026 edition. Protection with American strings.", "effects": {"relations:USA": 8, "relations:IRN": -8, "growth": 0.3, "stability": -3}, "tensionDelta": 3, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "ride", "label": "Ride it out", "description": "Keep the sovereign funds intact. Watch the cranes stand still.", "effects": {"growth": -0.7, "approval": -6, "stability": -3}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "guarantee", "label": "State insurance for every hull", "description": "Abu Dhabi underwrites the Gulf. Ships return; the bill is open-ended.", "you": "You insured every hull with state money.", "effects": {"gdp": -0.8, "growth": 0.6, "approval": 4}, "tensionDelta": 0, "backedBy": ["FINANCE_MINISTER"]},
+            {"id": "reflag", "label": "Reflag under the Stars and Stripes", "description": "Operation Earnest Will, 2026 edition. Protection with American strings.", "you": "You reflagged your tankers under American colours.", "effects": {"relations:USA": 8, "relations:IRN": -8, "growth": 0.3, "stability": -3}, "tensionDelta": 3, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "ride", "label": "Ride it out", "description": "Keep the sovereign funds intact. Watch the cranes stand still.", "you": "You kept the sovereign funds intact.", "effects": {"growth": -0.7, "approval": -6, "stability": -3}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       },
@@ -616,9 +616,9 @@
           "urgency": "EXISTENTIAL",
           "defaultOptionId": "washington",
           "options": [
-            {"id": "israel", "label": "Israeli batteries and crews", "description": "Iron Dome over Abu Dhabi. Effective, and seen from Tehran to Cairo.", "effects": {"relations:ISR": 10, "relations:IRN": -12, "stability": 2, "approval": -6}, "tensionDelta": 5, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "washington", "label": "Demand a US guarantee", "description": "Call the White House. Expect sympathy, and a long wait.", "effects": {"relations:USA": 4, "stability": -8, "approval": -7}, "tensionDelta": 2, "backedBy": ["CHIEF_OF_STAFF"]},
-            {"id": "pact", "label": "Non-aggression via Oman", "description": "Promise Tehran your territory will not be used for strikes. The missiles might stop; your friends might too.", "effects": {"relations:IRN": 14, "relations:USA": -10, "relations:ISR": -8, "stability": -3}, "tensionDelta": -6, "backedBy": ["FOREIGN_MINISTER"]}
+            {"id": "israel", "label": "Israeli batteries and crews", "description": "Iron Dome over Abu Dhabi. Effective, and seen from Tehran to Cairo.", "you": "You brought in Israeli batteries and crews.", "effects": {"relations:ISR": 10, "relations:IRN": -12, "stability": 2, "approval": -6}, "tensionDelta": 5, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "washington", "label": "Demand a US guarantee", "description": "Call the White House. Expect sympathy, and a long wait.", "you": "You demanded an American guarantee.", "effects": {"relations:USA": 4, "stability": -8, "approval": -7}, "tensionDelta": 2, "backedBy": ["CHIEF_OF_STAFF"]},
+            {"id": "pact", "label": "Non-aggression via Oman", "description": "Promise Tehran your territory will not be used for strikes. The missiles might stop; your friends might too.", "you": "You offered Tehran non-aggression through Oman.", "effects": {"relations:IRN": 14, "relations:USA": -10, "relations:ISR": -8, "stability": -3}, "tensionDelta": -6, "backedBy": ["FOREIGN_MINISTER"]}
           ]
         }
       },
@@ -634,9 +634,9 @@
           "urgency": "URGENT",
           "defaultOptionId": "swallow",
           "options": [
-            {"id": "un", "label": "Take it to the UN", "description": "Resolutions and speeches. Righteous, and largely symbolic.", "effects": {"legitimacy": 4, "relations:IRN": -6, "relations:SAU": 4, "approval": 2}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
-            {"id": "probe", "label": "Probe the zone", "description": "Send the corvettes in. Courage, or the first shot.", "effects": {"approval": 8, "relations:IRN": -14, "mobilization": 8, "stability": -4}, "tensionDelta": 8, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "swallow", "label": "Swallow it", "description": "Protest by letter. Peace preserved, pride surrendered.", "effects": {"approval": -8, "legitimacy": -4}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
+            {"id": "un", "label": "Take it to the UN", "description": "Resolutions and speeches. Righteous, and largely symbolic.", "you": "You took the islands to the UN.", "effects": {"legitimacy": 4, "relations:IRN": -6, "relations:SAU": 4, "approval": 2}, "tensionDelta": 2, "backedBy": ["FOREIGN_MINISTER"]},
+            {"id": "probe", "label": "Probe the zone", "description": "Send the corvettes in. Courage, or the first shot.", "you": "You sent corvettes into the zone.", "effects": {"approval": 8, "relations:IRN": -14, "mobilization": 8, "stability": -4}, "tensionDelta": 8, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "swallow", "label": "Swallow it", "description": "Protest by letter. Peace preserved, pride surrendered.", "you": "You protested by letter.", "effects": {"approval": -8, "legitimacy": -4}, "tensionDelta": 0, "backedBy": ["CHIEF_OF_STAFF"]}
           ]
         }
       },
@@ -652,9 +652,9 @@
           "urgency": "ROUTINE",
           "defaultOptionId": "wait",
           "options": [
-            {"id": "us_terms", "label": "Sign up to Washington's terms", "description": "Reconstruction on American conditions. A loyal ally, a smaller market.", "effects": {"relations:USA": 8, "relations:IRN": -6, "growth": 0.2}, "tensionDelta": 0, "backedBy": ["DEFENSE_MINISTER"]},
-            {"id": "free_zones", "label": "Reopen the free zones", "description": "Iranian traders back in Deira. Profitable, and Treasury will notice.", "effects": {"relations:IRN": 10, "relations:USA": -8, "growth": 0.6, "gdp": 0.5}, "tensionDelta": -2, "backedBy": ["FINANCE_MINISTER"]},
-            {"id": "wait", "label": "Wait and see", "description": "Hedge until the shooting stops. Somebody else gets the first contracts.", "effects": {"growth": -0.2, "approval": -2}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]}
+            {"id": "us_terms", "label": "Sign up to Washington's terms", "description": "Reconstruction on American conditions. A loyal ally, a smaller market.", "you": "You signed up to Washington's terms.", "effects": {"relations:USA": 8, "relations:IRN": -6, "growth": 0.2}, "tensionDelta": 0, "backedBy": ["DEFENSE_MINISTER"]},
+            {"id": "free_zones", "label": "Reopen the free zones", "description": "Iranian traders back in Deira. Profitable, and Treasury will notice.", "you": "You reopened the free zones to Iranian traders.", "effects": {"relations:IRN": 10, "relations:USA": -8, "growth": 0.6, "gdp": 0.5}, "tensionDelta": -2, "backedBy": ["FINANCE_MINISTER"]},
+            {"id": "wait", "label": "Wait and see", "description": "Hedge until the shooting stops. Somebody else gets the first contracts.", "you": "You waited to see who wins.", "effects": {"growth": -0.2, "approval": -2}, "tensionDelta": 0, "backedBy": ["FOREIGN_MINISTER"]}
           ]
         }
       }
