@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Conflict, direction A: the Situation Room desk</title>
+<link rel="stylesheet" href="assets/art.css">
+<style>
+/* Direction A, "the Situation Room desk": the month arrives as a dossier on a lamp-lit desk.
+   Cream paper, ink, wax seals for political capital, rubber stamps, folder tabs for the order.
+   Fonts are the game's own (Geist, Geist Mono, Instrument Serif, Newsreader). */
+@font-face { font-family: 'Geist'; font-weight: 400 800; font-display: swap; src: url('assets/fonts/geist-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Geist Mono'; font-weight: 400 700; font-display: swap; src: url('assets/fonts/geist-mono-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Instrument Serif'; font-weight: 400; font-display: swap; src: url('assets/fonts/instrument-serif-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; font-display: swap; src: url('assets/fonts/instrument-serif-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Newsreader'; font-weight: 400 700; font-display: swap; src: url('assets/fonts/newsreader-latin-standard-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Newsreader'; font-style: italic; font-weight: 400 700; font-display: swap; src: url('assets/fonts/newsreader-latin-standard-italic.woff2') format('woff2'); }
+
+:root {
+  --desk-0: #0f0b08; --desk-1: #1c140e; --desk-2: #2c1f14; --lamp: #4a3420;
+  --blotter: #1a2620; --blotter-edge: #2c3b31;
+  --paper: #f2ead8; --paper-2: #e8dec7; --paper-edge: #cdbf9f; --manila: #d8c08f; --manila-2: #c9ad74;
+  --ink: #1f1b16; --ink-2: #4a4238; --ink-3: #6b6153; --graphite: #6a6052;
+  --stamp: #b3261e; --help: #24643f; --hurt: #a3221b; --brass: #f2a93b; --brass-ink: #1b1204; --brass-2: #c98a2b;
+  --text-1: #f1e7d6; --text-2: #c9b99f; --text-3: #a8987e;
+  --f-ui: 'Geist', system-ui, sans-serif; --f-mono: 'Geist Mono', ui-monospace, monospace; --f-title: 'Instrument Serif', Georgia, serif; --f-body: 'Newsreader', Georgia, serif;
+  --r: 0.5rem; --shadow-paper: 0 1px 0 rgba(255,255,255,.5) inset, 0 0.6rem 1.6rem rgba(0,0,0,.45), 0 0.1rem 0.3rem rgba(0,0,0,.35);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+html { font-size: 16px; }
+body {
+  font-family: var(--f-ui); color: var(--text-1); overflow: hidden; -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(70rem 42rem at 52% 34%, rgba(255, 196, 120, .16), transparent 62%),
+    repeating-linear-gradient(92deg, rgba(255,255,255,.018) 0 2px, transparent 2px 11px),
+    repeating-linear-gradient(88deg, rgba(0,0,0,.12) 0 1px, transparent 1px 23px),
+    linear-gradient(180deg, var(--desk-2), var(--desk-1) 40%, var(--desk-0));
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; border-radius: 4px; }
+.mono { font-family: var(--f-mono); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+
+/* ---------- The state band: who, month, mission, the seal tray, approval ---------- */
+.band { display: flex; align-items: center; gap: 1.25rem; padding: 0.55rem 1.25rem; background: linear-gradient(180deg, rgba(10,7,5,.92), rgba(10,7,5,.72)); border-bottom: 1px solid rgba(242,169,59,.18); min-height: 4rem; }
+.who { display: flex; flex-direction: column; line-height: 1.2; }
+.who b { font-size: 0.95rem; }
+.who .mo { color: var(--text-2); font-size: 0.82rem; font-family: var(--f-mono); letter-spacing: .02em; }
+.flag { display: inline-block; font-family: var(--f-mono); font-size: .7rem; padding: .05rem .3rem; border: 1px solid var(--text-3); border-radius: 3px; margin-right: .35rem; color: var(--text-2); }
+.mission { display: flex; align-items: center; gap: .6rem; white-space: nowrap; background: rgba(242,234,216,.06); border: 1px solid rgba(242,234,216,.16); border-radius: 999px; padding: .4rem .85rem; font-size: .88rem; }
+.mission b { color: var(--brass); font-weight: 650; }
+.pips { display: inline-flex; gap: .2rem; }
+.pip { width: .62rem; height: .62rem; border-radius: 50%; border: 1.5px solid var(--text-2); }
+.pip.on { background: #7fcf9f; border-color: #7fcf9f; }
+.pip.close { background: linear-gradient(90deg, var(--brass) 50%, transparent 50%); border-color: var(--brass); }
+.band .spacer { flex: 1; }
+.tray { display: flex; align-items: center; gap: .7rem; padding: .3rem .4rem .3rem .8rem; border-radius: .75rem; background: linear-gradient(180deg, #2b1d12, #1a110a); border: 1px solid #5a3f22; box-shadow: inset 0 2px 6px rgba(0,0,0,.6), 0 1px 0 rgba(255,220,160,.08); }
+.tray-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-2); line-height: 1.15; }
+.tray-label b { display: block; font-family: var(--f-mono); font-size: 1rem; color: var(--brass); letter-spacing: 0; text-transform: none; }
+.slots { display: inline-flex; gap: .2rem; padding: .25rem .35rem; border-radius: .5rem; background: rgba(0,0,0,.35); box-shadow: inset 0 1px 4px rgba(0,0,0,.7); }
+.slot { width: 1.75rem; height: 1.75rem; display: grid; place-items: center; border-radius: 50%; }
+.slot svg { width: 100%; height: 100%; }
+.earn { background: none; border: 1px solid rgba(242,169,59,.35); color: var(--brass); border-radius: 999px; padding: .3rem .7rem; font-size: .8rem; white-space: nowrap; }
+.earn:hover { background: rgba(242,169,59,.1); }
+.bar .bar-res { display: none; }
+.tray-fig { display: none; font-family: var(--f-mono); font-weight: 700; color: var(--brass); font-size: .85rem; }
+.appr { text-align: right; font-size: .78rem; color: var(--text-2); line-height: 1.2; }
+.appr b { display: block; font-family: var(--f-mono); color: var(--text-1); font-size: 1.05rem; }
+
+/* ---------- The desk: folder tabs (list), the dossier (item), the out tray (plan) ---------- */
+.desk { display: grid; grid-template-columns: 16.5rem minmax(0, 1fr) 21rem; gap: 1.25rem; padding: 1rem 1.25rem 1.1rem; min-height: 0; }
+.exhibit { display: none; }
+.desk.is-result { grid-template-columns: minmax(0, 1fr); }
+.desk.is-result .tabs, .desk.is-result .plan, .desk.is-result .exhibit { display: none !important; }
+[tabindex="-1"]:focus { outline: none; }
+.tabs { display: flex; flex-direction: column; gap: .55rem; min-height: 0; }
+.tabs h2 { margin: .2rem 0 .3rem; font: 600 .74rem/1.2 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
+.tabs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.tab { position: relative; width: 100%; text-align: left; border: 0; padding: .7rem .8rem .7rem 2.6rem; border-radius: .45rem .9rem .9rem .45rem; color: var(--ink);
+  background: linear-gradient(180deg, var(--manila), var(--manila-2)); box-shadow: 0 .3rem .8rem rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.35); transition: transform 140ms cubic-bezier(0.16,1,0.3,1); }
+.tab:hover { transform: translateX(3px); }
+.tab[aria-current="step"] { transform: translateX(10px); background: linear-gradient(180deg, #f3e6c4, var(--manila)); }
+.tab .n { position: absolute; left: .7rem; top: .7rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; display: grid; place-items: center; font: 700 .78rem var(--f-mono); border: 1.5px solid var(--ink-2); }
+.tab.done .n { background: var(--ink); color: var(--manila); border-color: var(--ink); }
+.tab .t { display: block; font-weight: 650; font-size: .95rem; line-height: 1.2; }
+.tab .short { display: none; }
+.tab .s { display: block; font-size: .78rem; color: var(--ink-2); margin-top: .15rem; line-height: 1.25; }
+.tab .s i { font-family: var(--f-title); font-size: .95rem; color: var(--graphite); }
+.tab .s b { color: var(--stamp); letter-spacing: .04em; font: 700 .7rem var(--f-mono); text-transform: uppercase; }
+.see-all { margin-top: .2rem; width: 100%; text-align: left; border: 1px dashed rgba(242,234,216,.28); background: rgba(242,234,216,.04); color: var(--text-1); border-radius: .6rem; padding: .65rem .8rem; font-size: .85rem; line-height: 1.3; }
+.see-all b { color: var(--brass); }
+.see-all small { display: block; color: var(--text-2); font-size: .76rem; }
+.tabs .hint { margin-top: auto; color: var(--text-3); font-size: .74rem; line-height: 1.4; }
+.tabs .hint kbd { font: 600 .7rem var(--f-mono); border: 1px solid var(--text-3); border-radius: 3px; padding: 0 .25rem; }
+
+.stagecol { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.bar { display: flex; align-items: center; gap: .75rem; padding: 0 .2rem .55rem; min-height: 2.4rem; }
+.bar .crumb { font: 600 .78rem var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-2); }
+.bar .crumb b { color: var(--text-1); }
+.bar .sp { flex: 1; }
+.btn { border: 1px solid rgba(242,234,216,.25); background: rgba(242,234,216,.06); border-radius: .5rem; padding: .45rem .85rem; font-size: .86rem; font-weight: 600; color: var(--text-1); }
+.btn:hover { background: rgba(242,234,216,.12); }
+.btn.brass { background: linear-gradient(180deg, #ffc067, var(--brass)); color: var(--brass-ink); border-color: #ffcf8a; box-shadow: 0 .3rem 1rem rgba(242,169,59,.25); }
+.bar .bar-exec, .bar .bar-review, .bar .bar-left { display: none; }
+
+.stage { position: relative; flex: 1; min-height: 0; }
+
+/* The paper: a document on the blotter */
+.doc { position: relative; height: 100%; display: flex; flex-direction: column; color: var(--ink); background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(180deg, #f6efe0, var(--paper) 30%, var(--paper-2));
+  border-radius: .3rem; box-shadow: var(--shadow-paper); padding: 1.1rem 1.6rem 1.1rem; transform: rotate(-0.25deg); }
+.doc::after { content: ''; position: absolute; inset: 0; border-radius: .3rem; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(120,100,70,.18), inset 0 -3rem 3rem -3rem rgba(120,95,60,.18); }
+.doc-head { display: flex; justify-content: space-between; gap: 1rem; font: 600 .72rem/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); padding-bottom: .55rem; border-bottom: 1.5px solid var(--ink); }
+.doc-head .urgent { color: var(--stamp); }
+.doc-top { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.1rem; margin-top: .9rem; height: clamp(9rem, 32vh, 24rem); }
+.photo { position: relative; margin: 0; background: #07090f; border: .35rem solid #fbf7ee; box-shadow: 0 .35rem .9rem rgba(0,0,0,.35); transform: rotate(-1.2deg); overflow: hidden; }
+.photo .scene, .photo svg.art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.photo figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: .35rem .6rem; font: 600 .68rem var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: #f3e9d6; background: linear-gradient(0deg, rgba(0,0,0,.75), transparent); }
+.clip { position: absolute; top: -.9rem; right: 22%; width: 1.1rem; height: 3rem; z-index: 3; }
+.mapx { position: relative; margin: 0; background: #d9dfd9; border: 1px solid var(--paper-edge); box-shadow: 0 .25rem .7rem rgba(0,0,0,.22); transform: rotate(.8deg); overflow: hidden; }
+.mapx svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mapx figcaption { position: absolute; left: .45rem; top: .4rem; font: 600 .64rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); background: rgba(242,234,216,.85); padding: .15rem .35rem; }
+.fold { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent 49.6%, rgba(0,0,0,.08) 50%, rgba(255,255,255,.18) 50.4%, transparent 51%), linear-gradient(0deg, transparent 49.4%, rgba(0,0,0,.06) 50%, transparent 50.6%); }
+
+.title-row { display: flex; align-items: flex-end; gap: 1rem; margin-top: .9rem; }
+.title-row .thumb { display: none; }
+.tmap { display: none; }
+.doc h1 { margin: 0; font: 400 clamp(2rem, 3.2vw, 3.1rem)/1 var(--f-title); letter-spacing: -.01em; }
+.doc h1:focus { outline: none; }
+.kick { font: 700 .72rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--stamp); margin-bottom: .25rem; }
+.ask { margin: .45rem 0 0; font: 500 clamp(1.08rem, 1.35vw, 1.32rem)/1.35 var(--f-body); color: var(--ink); max-width: 60rem; }
+.bgline { display: flex; align-items: center; gap: .8rem; margin-top: .45rem; flex-wrap: wrap; }
+.bglink { border: 0; background: none; padding: 0; color: #1d4f7a; font: 600 .88rem var(--f-ui); text-decoration: underline; text-underline-offset: 3px; }
+.bglink kbd { font: 600 .68rem var(--f-mono); border: 1px solid #1d4f7a; border-radius: 3px; padding: 0 .2rem; text-decoration: none; display: inline-block; margin-left: .2rem; }
+.who-asks { font-size: .82rem; color: var(--ink-2); }
+
+/* Index cards: one per answer */
+.cards { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 1rem; margin-top: .9rem; flex: 1; min-height: 0; align-content: start; }
+.card { position: relative; perspective: 1200px; min-height: 0; }
+.card-in { position: relative; height: 100%; transform-style: preserve-3d; transition: transform 280ms cubic-bezier(0.16,1,0.3,1); }
+.card.flipped .card-in { transform: rotateY(180deg); }
+.face { position: relative; height: 100%; backface-visibility: hidden; border-radius: .35rem; background: #fffdf6; color: var(--ink);
+  background-image: repeating-linear-gradient(180deg, transparent 0 1.45rem, rgba(70,110,160,.16) 1.45rem calc(1.45rem + 1px)), linear-gradient(180deg, transparent 2.1rem, transparent 2.1rem);
+  box-shadow: 0 .3rem .8rem rgba(0,0,0,.22), 0 0 0 1px rgba(120,100,70,.2); }
+.face::before { content: ''; position: absolute; left: 0; right: 0; top: 2.35rem; height: 1.5px; background: rgba(179,38,30,.45); }
+.back { position: absolute; inset: 0; transform: rotateY(180deg); padding: .75rem .9rem; overflow: hidden; }
+.pick { display: block; width: 100%; height: 100%; text-align: left; border: 0; background: none; padding: .55rem .85rem 2.1rem; border-radius: .35rem; transition: transform 80ms; }
+.pick:active { transform: translateY(1px); }
+.card:hover .face { box-shadow: 0 .55rem 1.2rem rgba(0,0,0,.28), 0 0 0 1px rgba(120,100,70,.3); }
+.card .top { display: flex; align-items: center; gap: .5rem; height: 1.6rem; }
+.key { font: 700 .74rem var(--f-mono); width: 1.35rem; height: 1.35rem; display: grid; place-items: center; border: 1.5px solid var(--ink-2); border-radius: 4px; color: var(--ink-2); }
+.cost { margin-left: auto; display: inline-flex; align-items: center; gap: .25rem; font: 700 .9rem var(--f-mono); color: #7a470d; }
+.cost svg { width: 1.6rem; height: 1.6rem; }
+.cost.free { color: var(--ink-3); font-weight: 600; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
+.card h3 { margin: .55rem 0 .15rem; font: 650 1.06rem/1.22 var(--f-ui); }
+.desc { margin: 0 0 .35rem; font: 400 .92rem/1.35 var(--f-body); color: var(--ink-2); }
+.tags { list-style: none; margin: .3rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .2rem; }
+.tags li { font-size: .82rem; line-height: 1.3; display: flex; gap: .35rem; align-items: baseline; }
+.tags .g { font: 700 .74rem var(--f-mono); flex: none; }
+.tags .h { color: var(--help); }
+.tags .x { color: var(--hurt); }
+.tags .nil { color: var(--ink-3); }
+.by { margin: .35rem 0 0; font-size: .76rem; color: var(--ink-3); }
+.flip { position: absolute; right: .55rem; bottom: .5rem; z-index: 4; border: 1px solid rgba(31,27,22,.3); background: #fffaf0; color: var(--ink-2); border-radius: 999px; padding: .15rem .55rem; font-size: .74rem; font-weight: 600; }
+.card.flipped .flip { color: var(--stamp); }
+.back h4 { margin: 0 0 .45rem; font: 700 .72rem var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+.fx { list-style: none; margin: 0; padding: 0; font-size: .84rem; }
+.fx li { display: flex; justify-content: space-between; gap: .6rem; padding: .18rem 0; border-bottom: 1px dotted rgba(31,27,22,.25); }
+.fx b { font-family: var(--f-mono); }
+.fx .up { color: var(--help); } .fx .dn { color: var(--hurt); }
+.back .why { margin: .5rem 0 0; font: italic 400 .88rem/1.35 var(--f-body); color: var(--ink-2); }
+
+/* Default in pencil, the player's own pick stamped */
+.pencil { position: absolute; left: .7rem; right: .7rem; top: -.75rem; z-index: 5; font: italic 400 1rem/1 var(--f-title); color: var(--graphite); pointer-events: none; }
+.pencil span { background: var(--paper); padding: 0 .3rem; }
+.card.is-default .face { box-shadow: 0 .3rem .8rem rgba(0,0,0,.2), 0 0 0 2px rgba(106,96,82,.55); outline: 1.5px dashed rgba(106,96,82,.7); outline-offset: 4px; }
+.card.is-sel .face { box-shadow: 0 .5rem 1.2rem rgba(0,0,0,.3), 0 0 0 3px var(--stamp); }
+.stampmark { position: absolute; right: .8rem; bottom: 2.3rem; z-index: 6; pointer-events: none; padding: .22rem .55rem; border: 3px solid var(--stamp); color: var(--stamp); border-radius: .3rem; font: 800 1.05rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; transform: rotate(-9deg); opacity: .88; mix-blend-mode: multiply; background: rgba(255,250,240,.2); }
+.card.is-blocked .face { opacity: .55; }
+.blocked { display: block; margin-top: .35rem; font-size: .78rem; color: var(--hurt); font-weight: 600; }
+.skipline { margin: .7rem 0 0; font-size: .86rem; color: var(--ink-2); display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; }
+.skipline b { color: var(--ink); }
+.linkbtn { border: 1px solid rgba(31,27,22,.35); background: none; border-radius: 999px; padding: .2rem .7rem; font-size: .8rem; font-weight: 600; color: var(--ink); }
+
+/* The call: my own art, a secure line on the desk, and the calendar */
+.callrow { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.1rem; margin-top: .9rem; height: clamp(9rem, 32vh, 24rem); }
+.phone { position: relative; margin: 0; overflow: hidden; border: .35rem solid #fbf7ee; transform: rotate(-1deg); box-shadow: 0 .35rem .9rem rgba(0,0,0,.35); background: #120c09; }
+.phone svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.quote { position: absolute; left: 1rem; right: 1rem; top: .8rem; margin: 0; color: #f6ecd9; font: italic 400 clamp(1rem, 1.3vw, 1.35rem)/1.3 var(--f-body); text-shadow: 0 1px 3px #000; }
+.quote cite { display: block; margin-top: .3rem; font: 600 .7rem var(--f-mono); letter-spacing: .1em; text-transform: uppercase; font-style: normal; color: #e8c487; }
+.cal { position: relative; background: #fffdf6; border: 1px solid var(--paper-edge); box-shadow: 0 .25rem .7rem rgba(0,0,0,.2); padding: .7rem .85rem; transform: rotate(.7deg); overflow: hidden; }
+.cal h4 { margin: 0 0 .4rem; font: 700 .72rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); display: flex; justify-content: space-between; }
+.cal ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
+.cal li { display: flex; gap: .5rem; align-items: baseline; font-size: .84rem; padding: .28rem .4rem; border-left: 3px solid var(--ink-2); background: rgba(31,27,22,.04); }
+.cal li .sl { font: 700 .7rem var(--f-mono); color: var(--ink-3); flex: none; width: 3.2rem; }
+.cal li.you { border-left-color: var(--stamp); }
+.cal li.off { border-left-style: dashed; color: var(--ink-3); background: none; }
+.cal li.off s { text-decoration-thickness: 1.5px; }
+.cal .rule { margin: .45rem 0 0; font-size: .76rem; color: var(--ink-2); }
+
+/* The opening: a flash cable */
+.open .doc-top { height: clamp(11rem, 44vh, 34rem); grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.open h1 { font-size: clamp(2.2rem, 3.6vw, 3.6rem); }
+.lede { margin: .5rem 0 0; font: 400 clamp(1rem, 1.2vw, 1.2rem)/1.45 var(--f-body); color: var(--ink-2); max-width: 62rem; }
+.goals { margin-top: .9rem; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; }
+.goal { padding: .55rem .65rem; border: 1px solid rgba(31,27,22,.2); border-radius: .3rem; background: rgba(255,253,246,.6); font-size: .84rem; line-height: 1.3; }
+.goal .st { display: block; margin-bottom: .2rem; font: 700 .68rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; }
+.goal .st.on { color: var(--help); } .goal .st.off { color: var(--hurt); } .goal .st.close { color: #8a5a10; }
+.goal .fig { display: block; font-family: var(--f-mono); font-size: .78rem; color: var(--ink-2); margin-top: .15rem; }
+.go { margin-top: auto; padding-top: .9rem; display: flex; gap: .8rem; align-items: center; }
+.go .btn { color: var(--ink); border-color: rgba(31,27,22,.35); background: rgba(31,27,22,.05); }
+.go .btn.brass { color: var(--brass-ink); }
+
+/* ---------- The out tray: what will happen, capital after, Execute ---------- */
+.plan { display: flex; flex-direction: column; min-height: 0; padding: .9rem; border-radius: .8rem; background: linear-gradient(180deg, rgba(26,38,32,.92), rgba(18,27,22,.95)); border: 1px solid var(--blotter-edge); box-shadow: inset 0 0 0 4px rgba(0,0,0,.15), 0 .6rem 1.6rem rgba(0,0,0,.4); }
+.plan h2 { margin: 0 0 .6rem; font: 400 1.6rem/1 var(--f-title); color: var(--text-1); }
+.slips { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .45rem; }
+.slip { position: relative; display: block; width: 100%; text-align: left; border: 0; padding: .5rem .65rem; border-radius: .3rem; color: var(--ink); background: #f6efe0; box-shadow: 0 .2rem .5rem rgba(0,0,0,.35); font-size: .84rem; line-height: 1.3; }
+.slip .lab { display: block; font: 700 .66rem var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.slip .ans { display: block; font-weight: 650; font-size: .92rem; padding-right: 3rem; }
+.slip .how { display: block; font-size: .76rem; color: var(--ink-2); }
+.slip .how i { font-family: var(--f-title); font-size: .92rem; color: var(--graphite); }
+.slip .how b { color: var(--stamp); font: 700 .66rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; }
+.slip .c { position: absolute; right: .55rem; top: .5rem; font: 700 .8rem var(--f-mono); color: #7a470d; display: inline-flex; align-items: center; gap: .15rem; }
+.slip .c svg { width: 1.15rem; height: 1.15rem; }
+.slip.pencilled { background: transparent; color: var(--text-1); box-shadow: none; outline: 1.5px dashed rgba(242,234,216,.35); }
+.slip.pencilled .lab, .slip.pencilled .how { color: var(--text-2); }
+.slip.pencilled .how i { color: var(--text-2); }
+.slip.pencilled .c { color: var(--brass); }
+.slip.staff { background: rgba(242,234,216,.06); color: var(--text-1); box-shadow: none; border: 1px solid rgba(242,234,216,.15); }
+.slip.staff .lab, .slip.staff .how { color: var(--text-2); }
+.slip.staff .c { color: var(--brass); }
+.ledger { margin-top: .8rem; padding: .6rem .7rem; border-radius: .4rem; background: rgba(0,0,0,.25); font-size: .82rem; line-height: 1.45; color: var(--text-2); }
+.ledger .row { display: flex; justify-content: space-between; gap: .6rem; }
+.ledger b { font-family: var(--f-mono); color: var(--text-1); }
+.ledger .tot b { color: var(--brass); }
+.ledger .warn { color: #ffb4a8; }
+.plan .sp { flex: 1; min-height: .6rem; }
+.choose-all { width: 100%; margin-bottom: .55rem; }
+.execute-btn { width: 100%; border: 0; border-radius: .6rem; padding: .85rem 1rem; text-align: center; color: var(--brass-ink); background: linear-gradient(180deg, #ffc56f, var(--brass) 55%, var(--brass-2)); box-shadow: 0 .35rem 1.2rem rgba(242,169,59,.3), inset 0 1px 0 rgba(255,255,255,.5); font: 700 1.1rem var(--f-ui); }
+.execute-btn small { display: block; font-weight: 500; font-size: .78rem; opacity: .8; }
+.execute-btn:hover { filter: brightness(1.05); }
+
+/* ---------- The result: the morning brief ---------- */
+.result { position: relative; height: 100%; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.4rem; }
+.result .big { position: relative; margin: 0; border: .45rem solid #fbf7ee; background: #07090f; box-shadow: var(--shadow-paper); transform: rotate(-.8deg); overflow: hidden; min-height: 0; }
+.result .big svg.art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.result .big .lower { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.2rem 1.4rem 1rem; background: linear-gradient(0deg, rgba(0,0,0,.85), rgba(0,0,0,.4) 70%, transparent); }
+.result .big .lower .k { font: 700 .72rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: #ffcf8a; }
+.result .big .lower h2 { margin: .3rem 0 0; font: 400 clamp(1.8rem, 2.8vw, 3rem)/1.05 var(--f-title); color: #fff; }
+.result .big .lower q { display: block; margin-top: .55rem; font: italic 400 clamp(1rem, 1.2vw, 1.25rem)/1.35 var(--f-body); color: #f3e6cf; }
+.result .big .lower cite { display: block; margin-top: .25rem; font: 600 .72rem var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: #d6b98a; font-style: normal; }
+.bigstamp { position: absolute; top: 1.2rem; right: 1.2rem; padding: .35rem .9rem; border: 4px solid #e0473c; color: #ff6a5c; font: 800 1.7rem/1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; transform: rotate(-10deg); border-radius: .4rem; background: rgba(20,4,2,.25); }
+.resmap { position: relative; flex: 1 1 auto; min-height: 7rem; margin: .7rem 0 .2rem; background: #cfdcdc; border: 1px solid rgba(58,49,39,.25); }
+.resmap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.resmap figcaption { position: absolute; left: .5rem; top: .4rem; font: 700 .66rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: #3a3127; background: rgba(255,253,246,.85); padding: .1rem .35rem; }
+.report { display: flex; flex-direction: column; min-height: 0; color: var(--ink); background: var(--paper); border-radius: .3rem; box-shadow: var(--shadow-paper); padding: 1rem 1.3rem; overflow: hidden; }
+.report .rk { font: 700 .72rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); border-bottom: 1.5px solid var(--ink); padding-bottom: .45rem; display: flex; justify-content: space-between; }
+.report h3 { margin: .7rem 0 .25rem; font: 700 .72rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.figs { list-style: none; margin: 0; padding: 0; font-size: .88rem; }
+.figs li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .7rem; align-items: baseline; padding: .26rem 0; border-bottom: 1px dotted rgba(31,27,22,.25); }
+.figs .ft { font-family: var(--f-mono); }
+.figs .d { font: 700 .82rem var(--f-mono); min-width: 3.4rem; text-align: right; }
+.figs .up { color: var(--help); } .figs .dn { color: var(--hurt); }
+.figs .split { grid-column: 1 / -1; font-size: .76rem; color: var(--ink-2); margin-top: -.1rem; }
+.moves { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; font-size: .85rem; }
+.moves li { display: flex; gap: .6rem; align-items: baseline; }
+.moves .st { flex: none; font: 700 .64rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--help); border: 1.5px solid currentColor; padding: .05rem .3rem; border-radius: 3px; transform: rotate(-3deg); }
+.moves .st.staff { color: var(--ink-3); }
+.goalsafter { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; }
+.goalsafter .goal { padding: .35rem .45rem; font-size: .74rem; }
+.report .foot { margin-top: auto; padding-top: .7rem; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.report .foot .nextm { font-size: .82rem; color: var(--ink-2); flex: 1 1 12rem; }
+.report .foot .btn { color: var(--ink); border-color: rgba(31,27,22,.35); background: rgba(31,27,22,.05); }
+.report .foot .btn.brass { color: var(--brass-ink); }
+
+/* ---------- Sheets: background, how to get more capital, the staff's stack, the paper ---------- */
+.veil { position: fixed; inset: 0; z-index: 50; background: rgba(8,5,3,.6); display: grid; place-items: center; padding: 1.5rem; }
+.veil[hidden] { display: none; }
+.sheet { position: relative; width: min(46rem, 100%); max-height: 100%; overflow: auto; color: var(--ink); background: var(--paper); border-radius: .35rem; box-shadow: var(--shadow-paper); padding: 1.3rem 1.6rem 1.4rem; }
+.sheet h2 { margin: 0 0 .2rem; font: 400 2rem/1.05 var(--f-title); }
+.sheet h3 { margin: 1rem 0 .3rem; font: 700 .72rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.sheet p { margin: .3rem 0; font: 400 1.02rem/1.5 var(--f-body); }
+.sheet .x { position: absolute; right: .8rem; top: .7rem; border: 1px solid rgba(31,27,22,.3); background: none; border-radius: 999px; padding: .25rem .7rem; font-size: .8rem; font-weight: 600; }
+.placeholder { border: 2px dashed #8a5a10; background: rgba(242,169,59,.12); padding: .6rem .8rem; border-radius: .3rem; font-size: .9rem; }
+.placeholder b { font: 700 .72rem var(--f-mono); letter-spacing: .1em; color: #8a5a10; }
+.stack { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .45rem; }
+.stack li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .8rem; padding: .5rem .65rem; border: 1px solid rgba(31,27,22,.18); border-radius: .3rem; background: #fffdf6; font-size: .88rem; }
+.stack .who2 { font: 700 .68rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); grid-column: 1 / -1; }
+.stack .c { font: 700 .85rem var(--f-mono); color: #7a470d; }
+.stack .note { grid-column: 1 / -1; font-size: .78rem; color: var(--ink-2); }
+.paper { width: min(64rem, 100%); background: #f4efe3; }
+.paper .mast { text-align: center; font: 400 clamp(2.2rem, 4vw, 3.4rem)/1 var(--f-title); border-bottom: 2px solid var(--ink); padding-bottom: .4rem; }
+.paper .dl { display: flex; justify-content: space-between; font: 600 .7rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; padding: .35rem 0; border-bottom: 1px solid var(--ink); margin-bottom: .8rem; }
+.paper .lead { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.2rem; }
+.paper .lead .pic { position: relative; aspect-ratio: 16/9; background: #07090f; overflow: hidden; }
+.paper .lead .pic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.paper .cat { font: 700 .7rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--stamp); }
+.paper h4 { margin: .2rem 0 .4rem; font: 400 1.9rem/1.05 var(--f-title); }
+.paper .more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; border-top: 1px solid var(--ink); padding-top: .8rem; }
+.paper .more h5 { margin: .15rem 0 .3rem; font: 400 1.2rem/1.1 var(--f-title); }
+.paper .more p { font-size: .9rem; }
+
+/* ---------- Scenes: one looping scene at a time; idle and reduced motion hold them ---------- */
+.hold svg.art *, html.wc-idle svg.art * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { svg.art * { animation: none !important; } .card-in { transition: none; } }
+
+/* ---------- The notes view (?notes=1): what feeds each element ---------- */
+.notes-on [data-note] { outline: 1.5px dashed #2f8fd0 !important; outline-offset: 2px; }
+.notes-on [data-note]::before { content: attr(data-n); position: absolute; z-index: 40; transform: translate(-.4rem, -.4rem); min-width: 1.2rem; height: 1.2rem; padding: 0 .25rem; border-radius: 999px; background: #2f8fd0; color: #fff; font: 700 .68rem/1.2rem var(--f-mono); text-align: center; }
+.notes-panel { position: fixed; right: 0; top: 0; bottom: 0; width: min(25rem, 92vw); z-index: 60; overflow: auto; background: #0d1620; color: #dce8f3; border-left: 2px solid #2f8fd0; padding: 1rem 1.1rem; font-size: .82rem; line-height: 1.45; transform: translateX(100%); transition: transform 280ms cubic-bezier(0.16,1,0.3,1); }
+.notes-panel.open { transform: none; }
+.notes-panel h2 { margin: 0 0 .5rem; font-size: 1rem; }
+.notes-panel ol { margin: 0; padding-left: 1.4rem; }
+.notes-panel li { margin-bottom: .55rem; }
+.notes-panel li.here { color: #fff; }
+.notes-panel li:not(.here) { opacity: .6; }
+.notes-panel b { color: #8fd0ff; }
+.notes-toggle { position: fixed; right: .8rem; bottom: .8rem; z-index: 61; border: 0; border-radius: 999px; padding: .5rem .9rem; background: #2f8fd0; color: #fff; font-weight: 700; font-size: .82rem; }
+
+/* ---------- 3440 and other very wide screens: the map leaves the dossier for its own sheet ---------- */
+@media (min-width: 2400px) {
+  html { font-size: 20px; }
+  .desk { grid-template-columns: 17rem minmax(0, 1fr) minmax(0, .72fr) 21rem; }
+  .exhibit { display: flex; flex-direction: column; min-height: 0; }
+  .doc-top, .callrow { height: clamp(9rem, 40vh, 30rem); }
+  .exhibit .mapx { flex: 1; transform: rotate(.5deg); }
+  .exhibit .exnote { margin: .6rem .2rem 0; color: var(--text-2); font-size: .8rem; line-height: 1.4; }
+  .exhibit .exnote b { color: var(--text-1); }
+  .doc-top .mapx, .callrow .mapx-slot { display: none; }
+  .doc-top, .open .doc-top { grid-template-columns: 1fr; }
+  .callrow { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+}
+@media (min-width: 2400px) and (max-height: 1300px) { html { font-size: 17px; } }
+
+/* ---------- The short screen, 720x450 and keyboard (Victor): answers in the first view ---------- */
+@media (max-height: 560px) and (min-width: 701px) {
+  html { font-size: 14px; }
+  .band { min-height: 0; padding: .3rem .8rem; gap: .7rem; }
+  .who .mo { display: none; }
+  .who .role { display: none; }
+  .mission .lbl, .mission b { display: none; }
+  .tray-label { display: none; }
+  .slot { width: 1.3rem; height: 1.3rem; }
+  .earn { padding: .2rem .5rem; font-size: .74rem; }
+  .desk { grid-template-columns: minmax(0, 1fr); padding: .45rem .7rem .6rem; gap: .5rem; }
+  .tabs, .plan { display: none; }
+  .bar { padding-bottom: .4rem; min-height: 0; gap: .45rem; }
+  .bar .crumb { font-size: .7rem; }
+  .bar .bar-left { display: inline; font: 700 .8rem var(--f-mono); color: var(--brass); }
+  .bar .bar-exec, .bar .bar-review { display: inline-block; }
+  .bar .bar-exec { width: auto; padding: .4rem .8rem; font-size: .88rem; }
+  .bar .bar-exec small { display: none; }
+  .bar .bar-res { display: inline-block; padding: .3rem .7rem; font-size: .85rem; }
+  .tray-fig { display: inline; }
+  .report { overflow: auto; }
+  .report .foot .btn { display: none; }
+  .doc { padding: .55rem .8rem .55rem; transform: none; }
+  .doc-head { font-size: .62rem; padding-bottom: .3rem; }
+  .doc-top, .callrow { display: none; }
+  .title-row { margin-top: .4rem; align-items: center; }
+  .title-row .thumb { display: block; position: relative; flex: none; width: 7.5rem; aspect-ratio: 16/9; border: .2rem solid #fbf7ee; overflow: hidden; background: #07090f; transform: rotate(-1deg); }
+  .title-row .thumb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .doc h1 { font-size: 1.75rem; }
+  .ask { font-size: .98rem; margin-top: .3rem; }
+  .bgline { margin-top: .25rem; }
+  .cards { margin-top: .55rem; gap: .55rem; }
+  .card h3 { font-size: .95rem; margin-top: .4rem; }
+  .desc { display: none; }
+  .tags li { font-size: .76rem; }
+  .by { display: none; }
+  .pick { padding: .4rem .6rem 2rem; }
+  .nx-long { display: none; }
+  .bar .btn, .bar .bar-exec { white-space: nowrap; }
+  .stampmark { font-size: .72rem; right: auto; left: .6rem; bottom: .5rem; top: auto; }
+  .face::before { top: 2.05rem; }
+  .skipline { margin-top: .4rem; font-size: .78rem; }
+  .goals { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; margin-top: .5rem; }
+  .goal { font-size: .72rem; padding: .35rem .4rem; }
+  .open .doc-top { display: none; }
+  .open .lede { font-size: .92rem; }
+  .go { padding-top: .5rem; }
+  .result { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: .7rem; }
+  .result .big .lower h2 { font-size: 1.5rem; }
+  .result .big .lower q { font-size: .9rem; }
+  .bigstamp { font-size: 1.1rem; }
+  .report { padding: .6rem .8rem; }
+  .goalsafter { display: none; }
+  .resmap { display: none; }
+  .figs li { padding: .12rem 0; font-size: .8rem; }
+  .report h3 { margin-top: .4rem; }
+}
+
+/* ---------- The phone (390x844): one thing per screen, the rack on top, Execute at the bottom ---------- */
+@media (max-width: 700px) {
+  html { font-size: 15px; }
+  body { overflow: auto; }
+  .app { height: auto; min-height: 100%; }
+  .band { flex-wrap: wrap; gap: .5rem .7rem; padding: .45rem .7rem; position: sticky; top: 0; z-index: 20; min-height: 0; }
+  .who { flex: 1 1 auto; flex-direction: row; gap: .5rem; align-items: baseline; }
+  .who .role { display: none; }
+  .mission b { display: none; }
+  .who b { font-size: .85rem; }
+  .who .mo { font-size: .72rem; }
+  .mission { order: 3; padding: .25rem .6rem; font-size: .78rem; }
+  .mission .lbl { display: none; }
+  .band .spacer { display: none; }
+  .tray { padding: .2rem .3rem .2rem .5rem; gap: .4rem; }
+  .tray-label { display: none; }
+  .slot { width: 1.25rem; height: 1.25rem; }
+  .earn { font-size: .7rem; padding: .2rem .5rem; }
+  .tray-fig { display: inline; }
+  .slot { width: .95rem; height: .95rem; }
+  .earn { font-size: .66rem; padding: .15rem .4rem; }
+  .resmap { min-height: 13rem; }
+  .tray { gap: .3rem; }
+  .mission .ot { display: none; }
+  .mission { padding: .2rem .5rem; gap: .35rem; }
+  .appr { margin-left: auto; order: 4; }
+  .desk { display: block; padding: .6rem .6rem 6.5rem; }
+  .tabs { flex-direction: row; overflow: visible; gap: .35rem; margin-bottom: .55rem; flex-wrap: wrap; }
+  .tabs h2, .tabs .hint { display: none; }
+  .tabs ol { flex-direction: row; gap: .35rem; flex: 1 1 auto; }
+  .tab { padding: .4rem .5rem .4rem 2rem; flex: 1 1 0; border-radius: .4rem; }
+  .tab .n { left: .4rem; top: .45rem; width: 1.2rem; height: 1.2rem; font-size: .7rem; }
+  .tab .t { font-size: .74rem; }
+  .tab .s { display: none; }
+  .tab[aria-current="step"] { transform: translateY(2px); }
+  .tab:hover { transform: none; }
+  .see-all { flex: 1 1 100%; margin: 0; padding: .4rem .6rem; font-size: .78rem; }
+  .see-all small { display: inline; margin-left: .3rem; }
+  .bar { display: none; }
+  .doc { transform: none; padding: .7rem .75rem .8rem; height: auto; }
+  .doc-head { font-size: .6rem; letter-spacing: .1em; }
+  .doc-top, .callrow, .open .doc-top { grid-template-columns: 1fr; height: 7.5rem; margin-top: .6rem; }
+  .doc-top .mapx, .callrow .cal, .callrow .mapx-slot { display: none; }
+  .doc-top.show-map .photo { display: none; }
+  .doc-top.show-map .mapx { display: block; transform: none; }
+  .maptoggle { display: inline-block !important; }
+  .photo { transform: none; }
+  .doc h1 { font-size: 1.9rem; }
+  .title-row { margin-top: .55rem; }
+  .ask { font-size: 1rem; }
+  .cards { grid-template-columns: 1fr; gap: .6rem; margin-top: .6rem; }
+  .card h3 { margin-top: .3rem; font-size: .98rem; }
+  .desc, .by { display: none; }
+  .pick { padding: .45rem .7rem .55rem; }
+  .face::before { top: 2.05rem; }
+  .tags li { font-size: .78rem; }
+  .callrow .phone { transform: none; }
+  .goals { grid-template-columns: 1fr 1fr; }
+  .open .lede { font-size: .95rem; }
+  .open .goals { order: 9; margin-top: .8rem; }
+  .go { margin-top: 0; padding-top: .7rem; }
+  .execute-btn small { display: none; }
+  .tab .long { display: none; }
+  .tab .short { display: inline; }
+  .dh-x, .who-asks { display: none; }
+  .see-all small { display: none; }
+  .doc-top, .callrow, .open .doc-top { display: none; }
+  .title-row { position: relative; min-height: 7.6rem; margin: .55rem -.75rem 0; padding: .7rem .75rem .6rem; align-items: flex-end; color: #fff; overflow: hidden; }
+  .title-row .thumb { display: block; position: absolute; inset: 0; z-index: 0; width: auto; transform: none; border: 0; }
+  .title-row .thumb .scene, .title-row .thumb > svg, .title-row .thumb .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .title-row .thumb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,5,3,.92), rgba(8,5,3,.35) 70%, rgba(8,5,3,.15)); }
+  .title-row > div:not(.thumb) { position: relative; z-index: 1; }
+  .title-row .kick { color: #ffb4a0; }
+  .title-row h1 { color: #fff; }
+  .title-row .tmap { display: none; }
+  .title-row.show-map .thumb > .scene, .title-row.show-map .thumb > svg { display: none; }
+  .title-row.show-map .tmap { display: block; position: absolute; inset: 0; }
+  .title-row.show-map .tmap svg { width: 100%; height: 100%; }
+  .title-row.show-map .thumb::after { background: linear-gradient(0deg, rgba(8,5,3,.85), transparent 55%); }
+  .plan { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; border-radius: .9rem .9rem 0 0; padding: .55rem .7rem .7rem; flex-direction: row; flex-wrap: wrap; align-items: center; gap: .5rem; }
+  .plan h2, .plan .slips, .plan .sp, .plan .choose-all { display: none; }
+  .plan .ledger { margin: 0; padding: .3rem .5rem; flex: 1 1 8rem; font-size: .74rem; }
+  .plan .ledger .row:not(.tot) { display: none; }
+  .plan .review { display: inline-block !important; flex: none; }
+  .execute-btn { width: auto; flex: 1 1 10rem; padding: .6rem .7rem; font-size: 1rem; }
+  .result { display: flex; flex-direction: column; gap: .8rem; }
+  .result .big { aspect-ratio: 4/3; transform: none; }
+  .result .big .lower h2 { font-size: 1.6rem; }
+  .report { overflow: visible; }
+  .goalsafter { grid-template-columns: 1fr 1fr; }
+  .veil { padding: .5rem; align-items: end; }
+  .sheet { max-height: 92vh; padding: 1rem 1rem 1.2rem; }
+  .paper .lead, .paper .more { grid-template-columns: 1fr; }
+  .band { display: grid; grid-template-columns: auto auto 1fr auto; grid-template-areas: "who who who appr" "tray earn mission mission"; gap: .35rem .45rem; }
+  .who { grid-area: who; } .appr { grid-area: appr; margin: 0; } .tray { grid-area: tray; } .earn { grid-area: earn; } .mission { grid-area: mission; justify-self: end; }
+  .appr b { display: inline; margin-left: .25rem; }
+}
+.maptoggle, .review { display: none; }
+</style>
+</head>
+<body class="dir-a">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- The game's wax seal (ui/src/components/game/sealSprite.ts): political capital as one object -->
+  <defs>
+    <radialGradient id="wcSealWax" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffe2a3"/><stop offset=".35" stop-color="#f5b14a"/><stop offset=".8" stop-color="#c47d22"/><stop offset="1" stop-color="#8d5512"/></radialGradient>
+    <symbol id="wc-seal-full" viewBox="0 0 40 40">
+      <path d="M20 2.5c2.3 0 3 1.6 5 2.2 2 .6 3.6-.4 5.3.9 1.7 1.3 1.2 3 2.3 4.8 1.1 1.8 2.9 2.1 3.4 4.2.5 2-.8 3.3-.8 5.4s1.3 3.4.8 5.4c-.5 2.1-2.3 2.4-3.4 4.2-1.1 1.8-.6 3.5-2.3 4.8-1.7 1.3-3.3.3-5.3.9-2 .6-2.7 2.2-5 2.2s-3-1.6-5-2.2c-2-.6-3.6.4-5.3-.9-1.7-1.3-1.2-3-2.3-4.8C4.3 27.8 2.5 27.5 2 25.4c-.5-2 .8-3.3.8-5.4S1.5 16.6 2 14.6c.5-2.1 2.3-2.4 3.4-4.2 1.1-1.8.6-3.5 2.3-4.8C9.4 4.3 11 5.3 13 4.7c2-.6 2.7-2.2 5-2.2z" fill="url(#wcSealWax)"/>
+      <circle cx="20" cy="20" r="12.2" fill="none" stroke="#8d5512" stroke-width="1.4" opacity=".7"/>
+      <path d="M20 12.5l7.5 7.5-7.5 7.5-7.5-7.5z" fill="#9a5c14"/>
+      <path d="M20 13.8l6.2 6.2-6.2 6.2" fill="none" stroke="#ffe0a0" stroke-width=".9" opacity=".7"/>
+    </symbol>
+    <symbol id="wc-seal-imprint" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16.5" fill="rgba(242,169,59,.06)" stroke="#f2a93b" stroke-width="1.6" stroke-dasharray="3 3" opacity=".8"/><path d="M20 13l7 7-7 7-7-7z" fill="none" stroke="#f2a93b" stroke-width="1.4" opacity=".65"/></symbol>
+    <symbol id="wc-seal-next" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16.5" fill="none" stroke="#a8987e" stroke-width="1.6" stroke-dasharray="1 3.2" stroke-linecap="round"/></symbol>
+    <symbol id="wc-seal-free" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16.5" fill="none" stroke="#6b6153" stroke-width="1.6" stroke-dasharray="1 3.2" stroke-linecap="round"/></symbol>
+    <pattern id="hatch-war" width="1.2" height="1.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.2" height="1.2" fill="#e9d6c7"/><line x1="0" y1="0" x2="0" y2="1.2" stroke="#b3261e" stroke-width=".32" opacity=".55"/></pattern>
+  </defs>
+</svg>
+
+<div class="app" id="app">
+  <header class="band" data-region="state">
+    <div class="who" data-note="month"><b><span class="flag">US</span><span class="role">President of the United States</span></b><span class="mo" id="mo"></span></div>
+    <button class="mission" id="missionBtn" data-note="mission" aria-haspopup="dialog"></button>
+    <span class="spacer"></span>
+    <div class="tray" id="tray" data-point="capital" data-note="capital"></div>
+    <button class="earn" id="earnBtn" data-note="earn" aria-haspopup="dialog">How to get more</button>
+    <div class="appr" data-note="approval">Approval<b id="apprV"></b></div>
+  </header>
+  <main class="desk">
+    <nav class="tabs" data-region="list" aria-label="This month" id="tabs"></nav>
+    <div class="stagecol">
+      <div class="bar" data-region="bar" id="bar"></div>
+      <section class="stage" data-region="item" id="stage" aria-live="polite"></section>
+    </div>
+    <aside class="exhibit" id="exhibit" aria-label="The map"></aside>
+    <aside class="plan" data-region="plan" id="plan" aria-label="What will happen"></aside>
+  </main>
+</div>
+<div class="veil" id="veil" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetH"></div></div>
+
+<script src="assets/fixture.js"></script>
+<script src="assets/map.js"></script>
+<script src="assets/month.js"></script>
+<script>
+(function () {
+  'use strict';
+  var M = window.WCM, F = M.F, S = M.state, MAP = window.WC_MAP, SC = window.WC_SCENES;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function seal(v, cls) { return '<svg class="' + (cls || '') + '" viewBox="0 0 40 40" aria-hidden="true"><use href="#wc-seal-' + v + '"/></svg>'; }
+  function cost(pc) { return pc ? '<span class="cost" title="Costs ' + pc + ' political capital">' + seal('full') + pc + '<span class="sr"> political capital</span></span>' : '<span class="cost free">' + seal('free') + 'Free</span>'; }
+  function scene(kind, cls) { return '<div class="scene ' + (cls || '') + '">' + (SC[kind] || '') + '</div>'; }
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var monthName = MONTHS[Number(F.month.date.slice(5, 7)) - 1] + ' ' + F.month.date.slice(0, 4);
+  var STEPS = ['open', 'crisis', 'move', 'call', 'result'];
+  var TITLES = { crisis: F.crisis.title, move: 'Your mission move', call: 'Secure line: ' + F.call.speaker.replace('Supreme Leader ', '') };
+  var ASK = 'A tanker burns off Fujairah. Do you strike back, guard the tankers, or answer Tehran quietly?';
+  var CALL_ASK = 'Tehran is on the secure line asking for terms. Do you take the call?';
+  var MOVE_ASK = 'One order this month for your mission. Which one, or none?';
+
+  /* ---------------- The map exhibit: a folded paper map of the Gulf, drawn from world.geojson ---------------- */
+  var BOX = [568, 228, 156, 144];
+  var NEAR = Object.keys(MAP.paths).filter(function (id) {
+    var n = MAP.paths[id].d.match(/-?\d+(\.\d+)?/g).map(Number), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (var i = 0; i < n.length; i += 2) { x0 = Math.min(x0, n[i]); x1 = Math.max(x1, n[i]); y0 = Math.min(y0, n[i + 1]); y1 = Math.max(y1, n[i + 1]); }
+    return x1 > BOX[0] && x0 < BOX[0] + BOX[2] && y1 > BOX[1] && y0 < BOX[1] + BOX[3];
+  });
+  var CPOS = { IRN: [633, 296.5, ''], ARE: [626, 316.5, ''], ISR: [614.5, 285.5, '\u2190 '], GBR: [614.5, 289, '\u2190 '] };
+  /** The chips of an answer: only the countries its own effects name, with the engine's signed sizes. */
+  function relChips(opt) {
+    if (!opt || !opt.effects) return '';
+    return Object.keys(opt.effects).filter(function (k) { return k.indexOf('relations:') === 0 && CPOS[k.slice(10)]; }).map(function (k) {
+      var id = k.slice(10), v = opt.effects[k], p = CPOS[id];
+      return chip(p[0], p[1], p[2] + (M.SHORT[id] || id) + "'s view " + M.signed(v), v > 0 ? 'up' : 'dn');
+    }).join('');
+  }
+  function gulfMap(mark, opt) {
+    opt = opt || {};
+    var vb = opt.vb || [613, 276, 66, 50];
+    var P = MAP.places, war = { IRN: 1 };
+    var land = NEAR.map(function (id) {
+      var subj = F.crisis.affected.indexOf(id) >= 0;
+      var fill = war[id] ? 'url(#hatch-war)' : id === 'ARE' ? '#efe3c8' : '#f3ead6';
+      return '<path d="' + MAP.paths[id].d + '" fill="' + fill + '" stroke="' + (subj ? '#3a3127' : '#7d7160') + '" stroke-width="' + (subj ? 1.4 : .8) + '" vector-effect="non-scaling-stroke"/>';
+    }).join('');
+    var t = function (x, y, s, size, cls) { return '<text x="' + x + '" y="' + y + '" font-size="' + (size || 2) + '" class="' + (cls || '') + '">' + esc(s) + '</text>'; };
+    var dot = function (p, r, c) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (r || .6) + '" fill="' + (c || '#1f1b16') + '"/>'; };
+    var base = '' +
+      t(628, 289, 'IRAN', 3.4, 'cty') + t(628, 292.6, 'at war with you', 1.9, 'war') +
+      t(645, 324.4, 'UAE', 2.4, 'cty') + t(618, 321, 'SAUDI ARABIA', 2.1, 'cty') + t(659, 333, 'OMAN', 2.1, 'cty') +
+      t(633, 304, 'The Gulf', 2.1, 'sea') + t(664, 323.5, 'Gulf of Oman', 1.8, 'sea') + t(641.5, 313.2, 'Strait of Hormuz →', 1.7, 'sea') +
+      '<g class="pin">' + dot(P.Fujairah, .9, '#b3261e') + '<circle cx="' + P.Fujairah[0] + '" cy="' + P.Fujairah[1] + '" r="1.9" fill="none" stroke="#b3261e" stroke-width="1.4" vector-effect="non-scaling-stroke" class="ring"/>' + t(P.Fujairah[0] + 2.4, P.Fujairah[1] + .7, 'Tanker hit, Fujairah', 1.8, 'lab red') + '</g>' +
+      dot(P.Tehran, .6) + t(P.Tehran[0] + 1, P.Tehran[1] + .6, 'Tehran', 1.9, 'lab');
+    var marks = '', o = opt.option;
+    if (mark === 'strike') {
+      var b = P['Bandar Abbas'];
+      marks = '<path d="M682 336 Q676 318 ' + (b[0] + 1.2) + ' ' + (b[1] + .8) + '" fill="none" stroke="#b3261e" stroke-width="1.8" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>' +
+        '<path d="M' + (b[0] - 1.2) + ' ' + (b[1] - 1.2) + 'l2.4 2.4M' + (b[0] + 1.2) + ' ' + (b[1] - 1.2) + 'l-2.4 2.4" stroke="#b3261e" stroke-width="2.6" vector-effect="non-scaling-stroke"/>' +
+        t(b[0] - 3, b[1] - 2, 'Strike: Bandar Abbas', 1.8, 'lab red') + relChips(o);
+    } else if (mark === 'escort') {
+      marks = '<path d="M684 328 Q666 320 657.5 312.4 Q651 308.5 638 306.5" fill="none" stroke="#1d4f7a" stroke-width="2.2" stroke-dasharray="6 3" vector-effect="non-scaling-stroke"/>' +
+        [[670, 321.2], [660.5, 314.6], [646, 307.6]].map(function (p) { return '<path d="M' + (p[0] + 1.2) + ' ' + (p[1] + .5) + 'l-2 -.8l.5 1.2z" fill="#1d4f7a"/>'; }).join('') +
+        t(666, 319.5, 'Escorted convoys', 1.8, 'lab blue') + chip(614.5, 285.5, 'Mobilization +5', 'nil');
+    } else if (mark === 'oman') {
+      var mu = P.Muscat, te = P.Tehran;
+      marks = dot(mu, .7, '#1d4f7a') + t(mu[0] - 7, mu[1] + 3, 'Muscat', 1.8, 'lab blue') +
+        '<path d="M' + mu[0] + ' ' + mu[1] + ' Q664 296 ' + te[0] + ' ' + te[1] + '" fill="none" stroke="#1d4f7a" stroke-width="1.8" stroke-dasharray="1.5 3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
+        t(659, 297, 'Reply via Muscat', 1.8, 'lab blue') + relChips(o);
+    } else if (mark === 'court') {
+      var ad = P['Abu Dhabi'];
+      marks = '<path d="M684 336 Q668 324 ' + (ad[0] + .6) + ' ' + (ad[1] + .4) + '" fill="none" stroke="#24643f" stroke-width="1.8" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>' + dot(ad, .7, '#24643f') + t(ad[0] - 10, ad[1] - 1.4, 'Abu Dhabi', 1.8, 'lab') + chip(626, 316.5, "UAE's view up", 'up');
+    } else if (mark === 'talks' || mark === 'firm' || mark === 'hangup') {
+      var te2 = P.Tehran;
+      marks = '<path d="M684 332 Q670 296 ' + te2[0] + ' ' + te2[1] + '" fill="none" stroke="' + (mark === 'talks' ? '#24643f' : '#b3261e') + '" stroke-width="1.8" stroke-dasharray="1.5 3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
+        t(666, 300, 'Secure line', 1.8, 'lab') + relChips(o);
+    }
+    return '<svg viewBox="' + vb.join(' ') + '" preserveAspectRatio="xMidYMid ' + (opt.fit || 'meet') + '" role="img" aria-label="Map of the Gulf: Iran, the United Arab Emirates and the Strait of Hormuz' + (mark ? ', with the marks of the answer you are looking at' : '') + '">' +
+      '<style>text{font-family:Newsreader,Georgia,serif;fill:#2b251e}.cty{font-family:"Geist Mono",monospace;letter-spacing:.3px;font-weight:700;fill:#3a3127}.war{font-style:italic;fill:#b3261e}.sea{font-style:italic;fill:#40617a}.lab{font-family:Geist,sans-serif;font-weight:650}.red{fill:#b3261e}.blue{fill:#1d4f7a}.chip rect{fill:#fffdf6;stroke:#3a3127;stroke-width:1px}.chip.up text{fill:#24643f}.chip.dn text{fill:#a3221b}.chip.nil text{fill:#3a3127}.chip text{font-family:"Geist Mono",monospace;font-weight:700}</style>' +
+      '<rect x="520" y="200" width="240" height="200" fill="#cfdcdc"/>' +
+      '<g opacity=".35" stroke="#7d98a6" stroke-width=".5">' + [600, 620, 640, 660, 680].map(function (x) { return '<line x1="' + x + '" y1="200" x2="' + x + '" y2="400" vector-effect="non-scaling-stroke"/>'; }).join('') + [280, 300, 320, 340].map(function (y) { return '<line x1="520" y1="' + y + '" x2="760" y2="' + y + '" vector-effect="non-scaling-stroke"/>'; }).join('') + '</g>' +
+      land + base + '<g class="marks">' + marks + '</g></svg>';
+  }
+  function chip(x, y, s, cls) { var w = s.length * 1.02 + 1.6; return '<g class="chip ' + cls + '"><rect x="' + x + '" y="' + (y - 2) + '" width="' + w + '" height="2.9" rx=".5" vector-effect="non-scaling-stroke"/><text x="' + (x + .8) + '" y="' + (y + .2) + '" font-size="1.7">' + esc(s) + '</text></g>'; }
+
+  /* ---------------- My own art: the secure line on the desk (no faces, no real person) ---------------- */
+  function phoneArt() {
+    return '<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<defs><radialGradient id="ph-lamp" cx="62%" cy="18%" r="70%"><stop offset="0" stop-color="#7a5532"/><stop offset=".45" stop-color="#2c1d12"/><stop offset="1" stop-color="#0d0806"/></radialGradient>' +
+      '<linearGradient id="ph-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8312a"/><stop offset="1" stop-color="#6e1410"/></linearGradient>' +
+      '<linearGradient id="ph-desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2717"/><stop offset="1" stop-color="#1a100a"/></linearGradient></defs>' +
+      '<rect width="640" height="360" fill="url(#ph-lamp)"/>' +
+      '<path d="M0 230 L640 200 L640 360 L0 360z" fill="url(#ph-desk)"/>' +
+      '<g opacity=".18" stroke="#000">' + [0, 1, 2, 3, 4, 5].map(function (i) { return '<path d="M0 ' + (250 + i * 20) + ' L640 ' + (222 + i * 22) + '"/>'; }).join('') + '</g>' +
+      '<rect x="80" y="214" width="190" height="120" rx="6" fill="#efe6d2" transform="rotate(-6 175 274)"/>' +
+      '<g transform="rotate(-6 175 274)" stroke="#8b7d66" stroke-width="2">' + [0, 1, 2, 3, 4].map(function (i) { return '<line x1="98" y1="' + (238 + i * 16) + '" x2="' + (240 - (i % 2) * 40) + '" y2="' + (238 + i * 16) + '"/>'; }).join('') + '</g>' +
+      '<g transform="translate(360 150)"><ellipse cx="90" cy="150" rx="150" ry="22" fill="#000" opacity=".45"/>' +
+      '<path d="M0 140 Q10 70 90 66 Q170 70 180 140 Z" fill="url(#ph-body)"/>' +
+      '<rect x="40" y="88" width="100" height="44" rx="8" fill="#2a0806" opacity=".55"/>' +
+      [0, 1, 2].map(function (r) { return [0, 1, 2, 3].map(function (c) { return '<rect x="' + (50 + c * 22) + '" y="' + (94 + r * 12) + '" width="14" height="8" rx="2" fill="#f3e6cf" opacity=".85"/>'; }).join(''); }).join('') +
+      '<g class="ph-handset"><path d="M-10 52 Q90 18 190 52 L196 70 Q160 58 150 66 L140 80 Q90 70 40 80 L30 66 Q20 58 -16 70 Z" fill="#a52520"/><path d="M-10 52 Q90 18 190 52" fill="none" stroke="#ff8a7d" stroke-width="2" opacity=".6"/></g>' +
+      '<circle cx="168" cy="96" r="6" fill="#ffcf5a" class="ph-light"/></g>' +
+      '<g fill="none" stroke="#ffcf8a" stroke-width="2" opacity=".55" class="ph-wave"><path d="M560 170 q14 -18 0 -36"/><path d="M574 182 q24 -30 0 -60"/><path d="M588 194 q34 -42 0 -84"/></g>' +
+      '<style>.ph-light{animation:ph-blink 1.4s steps(1,end) infinite}.ph-wave{animation:ph-wave 2.8s ease-in-out infinite}.ph-handset{transform-box:fill-box;transform-origin:center;animation:ph-ring 2.8s ease-in-out infinite}@keyframes ph-blink{50%{opacity:.15}}@keyframes ph-wave{50%{opacity:.15}}@keyframes ph-ring{0%,70%,100%{transform:none}74%{transform:rotate(-2deg)}78%{transform:rotate(2deg)}82%{transform:rotate(-1.5deg)}86%{transform:none}}@media (prefers-reduced-motion:reduce){.ph-light,.ph-wave,.ph-handset{animation:none}}</style></svg>';
+  }
+  function clipArt() { return '<svg class="clip" viewBox="0 0 22 60" aria-hidden="true"><path d="M6 52 V12 a5 5 0 0 1 10 0 V46 a3 3 0 0 1 -6 0 V16" fill="none" stroke="#9aa3ad" stroke-width="2.4" stroke-linecap="round"/></svg>'; }
+
+  /* ---------------- The state band ---------------- */
+  function goalsOnTrack() { return F.mission.goals.filter(function (g) { return !g.bonus && g.state === 'on_track'; }).length; }
+  function renderBand() {
+    $('#mo').textContent = 'Month ' + (F.month.turn + 1) + ' of ' + F.month.maxTurns + ' · ' + monthName;
+    var prim = F.mission.goals.filter(function (g) { return !g.bonus; });
+    $('#missionBtn').innerHTML = '<span class="lbl">Mission:</span> <b>' + esc(F.mission.title) + '</b> <span class="pips" aria-hidden="true">' + prim.map(function (g) { return '<span class="pip ' + (g.state === 'on_track' ? 'on' : g.state === 'close' ? 'close' : '') + '"></span>'; }).join('') + '</span> ' + goalsOnTrack() + ' of ' + prim.length + '<span class="ot"> on track</span>';
+    var c = M.capital();
+    if (S.step === 'result') { var RR = M.result().r; c = { left: RR.capitalNext, bank: RR.capitalNext, cap: F.capital.cap, spent: 0 }; }
+    var slots = '';
+    for (var i = 0; i < c.cap; i++) slots += '<span class="slot" data-seal="' + (i < c.left ? 'full' : i < c.bank ? 'imprint' : 'next') + '">' + seal(i < c.left ? 'full' : i < c.bank ? 'imprint' : 'next') + '</span>';
+    $('#tray').innerHTML = '<span class="tray-label">' + (S.step === 'result' ? 'Next month' : 'Political capital') + '<b data-capital-line>' + c.left + ' of ' + c.cap + (c.spent ? ' (' + c.spent + ' placed)' : '') + '</b></span><span class="tray-fig" aria-hidden="true">' + c.left + '/' + c.cap + '</span><span class="slots" aria-label="Political capital: ' + c.left + ' left of ' + c.bank + ' this month, cap ' + c.cap + '">' + slots + '</span>';
+    $('#apprV').textContent = M.pct(S.step === 'result' ? M.result().r.deltas.approval.after : F.stats.approval);
+  }
+
+  /* ---------------- The folder tabs (the month's order) and the folded stack ---------------- */
+  function subjLine(k) {
+    var o = M.option(k, S.pick[k]);
+    var lab = k === 'crisis' ? o.label : k === 'move' ? o.label : o.label;
+    return S.mine[k] ? '<b>Your pick</b> ' + esc(lab) : '<i>Pencilled in:</i> ' + esc(lab);
+  }
+  function renderTabs() {
+    var rows = M.staffRows(), sc = rows.reduce(function (s, r) { return s + r.pc; }, 0);
+    var items = ['crisis', 'move', 'call'].map(function (k, i) {
+      return '<li><button class="tab' + (S.mine[k] ? ' done' : '') + '" data-go="' + k + '"' + (S.step === k ? ' aria-current="step"' : '') + '><span class="n">' + (i + 1) + '</span><span class="t"><span class="long">' + esc(TITLES[k]) + '</span><span class="short">' + ['Crisis', 'Mission', 'Call'][i] + '</span></span><span class="s">' + subjLine(k) + '</span></button></li>';
+    }).join('');
+    $('#tabs').innerHTML = '<h2>This month: 3 to decide</h2><ol>' + items + '</ol>' +
+      '<button class="see-all" data-sheet="staff" data-note="staff">Your staff handles <b>' + (rows.length + 1) + ' more</b> <small>3 meetings and 1 order idea · ' + (sc ? sc + ' political capital' : 'free') + '</small></button>' +
+      '<p class="hint" data-note="keys">Keys: <kbd>1</kbd>-<kbd>4</kbd> choose · <kbd>Enter</kbd> next · <kbd>B</kbd> background · <kbd>Esc</kbd> close</p>';
+  }
+
+  /* ---------------- The bar: where you are, back and next ---------------- */
+  function renderBar() {
+    var i = ['crisis', 'move', 'call'].indexOf(S.step), c = M.capital();
+    var crumb = S.step === 'open' ? 'The month opens' : S.step === 'result' ? 'The morning after' : (i + 1) + ' of 3 · <b>' + esc(TITLES[S.step]) + '</b>';
+    var prev = S.step === 'crisis' ? 'open' : S.step === 'move' ? 'crisis' : S.step === 'call' ? 'move' : null;
+    var next = S.step === 'open' ? 'crisis' : S.step === 'crisis' ? 'move' : S.step === 'move' ? 'call' : null;
+    $('#bar').innerHTML = '<span class="crumb">' + crumb + '</span><span class="sp"></span>' +
+      (S.step !== 'result' ? '<span class="bar-left" aria-label="Political capital left">' + seal('full', 'sr') + '◆ ' + c.left + ' left</span>' : '') +
+      (prev ? '<button class="btn" data-go="' + prev + '">Back</button>' : '') +
+      (next ? '<button class="btn" data-go="' + next + '">Next<span class="nx-long">: ' + esc(next === 'crisis' ? F.crisis.title : TITLES[next]) + '</span></button>' : '') +
+      (S.step !== 'result' ? '<button class="btn bar-review" data-sheet="plan">Review</button><button class="execute-btn bar-exec" data-exec>Execute month ' + (F.month.turn + 1) + '</button>' : '<button class="btn bar-res" data-sheet="paper">Read the paper</button><button class="btn bar-res" data-sheet="nextmonth">Next month</button>');
+  }
+
+  /* ---------------- An index card per answer ---------------- */
+  function card(subject, o, i) {
+    var sel = S.pick[subject] === o.id, def = M.DEFAULTS[subject] === o.id;
+    var can = sel || M.affordable(subject, o.id);
+    var helps = o.helps || [], hurts = o.hurts || [];
+    var tags = helps.map(function (h) { return '<li class="h"><span class="g">✓ Helps</span>' + esc(h) + '</li>'; }).join('') + hurts.map(function (h) { return '<li class="x"><span class="g">✕ Hurts</span>' + esc(h) + '</li>'; }).join('') + (o.bonusHelps || []).map(function (h) { return '<li class="h"><span class="g">✓ Bonus</span>' + esc(h) + '</li>'; }).join('');
+    if (!tags) tags = '<li class="nil"><span class="g">•</span>Touches no goal of your mission</li>';
+    var fx = M.effectRows(o.effects || {}, o.tensionDelta);
+    var back = '<h4>How much: ' + esc(o.label) + '</h4><ul class="fx">' + (fx.length ? fx.map(function (r) { return '<li><span>' + esc(r.label) + '</span><b class="' + (r.good ? 'up' : 'dn') + '">' + r.text + '</b></li>'; }).join('') : '<li><span>' + esc(o.why || 'No direct effect this month') + '</span></li>') + '<li><span>Political capital</span><b>' + (o.pc ? '−' + o.pc : '0') + '</b></li></ul>' + (o.why ? '<p class="why">' + esc((o.advisers && o.advisers[0] ? o.advisers[0] + ': ' : '') + o.why) + '</p>' : '');
+    var desc = o.description || o.why || '';
+    var by = o.advisers && o.advisers.length ? 'Backed by your ' + o.advisers.join(' and ') : '';
+    return '<div class="card' + (sel && S.mine[subject] ? ' is-sel' : '') + (def && !S.mine[subject] ? ' is-default' : '') + (can ? '' : ' is-blocked') + '" data-card="' + o.id + '">' +
+      (def && !S.mine[subject] ? '<div class="pencil" data-note="default"><span>Pencilled in: ' + (subject === 'crisis' ? 'the cabinet\'s pick' : subject === 'call' ? 'if you do nothing' : 'no order') + '</span></div>' : '') +
+      '<div class="card-in"><div class="face"><button class="pick" data-choose="' + subject + ':' + o.id + '" aria-pressed="' + sel + '"' + (can ? '' : ' aria-disabled="true"') + ' data-note="answer">' +
+      '<span class="top"><span class="key" aria-hidden="true">' + (i + 1) + '</span><span class="sr">Answer ' + (i + 1) + ': </span>' + cost(o.pc) + '</span>' +
+      '<h3>' + esc(o.label) + '</h3>' + (desc ? '<p class="desc">' + esc(desc) + '</p>' : '') +
+      '<ul class="tags" data-note="tags">' + tags + '</ul>' + (by ? '<p class="by" data-note="backers">' + esc(by) + '</p>' : '') +
+      (can ? '' : '<span class="blocked">Needs ' + o.pc + ' political capital, you have ' + M.capital().left + ' left. Change another pick to free it.</span>') +
+      '</button></div><div class="face back" aria-hidden="' + (!false) + '">' + back + '</div></div>' +
+      '<button class="flip" data-flip="' + o.id + '" aria-expanded="false" data-note="effects">How much?</button>' +
+      (sel && S.mine[subject] ? '<span class="stampmark" aria-hidden="true">Your pick</span>' : '') + '</div>';
+  }
+
+  /* ---------------- The steps ---------------- */
+  function renderStage(enter) {
+    var st = $('#stage'), h = '';
+    if (S.step === 'open') h = stageOpen();
+    else if (S.step === 'crisis') h = stageCrisis();
+    else if (S.step === 'move') h = stageMove();
+    else if (S.step === 'call') h = stageCall();
+    else if (S.step === 'result') h = stageResult();
+    st.innerHTML = h;
+    renderExhibit();
+    if (enter) entrance();
+  }
+  function goalsHTML(goals, cls) {
+    return goals.filter(function (g) { return !g.bonus; }).map(function (g) {
+      var stt = g.state === 'on_track' ? ['on', 'On track'] : g.state === 'close' ? ['close', 'Close'] : ['off', 'Off track'];
+      var fig = g.now != null ? (g.unit === '%' ? M.num(g.now) + '%, needs ' + g.need + '%' : M.num(g.now) + ', needs ' + g.need) : '';
+      return '<div class="goal"><span class="st ' + stt[0] + '">' + (stt[0] === 'on' ? '✓ ' : '○ ') + stt[1] + '</span>' + esc(g.short) + (fig ? '<span class="fig">' + fig + '</span>' : '') + '</div>';
+    }).join('');
+  }
+  function stageOpen() {
+    return '<article class="doc open" aria-labelledby="h-step">' + clipArt() +
+      '<div class="doc-head"><span class="urgent">Flash · Situation Room</span><span>' + esc(monthName) + ' · month 1 of ' + F.month.maxTurns + '</span></div>' +
+      '<div class="doc-top"><figure class="photo">' + scene('war_room') + '<figcaption>The Situation Room, tonight</figcaption></figure><figure class="mapx" data-note="map">' + gulfMap(null) + '<div class="fold"></div><figcaption>The Gulf</figcaption></figure></div>' +
+      '<div class="title-row"><div class="thumb">' + scene('war_room', 'hold') + '</div><div><div class="kick">The month opens</div><h1 id="h-step" tabindex="-1" data-note="opening">' + esc(F.event.title) + '</h1></div></div>' +
+      '<p class="lede" data-note="opening">' + esc(F.event.description) + '</p>' +
+      '<div class="goals" data-note="mission" aria-label="Your mission, ' + esc(F.mission.title) + '">' + goalsHTML(F.mission.goals) + '</div>' +
+      '<div class="go"><button class="btn brass" data-go="crisis">To the January clock</button><button class="btn" data-sheet="background">The full story</button></div></article>';
+  }
+  function stageCrisis() {
+    var mark = S.pick.crisis;
+    return '<article class="doc" aria-labelledby="h-step">' + clipArt() +
+      '<div class="doc-head"><span><span class="urgent">Urgent · your call</span><span class="dh-x"> · Iran · United Arab Emirates</span></span><span>1 of 3</span></div>' +
+      '<div class="doc-top"><figure class="photo" data-note="scene">' + scene('war_room') + '<figcaption>War room · ' + esc(F.event.title.split(':')[0]) + '</figcaption></figure>' +
+      '<figure class="mapx" data-note="map">' + gulfMap(mark, { option: M.crisisOpt(mark) }) + '<div class="fold"></div><figcaption>Where: the Strait of Hormuz</figcaption></figure></div>' +
+      '<div class="title-row"><div class="thumb">' + scene('war_room', 'hold') + '<div class="tmap">' + gulfMap(mark, { option: M.crisisOpt(mark), fit: 'slice' }) + '</div></div><div><div class="kick" data-note="crisisTitle">Crisis · ' + esc(F.crisis.urgency.toLowerCase()) + '</div><h1 id="h-step" tabindex="-1" data-note="crisisTitle">' + esc(F.crisis.title) + '</h1></div></div>' +
+      '<p class="ask" data-note="ask">' + esc(ASK) + '</p>' +
+      '<div class="bgline"><button class="bglink" data-sheet="background" data-note="hook">Background: the full story <kbd>B</kbd></button><span class="who-asks">Your advisers disagree: the cabinet would escort, the Foreign Minister would reply via Muscat.</span><button class="linkbtn maptoggle" data-maptoggle>Map</button></div>' +
+      '<div class="cards" style="--n:3" data-note="cost">' + F.crisis.options.map(function (o, i) { return card('crisis', o, i); }).join('') + '</div>' +
+      '<p class="skipline" data-note="default">If you leave it: <b>the cabinet\'s pick, ' + esc(M.crisisOpt(F.crisis.defaultId).label) + '</b> (free). It costs ' + esc(F.crisis.skip.hurts.join(', ')) + '.' + (S.pick.crisis !== F.crisis.defaultId ? ' <button class="linkbtn" data-choose="crisis:' + F.crisis.defaultId + '" data-unmine="crisis">Leave it to the cabinet</button>' : '') + '</p></article>';
+  }
+  function stageMove() {
+    var cur = S.pick.move, kind = M.sceneFor('move', cur);
+    var mark = cur === 'order:1' ? 'court' : null;
+    return '<article class="doc" aria-labelledby="h-step">' + clipArt() +
+      '<div class="doc-head"><span>Memo · from your Chief of Staff</span><span>2 of 3</span></div>' +
+      '<div class="doc-top"><figure class="photo" data-note="scene">' + scene(kind) + '<figcaption>' + esc(M.moveCard(cur).label) + '</figcaption></figure>' +
+      '<figure class="mapx" data-note="map">' + gulfMap(mark) + '<div class="fold"></div><figcaption>' + (mark ? 'Where: Abu Dhabi' : 'At home: no mark abroad') + '</figcaption></figure></div>' +
+      '<div class="title-row"><div class="thumb">' + scene(kind, 'hold') + '<div class="tmap">' + gulfMap(mark, { fit: 'slice' }) + '</div></div><div><div class="kick">Your mission · ' + esc(F.mission.title) + '</div><h1 id="h-step" tabindex="-1" data-note="move">Your mission move</h1></div></div>' +
+      '<p class="ask" data-note="ask">' + esc(MOVE_ASK) + '</p>' +
+      '<div class="bgline"><button class="bglink" data-sheet="mission">Your five goals and where they stand</button><button class="linkbtn maptoggle" data-maptoggle>Map</button></div>' +
+      '<div class="cards" style="--n:3" data-note="move">' + F.move.cards.map(function (o, i) { return card('move', o, i); }).join('') + '</div>' +
+      '<p class="skipline">If you leave it: <b>no order this month</b>, and no political capital is spent on it.</p></article>';
+  }
+  function stageCall() {
+    var c = F.call, taken = S.pick.call !== 'deputy', rows = M.staffRows();
+    var cal = '<div class="cal" data-note="calendar"><h4><span>Your calendar</span><span>' + M.meetingsAttended() + ' of ' + F.calendar.limit + '</span></h4><ol>' +
+      (taken ? '<li class="you"><span class="sl">Call</span>Iran: ' + esc(M.callOpt(S.pick.call).label) + '</li>' : '') +
+      rows.map(function (r) { return r.calendarFull ? '<li class="off"><span class="sl">Full</span><span><s>' + esc(r.title) + '</s>: ' + esc(r.answer) + '</span></li>' : '<li><span class="sl">' + esc(r.kind === 'STAFF' ? 'Staff' : r.kind === 'VISIT' ? 'Visit' : 'Call') + '</span>' + esc(r.title.replace(/^.*?: /, '')) + '</li>'; }).join('') +
+      '</ol><p class="rule">Three meetings a month. ' + (taken ? 'Taking this call fills the calendar: the UAE visit goes to your foreign minister.' : 'Take this call and the UAE visit goes to your foreign minister.') + '</p></div>';
+    return '<article class="doc" aria-labelledby="h-step">' + clipArt() +
+      '<div class="doc-head"><span><span class="urgent">Secure line</span> · Iran</span><span>3 of 3</span></div>' +
+      '<div class="callrow"><figure class="phone" data-note="call">' + phoneArt() + '<p class="quote">' + esc(c.situation) + '<cite>' + esc(c.speaker) + '</cite></p></figure>' + cal + '</div>' +
+      '<div class="title-row"><div class="thumb">' + phoneArt() + '</div><div><div class="kick">One more card · new this month</div><h1 id="h-step" tabindex="-1" data-note="call">' + esc(c.title) + '</h1></div></div>' +
+      '<p class="ask" data-note="ask">' + esc(CALL_ASK) + '</p>' +
+      '<div class="bgline"><button class="bglink" data-sheet="staff">Your calendar and what your staff takes</button></div>' +
+      '<div class="cards" style="--n:4">' + c.options.map(function (o, i) { return card('call', o, i); }).join('') + '</div></article>';
+  }
+
+  function factRow(label, before, after, unit, goodUp) {
+    var d = after - before, good = goodUp === false ? d < 0 : d > 0;
+    return '<li><span>' + esc(label) + '</span><span class="ft">' + M.num(before) + (unit || '') + ' → ' + M.num(after) + (unit || '') + '</span><span class="d ' + (Math.abs(d) < .05 ? '' : good ? 'up' : 'dn') + '">' + M.signed(d) + '</span></li>';
+  }
+  function stageResult() {
+    var R = M.result(), r = R.r, L = R.lead, ap = R.approval;
+    var kind = M.sceneFor('crisis', S.pick.crisis);
+    var leadFx = (L.facts || []).map(function (f) { return '<span class="' + (f.after - f.before > 0 ? 'up' : 'dn') + '">' + esc(f.label) + ' ' + M.signed(f.after - f.before) + '</span>'; }).join(' · ');
+    var IRN = (r.yourView || []).filter(function (v) { return v.id === 'IRN'; })[0], ARE = (r.yourView || []).filter(function (v) { return v.id === 'ARE'; })[0];
+    var others = r.orders.map(function (o) { var a = (o.facts || []).filter(function (f) { return f.label === 'Approval'; })[0]; return '<li><span class="st">' + esc(M.stampWord(o.status)) + '</span><span><b>' + esc(o.label) + '</b>: ' + esc(o.detail) + (a ? ' (approval ' + M.signed(a.after - a.before) + ')' : '') + '</span></li>'; }).join('') +
+      r.decisions.slice(1).map(function (d) { var isCall = d.title.indexOf(F.call.speaker) >= 0, w = isCall && S.mine.call ? 'You' : d.attended ? 'Staff' : 'Minister'; return '<li><span class="st' + (w === 'You' ? '' : ' staff') + '">' + w + '</span><span><b>' + esc(d.title.replace(/^.*?: /, '')) + '</b>: ' + esc(d.choice.replace(/ \(you did not attend\)$/, '')) + '</span></li>'; }).join('');
+    var war = (r.wars || []).filter(function (w) { return w.vs === 'IRN'; })[0];
+    var nx = r.next && r.next[0] ? r.next[0].title : '';
+    return '<div class="result" aria-labelledby="h-step">' +
+      '<figure class="big" data-note="lead">' + scene(kind) + '<span class="bigstamp" data-note="stamp">' + esc(M.stampWord(L.status)) + '</span>' +
+      '<div class="lower"><div class="k">' + esc(monthName) + ' · what your choice did</div><h2 id="h-step" tabindex="-1">' + esc(L.headline) + '</h2>' +
+      (L.reaction ? '<q>' + esc(L.reaction.line) + '</q><cite>' + esc(L.reaction.who) + '</cite>' : '') + '</div></figure>' +
+      '<div class="report"><div class="rk"><span>Morning brief · ' + esc(L.title) + '</span><span>' + esc(L.reason.split(':')[0]) + '</span></div>' +
+      '<h3>Your call</h3><p style="margin:0;font:600 1rem var(--f-ui)">' + esc(L.choice) + ' <span style="font-weight:400;font-size:.86rem;color:var(--ink-2)">' + leadFx + '</span></p>' +
+      '<h3>This month in figures</h3><ul class="figs" data-note="figure">' +
+      factRow('Approval', ap.before, ap.after, '%') + '<li class="split">' + M.signed(ap.total) + ': your choices together ' + M.signed(ap.choices) + ', everything else ' + M.signed(ap.rest) + '</li>' +
+      (IRN ? factRow("Iran's view of you", IRN.before, IRN.after) : '') + (ARE ? factRow("UAE's view of you", ARE.before, ARE.after) : '') +
+      factRow('World tension', r.tension.before, r.tension.after, '', false) + (war ? '<li><span>The front with Iran</span><span class="ft">' + war.frontBefore + ' → ' + war.frontAfter + '</span><span class="d ' + (war.frontAfter > war.frontBefore ? 'up' : 'dn') + '">' + M.signed(war.frontAfter - war.frontBefore) + '</span></li>' : '') +
+      factRow('Score', r.deltas.score.before, r.deltas.score.after) + '</ul>' +
+      '<h3>Your other moves</h3><ul class="moves" data-note="others">' + others + '</ul>' +
+      '<h3>Your mission after the month</h3><div class="goalsafter" data-note="goalsAfter">' + goalsHTML(r.objectives) + '</div>' +
+      '<figure class="resmap" data-note="map">' + gulfMap(S.pick.crisis, { option: M.crisisOpt(S.pick.crisis), fit: 'meet', vb: [606, 270, 84, 60] }) + '<figcaption>Where your answer landed</figcaption></figure>' +
+      '<div class="foot"><span class="nextm" data-note="next">Next month: <b>' + esc(nx) + '</b> · you start with ' + r.capitalNext + ' political capital</span>' +
+      '<button class="btn" data-sheet="paper" data-note="paper">Read the paper</button><button class="btn" data-again>Play month 1 again</button><button class="btn brass" data-sheet="nextmonth">Next month</button></div></div></div>';
+  }
+
+  function optFor(step) { return ['crisis', 'move', 'call'].indexOf(step) >= 0 ? M.option(step, S.pick[step]) : null; }
+  /* ---------------- The very wide screen: the map as its own sheet ---------------- */
+  function renderExhibit() {
+    var ex = $('#exhibit');
+    if (S.step === 'result') { ex.innerHTML = ''; ex.style.display = 'none'; return; }
+    ex.style.display = '';
+    var mark = S.step === 'crisis' ? S.pick.crisis : S.step === 'move' ? (S.pick.move === 'order:1' ? 'court' : null) : S.step === 'call' ? (S.pick.call !== 'deputy' ? S.pick.call : null) : null;
+    ex.innerHTML = '<figure class="mapx" data-note="map">' + gulfMap(mark, { vb: [612, 268, 72, 64], fit: 'meet', option: optFor(S.step) }) + '<div class="fold"></div><figcaption>Where: the Strait of Hormuz</figcaption></figure>' +
+      '<p class="exnote">The map shows what the answer you are looking at moves: <b>its own action and the countries its effects name</b>, nothing it cannot show the same way every time.</p>';
+  }
+
+  /* ---------------- The out tray ---------------- */
+  function renderPlan() {
+    var c = M.capital(), rows = M.staffRows(), sc = rows.reduce(function (s, r) { return s + r.pc; }, 0);
+    var slip = function (k, lab) {
+      var o = M.option(k, S.pick[k]);
+      return '<li><button class="slip' + (S.mine[k] ? '' : ' pencilled') + '" data-go="' + k + '"><span class="lab">' + esc(lab) + '</span><span class="ans">' + esc(o.label) + '</span><span class="how">' + (S.mine[k] ? '<b>Your pick</b>' : '<i>Pencilled in, runs if you do nothing</i>') + '</span><span class="c">' + (o.pc ? seal('full') + o.pc : 'free') + '</span></button></li>';
+    };
+    $('#plan').innerHTML = '<h2>What will happen</h2><ul class="slips" data-note="plan">' + slip('crisis', TITLES.crisis) + slip('move', 'Mission move') + slip('call', 'Secure line') +
+      '<li><button class="slip staff" data-sheet="staff"><span class="lab">Your staff</span><span class="ans">3 meetings, ' + rows.filter(function (r) { return r.calendarFull; }).length + ' sent to a minister</span><span class="how">Order idea not sent: ' + esc(F.orderIdea.label) + '</span><span class="c">' + (sc ? seal('full') + sc : 'free') + '</span></button></li></ul>' +
+      '<div class="ledger" data-note="capital"><div class="row"><span>Political capital now</span><b>' + c.bank + '</b></div><div class="row"><span>Placed this month</span><b>' + (c.spent ? '−' + c.spent : '0') + '</b></div><div class="row tot"><span>Left after Execute</span><b>' + c.left + '</b></div><div class="row"><span>Next month (+' + c.income + ', up to ' + c.cap + ')</span><b>' + c.next + '</b></div>' + (c.lost ? '<div class="row warn"><span>Lost at the cap if unspent</span><b>' + c.lost + '</b></div>' : '') + '</div>' +
+      '<span class="sp"></span><button class="btn choose-all" data-allpicks>Choose all recommended (3)</button>' +
+      '<button class="btn review" data-sheet="plan">Review</button><button class="execute-btn" data-exec data-note="execute">Execute month ' + (F.month.turn + 1) + '<small>ends the month: your picks and the pencilled ones run</small></button>';
+  }
+
+  /* ---------------- Sheets ---------------- */
+  function openSheet(kind) {
+    var sh = $('#sheet'), h = '', c = M.capital();
+    if (kind === 'background') h = '<h2 id="sheetH">The full story</h2><h3>Tonight</h3><p><b>' + esc(F.event.title) + '.</b> ' + esc(F.event.description) + '</p><h3>The choice in full</h3><p>' + esc(F.crisis.situation) + '</p><h3>How it got here</h3><p>' + esc(F.hook) + '</p>';
+    else if (kind === 'earn') h = '<h2 id="sheetH">Political capital: how it comes in</h2><p>Every order and some answers cost political capital: the favours and attention a leader spends. You have <b>' + c.bank + '</b> this month and <b>' + c.left + '</b> left after your picks.</p><h3>What you get</h3><p>+' + c.income + ' at the start of every month in a Flashpoint (2 in a longer game, one more with an Analyst on staff).</p><h3>What you keep</h3><p>Whatever you do not spend carries over, up to ' + c.cap + '. Above ' + c.cap + ' it is lost, so holding pays only up to the cap.</p><h3>Earning more</h3><div class="placeholder" data-note="earn"><b>PLACEHOLDER</b> The game designer\'s earning rule goes here (being written now): what you can do in a month to gain capital, and what it costs you.</div>';
+    else if (kind === 'staff') { var rows = M.staffRows(); h = '<h2 id="sheetH">What your staff takes this month</h2><p>Three meetings a month. You have ' + M.meetingsAttended() + ' of ' + F.calendar.limit + ' booked.</p><ul class="stack">' + rows.map(function (r) { return '<li><span class="who2">' + esc(r.kind === 'STAFF' ? 'Staff meeting' : r.kind === 'VISIT' ? 'State visit' : 'Phone call') + ' · ' + esc(r.speaker) + '</span><span>' + esc(r.title.replace(/^.*?: /, '')) + ': <b>' + esc(r.answer) + '</b></span><span class="c">' + (r.pc ? r.pc + ' capital' : 'free') + '</span>' + (r.calendarFull ? '<span class="note">Your calendar is full, so your minister hosts. ' + esc(r.deputyDesc) + '</span>' : r.hurts.length ? '<span class="note">✕ Hurts ' + esc(r.hurts.join(', ')) + '</span>' : r.helps.length ? '<span class="note">✓ Helps ' + esc(r.helps.join(', ')) + '</span>' : '') + '</li>'; }).join('') + '<li><span class="who2">Order idea · ' + esc(F.orderIdea.who) + '</span><span>' + esc(F.orderIdea.label) + ': <b>not sent</b></span><span class="c">' + F.orderIdea.pc + ' capital</span><span class="note">' + esc(F.orderIdea.why) + '</span></li></ul>'; }
+    else if (kind === 'mission') h = '<h2 id="sheetH">Your mission: ' + esc(F.mission.title) + '</h2><p>' + esc(F.mission.briefing) + '</p><div class="goals">' + goalsHTML(F.mission.goals) + '</div>';
+    else if (kind === 'plan') { sh.innerHTML = '<button class="x" data-close>Close</button>'; var p = $('#plan').cloneNode(true); p.removeAttribute('data-region'); p.removeAttribute('id'); p.style.cssText = 'position:static;display:flex;flex-direction:column;border-radius:.6rem'; $$('.review', p).forEach(function (n) { n.remove(); }); $$('h2', p).forEach(function (n) { n.style.display = 'block'; n.id = 'sheetH'; }); $$('.slips,.choose-all', p).forEach(function (n) { n.style.display = ''; }); $$('.ledger .row', p).forEach(function (n) { n.style.display = 'flex'; }); sh.appendChild(p); show(); return; }
+    else if (kind === 'paper') { var R = M.result(), n = R.r.news; sh.classList.add('paper'); h = '<div class="mast" id="sheetH">The World Chronicle</div><div class="dl"><span>' + esc(monthName) + '</span><span>World tension ' + R.r.tension.after + ' of 100</span><span>Month 1 of 12</span></div><div class="lead"><div class="pic">' + (SC[n[0].category === 'WAR' ? 'deployment' : M.sceneFor('crisis', S.pick.crisis)]) + '</div><div><div class="cat">' + esc(n[0].category) + '</div><h4>' + esc(n[0].headline) + '</h4><p>' + esc(n[0].description) + '</p></div></div><div class="more">' + n.slice(1, 4).map(function (s) { return '<div><div class="cat">' + esc(s.category) + '</div><h5>' + esc(s.headline) + '</h5><p>' + esc(s.description) + '</p></div>'; }).join('') + '</div>'; }
+    else if (kind === 'nextmonth') h = '<h2 id="sheetH">Month 2 is not in this mockup</h2><p>This page plays one real month. Month 2 would open on <b>' + esc(M.result().r.next[0].title) + '</b>, with ' + M.result().r.capitalNext + ' political capital.</p>';
+    if (kind !== 'paper') sh.classList.remove('paper');
+    sh.innerHTML = '<button class="x" data-close>Close</button>' + h;
+    show();
+  }
+  var lastFocus = null;
+  function show() { lastFocus = document.activeElement; $('#veil').hidden = false; M.anim($('#sheet'), [{ opacity: 0, transform: 'translateY(16px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: M.DUR.move }); $('#sheet .x').focus(); notesNumber(); }
+  function closeSheet() { $('#veil').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+
+  /* ---------------- Motion: one lead per screen, a short wave after it ---------------- */
+  function entrance() {
+    var st = $('#stage');
+    if (S.step === 'result') {
+      M.anim($('.big', st), [{ opacity: 0, transform: 'scale(.96) rotate(-.8deg)' }, { opacity: 1, transform: 'rotate(-.8deg)' }], { duration: M.DUR.move });
+      M.anim($('.bigstamp', st), [{ opacity: 0, transform: 'scale(1.8) rotate(-16deg)' }, { opacity: 1, transform: 'rotate(-10deg)' }], { duration: M.DUR.move, easing: M.EASE.stamp, delay: 160 });
+      M.wave($$('.report > *', st), 'translateY(8px)', { delay: 80, step: 30, duration: 240 });
+      return;
+    }
+    M.anim($('.doc', st), [{ opacity: 0, transform: 'translateX(28px) rotate(1.2deg)' }, { opacity: 1, transform: 'rotate(-.25deg)' }], { duration: M.DUR.move });
+    M.wave($$('.card', st), 'translateY(14px) rotate(-1deg)', { delay: 120, step: 45, duration: 260 });
+  }
+  function stampAt(cardEl) {
+    var mark = $('.stampmark', cardEl);
+    if (mark) M.anim(mark, [{ opacity: 0, transform: 'scale(1.8) rotate(-16deg)' }, { opacity: .88, transform: 'rotate(-9deg)' }], { duration: M.DUR.move, easing: M.EASE.stamp });
+  }
+
+  /* ---------------- Interaction ---------------- */
+  function rerender(enter) { document.querySelector('.desk').classList.toggle('is-result', S.step === 'result'); renderBand(); renderTabs(); renderBar(); renderStage(enter); renderPlan(); notesNumber(); }
+  function go(step) {
+    if (step === S.step) return;
+    S.step = step;
+    rerender(true);
+    var h = $('#h-step'); if (h) h.focus({ preventScroll: false });
+    if (window.innerWidth <= 700) window.scrollTo(0, 0);
+  }
+  function choose(subject, id, fromEl) {
+    var o = M.option(subject, id);
+    if (S.pick[subject] !== id && !M.affordable(subject, id)) { var el = $('[data-card="' + id + '"]'); if (el) M.anim(el, [{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 260, fade: false }); return; }
+    var before = M.capital().left;
+    M.choose(subject, id);
+    rerender(false);
+    var cardEl = $('[data-card="' + id + '"]');
+    stampAt(cardEl);
+    var after = M.capital().left;
+    if (o.pc && after < before && cardEl) M.fly($('#tray .slot svg'), $('#tray'), $('.cost', cardEl) || cardEl, { duration: M.DUR.travel });
+    var slipBtn = $('#plan [data-go="' + subject + '"]');
+    if (slipBtn) M.anim(slipBtn, [{ opacity: .2, transform: 'translateX(-24px) rotate(-2deg)' }, { opacity: 1, transform: 'none' }], { duration: M.DUR.move, delay: 60 });
+    var b = $('[data-card="' + id + '"] .pick'); if (b) b.focus({ preventScroll: true });
+  }
+  function execute() {
+    var plan = $('#plan');
+    M.wave($$('.slip', plan), null, { duration: 1 });
+    $$('.slip', plan).forEach(function (s, i) { M.anim(s, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-18px)' }], { duration: 200, delay: i * 30, fill: 'forwards', fade: false }); });
+    S.executed = true;
+    setTimeout(function () { go('result'); }, M.reduced() ? 0 : 260);
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) { if (e.target === $('#veil')) closeSheet(); return; }
+    if (t.dataset.go) return go(t.dataset.go);
+    if (t.dataset.choose) { var p = t.dataset.choose.split(':'); var id = p.slice(1).join(':'); if (t.dataset.unmine) { M.choose(p[0], id); S.mine[p[0]] = false; rerender(false); return; } return choose(p[0], id, t); }
+    if (t.dataset.flip) { var cd = t.closest('.card'); var on = cd.classList.toggle('flipped'); t.setAttribute('aria-expanded', on); t.textContent = on ? 'Back to the card' : 'How much?'; $('.back', cd).setAttribute('aria-hidden', !on); return; }
+    if (t.dataset.sheet) return openSheet(t.dataset.sheet);
+    if (t.hasAttribute('data-close')) return closeSheet();
+    if (t.hasAttribute('data-exec')) { closeSheet(); return execute(); }
+    if (t.hasAttribute('data-allpicks')) { M.staffPicks(); rerender(false); $$('.slip', $('#plan')).forEach(function (s, i) { M.anim(s, [{ opacity: .2, transform: 'translateX(-20px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: i * 40 }); }); return; }
+    if (t.hasAttribute('data-again')) { M.reset(); rerender(true); $('#h-step').focus(); return; }
+    if (t.hasAttribute('data-maptoggle')) { var top = $('.title-row'); if (top) { top.classList.toggle('show-map'); t.textContent = top.classList.contains('show-map') ? 'Picture' : 'Map'; } return; }
+    if (t.id === 'missionBtn') return openSheet('mission');
+    if (t.id === 'earnBtn') return openSheet('earn');
+  });
+  $('#missionBtn').addEventListener('click', function () {});
+  /* Hover or focus an answer: the map shows its marks (the one lead stays the document) */
+  function preview(e) {
+    var b = e.target.closest && e.target.closest('.pick'); if (!b) return;
+    var p = b.dataset.choose.split(':'), id = p.slice(1).join(':');
+    var mark = p[0] === 'crisis' ? id : p[0] === 'move' ? (id === 'order:1' ? 'court' : null) : (id !== 'deputy' ? id : null);
+    $$('.mapx').forEach(function (fig) { var wide = fig.closest('.exhibit'); var cap = $('figcaption', fig); fig.querySelector('svg').outerHTML = gulfMap(mark, { vb: wide ? [612, 268, 72, 64] : undefined, fit: 'meet', option: M.option(p[0], id) }); if (cap) fig.appendChild(cap); });
+    if (p[0] === 'move') { var ph = $('.doc-top .photo'); if (ph) { var k = M.sceneFor('move', id); ph.querySelector('.scene').innerHTML = SC[k]; $('figcaption', ph).textContent = M.moveCard(id).label; } }
+  }
+  document.addEventListener('mouseover', preview); document.addEventListener('focusin', preview);
+  document.addEventListener('keydown', function (e) {
+    if (e.target.matches && e.target.matches('input, textarea')) return;
+    if (e.key === 'Escape') { if (!$('#veil').hidden) { closeSheet(); e.preventDefault(); } return; }
+    if (!$('#veil').hidden) { if (e.key === 'Tab') { var f = $$('#sheet button'); if (f.length) { var i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { f[f.length - 1].focus(); e.preventDefault(); } else if (!e.shiftKey && i === f.length - 1) { f[0].focus(); e.preventDefault(); } } } return; }
+    var subj = ['crisis', 'move', 'call'].indexOf(S.step) >= 0 ? S.step : null;
+    if (subj && /^[1-4]$/.test(e.key)) { var opts = M.options(subj), o = opts[Number(e.key) - 1]; if (o) { choose(subj, o.id); var nxt = { crisis: 'move', move: 'call' }[S.step]; var nb = nxt ? $('#bar [data-go="' + nxt + '"]') : null; if (S.step === 'call') nb = $('#plan .execute-btn'); if (nb && nb.offsetParent) nb.focus(); else if ($('.bar-exec') && $('.bar-exec').offsetParent && S.step === 'call') $('.bar-exec').focus(); else { var hs = $('#h-step'); if (hs) hs.focus({ preventScroll: true }); } e.preventDefault(); } return; }
+    if (e.key === 'b' || e.key === 'B') { if (S.step === 'crisis' || S.step === 'open') { openSheet('background'); e.preventDefault(); } return; }
+    if (e.key === 'Enter' && document.activeElement && document.activeElement.tagName !== 'BUTTON') { var nx = { open: 'crisis', crisis: 'move', move: 'call' }[S.step]; if (nx) { go(nx); e.preventDefault(); } }
+    if (e.key === 'ArrowRight' && document.activeElement.tagName !== 'BUTTON') { var n2 = { open: 'crisis', crisis: 'move', move: 'call' }[S.step]; if (n2) go(n2); }
+    if (e.key === 'ArrowLeft' && document.activeElement.tagName !== 'BUTTON') { var p2 = { crisis: 'open', move: 'crisis', call: 'move' }[S.step]; if (p2) go(p2); }
+  });
+
+  /* ---------------- The notes view ---------------- */
+  var NKEYS = Object.keys(M.NOTES);
+  function notesNumber() {
+    if (!M.notesOn) return;
+    $$('[data-note]').forEach(function (el) { el.setAttribute('data-n', NKEYS.indexOf(el.dataset.note) + 1); var cs = getComputedStyle(el); if (cs.position === 'static') el.style.position = 'relative'; });
+    var here = {}; $$('[data-note]').forEach(function (el) { here[el.dataset.note] = 1; });
+    $$('#notesList li').forEach(function (li) { li.classList.toggle('here', !!here[li.dataset.k]); });
+  }
+  if (M.notesOn) {
+    document.body.classList.add('notes-on');
+    var panel = document.createElement('aside'); panel.className = 'notes-panel open'; panel.setAttribute('aria-label', 'Notes: what feeds each element');
+    panel.innerHTML = '<h2>Notes: what feeds each element</h2><p style="margin:0 0 .6rem;color:#9fb6c9">Numbers match the blue badges. Bright rows are on screen now. Engine and data changes are named; everything else is the payload of a real game (seed ' + F.seed + ').</p><ol id="notesList">' + NKEYS.map(function (k) { return '<li data-k="' + k + '"><b>' + k + '</b>: ' + esc(M.NOTES[k]) + '</li>'; }).join('') + '</ol>' +
+      '<p style="color:#9fb6c9">Direction A also adds: the desk, paper, folder tabs, paper map, index cards, the secure-line picture and the stamps are new interface art (my own SVG and CSS), no data behind them. The order\'s story line "Approval 41" is a mid-month figure, so the result card shows the order\'s change instead (goal C5).</p>';
+    document.body.appendChild(panel);
+    var tg = document.createElement('button'); tg.className = 'notes-toggle'; tg.textContent = 'Notes'; tg.addEventListener('click', function () { panel.classList.toggle('open'); }); document.body.appendChild(tg);
+  }
+
+  rerender(true);
+})();
+</script>
+</body>
+</html>

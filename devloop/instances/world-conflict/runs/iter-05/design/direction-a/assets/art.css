@@ -1,0 +1,920 @@
+/* Civic scenes: cabinet, tv_interview, press, address, exec_order, signing, summit.
+   Every class and keyframe is prefixed with its kind so groups never clash. */
+
+/* Staggered loops use positive animation-delay: hold the first keyframe during the delay instead of
+   showing the un-animated pose and popping into the loop when it starts. */
+svg.art [class] { animation-fill-mode: backwards; }
+
+.art-cabinet [class],
+.art-tv_interview [class],
+.art-press [class],
+.art-address [class],
+.art-exec_order [class],
+.art-signing [class],
+.art-summit [class] {
+  transform-box: fill-box;
+}
+
+/* ---------- cabinet ---------- */
+.art-cabinet .cab-pulse { animation: cabinet-pulse 7s ease-in-out infinite; }
+.art-cabinet .cab-scan { animation: cabinet-scan 5s linear infinite; transform-origin: center; }
+.art-cabinet .cab-line { stroke-dasharray: 160; animation: cabinet-line 9s ease-out infinite; }
+.art-cabinet .cab-bob { animation: cabinet-bob 7s ease-in-out infinite; transform-origin: center bottom; }
+.art-cabinet .cab-flag { animation: cabinet-flag 6s ease-in-out infinite; transform-origin: left top; }
+.art-cabinet .cab-blip { animation: cabinet-blip 2.4s ease-in-out infinite; transform-origin: center; }
+@keyframes cabinet-pulse { 0%, 100% { opacity: 0.8; } 45% { opacity: 1; } 52% { opacity: 0.9; } }
+@keyframes cabinet-scan { from { transform: translateY(-30px); } to { transform: translateY(90px); } }
+@keyframes cabinet-line { 0% { stroke-dashoffset: 160; } 55%, 100% { stroke-dashoffset: 0; } }
+@keyframes cabinet-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-1.2px) rotate(0.6deg); } }
+@keyframes cabinet-flag { 0%, 100% { transform: skewY(0deg) scaleX(1); } 50% { transform: skewY(2deg) scaleX(0.97); } }
+@keyframes cabinet-blip { 0%, 100% { opacity: 0.3; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.2); } }
+
+/* ---------- tv_interview ---------- */
+.art-tv_interview .tv-tally { animation: tv_interview-tally 1.6s steps(1) infinite; }
+.art-tv_interview .tv-globe { animation: tv_interview-globe 12s linear infinite; transform-origin: center; }
+.art-tv_interview .tv-sweep { animation: tv_interview-sweep 11s ease-in-out infinite; transform-origin: center top; }
+.art-tv_interview .tv-nod { animation: tv_interview-nod 5s ease-in-out infinite; transform-origin: center bottom; }
+.art-tv_interview .tv-twinkle { animation: tv_interview-twinkle 4s ease-in-out infinite; }
+.art-tv_interview .tv-crawl { animation: tv_interview-crawl 14s linear infinite; }
+@keyframes tv_interview-tally { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@keyframes tv_interview-globe { 0% { transform: scaleX(1); } 25% { transform: scaleX(0.15); } 50% { transform: scaleX(-1); } 75% { transform: scaleX(-0.15); } 100% { transform: scaleX(1); } }
+@keyframes tv_interview-sweep { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes tv_interview-nod { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(2.5deg); } 60% { transform: rotate(-1deg); } }
+@keyframes tv_interview-twinkle { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+/* One period of the crawl pattern (3 items x 65px), so the loop point is seamless. */
+@keyframes tv_interview-crawl { from { transform: translateX(0); } to { transform: translateX(-195px); } }
+
+/* ---------- press ---------- */
+.art-press .press-flash { opacity: 0; animation: press-flash 3.7s ease-out infinite; transform-origin: center; }
+.art-press .press-hand { animation: press-hand 4.5s ease-in-out infinite; transform-origin: center bottom; }
+.art-press .press-flag { animation: press-flag 7s ease-in-out infinite; transform-origin: left top; }
+.art-press .press-sway { animation: press-sway 6s ease-in-out infinite; transform-origin: center bottom; }
+.art-press .press-beam { animation: press-beam 8s ease-in-out infinite; }
+@keyframes press-flash { 0%, 100% { opacity: 0; transform: scale(0.4); } 3% { opacity: 1; transform: scale(1.15); } 9% { opacity: 0; transform: scale(0.9); } }
+@keyframes press-hand { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5px) rotate(4deg); } }
+@keyframes press-flag { 0%, 100% { transform: skewY(0) scaleX(1); } 50% { transform: skewY(1.6deg) scaleX(0.97); } }
+@keyframes press-sway { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(1.4deg); } 70% { transform: rotate(-1.2deg); } }
+@keyframes press-beam { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+
+/* ---------- address ---------- */
+.art-address .addr-tally { animation: address-tally 2s steps(1) infinite; }
+.art-address .addr-glint { animation: address-glint 9s ease-in-out infinite; }
+.art-address .addr-flag { animation: address-flag 8s ease-in-out infinite; transform-origin: left top; }
+.art-address .addr-breathe { animation: address-breathe 6s ease-in-out infinite; transform-origin: center bottom; }
+.art-address .addr-scroll { animation: address-scroll 27s linear infinite; }
+.art-address .addr-city { animation: address-city 5s ease-in-out infinite; }
+@keyframes address-tally { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes address-glint { 0%, 100% { transform: translateX(-30px); opacity: 0; } 40% { opacity: 0.9; } 60% { transform: translateX(40px); opacity: 0; } }
+@keyframes address-flag { 0%, 100% { transform: skewY(0) scaleX(1); } 50% { transform: skewY(1.5deg) scaleX(0.97); } }
+@keyframes address-breathe { 0%, 100% { transform: scaleY(1) rotate(0); } 50% { transform: scaleY(1.012) rotate(0.5deg); } }
+/* One full period of the prompter lines (6 lines x 11px), clipped to the glass: seamless loop. */
+@keyframes address-scroll { from { transform: translateY(0); } to { transform: translateY(-66px); } }
+@keyframes address-city { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+/* ---------- exec_order ---------- */
+/* The signing arm is a jointed rig: shoulder and elbow pivots in absolute SVG units, so the arm
+   stays attached while the pen tip traces the signature path (angles solved by two-link IK). */
+.art-exec_order .exec-arm { transform-box: view-box; transform-origin: 356px 132px; animation: exec_order-arm 6.4s linear infinite; }
+.art-exec_order .exec-fore { transform-box: view-box; transform-origin: 390px 192px; animation: exec_order-fore 6.4s linear infinite; }
+.art-exec_order .exec-sign { stroke-dasharray: 90 120; animation: exec_order-sign 6.4s linear infinite; }
+.art-exec_order .exec-flash { opacity: 0; animation: exec_order-flash 4.3s ease-out infinite; transform-origin: center; }
+.art-exec_order .exec-flag { animation: exec_order-flag 7s ease-in-out infinite; transform-origin: left top; }
+.art-exec_order .exec-bob { animation: exec_order-bob 6s ease-in-out infinite; transform-origin: center bottom; }
+@keyframes exec_order-arm {
+  0% { transform: rotate(2.74deg); }
+  8% { transform: rotate(2.74deg); }
+  11% { transform: rotate(-3.32deg); }
+  14% { transform: rotate(-6.69deg); }
+  17% { transform: rotate(-4.06deg); }
+  20% { transform: rotate(-2.08deg); }
+  23% { transform: rotate(-7.59deg); }
+  26% { transform: rotate(-13.7deg); }
+  29% { transform: rotate(-16.64deg); }
+  32% { transform: rotate(-12.98deg); }
+  35% { transform: rotate(-7.52deg); }
+  38% { transform: rotate(-7.39deg); }
+  41% { transform: rotate(-14.12deg); }
+  44% { transform: rotate(-20.35deg); }
+  47% { transform: rotate(-20.82deg); }
+  50% { transform: rotate(-15.35deg); }
+  85% { transform: rotate(-15.35deg); }
+  90% { transform: rotate(-25.39deg); }
+  95% { transform: rotate(-15.95deg); }
+  100% { transform: rotate(2.74deg); }
+}
+@keyframes exec_order-fore {
+  0% { transform: rotate(5.15deg); }
+  8% { transform: rotate(5.15deg); }
+  11% { transform: rotate(14.33deg); }
+  14% { transform: rotate(15.24deg); }
+  17% { transform: rotate(6.47deg); }
+  20% { transform: rotate(-1.76deg); }
+  23% { transform: rotate(4.25deg); }
+  26% { transform: rotate(12.49deg); }
+  29% { transform: rotate(12.44deg); }
+  32% { transform: rotate(2.55deg); }
+  35% { transform: rotate(-9.94deg); }
+  38% { transform: rotate(-15.04deg); }
+  41% { transform: rotate(-6.26deg); }
+  44% { transform: rotate(1.66deg); }
+  47% { transform: rotate(-2.97deg); }
+  50% { transform: rotate(-16.3deg); }
+  85% { transform: rotate(-16.3deg); }
+  90% { transform: rotate(17.58deg); }
+  95% { transform: rotate(21.92deg); }
+  100% { transform: rotate(5.15deg); }
+}
+@keyframes exec_order-sign {
+  0%, 8% { stroke-dashoffset: 92; opacity: 1; }
+  50%, 85% { stroke-dashoffset: 0; opacity: 1; }
+  93% { stroke-dashoffset: 0; opacity: 0; }
+  94%, 100% { stroke-dashoffset: 92; opacity: 0; }
+}
+@keyframes exec_order-flash { 0%, 100% { opacity: 0; transform: scale(0.4); } 3% { opacity: 1; transform: scale(1.1); } 10% { opacity: 0; } }
+@keyframes exec_order-flag { 0%, 100% { transform: skewY(0) scaleX(1); } 50% { transform: skewY(1.5deg) scaleX(0.97); } }
+@keyframes exec_order-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.2px) rotate(0.5deg); } }
+
+/* ---------- signing ---------- */
+/* Jointed signing arms: pivots are set inline per signer (absolute SVG units). */
+.art-signing .sign-arm { transform-box: view-box; animation: signing-arm 6s linear infinite; }
+.art-signing .sign-fore { transform-box: view-box; animation: signing-fore 6s linear infinite; }
+.art-signing .sign-ink { stroke-dasharray: 30 40; animation: signing-ink 6s linear infinite; }
+.art-signing .sign-flash { opacity: 0; animation: signing-flash 3.9s ease-out infinite; transform-origin: center; }
+.art-signing .sign-flag { animation: signing-flag 7s ease-in-out infinite; transform-origin: left top; }
+.art-signing .sign-bob { animation: signing-bob 6s ease-in-out infinite; transform-origin: center bottom; }
+.art-signing .sign-glow { animation: signing-glow 8s ease-in-out infinite; }
+@keyframes signing-arm {
+  0% { transform: rotate(1.21deg); }
+  10% { transform: rotate(1.21deg); }
+  15% { transform: rotate(-3.83deg); }
+  20% { transform: rotate(-8.8deg); }
+  25% { transform: rotate(-10.44deg); }
+  30% { transform: rotate(-9.67deg); }
+  35% { transform: rotate(-10deg); }
+  40% { transform: rotate(-14.05deg); }
+  45% { transform: rotate(-19.29deg); }
+  50% { transform: rotate(-24.46deg); }
+  85% { transform: rotate(-24.46deg); }
+  92% { transform: rotate(-19.97deg); }
+  100% { transform: rotate(1.21deg); }
+}
+@keyframes signing-fore {
+  0% { transform: rotate(10.91deg); }
+  10% { transform: rotate(10.91deg); }
+  15% { transform: rotate(18.34deg); }
+  20% { transform: rotate(23.14deg); }
+  25% { transform: rotate(20.92deg); }
+  30% { transform: rotate(15.75deg); }
+  35% { transform: rotate(11.88deg); }
+  40% { transform: rotate(14.24deg); }
+  45% { transform: rotate(19.88deg); }
+  50% { transform: rotate(25.92deg); }
+  85% { transform: rotate(25.92deg); }
+  92% { transform: rotate(32.84deg); }
+  100% { transform: rotate(10.91deg); }
+}
+@keyframes signing-ink {
+  0%, 10% { stroke-dashoffset: 31; opacity: 1; }
+  50%, 85% { stroke-dashoffset: 0; opacity: 1; }
+  92% { stroke-dashoffset: 0; opacity: 0; }
+  93%, 100% { stroke-dashoffset: 31; opacity: 0; }
+}
+@keyframes signing-flash { 0%, 100% { opacity: 0; transform: scale(0.4); } 3% { opacity: 1; transform: scale(1.15); } 9% { opacity: 0; } }
+@keyframes signing-flag { 0%, 100% { transform: skewY(0) scaleX(1); } 50% { transform: skewY(1.6deg) scaleX(0.97); } }
+@keyframes signing-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.2px) rotate(0.6deg); } }
+@keyframes signing-glow { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+
+/* ---------- summit ---------- */
+.art-summit .summit-shake { animation: summit-shake 2.6s ease-in-out infinite; transform-origin: center; }
+/* Handshake rig: pivots in absolute SVG units (shoulders, elbows); angles keep both hands on the clasp. */
+.art-summit .summit-armL,
+.art-summit .summit-foreL,
+.art-summit .summit-armR,
+.art-summit .summit-foreR { transform-box: view-box; animation: summit-armL 2.6s ease-in-out infinite; }
+.art-summit .summit-armL { transform-origin: 289px 95px; }
+.art-summit .summit-foreL { transform-origin: 298px 132px; animation-name: summit-foreL; }
+.art-summit .summit-armR { transform-origin: 351px 95px; animation-name: summit-armR; }
+.art-summit .summit-foreR { transform-origin: 342px 132px; animation-name: summit-foreR; }
+.art-summit .summit-flash { opacity: 0; animation: summit-flash 3.3s ease-out infinite; transform-origin: center; }
+.art-summit .summit-flag { animation: summit-flag 6s ease-in-out infinite; transform-origin: left top; }
+.art-summit .summit-bob { animation: summit-bob 5s ease-in-out infinite; transform-origin: center bottom; }
+.art-summit .summit-glow { animation: summit-glow 9s ease-in-out infinite; }
+@keyframes summit-shake { 0%, 100% { transform: translateY(0); } 25% { transform: translateY(-3px); } 50% { transform: translateY(1.5px); } 75% { transform: translateY(-2px); } }
+@keyframes summit-flash { 0%, 100% { opacity: 0; transform: scale(0.4); } 3% { opacity: 1; transform: scale(1.15); } 9% { opacity: 0; } }
+@keyframes summit-flag { 0%, 100% { transform: skewY(0) scaleX(1); } 50% { transform: skewY(2deg) scaleX(0.96); } }
+@keyframes summit-bob { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(2deg); } }
+@keyframes summit-armL { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-1.33deg); } 50% { transform: rotate(0.4deg); } 75% { transform: rotate(-0.81deg); } }
+@keyframes summit-foreL { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7.73deg); } 50% { transform: rotate(4.14deg); } 75% { transform: rotate(-5.23deg); } }
+@keyframes summit-armR { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(1.33deg); } 50% { transform: rotate(-0.4deg); } 75% { transform: rotate(0.81deg); } }
+@keyframes summit-foreR { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(7.73deg); } 50% { transform: rotate(-4.14deg); } 75% { transform: rotate(5.23deg); } }
+@keyframes summit-glow { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .art-cabinet *,
+  .art-tv_interview *,
+  .art-press *,
+  .art-address *,
+  .art-exec_order *,
+  .art-signing *,
+  .art-summit * {
+    animation: none !important;
+  }
+}
+/* Public-life scenes: parliament, econ_tv, election, un_vote, field_visit, streets, ceasefire */
+
+/* Staggered loops use positive animation-delay: hold the first keyframe during the delay instead of
+   showing the un-animated pose and popping into the loop when it starts. */
+svg.art [class] { animation-fill-mode: backwards; }
+
+
+.art-parliament .parl-label,
+.art-econ_tv .econ-label,
+.art-election .elec-label,
+.art-un_vote .unv-label {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+/* Parliament */
+.art-parliament .parl-bar {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: parl-fill 9s cubic-bezier(0.3, 0.7, 0.2, 1) infinite;
+}
+.art-parliament .parl-bar2 { animation-delay: 0.4s; }
+@keyframes parl-fill {
+  0% { transform: scaleX(0.02); }
+  45%, 92% { transform: scaleX(1); }
+  100% { transform: scaleX(0.02); }
+}
+.art-parliament .parl-pip,
+.art-parliament .parl-vote {
+  animation: parl-blink 9s steps(1) infinite;
+}
+@keyframes parl-blink {
+  0% { opacity: 0.15; }
+  12%, 94% { opacity: 1; }
+}
+.art-parliament .parl-flash {
+  opacity: 0;
+  animation: parl-flash 7s infinite;
+}
+@keyframes parl-flash {
+  0%, 90%, 100% { opacity: 0; }
+  92% { opacity: 1; }
+  95% { opacity: 0.2; }
+}
+.art-parliament .parl-shaft {
+  mix-blend-mode: screen;
+  animation: parl-shaft 11s ease-in-out infinite alternate;
+}
+@keyframes parl-shaft {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+.art-parliament .parl-banner {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: parl-ripple 6s ease-in-out infinite alternate;
+}
+@keyframes parl-ripple {
+  from { transform: skewY(0deg) scaleX(1); }
+  to { transform: skewY(1.5deg) scaleX(0.96); }
+}
+.art-parliament .parl-bob {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: parl-bob 5s ease-in-out infinite;
+}
+@keyframes parl-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px) rotate(2deg); }
+}
+.art-parliament .parl-scan { animation: parl-scan 4s steps(2) infinite; }
+@keyframes parl-scan {
+  0%, 100% { opacity: 0.03; }
+  50% { opacity: 0.08; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art-parliament *,
+  .art-econ_tv *,
+  .art-election *,
+  .art-un_vote *,
+  .art-field_visit *,
+  .art-streets *,
+  .art-ceasefire * {
+    animation: none !important;
+  }
+}
+.art-parliament .parl-arm {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: parl-arm 4s ease-in-out infinite;
+}
+@keyframes parl-arm {
+  0%, 100% { transform: rotate(0deg); }
+  40% { transform: rotate(-14deg); }
+  60% { transform: rotate(6deg); }
+}
+
+/* Business-news set */
+.art-econ_tv .econ-line {
+  stroke-dasharray: 1;
+  animation: econ-draw 8s cubic-bezier(0.45, 0.05, 0.3, 1) infinite;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+@keyframes econ-draw {
+  0% { stroke-dashoffset: 1; }
+  60%, 94% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 1; }
+}
+.art-econ_tv .econ-area { animation: econ-area 8s ease-in-out infinite; }
+@keyframes econ-area {
+  0%, 20% { opacity: 0; }
+  62%, 92% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.art-econ_tv .econ-dot { animation: econ-dot 8s steps(1) infinite; }
+@keyframes econ-dot {
+  0% { opacity: 0; }
+  60%, 94% { opacity: 1; }
+}
+.art-econ_tv .econ-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: econ-ping 1.6s ease-out infinite;
+}
+@keyframes econ-ping {
+  from { transform: scale(0.6); opacity: 0.5; }
+  to { transform: scale(2.2); opacity: 0; }
+}
+.art-econ_tv .econ-tick { animation: econ-tick 14s linear infinite; }
+@keyframes econ-tick {
+  from { transform: translateX(0); }
+  to { transform: translateX(-560px); }
+}
+.art-econ_tv .econ-sweep { animation: econ-sweep 7s ease-in-out infinite; }
+@keyframes econ-sweep {
+  0% { transform: translateX(-100px); }
+  60%, 100% { transform: translateX(560px); }
+}
+.art-econ_tv .econ-flicker,
+.art-econ_tv .econ-rig { animation: econ-flicker 5s steps(3) infinite; }
+@keyframes econ-flicker {
+  0%, 100% { opacity: 0.05; }
+  33% { opacity: 0.12; }
+  66% { opacity: 0.02; }
+}
+.art-econ_tv .econ-rig { animation-name: econ-rig; }
+@keyframes econ-rig {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+.art-econ_tv .econ-head {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: econ-head 6s ease-in-out infinite;
+}
+@keyframes econ-head {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(4deg); }
+  70% { transform: rotate(-2deg); }
+}
+.art-econ_tv .econ-edge { animation: econ-edge 4s ease-in-out infinite alternate; }
+@keyframes econ-edge {
+  from { opacity: 0.5; }
+  to { opacity: 1; }
+}
+
+/* Election night */
+.art-election .elec-seat {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: elec-seat 11s ease-out infinite both;
+}
+@keyframes elec-seat {
+  0% { opacity: 0.22; transform: scale(0.6); }
+  4% { opacity: 1; transform: scale(1.35); }
+  8%, 90% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0.22; transform: scale(0.6); }
+}
+/* fill-box: the ballot tilts around its own centre (the SVG default origin is the canvas corner,
+   which made it slide sideways off the slot while falling). */
+.art-election .elec-ballot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: elec-ballot 4.5s cubic-bezier(0.5, 0, 0.8, 0.6) infinite;
+}
+@keyframes elec-ballot {
+  0% { transform: translateY(-50px) rotate(-6deg); opacity: 0; }
+  15% { opacity: 1; }
+  70% { transform: translateY(32px) rotate(0deg); opacity: 1; }
+  78%, 100% { transform: translateY(46px); opacity: 0; }
+}
+.art-election .elec-tile { animation: elec-tile 6s ease-in-out infinite; }
+@keyframes elec-tile {
+  0%, 100% { opacity: 0.09; }
+  50% { opacity: 0.2; }
+}
+.art-election .elec-beam { animation: elec-beam 9s ease-in-out infinite alternate; }
+@keyframes elec-beam {
+  from { opacity: 0.03; }
+  to { opacity: 0.1; }
+}
+.art-election .elec-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: elec-ring 4s ease-out infinite;
+}
+@keyframes elec-ring {
+  from { transform: scale(0.6); opacity: 1; }
+  to { transform: scale(1.5); opacity: 0; }
+}
+.art-election .elec-live { animation: elec-live 1.4s steps(2) infinite; }
+@keyframes elec-live {
+  50% { opacity: 0.2; }
+}
+.art-election .elec-sweep { animation: elec-sweep 6s ease-in-out infinite; }
+@keyframes elec-sweep {
+  0% { transform: translateX(-70px); }
+  60%, 100% { transform: translateX(300px); }
+}
+.art-election .elec-arm {
+  transform-box: fill-box;
+  transform-origin: right bottom;
+  animation: elec-arm 5s ease-in-out infinite;
+}
+@keyframes elec-arm {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(7deg); }
+}
+.art-election .elec-confetti {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: elec-confetti 7s linear infinite;
+}
+@keyframes elec-confetti {
+  from { transform: translateY(0) rotate(0deg); }
+  to { transform: translateY(380px) rotate(540deg); }
+}
+
+/* General assembly */
+.art-un_vote .unv-light { animation: unv-light 10s steps(1) infinite; }
+@keyframes unv-light {
+  0% { opacity: 0.1; }
+  6%, 94% { opacity: 1; }
+}
+.art-un_vote .unv-hand {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: unv-hand 7s ease-in-out infinite;
+}
+@keyframes unv-hand {
+  0%, 8% { transform: rotate(70deg); opacity: 0; }
+  18%, 86% { transform: rotate(0deg); opacity: 1; }
+  92%, 100% { transform: rotate(70deg); opacity: 0; }
+}
+.art-un_vote .unv-shaft {
+  mix-blend-mode: screen;
+  animation: unv-shaft 10s ease-in-out infinite alternate;
+}
+@keyframes unv-shaft {
+  from { opacity: 0.5; }
+  to { opacity: 1; }
+}
+.art-un_vote .unv-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: unv-halo 6s ease-in-out infinite alternate;
+}
+@keyframes unv-halo {
+  from { transform: scale(0.94); opacity: 0.12; }
+  to { transform: scale(1.06); opacity: 0.26; }
+}
+
+/* Field visit */
+.art-field_visit .fv-bob {
+  animation: fv-bob 3.6s ease-in-out infinite;
+}
+@keyframes fv-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+.art-field_visit .fv-phone { opacity: 0.55; animation: fv-phone 5s infinite; }
+@keyframes fv-phone {
+  0%, 86%, 100% { opacity: 0.55; fill: #cfe6ff; }
+  88% { opacity: 1; fill: #ffffff; }
+  90% { opacity: 0.7; }
+}
+.art-field_visit .fv-flag,
+.art-field_visit .fv-bunt {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: fv-flag 2.8s ease-in-out infinite alternate;
+}
+.art-field_visit .fv-bunt { transform-origin: top center; }
+@keyframes fv-flag {
+  from { transform: skewY(-4deg) scaleX(1); }
+  to { transform: skewY(4deg) scaleX(0.92); }
+}
+/* The mic arm pivots at the reporter's shoulder (absolute SVG units) so it never slides off the body. */
+.art-field_visit .fv-mic {
+  transform-box: view-box;
+  transform-origin: 394px 178px;
+  animation: fv-mic 4s ease-in-out infinite;
+}
+@keyframes fv-mic {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-2.5deg); }
+}
+.art-field_visit .fv-leader {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: fv-lean 7s ease-in-out infinite;
+}
+@keyframes fv-lean {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(0.8deg); }
+}
+.art-field_visit .fv-tally { animation: fv-tally 1.2s steps(2) infinite; }
+@keyframes fv-tally {
+  50% { opacity: 0.25; }
+}
+.art-field_visit .fv-sun {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fv-sun 8s ease-in-out infinite alternate;
+}
+@keyframes fv-sun {
+  from { transform: scale(0.96); opacity: 0.85; }
+  to { transform: scale(1.05); opacity: 1; }
+}
+.art-field_visit .fv-cloud { animation: fv-cloud 14s ease-in-out infinite alternate; }
+@keyframes fv-cloud {
+  from { transform: translateX(-20px); }
+  to { transform: translateX(20px); }
+}
+.art-field_visit .fv-wave {
+  transform-box: fill-box;
+  transform-origin: right bottom;
+  animation: fv-wave 2.4s ease-in-out infinite;
+}
+@keyframes fv-wave {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-9deg); }
+}
+
+/* Street protest */
+.art-streets .str-bob { animation: str-bob 1.8s ease-in-out infinite; }
+@keyframes str-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+.art-streets .str-sign {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: str-sign 2.6s ease-in-out infinite;
+}
+@keyframes str-sign {
+  0%, 100% { transform: rotate(-3deg) translateY(0); }
+  50% { transform: rotate(3deg) translateY(-3px); }
+}
+.art-streets .str-flare {
+  transform-box: fill-box;
+  transform-origin: center;
+  mix-blend-mode: screen;
+  animation: str-flare 0.9s steps(3) infinite;
+}
+@keyframes str-flare {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  33% { opacity: 0.75; transform: scale(0.88); }
+  66% { opacity: 0.92; transform: scale(1.06); }
+}
+.art-streets .str-candle {
+  transform-box: fill-box;
+  transform-origin: center;
+  mix-blend-mode: screen;
+  animation: str-candle 2.2s ease-in-out infinite alternate;
+}
+@keyframes str-candle {
+  from { opacity: 0.75; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1.08); }
+}
+.art-streets .str-smoke {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: str-smoke 13s ease-in-out infinite;
+}
+@keyframes str-smoke {
+  0% { transform: translate(-30px, 10px) scale(0.85); opacity: 0.4; }
+  50% { transform: translate(10px, -14px) scale(1.12); opacity: 0.9; }
+  100% { transform: translate(-30px, 10px) scale(0.85); opacity: 0.4; }
+}
+.art-streets .str-red { animation: str-red 0.8s steps(1) infinite; }
+.art-streets .str-blue { animation: str-red 0.8s steps(1) infinite; animation-delay: -0.4s; }
+@keyframes str-red {
+  0% { opacity: 0; }
+  50% { opacity: 1; }
+}
+.art-streets .str-flag {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: str-flag 2.4s ease-in-out infinite alternate;
+}
+@keyframes str-flag {
+  from { transform: skewY(-5deg) scaleX(1); }
+  to { transform: skewY(4deg) scaleX(0.9); }
+}
+.art-streets .str-win { animation: str-win 9s steps(1) infinite; }
+@keyframes str-win {
+  0%, 70% { opacity: 0.8; }
+  71%, 100% { opacity: 0.3; }
+}
+
+/* Ceasefire talks */
+/* Jointed reach: pivots in absolute SVG units (shoulder, then elbow), so the arms stay attached. */
+.art-ceasefire .cf-armL,
+.art-ceasefire .cf-foreL,
+.art-ceasefire .cf-armR,
+.art-ceasefire .cf-foreR {
+  transform-box: view-box;
+  animation: cf-armL 5s ease-in-out infinite;
+}
+.art-ceasefire .cf-armL { transform-origin: 226px 180px; }
+.art-ceasefire .cf-foreL { transform-origin: 270px 196px; animation-name: cf-foreL; }
+.art-ceasefire .cf-armR { transform-origin: 414px 180px; animation-name: cf-armR; }
+.art-ceasefire .cf-foreR { transform-origin: 370px 196px; animation-name: cf-foreR; }
+@keyframes cf-armL {
+  0%, 100% { transform: rotate(17.3deg); }
+  55%, 75% { transform: rotate(0deg); }
+}
+@keyframes cf-foreL {
+  0%, 100% { transform: rotate(-32.9deg); }
+  55%, 75% { transform: rotate(0deg); }
+}
+@keyframes cf-armR {
+  0%, 100% { transform: rotate(-17.3deg); }
+  55%, 75% { transform: rotate(0deg); }
+}
+@keyframes cf-foreR {
+  0%, 100% { transform: rotate(32.9deg); }
+  55%, 75% { transform: rotate(0deg); }
+}
+.art-ceasefire .cf-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cf-spark 5s ease-in-out infinite;
+}
+@keyframes cf-spark {
+  0%, 45%, 100% { transform: scale(0.4); opacity: 0; }
+  62% { transform: scale(1.4); opacity: 0.35; }
+}
+.art-ceasefire .cf-shaft {
+  mix-blend-mode: screen;
+  animation: cf-shaft 12s ease-in-out infinite alternate;
+}
+@keyframes cf-shaft {
+  from { opacity: 0.6; }
+  to { opacity: 1; }
+}
+.art-ceasefire .cf-bloom { animation: cf-bloom 9s ease-in-out infinite alternate; }
+@keyframes cf-bloom {
+  from { opacity: 0.8; }
+  to { opacity: 1; }
+}
+.art-ceasefire .cf-flag {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: cf-flag 3s ease-in-out infinite alternate;
+}
+@keyframes cf-flag {
+  from { transform: skewY(-3deg); }
+  to { transform: skewY(3deg) scaleX(0.92); }
+}
+.art-ceasefire .cf-nod {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: cf-nod 6s ease-in-out infinite;
+}
+@keyframes cf-nod {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(3deg); }
+}
+/* Security and crisis scene art: war_room, deployment, airstrike, nuclear, covert, disaster */
+
+/* Staggered loops use positive animation-delay: hold the first keyframe during the delay instead of
+   showing the un-animated pose and popping into the loop when it starts. */
+svg.art [class] { animation-fill-mode: backwards; }
+
+.art-war_room [class^='wr-'], .art-deployment [class^='dp-'], .art-airstrike [class^='as-'],
+.art-nuclear [class^='nu-'], .art-covert [class^='cv-'], .art-disaster [class^='ds-'] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ---------- war_room ---------- */
+.art-war_room .wr-front { animation: war_room-dash 6s linear infinite; }
+@keyframes war_room-dash { to { stroke-dashoffset: -66; } }
+.art-war_room .wr-ping { animation: war_room-ping 3s ease-out infinite; }
+@keyframes war_room-ping {
+  0% { transform: scale(0.3); opacity: 1; }
+  80%, 100% { transform: scale(1.8); opacity: 0; }
+}
+.art-war_room .wr-scan { animation: war_room-scan 8s linear infinite; transform-box: view-box; }
+@keyframes war_room-scan {
+  from { transform: translateX(-40px); }
+  to { transform: translateX(380px); }
+}
+.art-war_room .wr-sweep { animation: war_room-sweep 4s linear infinite; transform-origin: 67px 91px; transform-box: view-box; }
+@keyframes war_room-sweep { to { transform: rotate(360deg); } }
+.art-war_room .wr-flicker { animation: war_room-flicker 7s steps(1) infinite; }
+@keyframes war_room-flicker {
+  0%, 100% { opacity: 1; }
+  46% { opacity: 0.7; }
+  48% { opacity: 1; }
+  71% { opacity: 0.85; }
+  72% { opacity: 1; }
+}
+.art-war_room .wr-bar { animation: war_room-bar 5s ease-in-out infinite; transform-origin: left center; }
+@keyframes war_room-bar { 50% { transform: scaleX(0.6); } }
+.art-war_room .wr-trace { stroke-dasharray: 120; animation: war_room-trace 6s ease-in-out infinite; }
+@keyframes war_room-trace {
+  0% { stroke-dashoffset: 120; }
+  60%, 100% { stroke-dashoffset: 0; }
+}
+.art-war_room .wr-tableglow { animation: war_room-breathe 6s ease-in-out infinite; }
+@keyframes war_room-breathe { 50% { opacity: 0.08; } }
+.art-war_room .wr-flag { animation: war_room-flag 4s ease-in-out infinite; transform-origin: left center; }
+@keyframes war_room-flag { 50% { transform: skewY(6deg) scaleX(0.94); } }
+.art-war_room .wr-alert { animation: war_room-alert 4s ease-in-out infinite; }
+@keyframes war_room-alert {
+  0%, 50%, 100% { opacity: 0.3; }
+  25%, 75% { opacity: 1; }
+}
+.art-war_room .wr-beacon { animation: war_room-alert 4s ease-in-out infinite; }
+
+/* ---------- deployment ---------- */
+.art-deployment .dp-flag { animation: deployment-flag 3s ease-in-out infinite; transform-origin: left center; }
+@keyframes deployment-flag {
+  0%, 100% { transform: skewY(0deg) scaleX(1); }
+  50% { transform: skewY(-7deg) scaleX(0.92); }
+}
+.art-deployment .dp-dust { animation: deployment-dust 12s ease-in-out infinite; }
+@keyframes deployment-dust {
+  0%, 100% { transform: translateX(0) scale(1); opacity: 0.9; }
+  50% { transform: translateX(26px) scale(1.12); opacity: 0.65; }
+}
+.art-deployment .dp-dust2 { animation: deployment-dust 8s ease-in-out infinite reverse; }
+.art-deployment .dp-lane { animation: deployment-lane 2.6s linear infinite; }
+@keyframes deployment-lane { to { stroke-dashoffset: 52; } }
+.art-deployment .dp-heli { animation: deployment-heli 6s ease-in-out infinite; }
+@keyframes deployment-heli {
+  0%, 100% { transform: translate(0, 0) rotate(-3deg); }
+  50% { transform: translate(14px, -5px) rotate(-6deg); }
+}
+.art-deployment .dp-rotor { animation: deployment-rotor 0.25s linear infinite; }
+@keyframes deployment-rotor { 50% { transform: scaleX(0.35); } }
+.art-deployment .dp-smoke { animation: deployment-smoke 10s ease-in-out infinite; }
+@keyframes deployment-smoke { 50% { transform: translate(-12px, -10px) scale(1.15); } }
+
+/* ---------- airstrike ---------- */
+.art-airstrike .as-jet1 { animation: airstrike-fly 7s ease-in-out infinite; }
+.art-airstrike .as-jet2 { animation: airstrike-fly 8s ease-in-out infinite; }
+.art-airstrike .as-jet3 { animation: airstrike-fly 9s ease-in-out infinite; }
+@keyframes airstrike-fly {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(18px, -4px); }
+}
+.art-airstrike .as-burner { animation: airstrike-burn 0.6s ease-in-out infinite alternate; transform-origin: right center; }
+@keyframes airstrike-burn { to { transform: scaleX(1.35); opacity: 0.8; } }
+.art-airstrike .as-nav { animation: airstrike-blink 1.4s steps(1) infinite; }
+@keyframes airstrike-blink { 50% { opacity: 0.1; } }
+.art-airstrike .as-blast { animation: airstrike-blast 5s ease-out infinite; }
+@keyframes airstrike-blast {
+  0% { transform: scale(0.2); opacity: 0; }
+  6% { transform: scale(1.1); opacity: 1; }
+  40% { transform: scale(1); opacity: 0.75; }
+  75% { transform: scale(0.9); opacity: 0.45; }
+  100% { transform: scale(0.85); opacity: 0; }
+}
+.art-airstrike .as-ring { animation: airstrike-ring 5s ease-out infinite; }
+@keyframes airstrike-ring {
+  0% { transform: scale(0.3); opacity: 0; }
+  6% { opacity: 0.9; }
+  30%, 100% { transform: scale(3); opacity: 0; }
+}
+.art-airstrike .as-plume { animation: airstrike-plume 12s ease-in-out infinite; transform-origin: center bottom; }
+.art-airstrike .as-plume2 { animation-duration: 9s; }
+@keyframes airstrike-plume { 50% { transform: translateX(-8px) scaleY(1.08) skewX(-4deg); } }
+.art-airstrike .as-tracer { animation: airstrike-tracer 1.2s linear infinite; }
+@keyframes airstrike-tracer { to { stroke-dashoffset: -24; } }
+.art-airstrike .as-shimmer { animation: airstrike-shimmer 4s ease-in-out infinite; }
+@keyframes airstrike-shimmer { 50% { opacity: 0.55; transform: scaleX(1.06); } }
+.art-airstrike .as-twinkle { animation: airstrike-blink 5s ease-in-out infinite; }
+.art-airstrike .as-reticle { animation: airstrike-reticle 10s linear infinite; }
+@keyframes airstrike-reticle { to { transform: rotate(360deg); } }
+.art-airstrike .as-hud { animation: airstrike-hud 6s steps(1) infinite; }
+@keyframes airstrike-hud {
+  0%, 100% { opacity: 0.75; }
+  62% { opacity: 0.5; }
+  63% { opacity: 0.75; }
+}
+.art-airstrike .as-scan { animation: airstrike-scan 6s linear infinite; transform-box: view-box; }
+@keyframes airstrike-scan {
+  from { transform: translateY(0); }
+  to { transform: translateY(360px); }
+}
+
+/* ---------- nuclear ---------- */
+.art-nuclear .nu-led { animation: nuclear-led 3s steps(1) infinite; }
+@keyframes nuclear-led { 50% { opacity: 0.35; } }
+.art-nuclear .nu-trefoil { animation: nuclear-glow 6s ease-in-out infinite; }
+@keyframes nuclear-glow { 50% { opacity: 0.8; } }
+.art-nuclear .nu-sweep { animation: nuclear-sweep 4s linear infinite; transform-box: view-box; transform-origin: 0 0; }
+@keyframes nuclear-sweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.art-nuclear .nu-alarm { animation: nuclear-alarm 4s ease-in-out infinite; }
+@keyframes nuclear-alarm {
+  0%, 50%, 100% { opacity: 0.04; }
+  25%, 75% { opacity: 0.2; }
+}
+.art-nuclear .nu-klaxon { animation: nuclear-alarm-dot 2s steps(1) infinite; }
+@keyframes nuclear-alarm-dot { 50% { opacity: 0.3; } }
+
+/* ---------- covert ---------- */
+.art-covert .cv-pan { animation: covert-pan 14s ease-in-out infinite; }
+@keyframes covert-pan {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-14px, 6px); }
+}
+.art-covert .cv-reticle { animation: covert-lock 5s ease-in-out infinite; }
+@keyframes covert-lock {
+  0% { transform: scale(1.5); opacity: 0; }
+  20%, 80% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+.art-covert .cv-arc { stroke-dasharray: 3 3; animation: covert-arc 4s linear infinite; }
+@keyframes covert-arc { to { stroke-dashoffset: -36; } }
+.art-covert .cv-blip { animation: covert-blip 2.5s ease-in-out infinite; }
+@keyframes covert-blip { 50% { transform: scale(1.6); opacity: 0.4; } }
+.art-covert .cv-rec { animation: covert-rec 1.6s steps(1) infinite; }
+@keyframes covert-rec { 50% { opacity: 0; } }
+.art-covert .cv-cursor { animation: covert-cursor 6s steps(5) infinite; transform-box: view-box; }
+@keyframes covert-cursor { to { transform: translateY(50px); } }
+.art-covert .cv-wave { stroke-dasharray: 400; animation: covert-wave 5s linear infinite; }
+@keyframes covert-wave {
+  from { stroke-dashoffset: 400; }
+  to { stroke-dashoffset: 0; }
+}
+.art-covert .cv-flick { animation: covert-flick 7s steps(1) infinite; }
+@keyframes covert-flick {
+  0%, 100% { opacity: 1; }
+  33% { opacity: 0.7; }
+  34% { opacity: 1; }
+  80% { opacity: 0.85; }
+}
+.art-covert .cv-alert { animation: covert-alert 4s ease-in-out infinite; }
+@keyframes covert-alert { 50% { opacity: 0.22; } }
+
+/* ---------- disaster ---------- */
+.art-disaster .ds-strobeR { animation: disaster-strobe 1.2s steps(1) infinite; }
+.art-disaster .ds-strobeB { animation: disaster-strobe 1.2s steps(1) infinite; animation-delay: -0.6s; }
+@keyframes disaster-strobe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.15; }
+}
+.art-disaster .ds-beam { animation: disaster-beam 10s ease-in-out infinite; transform-box: view-box; transform-origin: 0 0; }
+@keyframes disaster-beam {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-9deg); }
+}
+.art-disaster .ds-rotor { animation: disaster-rotor 0.3s linear infinite; }
+@keyframes disaster-rotor { 50% { transform: scaleX(0.35); } }
+.art-disaster .ds-nav { animation: disaster-strobe 1.6s steps(1) infinite; }
+.art-disaster .ds-boat { animation: disaster-bob 5s ease-in-out infinite; }
+@keyframes disaster-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(2px) rotate(-1.2deg); }
+}
+.art-disaster .ds-ripple { animation: disaster-ripple 4s ease-in-out infinite; }
+@keyframes disaster-ripple { 50% { transform: translateX(8px); opacity: 0.4; } }
+.art-disaster .ds-rain { animation: disaster-rain 0.7s linear infinite; transform-box: view-box; transform-origin: 0 0; }
+@keyframes disaster-rain {
+  from { transform: translate(0, 0); }
+  to { transform: translate(0, 48px); }
+}
+.art-disaster .ds-smoke { animation: disaster-smoke 12s ease-in-out infinite; }
+@keyframes disaster-smoke { 50% { transform: translate(-16px, -8px) scale(1.15); opacity: 0.5; } }
+.art-disaster .ds-cloud { animation: disaster-cloud 14s ease-in-out infinite; }
+@keyframes disaster-cloud { 50% { transform: translateX(20px); } }
+.art-disaster .ds-alert { animation: disaster-alert 4s ease-in-out infinite; }
+@keyframes disaster-alert { 50% { opacity: 0.18; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .art-war_room *, .art-deployment *, .art-airstrike *, .art-nuclear *, .art-covert *, .art-disaster * {
+    animation: none !important;
+  }
+}
