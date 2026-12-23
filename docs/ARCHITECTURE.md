@@ -78,7 +78,8 @@ Around the engine, `src/api/routes/game.ts` adds the month's advice to every pay
 | Types | `src/core/types.ts` | Zod schemas: country, world, modes, objectives, crises, turn report |
 | Turn engine | `src/core/turn.ts` | Pipeline above; orders, decisions, tension, game over |
 | Drama director | `src/core/crises.ts` | ~30 player-facing crisis templates, follow-ups, shocks, cadence per mode, telegraphed coups |
-| Calendar | `src/core/meetings.ts` | Calls, staff meetings, state visits and interviews each month (own seeded stream) |
+| Calendar | `src/core/meetings.ts`, `callPools.ts` | Emergencies, one call by ask, staff meetings, state visits and interviews, each only when something calls for it (own seeded stream) |
+| Desk | `src/core/desk.ts` | At most two crises a month; a third that may wait is held a month |
 | World events | `src/core/events.ts` | AI-world events (border incidents, oil shocks, leaks, summits) |
 | Geography | `src/core/geography.ts` | Land borders and landlocked states (neighbour crises, refugee flows, naval vs air incidents) |
 | Costs | `src/core/costs.ts` | Political capital & budget-share costs |
@@ -176,13 +177,16 @@ Pure simulation engine, no I/O, no LLM calls. `TurnEngine.executeTurn(state, pla
 - `chronicle.ts` `recordMonth` samples each month for the reveal.
 - `reveal.ts` (+ `reveal-text.ts`, `achievements.ts`: 37 seals plus one signature per flashpoint side) builds the end-of-session payload: Presidency Score 0-1000, achievements with benchmark rarity, moments, perception, declassified truth, flashpoint `reality` table, ranking, seed codes (`HC-USA-3AF`, `T2026-USA-...`).
 - `era.ts` is the era filter: countries `PART_OF` / `NOT_INDEPENDENT` in the scenario get no AI orders, pacts, events or crisis roles and cannot be targeted as states; they are led only with `whatIf`, and the player's own country is never marked. `opening.ts` builds the One Term "Start with" opening crisis from an era situation. `era-map.ts` builds the title globe's era map (display only).
-- `replay.ts` rebuilds a save at any month from `world.origin` + `world.inputs` (recorded by `/turn`).
+- `replay.ts` rebuilds a save at any month from `world.origin` + `world.inputs` (recorded by `/turn`). `origin.rules` (`RULES`) names the month's rules a game started under, and a branch across versions is refused with a plain sentence; `origin.events` lists the dated events the game scheduled, and a replay schedules exactly those.
 - `codex.ts` holds codex/situation schemas and date/era filters (no I/O, never in `WorldState`).
-- `meetings.ts` builds the monthly calendar.
-- `missionImpact.ts` says which objectives an option or order helps, hurts or breaks. `advisors.ts` (suggestions, cabinet pick vs mission pick, meeting picks, staff orders with variety rules) feeds the `advice` / `missionImpact` / `objectiveStatus` payload and the harness `staff` / `staffswitch` policies.
+- `meetings.ts` builds the monthly calendar on its own stream (`combineSeed(seed, 900_001 + turn)`): the emergencies, at most one leader's call by ask (`callPools.ts`, generated from the design's call pools: the ask, its answers with effects and "You ..." lines, the lines a leader says, the "again" lines), a staff meeting only on a marked topic, a visit or an interview within their windows. The windows and each line used are kept in `director.lastUsed`, each call in `director.calls`.
+- `desk.ts` holds the month's crises to two at the end of the month: a third that may wait (not a telegraph) goes to `director.held` and the director puts it back first the next month, shown a month later.
+- `youLines.ts` (generated from the design's code lines) holds the "You ..." line of every generated crisis, opening and meeting answer, every order and the minister who took a meeting; the report carries them (`report.decisions[].you`, `report.orders[].you`).
+- `missionImpact.ts` says which objectives an option or order helps, hurts or breaks. `advisors.ts` (suggestions, cabinet pick vs mission pick, meeting picks, staff orders with variety rules, the crisis order) feeds the `advice` / `missionImpact` / `objectiveStatus` payload and the harness policies. `advice.sequence` is the month's sequence with no draw: the lead crisis, the mission move, one more card and the stack; the harness's `none` sends every default, `staff` is Choose all recommended on the stack, `guided` adds the Chief of Staff's picks (`scripts/policies.ts`).
+- `costs.ts` `earnedCapital` pays ◆ +1 with next month's income the first month each primary goal (bonus goals where there is none) is met, once per goal (`director.goalsPaid`); the month's capital is in `report.capital` (start, spent, income, earned, lost, end). A goal tests the whole number it shows.
 - `scoring.ts` `scoreBreakdown` names the terms behind each score part. `explain.ts` fills the report's drift, follow-ups, step objective and repeat marks. `reactions.ts` `freshLines` keeps reaction lines from repeating (`director.recentLines`).
 - `types.ts` is the single source of truth for domain types, all Zod schemas. `CountryProfileSchema` validates the static JSON files in `data/countries/`; `CountryStateSchema` / `WorldStateSchema` are the runtime state. Scenario era-overrides (`leaders`, `countryOverrides`) are validated by `ScenarioSchema` in `data-loader.ts`. Simulated countries are `TIER1_COUNTRIES` in `types.ts`.
-- `data-loader.ts` `newGame()` builds a session (mode, difficulty, flashpoint) and opens with a crisis.
+- `data-loader.ts` `newGame()` builds a session (mode, difficulty, flashpoint) and opens with a crisis. In an open world it schedules the scenario's dated events (`data/events/<scenario>.json`, `DatedEventSchema`) for the player's seat at their month, as a flashpoint's scripted crises are scheduled, with no draw.
 - **Asymmetric information is real**: each country holds `beliefs` (noisy estimates of others' strength/GDP/stability/nuclear progress, accuracy driven by intel vs counter-intel). The AI decides from beliefs, not ground truth, and the API returns a belief-filtered `playerView` (with uncertainty ranges) for foreign countries.
 
 ### Agents (`src/agents/`)
