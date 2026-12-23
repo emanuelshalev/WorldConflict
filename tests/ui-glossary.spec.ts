@@ -186,6 +186,20 @@ describe("UI glossary", () => {
     expect(TERMS.orderIdeas.name).toBe("Orders to consider");
   });
 
+  it("names the month's new words: Background, Free, the earning line and the score part (iteration 5)", () => {
+    expect(TERMS.background.name).toBe("Background");
+    expect(TERMS.free.name).toBe("Free");
+    // C2: one way to earn more, a goal met, said where capital is defined
+    expect(TERMS.capital.definition).toContain("+1 the first time you meet each goal");
+    // R2: score points are never labelled Approval
+    expect(TERMS.homeSupport.name).not.toMatch(/approval/i);
+    const hit = (text: string) => BANNED.some((b) => b.re.test(text));
+    for (const old of ["Read more", "Details", "Background and the full text", "◆ 0", "Let your staff handle it", "Your staff handle the rest (4)", "Staff pick", "handled by your staff"])
+      expect(hit(old), old).toBe(true);
+    for (const ok of ["Background", "Free", "More", "Your ministers take 4 more", "Recommended by Foreign Minister", "If you leave it"])
+      expect(hit(ok), ok).toBe(false);
+  });
+
   it("catches a banned word in a UI string", () => {
     const out: Hit[] = [];
     check("probe", "Not enough political credit", out);

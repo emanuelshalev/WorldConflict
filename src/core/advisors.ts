@@ -95,6 +95,24 @@ export interface Advice {
   prices: Record<string, Record<string, number>>;
   /** Political capital the staff leave for the calls (the dearest call card, 1 to 3). */
   reserve: number;
+  /**
+   * The month as the screen stages it (the month's rules S1): the big crisis, the mission move,
+   * at most one more card that is new, and the folded stack of everything else (item ids; the
+   * move is "mission-move"). No draw. Absent on payloads built before iteration 5.
+   */
+  sequence?: MonthSequence;
+}
+
+/** The month's short sequence (S1): at most three staged cards, then the stack. */
+export interface MonthSequence {
+  /** The big crisis (a crisis id), null when the month has none. */
+  lead: string | null;
+  /** "mission-move" when the engine proposes an order that pushes a goal, else null. */
+  move: string | null;
+  /** At most one more card that is new: a second crisis or a meeting id. */
+  more: string | null;
+  /** Everything else, folded: meeting ids, in agenda order. Never a crisis. */
+  stack: string[];
 }
 
 export interface RoutineItem {
