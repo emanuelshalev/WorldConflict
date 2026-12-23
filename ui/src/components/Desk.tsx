@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { useGameStore, usePlayerCountry } from '../store/gameStore';
 import { defaultDeskView, meetingPick, setupMonth } from '../lib/month';
 import { agendaItems, chooseAllRecommended, chooseAnswer, chooseSmall, currentItem, neighbours, openItem, skipItem } from '../lib/agenda';
+import { StageChart } from './desk/StageChart';
 import { cabinetPick } from '../lib/month';
 import { useFitLevel, useLayout } from '../lib/layout';
 import { useExecute } from '../lib/useExecute';
@@ -15,13 +16,14 @@ import { PhoneMonth } from './desk/PhoneMonth';
 import '../styles/layout.css';
 import '../styles/desk-stage.css';
 
+
 /**
- * The desk (design-layout.md L-1, sections 3 and 4): the five regions as one grid. The State band
- * and the month Bar sit above (App); here the List (a column from 1600 wide, or with Everything
- * from 1280), the Thing (the current thing of the agenda, the review page, or an order view) and
- * the Plan (rail from 1280 wide, the bar below it). Nothing scrolls at 1024 x 768 and up: the
- * Thing compacts on short screens and fills tall ones, the Plan folds by the fit rule. Phones get
- * their own tree (PhoneMonth).
+ * The desk, iteration 5's frame (layout.md 4, the agreed prototype "the Atlas"): the chart is the
+ * stage under everything; over it the panel on the left (`[data-map-panel="left"]`, the scene,
+ * the review page or an order view) and the Plan's rail on the right (`[data-map-panel="right"]`);
+ * the chart's camera frames the free area between them. The state band sits above and the strip
+ * below (App). On the short screen (560 px tall or less) the page flows: the chart is a 240 px
+ * column on the left, the panel beside it and the Plan below it. Phones get their own tree.
  */
 
 /** Desk keys: 1-4 choose, S skip, Enter the recommended answer, J/K next and previous thing, Shift+A
@@ -48,7 +50,12 @@ function useDeskKeys(enabled: boolean) {
       const detail = s.focus.kind === 'catalog' || s.focus.kind === 'order' || s.focus.kind === 'suggestions';
       const decision = cur?.decision ?? cur?.meeting;
       const options = decision ? decision.options.filter((o) => !cur?.meeting || o.id !== cur.meeting.defaultOptionId) : [];
-      if (e.key === 'j' || e.key === 'k') {
+      if ((e.key === 'b' || e.key === 'B') && !e.shiftKey) {
+        // B opens and closes the background, in the same place on every scene (layout.md 3.3)
+        const bg = document.querySelector<HTMLElement>('[data-region="item"] [data-background], .ph-body [data-background]');
+        if (!bg) return;
+        bg.click();
+      } else if (e.key === 'j' || e.key === 'k') {
         const { back, next } = neighbours(items, cur);
         const to = e.key === 'j' ? next : back;
         if (to) openItem(to.key);
@@ -84,6 +91,34 @@ function useDeskKeys(enabled: boolean) {
   }, [enabled, ex]);
 }
 
+/** The visible control that moves to the next scene (the panel's Next, the strip's, the phone's). */
+export function visibleNext(): HTMLElement | null {
+  const all = Array.from(document.querySelectorAll<HTMLElement>('[data-next], .mb-next, .ph-bottom .ph-next'));
+  return all.find((el) => el.offsetParent !== null && !(el as HTMLButtonElement).disabled) ?? null;
+}
+
+/**
+ * After a pick the focus moves to the visible Next (design review 8.3, the keyboard's one path); on
+ * the last card, where no Next is left, to the Plan's heading (the phone: its Review button). Only
+ * when the pick came from the answers, so a pointer user's focus is not moved.
+ */
+function useFocusAfterPick() {
+  useEffect(
+    () =>
+      useGameStore.subscribe((s, prev) => {
+        if (s.decisionChoices === prev.decisionChoices && s.reviewed === prev.reviewed) return;
+        if (s.agendaKey !== prev.agendaKey) return;
+        const a = document.activeElement as HTMLElement | null;
+        if (!a?.closest('[data-region="answers"], .wc-card-hit, .thing .opts')) return;
+        requestAnimationFrame(() => {
+          const to = visibleNext() ?? document.querySelector<HTMLElement>('#plan-heading, .ph-bottom .ph-review');
+          to?.focus();
+        });
+      }),
+    [],
+  );
+}
+
 export function Desk() {
   const world = useGameStore((s) => s.worldState);
   const gameOver = useGameStore((s) => s.gameOver);
@@ -117,19 +152,21 @@ export function Desk() {
     if (defaultDeskView(s.worldState, s.deskView) === 'focus' && s.deskView !== 'focus') useGameStore.setState({ deskView: 'focus' });
   }, [turn]);
   useDeskKeys((deskMode === 'desk' || deskMode === 'map') && !gameOver);
+  useFocusAfterPick();
   if (!world || !me || gameOver || deskMode !== 'desk') return null;
   if (L.cls === 'P') return <PhoneMonth target={target} setTarget={setTarget} />;
   const detail = focus.kind === 'catalog' || focus.kind === 'order' || focus.kind === 'suggestions';
-  const first = world.turn === 0;
-  const listColumn = L.listColumn || (L.planRail && deskView === 'full' && !first);
+  void deskView;
   return (
-    <section className={`desk-screen${listColumn ? ' has-list' : ''}${review ? ' is-review' : ''}`} aria-label="Your desk" data-cls={L.cls}>
-      {listColumn && <AgendaList form="column" />}
-      <main className="item" data-region="item" id="desk-stage" ref={itemRef} data-fit={fit}>
+    <section className={`desk-screen is-atlas${review ? ' is-review' : ''}${L.low ? ' is-low' : ''}`} aria-label="Your desk" data-cls={L.cls}>
+      <div className="desk-chart">
+        <StageChart />
+      </div>
+      <main className="item desk-panel" data-region="item" data-map-panel="left" id="desk-stage" ref={itemRef} data-fit={fit}>
         {review ? <ReviewPage /> : detail ? <Detail target={target} setTarget={setTarget} /> : <Thing />}
-        {!listColumn && listOpen && <AgendaList form="panel" />}
+        {listOpen && <AgendaList form="panel" />}
       </main>
-      {!review && (L.planRail ? <Plan form="rail" /> : <Plan form="bar" />)}
+      {!review && <Plan form="rail" />}
     </section>
   );
 }

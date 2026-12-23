@@ -48,7 +48,8 @@ export function layoutFor(width: number, height: number): Layout {
     tall: height >= BP.tall,
     tallPlus: height >= BP.tallPlus,
     tallMax: height >= BP.tallMax,
-    listColumn: at('D'),
+    // Iteration 5: the List is the step strip at every size (layout.md 4.4); no column beside the scene
+    listColumn: false,
     planRail: at('L'),
     mapFloat: at('D'),
     mapList: at('W') && height >= BP.tallPlus,

@@ -182,7 +182,8 @@ function App() {
         <div className={`game mode-${gameOver ? 'map' : deskMode}${layout.low ? ' is-low' : ''}`} data-cls={layout.cls}>
           <div className="game-top">
             <StateBand />
-            <MonthBar />
+            {/* The phone's thing line stays in its sticky top (PhoneMonth) */}
+            {layout.cls === 'P' && <MonthBar />}
           </div>
           <div className="game-body">
             <div className="map-stage">
@@ -191,6 +192,12 @@ function App() {
             <MapMonth />
             <Desk />
           </div>
+          {/* The strip runs along the bottom of the stage (the agreed prototype); on the short screen it is first in the page's flow */}
+          {layout.cls !== 'P' && (
+            <div className="game-strip">
+              <MonthBar />
+            </div>
+          )}
           <Ticker />
         </div>
       )}

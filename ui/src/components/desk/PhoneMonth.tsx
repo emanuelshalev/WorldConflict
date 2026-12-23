@@ -11,6 +11,7 @@ import { executeNow } from '../../lib/agenda';
 import { ModeSwitch } from '../StateBand';
 import { useStaffPicks } from '../../lib/useStaffPicks';
 import { TERMS } from '../../lib/glossary';
+import { StageChart } from './StageChart';
 import { CoachBubble } from './Coach';
 
 /**
@@ -198,7 +199,14 @@ export function PhoneMonth({ target, setTarget }: { target: string; setTarget: (
   const focus = useGameStore((s) => s.focus);
   const detail = focus.kind === 'catalog' || focus.kind === 'order' || focus.kind === 'suggestions';
   return (
-    <section className="phone-month" aria-label="Your desk">
+    <section className={`phone-month${review || detail ? '' : ' has-chart'}`} aria-label="Your desk">
+      {/* The chart's band under the pinned line (the agreed prototype, 186 px): the scene's picture
+          becomes its text header below it (layout.md 4.2, the third step) */}
+      {!review && !detail && (
+        <div className="ph-chart">
+          <StageChart />
+        </div>
+      )}
       <main className="ph-body" data-region="item">
         {review ? <ReviewPage phone /> : detail ? <Detail target={target} setTarget={setTarget} /> : <Thing />}
       </main>
