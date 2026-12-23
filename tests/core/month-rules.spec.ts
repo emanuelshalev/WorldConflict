@@ -269,3 +269,42 @@ describe("dated events: an open world meets recent history in its real month", (
     expect(b.agenda).toEqual(a.agenda);
   });
 });
+
+describe("S2 and the policies: the calendar's kinds once a month, and the harness means the screen", () => {
+  it("at most one routine call, one staff meeting and one visit or interview a month", () => {
+    for (const { code, policy, g } of games)
+      for (const m of g.months) {
+        const routine = m.before.agenda.filter((x) => x.urgency !== "URGENT");
+        const at = `${policy} ${code} m${m.before.turn + 1}`;
+        expect(routine.filter((x) => x.kind === "CALL").length, at).toBeLessThanOrEqual(1);
+        expect(routine.filter((x) => x.kind === "STAFF").length, at).toBeLessThanOrEqual(1);
+        expect(routine.filter((x) => x.kind === "VISIT" || x.kind === "PRESS").length, at).toBeLessThanOrEqual(1);
+      }
+  });
+
+  it("none sends every card's default; staff chooses only the stack's picks and leaves every card on its default", async () => {
+    const { decide, staffMonth } = await import("../../scripts/policies.js");
+    const { SeededRandom } = await import("../../src/core/seed.js");
+    let stacked = 0;
+    for (const code of CONTROL_SEEDS.slice(0, 4)) {
+      let w = newControlWorld(code);
+      const engine = new TurnEngine();
+      for (let t = 0; t < 6 && !w.gameOver; t++) {
+        const items = [...w.pendingDecisions, ...w.agenda];
+        const none = decide("none", w.pendingDecisions, new SeededRandom(1), w) as Array<{ decisionId: string; optionId: string }>;
+        for (const x of w.pendingDecisions)
+          expect(none.find((d) => d.decisionId === x.id)?.optionId, `${code} m${t + 1} ${x.title}`).toBe(x.defaultOptionId ?? x.options[0].id);
+        const s = staffMonth(w, "staff");
+        const stack = new Set(s.advice.sequence?.stack ?? []);
+        for (const x of items) {
+          const sent = s.decisions.find((d) => d.decisionId === x.id);
+          expect(sent, `${code} m${t + 1} ${x.title} sent`).toBeDefined();
+          if (!stack.has(x.id)) expect(sent?.optionId, `${code} m${t + 1} ${x.title} on its default`).toBe(x.defaultOptionId ?? x.options[0].id);
+          else stacked++;
+        }
+        w = engine.executeTurn(w, s.orders, generateDeterministicIntents(w), s.decisions).newState;
+      }
+    }
+    expect(stacked).toBeGreaterThan(0);
+  });
+});
