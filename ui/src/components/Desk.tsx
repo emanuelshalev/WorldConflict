@@ -111,7 +111,8 @@ function useFocusAfterPick() {
     () =>
       useGameStore.subscribe((s, prev) => {
         if (s.decisionChoices === prev.decisionChoices && s.reviewed === prev.reviewed && s.skipped === prev.skipped && s.pendingActions === prev.pendingActions) return;
-        if (s.agendaKey !== prev.agendaKey || s.worldState !== prev.worldState) return;
+        // A scene change is not a pick (a pick may pin the scene on screen: from no key to its key)
+        if ((prev.agendaKey !== null && s.agendaKey !== prev.agendaKey) || s.worldState !== prev.worldState) return;
         // A pick sets a card's answer or skips it; a new month clears them all (the scene under the
         // result card holds the focus then, and the result card's Next takes it)
         const set = <T,>(n: Record<string, T> = {}, o: Record<string, T> = {}) => Object.keys(n).some((k) => n[k] !== o[k]);

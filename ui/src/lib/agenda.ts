@@ -465,6 +465,15 @@ const unskip = (key: string) => {
 };
 
 /**
+ * The scene on screen, pinned: a month opens with no scene chosen (currentItem shows the first step
+ * still to do), so a pick there would let the next one take its place. A pick keeps the scene that
+ * was on screen; only Next, Back or Open change it (layout A-6, nothing advances by itself).
+ */
+function pinned(s: GameState): string | null {
+  return s.agendaKey ?? currentItem(agendaItems(s), null)?.key ?? null;
+}
+
+/**
  * Choose an answer of a crisis or a meeting. A pick only selects (layout A-6, nothing advances by
  * itself): the scene stays, the focus goes to its Next (Desk useFocusAfterPick), and only Next moves on.
  */
@@ -472,7 +481,7 @@ export function chooseAnswer(item: AgendaItem, optionId: string): void {
   const id = item.decision?.id ?? item.meeting?.id;
   if (!id) return;
   const s = useGameStore.getState();
-  useGameStore.setState({ decisionChoices: { ...s.decisionChoices, [id]: optionId }, reviewed: { ...s.reviewed, [id]: true }, skipped: unskip(item.key) });
+  useGameStore.setState({ decisionChoices: { ...s.decisionChoices, [id]: optionId }, reviewed: { ...s.reviewed, [id]: true }, skipped: unskip(item.key), agendaKey: pinned(s) });
 }
 
 /** The small meetings: the ministers take them all, or the player takes one in person. */
@@ -485,7 +494,7 @@ export function chooseSmall(item: AgendaItem, attend?: string): void {
     if (pick) choices[m.id] = pick;
     if (m.id === attend) reviewed[m.id] = true;
   }
-  useGameStore.setState({ decisionChoices: choices, reviewed, skipped: unskip(item.key) });
+  useGameStore.setState({ decisionChoices: choices, reviewed, skipped: unskip(item.key), agendaKey: pinned(s) });
 }
 
 /** Skip a thing on purpose: what happens is named on the Skip card. */
@@ -504,7 +513,7 @@ export function skipItem(item: AgendaItem): void {
   }
   const skipped = { ...s.skipped, [item.key]: true as const };
   if (item.decision) delete skipped[passKey(item.decision.id)];
-  useGameStore.setState({ decisionChoices: choices, reviewed, skipped });
+  useGameStore.setState({ decisionChoices: choices, reviewed, skipped, agendaKey: pinned(s) });
 }
 
 /**
@@ -680,7 +689,8 @@ export async function chooseMove(item: AgendaItem, card: CallCard): Promise<Queu
   const moves = new Set((item.yourCall?.cards ?? []).flatMap((c) => (c.action ? [orderKey(c.action)] : [])));
   // The move is one order: another chosen move order is taken back first (its capital frees up)
   const before = useGameStore.getState().pendingActions;
-  useGameStore.setState({ pendingActions: before.filter((a) => orderKey(a) === want || !moves.has(orderKey(a)) || a.proposed) });
+  const at = pinned(useGameStore.getState());
+  useGameStore.setState({ pendingActions: before.filter((a) => orderKey(a) === want || !moves.has(orderKey(a)) || a.proposed), agendaKey: at });
   const res = await queueOrder({ ...card.action, origin: 'staff', why: `${card.advisers[0] ?? 'Chief of Staff'}: ${card.why ?? ''}` });
   if (!res.ok) {
     useGameStore.setState({ pendingActions: before });

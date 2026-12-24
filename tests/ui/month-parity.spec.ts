@@ -9,7 +9,7 @@ import { capitalAfter, staffMonth, withDefaults } from "../../scripts/policies";
 import type { WorldState } from "../../src/core/types";
 import { capitalLeft, useGameStore, type GameState } from "../../ui/src/store/gameStore";
 import { PASSED_TEXT, approveAll, crisisChoices, crisisSelection, defaultAnswer, leaveAnswer, mayPass, passKey, pendingApprovals } from "../../ui/src/lib/month";
-import { agendaItems, chooseAnswer, chooseSmall, executeMeaning, executeNow, letPass, monthSteps, neighbours, openItem, setAside, skipItem, undoSetAside } from "../../ui/src/lib/agenda";
+import { agendaItems, chooseAnswer, chooseSmall, currentItem, executeMeaning, executeNow, letPass, monthSteps, neighbours, openItem, setAside, skipItem, undoSetAside } from "../../ui/src/lib/agenda";
 
 /**
  * The screen means what the harness measured (D-130, the month's rules D3, design review 2.1 item
@@ -170,7 +170,7 @@ describe("D-129: the month walks the engine's sequence", () => {
 });
 
 describe("a pick only selects: the scene changes only on Next", () => {
-  it("an answer, Skip or the small meetings' pick on any step leaves the step and the review where they are; Next from there is the following step, from the last the review", () => {
+  it("an answer, Skip or the small meetings' pick on any step leaves the step and the review where they are, also on the scene a month opens on; Next from there is the following step, from the last the review", () => {
     let picks = 0;
     for (const { code, m } of months) {
       const s = open(m);
@@ -183,7 +183,9 @@ describe("a pick only selects: the scene changes only on Next", () => {
           (x: (typeof steps)[number]["item"]) => (x.kind !== "own" ? skipItem(x) : undefined),
         ]) {
           open(m);
-          openItem(st.item.key);
+          // The month opens with no scene chosen (the first step still to do is on screen): the first step is picked there
+          if (i > 0) openItem(st.item.key);
+          expect(currentItem(agendaItems(), useGameStore.getState().agendaKey)?.key, where).toBe(st.item.key);
           const item = agendaItems().find((x) => x.key === st.item.key);
           if (!item) continue;
           const before = useGameStore.getState();
@@ -191,7 +193,7 @@ describe("a pick only selects: the scene changes only on Next", () => {
           const after = useGameStore.getState();
           if (after.decisionChoices === before.decisionChoices && after.skipped === before.skipped) continue;
           picks++;
-          expect(after.agendaKey, `${where}: the scene stays`).toBe(st.item.key);
+          expect(currentItem(agendaItems(after), after.agendaKey)?.key, `${where}: the scene stays`).toBe(st.item.key);
           expect(after.review, `${where}: no review by a pick`).toBe(false);
           // Next: one step on, or Check and execute from the last
           const { next } = neighbours(agendaItems(after), item, after);
