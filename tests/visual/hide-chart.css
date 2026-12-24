@@ -1,0 +1,8 @@
+/* The short screen's call picture (layout call-m4-720x450): after the window is made short, the
+   desk chart's camera and its labels land where a machine-dependent moment of the resize leaves
+   them (three runs, three places), so the chart's contents are left out and the scene beside it is
+   compared, its heading over the chart's corner included. Applied through stylePath, as
+   hide-map.css for Map mode. */
+.desk-chart * {
+  visibility: hidden !important;
+}
