@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { IconArrowDown, IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 import { useGameStore } from '../../store/gameStore';
 import { agendaItems, currentItem, neighbours, openItem } from '../../lib/agenda';
@@ -10,6 +10,7 @@ import { ExecuteButton } from './Plan';
 import { executeNow } from '../../lib/agenda';
 import { StageChart } from './StageChart';
 import { CoachBubble } from './Coach';
+import { useBandLevel } from './useBandLevel';
 
 /**
  * Phones (design-layout L-15, design-agenda 0.1, the layout ruling 2.1 and 2.2): their own tree, one
@@ -151,45 +152,6 @@ export function PhoneBottom({ map = false }: { map?: boolean }) {
       </div>
     </div>
   );
-}
-
-/**
- * When the answers do not fit above the bottom bar, the picture band gives way first (layout.md 4.2:
- * step 1, 186 px to 112 px; step 3, the band goes and the scene's own picture heads it). A level
- * holds for its scene until the next one, so the band never flickers between heights.
- */
-export function useBandLevel(on: boolean): number {
-  const agendaKey = useGameStore((s) => s.agendaKey);
-  const [st, setSt] = useState<{ key: string | null; level: number }>({ key: null, level: 0 });
-  const level = on && st.key === agendaKey ? st.level : 0;
-  // A smaller window measures again (a phone turned, a window made shorter): the level only steps up
-  const [, setTick] = useState(0);
-  useEffect(() => {
-    const again = () => setTick((t) => t + 1);
-    window.addEventListener('resize', again);
-    return () => window.removeEventListener('resize', again);
-  }, []);
-  // Measured after layout, before paint (each step renders again and measures again, so the band
-  // settles in one frame), and once more when late content (the chart, the pictures) has come in.
-  // The first view is the page at scroll 0: the answers' bottom there against the bar's top.
-  useLayoutEffect(() => {
-    if (!on || level >= 3) return;
-    const over = () => {
-      const ans = document.querySelector('.ph-body [data-region="answers"]');
-      const bar = document.querySelector('.ph-bottom');
-      const sc = document.querySelector('.game')?.scrollTop ?? 0;
-      return !!ans && !!bar && ans.getBoundingClientRect().bottom + sc > bar.getBoundingClientRect().top + 1;
-    };
-    if (over()) {
-      setSt({ key: agendaKey, level: level + 1 });
-      return;
-    }
-    const t = window.setTimeout(() => {
-      if (over()) setSt({ key: agendaKey, level: level + 1 });
-    }, 150);
-    return () => window.clearTimeout(t);
-  });
-  return level;
 }
 
 export function PhoneMonth({ target, setTarget }: { target: string; setTarget: (id: string) => void }) {

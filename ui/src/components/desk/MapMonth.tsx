@@ -4,7 +4,8 @@ import { useFitLevel, useLayout } from '../../lib/layout';
 import { Thing } from './YourMove';
 import { AgendaList } from './AgendaList';
 import { MapPlanBar, Plan } from './Plan';
-import { PhoneBottom, useBandLevel } from './PhoneMonth';
+import { PhoneBottom } from './PhoneMonth';
+import { useBandLevel } from './useBandLevel';
 import { ReviewPage } from './ReviewPage';
 import { Detail } from './Detail';
 
