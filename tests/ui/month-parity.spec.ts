@@ -9,7 +9,7 @@ import { capitalAfter, staffMonth, withDefaults } from "../../scripts/policies";
 import type { WorldState } from "../../src/core/types";
 import { capitalLeft, useGameStore, type GameState } from "../../ui/src/store/gameStore";
 import { PASSED_TEXT, approveAll, crisisChoices, crisisSelection, defaultAnswer, leaveAnswer, mayPass, passKey, pendingApprovals } from "../../ui/src/lib/month";
-import { advance, agendaItems, executeMeaning, executeNow, letPass, monthSteps, neighbours, setAside, undoSetAside } from "../../ui/src/lib/agenda";
+import { agendaItems, chooseAnswer, chooseSmall, executeMeaning, executeNow, letPass, monthSteps, neighbours, openItem, setAside, skipItem, undoSetAside } from "../../ui/src/lib/agenda";
 
 /**
  * The screen means what the harness measured (D-130, the month's rules D3, design review 2.1 item
@@ -147,7 +147,7 @@ describe("D-129: the month walks the engine's sequence", () => {
     expect(more).toBeGreaterThan(0);
   });
 
-  it("Next walks the steps only; from the last step it is Check and execute, and a step chosen last opens the review", () => {
+  it("Next walks the steps only; from the last step it is Check and execute", () => {
     for (const { code, m } of months) {
       const s = open(m);
       const items = agendaItems(s);
@@ -165,13 +165,41 @@ describe("D-129: the month walks the engine's sequence", () => {
       expect(walked, where).toEqual(steps.map((x) => x.item.key));
       expect(neighbours(items, steps[steps.length - 1].item, s).next, where).toBeUndefined();
       for (const x of rest) expect(neighbours(items, x, s).next, `${where} ${x.key} opens no stack thing by Next`).toBeUndefined();
-      // Every step decided: a choice on the last one lands on the review
-      const reviewed = Object.fromEntries(steps.flatMap((x) => (x.item.decision ? [[x.item.decision.id, true]] : [])));
-      const skipped = Object.fromEntries(steps.filter((x) => !x.item.decision).map((x) => [x.item.key, true]));
-      useGameStore.setState({ reviewed, skipped, agendaKey: null, review: false });
-      advance(steps[steps.length - 1].item.key);
-      expect(useGameStore.getState().review, where).toBe(true);
     }
+  });
+});
+
+describe("a pick only selects: the scene changes only on Next", () => {
+  it("an answer, Skip or the small meetings' pick on any step leaves the step and the review where they are; Next from there is the following step, from the last the review", () => {
+    let picks = 0;
+    for (const { code, m } of months) {
+      const s = open(m);
+      const { steps } = monthSteps(agendaItems(s), s);
+      for (const [i, st] of steps.entries()) {
+        const where = `${code} m${m.before.turn + 1} step ${i + 1} ${st.item.key}`;
+        for (const pick of [
+          (x: (typeof steps)[number]["item"]) => (x.decision ?? x.meeting ? chooseAnswer(x, (x.decision ?? x.meeting)!.options[0].id) : undefined),
+          (x: (typeof steps)[number]["item"]) => (x.kind === "meetings" ? chooseSmall(x) : undefined),
+          (x: (typeof steps)[number]["item"]) => (x.kind !== "own" ? skipItem(x) : undefined),
+        ]) {
+          open(m);
+          openItem(st.item.key);
+          const item = agendaItems().find((x) => x.key === st.item.key);
+          if (!item) continue;
+          const before = useGameStore.getState();
+          pick(item);
+          const after = useGameStore.getState();
+          if (after.decisionChoices === before.decisionChoices && after.skipped === before.skipped) continue;
+          picks++;
+          expect(after.agendaKey, `${where}: the scene stays`).toBe(st.item.key);
+          expect(after.review, `${where}: no review by a pick`).toBe(false);
+          // Next: one step on, or Check and execute from the last
+          const { next } = neighbours(agendaItems(after), item, after);
+          expect(next?.key, where).toBe(steps[i + 1]?.item.key);
+        }
+      }
+    }
+    expect(picks).toBeGreaterThan(40);
   });
 });
 

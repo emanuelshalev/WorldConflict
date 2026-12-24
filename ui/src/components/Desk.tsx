@@ -101,24 +101,29 @@ function visibleNext(): HTMLElement | null {
 }
 
 /**
- * After a pick the focus moves to the visible Next (design review 8.3, the keyboard's one path); on
- * the last card, where no Next is left, to the Plan's heading (the phone: its Review button). Only
- * when the pick came from the answers, so a pointer user's focus is not moved.
+ * After a pick the focus moves to the visible Next (design review 8.3, layout A-6: the scene stays,
+ * only Next moves on, so pick then Enter goes one step); where no Next is shown, to the Plan's
+ * heading (the phone: its Review button). A pick is an answer, Skip, or a mission move card; only
+ * when it came from the scene, so a pointer user's focus elsewhere is not moved.
  */
 function useFocusAfterPick() {
   useEffect(
     () =>
       useGameStore.subscribe((s, prev) => {
-        if (s.decisionChoices === prev.decisionChoices && s.reviewed === prev.reviewed) return;
+        if (s.decisionChoices === prev.decisionChoices && s.reviewed === prev.reviewed && s.skipped === prev.skipped && s.pendingActions === prev.pendingActions) return;
         if (s.agendaKey !== prev.agendaKey || s.worldState !== prev.worldState) return;
-        // A pick sets a card's answer; a new month clears them all (the scene under the result card
-        // holds the focus then, and the result card's Next takes it)
-        const set = <T,>(n: Record<string, T>, o: Record<string, T>) => Object.keys(n).some((k) => n[k] !== o[k]);
-        if (!set(s.decisionChoices, prev.decisionChoices) && !set(s.reviewed, prev.reviewed)) return;
+        // A pick sets a card's answer or skips it; a new month clears them all (the scene under the
+        // result card holds the focus then, and the result card's Next takes it)
+        const set = <T,>(n: Record<string, T> = {}, o: Record<string, T> = {}) => Object.keys(n).some((k) => n[k] !== o[k]);
+        const picked = set(s.decisionChoices, prev.decisionChoices) || set(s.reviewed, prev.reviewed) || set(s.skipped, prev.skipped);
+        const moved = s.pendingActions.length > 0 && s.pendingActions !== prev.pendingActions;
+        if (!picked && !moved) return;
         // Never under a dialog (the result card opens over the next month's scene)
         const dialog = () => !!document.querySelector('[aria-modal="true"]');
         const a = document.activeElement as HTMLElement | null;
-        if (!a?.closest('[data-region="answers"], .wc-card-hit, .thing .opts') || dialog()) return;
+        // An order added from All orders is not a pick: only the mission move's own cards count
+        const fromScene = picked ? a?.closest('[data-region="answers"], .wc-card-hit, .thing .opts') : a?.closest('article.thing[data-thing="move"]');
+        if (!fromScene || dialog()) return;
         requestAnimationFrame(() => {
           if (dialog()) return;
           const to = visibleNext() ?? document.querySelector<HTMLElement>('#plan-heading, .ph-bottom .ph-review');
