@@ -227,6 +227,8 @@ export function actionFamily(type: string): SceneFamily {
 export const OPTION_KEYWORDS: ReadonlyArray<{ re: RegExp; scene: SceneKind; family: SceneFamily }> = [
   // A reply through a third country is the secure line, not a table of mediators
   { re: /back ?channel|\breply (through|via)\b|\b(through|via) (oman|muscat|qatar|doha|switzerland|a third country)\b|secure line|hotline/i, scene: 'secure_line', family: 'diplomacy' },
+  // Fighting on refuses the truce: the troops, never the talks table ("Reject it and fight on")
+  { re: /\bfight(s|ing)? on\b|\bkeep(s|ing)? fighting\b|\bfight it out\b/i, scene: 'deployment', family: 'military' },
   { re: /back ?channel|\btalks?\b|\btalking\b|envoy|mediat|ceasefire|truce|deconfliction|hotline|negotiat|at the table|behind closed doors|intermediar/i, scene: 'ceasefire', family: 'diplomacy' },
   { re: /break the strike|crackdown|police|curfew|clear the squares|\barrest|ringleaders|lock the country down/i, scene: 'streets', family: 'domestic' },
   { re: /visit the victims|mourn|relief|airlift|humanitarian|\baid\b|open the borders|open the crossings|open rafah|let them in/i, scene: 'field_visit', family: 'domestic' },
@@ -255,6 +257,13 @@ export const cleanChoice = (label: string) => label.replace(/\s*\((no decision t
 /** A crisis the player left open: the engine marks the answer that ran "(no decision taken)" (turn.ts). */
 export const leftOpenChoice = (label: string) => /\(no decision taken\)\s*$/.test(label);
 
+/** A refusal of the peace or the deal on the table: reject, refuse, decline, walk away, no deal, fight on. */
+const REFUSAL = /\b(reject(s|ed|ing)?|refus(e|es|ed|ing)|declin(e|es|ed|ing)|walk(s|ed|ing)? (away|out)|break(s|ing)? off|no (deal|truce|talks|ceasefire)|fight(s|ing)? on|keep(s|ing)? fighting)\b/i;
+export const isRefusal = (label: string) => REFUSAL.test(cleanChoice(label));
+
+/** The pictures of making peace or a deal (the talks table, the signing): never a refusal's. */
+export const PEACE_SCENES: ReadonlySet<SceneKind> = new Set<SceneKind>(['ceasefire', 'signing']);
+
 /** The keyword entry an option label matches, if any. */
 export function optionKeyword(label: string): (typeof OPTION_KEYWORDS)[number] | undefined {
   // A negated phrase names what you will not do: "More escorts, no strikes" is not an air strike
@@ -269,9 +278,10 @@ export function optionKeyword(label: string): (typeof OPTION_KEYWORDS)[number] |
 export function sceneForChoice(templateId: string | undefined, title: string, optionLabel: string, opts: { scene?: string; fallback?: SceneKind; situation?: string } = {}): SceneKind {
   if (isSceneKind(opts.scene)) return opts.scene;
   const k = optionKeyword(optionLabel);
-  if (k) return k.scene;
-  if (opts.fallback && !(templateId && CRISIS_SCENES[templateId])) return opts.fallback;
-  return sceneForCrisis(templateId, title, opts.situation);
+  const kind = k ? k.scene : opts.fallback && !(templateId && CRISIS_SCENES[templateId]) ? opts.fallback : sceneForCrisis(templateId, title, opts.situation);
+  // A refusal never shows the peace or the deal it turns down (a truce crisis's talks table): the
+  // refusal is said, so the statement's picture
+  return PEACE_SCENES.has(kind) && isRefusal(optionLabel) ? 'press' : kind;
 }
 
 const MEETING_SCENES: Record<string, SceneKind> = { CALL: 'summit', VISIT: 'summit', STAFF: 'cabinet', PRESS: 'tv_interview' };

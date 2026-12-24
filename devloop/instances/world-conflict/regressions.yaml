@@ -1491,6 +1491,21 @@ findings:
     covers: [ui/src/components/MapView.tsx, ui/src/lib/globeFit.ts]
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/QA3R-5d.mjs
+  - id: F-05-146
+    title: "A pick only selects: the scene stays, the focus goes to Next, and only Next moves on, so pick then Enter goes one step and never skips one; a pick on the last step stays there; the month keeps four presses on its defaults and one more per decision"
+    source: iteration 5 Verify (F-05-146, S3, also on main); the agreed layout's rule A-6, nothing advances by itself; the desk, the short screen and the phone
+    covers: [ui/src/lib/agenda.ts, ui/src/components/Desk.tsx]
+    guards:
+      - vitest: tests/ui/month-parity.spec.ts
+        name: "a pick only selects: the scene changes only on Next"
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-146.mjs
+  - id: F-05-155
+    title: "A refusal never shows the peace picture: Reject it and fight on is the troops, and no refusal answer (reject, refuse, decline, walk away, no deal, fight on) draws the talks table or the signing"
+    source: iteration 5 Verify (F-05-155, S3, also on main); sweep every flashpoint seat, the Term crises and the calls
+    covers: [ui/src/scenes/kinds.ts]
+    guards:
+      - vitest: tests/ui/kinds.spec.ts
+        name: "a refusal never shows the peace picture"
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)
