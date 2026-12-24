@@ -1491,6 +1491,43 @@ findings:
     covers: [ui/src/components/MapView.tsx, ui/src/lib/globeFit.ts]
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/QA3R-5d.mjs
+  - id: F-05-147
+    title: "After the first pick of a three-step month the strip holds its one row at 720x450 and its Next, where the focus goes, stays whole in view (a done step keeps its width on the short screen; an overflowing strip tightens)"
+    source: Verify on dev at 720x450 (F-05-147, S3): the strip grew to 762 px and Next sat off the right edge; sweep every step of the month, the review and 1024x768
+    covers: [ui/src/components/desk/MonthBar.tsx, ui/src/styles/layout.css, ui/src/components/game/strip.css]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-147.mjs
+  - id: F-05-148
+    title: "At 720x450 the review has Execute whole in the first view (pinned at the foot of the view while the review scrolls); arriving at the review the focus goes to the first open call, else Execute, never the state band, at 720x450, 1024x768 and 390x844"
+    source: Verify on dev at 720x450 (F-05-148, S3): Execute 1,000 px down and the focus on the state band at every size
+    covers: [ui/src/components/desk/ReviewPage.tsx, ui/src/styles/layout.css]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-147.mjs
+  - id: F-05-149
+    title: "At 720x450 Background opens in view with the focus in it (the page scrolls to it, its head under the band; Escape gives the focus back to its button); How much? inside it is seen"
+    source: Verify on dev at 720x450 (F-05-149, S3): Background opened below the screen and the press seemed to do nothing; sweep every opened panel, sheet and layer at short heights
+    covers: [ui/src/components/game/BackgroundSheet.tsx]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-147.mjs
+  - id: F-05-154
+    title: "On the month 1 result at 720x450, from a page scrolled down, nothing of the desk paints over the state band or the result card (the short screen's band stacks itself above the scene's cards)"
+    source: the art director on dev at 720x450 (F-05-154, S3): the next month's answer cards painted over the result and the band; sweep the result card, the paper and every opened layer at 720x450, 1024x768 and 390x844
+    covers: [ui/src/styles/state-band.css]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-147.mjs
+  - id: F-05-161
+    title: "Map mode's card shows Recommended on every recommended answer at every width (its short line where the card folds, as the desk's panel), checked on the desk and in Map mode from 720x450 to 3840x2160 and on the phone; its tightest fit at 820 px tall or less makes the room (no small picture, tighter cards, a line backed by two ministers says Recommended alone), so every answer and the Skip card stay whole in Map mode at 1024x768 (RS-008-1, month 4)"
+    source: QA on dev (F-05-161, S3): Map mode hid Recommended at 1024 and 1440 wide (also 1280 and 1600); sweep every card surface (desk, Map mode, phone, the narrow sheet) at every width
+    covers: [ui/src/components/game/scene.css, ui/src/styles/layout.css]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-147.mjs
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008-1.mjs
+  - id: F-05-162
+    title: "A new month opens at its top with the focus on its first answer in view, reached by Next month, through the paper or by Escape at 720x450 (by Next month at 1024x768 and 390x844) after a month played to Execute from the foot of the review"
+    source: QA on dev at 720x450 (F-05-162, S3): every new month opened 252 px down, the first answers under the band and the focus on a hidden one; guards that load a month fresh missed it
+    covers: [ui/src/components/desk/MonthBar.tsx]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-147.mjs
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)

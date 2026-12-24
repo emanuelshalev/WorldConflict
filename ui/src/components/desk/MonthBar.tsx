@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { IconCheck, IconChevronDown, IconChevronLeft, IconChevronRight, IconChevronUp } from '@tabler/icons-react';
 import { useGameStore } from '../../store/gameStore';
 import { agendaItems, agendaProgress, currentItem, monthSteps, neighbours, openItem, stackLine, stackSentences, stepAt } from '../../lib/agenda';
@@ -16,8 +16,12 @@ import '../game/strip.css';
  * its sentence when a minister's free answer hurts a goal, Back (k), Next (j) with the next
  * thing's title, and Check and execute. The frame (B3) places it in the bottom strip.
  */
-/** True when some child of the strip starts below the bottom of another: the strip took a second row. */
+/**
+ * True when the strip took a second row, or (the short screen's one row, which does not wrap) its
+ * content runs past its width: a done mark or a long title would push Next off the screen.
+ */
 function stripWraps(el: HTMLElement): boolean {
+  if (el.scrollWidth > el.clientWidth + 1) return true;
   const kids = [...el.children].filter((k): k is HTMLElement => k instanceof HTMLElement && k.offsetParent !== null && !k.hasAttribute('data-own-row'));
   if (kids.length < 2) return false;
   const lowestTop = Math.max(...kids.map((k) => k.offsetTop));
@@ -56,6 +60,30 @@ function useTightStrip() {
   return { ref, tight: at.length };
 }
 
+/**
+ * A new month opens at its top (layout.md 3.3). The short screen's page flows (the others' window does
+ * not scroll, so this is no change there), and the scroll a player
+ * left at the review kept the next month's first answers above the view, under the band, with the
+ * focus on a hidden one. The month changes under the result card, so the page goes up once no layer
+ * is left over it (Next month, the paper's, Escape alike), before the focus moves to the first answer.
+ */
+function useNewMonthAtTop(turn: number | undefined) {
+  useEffect(() => {
+    if (turn === undefined) return;
+    let pending = true;
+    const up = () => {
+      if (!pending || document.querySelector('[aria-modal="true"]')) return;
+      pending = false;
+      mo.disconnect();
+      window.scrollTo(0, 0);
+    };
+    const mo = new MutationObserver(up);
+    mo.observe(document.body, { childList: true, subtree: true });
+    up();
+    return () => mo.disconnect();
+  }, [turn]);
+}
+
 export function MonthBar() {
   const { ref, tight } = useTightStrip();
   const world = useGameStore((s) => s.worldState);
@@ -72,6 +100,7 @@ export function MonthBar() {
   useGameStore((s) => s.skipped);
   useGameStore((s) => s.missionImpact);
   const L = useLayout();
+  useNewMonthAtTop(world?.turn);
   const budget = budgetStatus();
   if (!world || gameOver) return null;
   const pcLeft = budget ? budget.pc.left : world.politicalCapital;
@@ -128,7 +157,7 @@ export function MonthBar() {
                   </span>
                   {ok && (
                     <span className="mb-step-ok">
-                      <IconCheck size={14} aria-hidden /> done
+                      <IconCheck size={14} aria-hidden /> <span className="mb-step-ok-t">done</span>
                     </span>
                   )}
                 </button>
