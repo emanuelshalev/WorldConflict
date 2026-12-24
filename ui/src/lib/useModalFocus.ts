@@ -34,17 +34,20 @@ export function inertOutside(keep: readonly (Element | null | undefined)[]): () 
  * the rest of the page inert, so nothing behind it can take the focus or act unseen; when it closes
  * the focus goes back to what had it before (else to its opener). A panel that drops from a control
  * names that control as its opener, which stays live to close it again, and passes onDismiss, which
- * a press outside it calls. A component that already holds the layer's ref passes it as ref.
+ * a press outside it calls. A component that already holds the layer's ref passes it as ref; keep
+ * names controls outside the layer that must stay live while it is open (read when it opens).
  */
 export function useModalFocus<T extends HTMLElement>(
   open: boolean,
-  opts: { opener?: RefObject<HTMLElement | null>; onDismiss?: () => void; ref?: RefObject<T | null> } = {},
+  opts: { opener?: RefObject<HTMLElement | null>; onDismiss?: () => void; ref?: RefObject<T | null>; keep?: () => readonly (Element | null)[] } = {},
 ) {
   const own = useRef<T>(null);
   const ref = opts.ref ?? own;
   const dismiss = useRef(opts.onDismiss);
+  const keep = useRef(opts.keep);
   useEffect(() => {
     dismiss.current = opts.onDismiss;
+    keep.current = opts.keep;
   });
   const opener = opts.opener;
   useEffect(() => {
@@ -53,7 +56,7 @@ export function useModalFocus<T extends HTMLElement>(
     const root = ref.current;
     if (!root) return;
     const openerEl = opener?.current ?? null;
-    const release = inertOutside([root, openerEl]);
+    const release = inertOutside([root, openerEl, ...(keep.current?.() ?? [])]);
     const items = () => Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.getClientRects().length > 0);
     if (!root.contains(document.activeElement)) {
       const first = items()[0];

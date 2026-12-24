@@ -1626,6 +1626,18 @@ findings:
     covers: [ui/src/lib/useModalFocus.ts, ui/src/components/StateBand.tsx, ui/src/components/MapGuide.tsx]
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-190.mjs
+  - id: F-05-192
+    title: "At 720x450 in Map mode a country's order menu opens in front of the scene card and wholly in view, every order card on top, as a layer that keeps the Desk switch live and its close button usable while a confirmation asks"
+    source: the UX designer's walk of the short Map mode (F-05-192, S3): the menu opened behind the card, 18% of it showing, and Enter on a covered card gave the order; the order menu guard at 720x450, 1024x768 and 1440x900
+    covers: [ui/src/components/MapActionMenu.tsx, ui/src/styles/orders.css, ui/src/lib/useModalFocus.ts]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-192.mjs
+  - id: F-05-193
+    title: "Escape from the map's order menu gives the focus back to the map, at every size"
+    source: the coordinator's brief for the order menu fix (F-05-193, S4, also on main): Escape left the focus on the page
+    covers: [ui/src/components/MapActionMenu.tsx]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-192.mjs
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)

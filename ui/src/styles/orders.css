@@ -716,6 +716,19 @@
 .ord-menu .mam-dossier { min-height: 44px; font-size: 14px; }
 .ord-menu .mam-hint { font-size: 13px; }
 .map-action-menu.ord-menu.sheet { max-height: 72vh; max-width: 560px; }
+/* The short screen's Map mode (720x450): the map is a 240 px column, so the menu opens over the
+   scene card's column, in front of it and wholly in view, from under the band to the bottom */
+.map-action-menu.ord-menu.cover {
+  position: fixed;
+  top: calc(var(--band-h, 47px) + 8px);
+  bottom: 8px;
+  left: 248px;
+  right: 8px;
+  width: auto;
+  max-width: none;
+  max-height: none;
+  z-index: 45;
+}
 .ord-menu-rows .ord-row > .wc-card .wc-card-desc,
 .ord-menu-rows .ord-meta-blurb { display: none; }
 
