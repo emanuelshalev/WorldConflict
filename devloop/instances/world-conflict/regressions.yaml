@@ -1416,12 +1416,14 @@ findings:
   - id: F-05-128
     title: "Leaving a card sends its default, as the harness plays it: an untouched month equals the none play (withDefaults) and Choose all recommended the staff play (staffMonth, the stack's picks only); If you leave it marks the default; the band counts only what the engine charges; Let it pass in Background only where the engine accepts no answer"
     source: iteration 5 integrated design review M2 (F-05-128, S2); sweep the control seeds and Legacy seats, months 1 to 8
-    covers: [ui/src/lib/month.ts, ui/src/lib/agenda.ts, ui/src/components/desk/YourMove.tsx]
+    covers: [ui/src/lib/month.ts, ui/src/lib/agenda.ts, ui/src/components/desk/YourMove.tsx, ui/src/components/chart/scene.ts]
     guards:
       - vitest: tests/ui/month-parity.spec.ts
         name: "D-130: the screen sends what the harness plays"
       - vitest: tests/core/your-call.spec.ts
         name: "D84-DESK-TRUTH"
+      - vitest: tests/ui/scene.spec.ts
+        name: "a crisis left alone draws what Execute sends"
   - id: F-05-129
     title: "Proposed orders print whole numbers through the one formatter (about +6, growth one decimal), never the engine's decimals"
     source: iteration 5 integrated design review M3 (F-05-129, S3); sweep every place a preview string prints (the Plan rail, the stack's order cards, the review)

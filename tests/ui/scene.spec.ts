@@ -100,6 +100,13 @@ describe("the chart draws each step's answer", () => {
     expect(stepAnswer(items[0], picked, null)).toMatchObject({ style: "mine", answer: { id: "strike" } });
     expect(stepAnswer(items[0], stateAt(3), { key: "crisis:tanker", id: "strike" })).toMatchObject({ style: "pre", answer: { id: "strike" } });
   });
+  it("a crisis left alone draws what Execute sends: its default, an unreviewed choice, nothing when let pass (D-130)", () => {
+    expect(stepAnswer(items[0], stateAt(3), null)).toMatchObject({ style: "pen", answer: { id: "escort" } });
+    expect(stepAnswer(items[0], stateAt(3, { decisionChoices: { tanker: "strike" } }), null)).toMatchObject({ style: "pen", answer: { id: "strike" } });
+    expect(stepAnswer(items[0], stateAt(3, { skipped: { "pass:tanker": true } } as Partial<GameState>), null).answer).toBeNull();
+    // From its deadline month the engine runs the default, so a pass no longer holds
+    expect(stepAnswer(items[0], stateAt(9, { skipped: { "pass:tanker": true } } as Partial<GameState>), null)).toMatchObject({ answer: { id: "escort" } });
+  });
   it("left alone, the mission move sends no order, so it draws nothing", () => {
     expect(stepAnswer(items[1], stateAt(3), null).answer).toBeNull();
     expect(stepAnswer(items[1], stateAt(3), { key: "move", id: "order:0" })).toMatchObject({ style: "pre" });
