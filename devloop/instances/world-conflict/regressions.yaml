@@ -1485,6 +1485,12 @@ findings:
         name: "a resize during Map mode's turn fits when the turn ends, not halfway"
       - script: devloop/instances/world-conflict/scenarios-qa/worldmap.mjs
         serial: true # AC16/AC17 time the era switch, as QA2-AC3
+  - id: F-05-144
+    title: "The sea tap guard taps where the map itself is under the point: on the phone from the review screen (the band's full 186 px), never on the 112 px band's layer bar"
+    source: the sea tap guard failed on dev on the phone, found in the fix before Verify (F-05-144, S3)
+    covers: [ui/src/components/MapView.tsx, ui/src/lib/globeFit.ts]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/QA3R-5d.mjs
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)
