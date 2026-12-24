@@ -909,11 +909,18 @@ export function MapView() {
   }, []);
 
   // Fit (design-worldmap.md 3.1): the whole globe fills the free part of the stage, on load and on
-  // every resize; names by tier relative to the fit (3.2)
-  const fitter = useGlobeFit(fitTarget?.map ?? null, fitTarget?.el ?? null, () => (mapRef.current ? gameInsets(mapRef.current.getContainer()) : { top: 64, right: 0, bottom: 0, left: 0 }), (fit) => {
-    const map = mapRef.current;
-    if (map?.getLayer('country-labels')) map.setFilter('country-labels', ['all', ['==', ['get', 'kind'], 'label'], labelFilter(map.getZoom(), fit, window.innerWidth <= PHONE_MAX)] as unknown as maplibregl.FilterSpecification);
-  });
+  // every resize; names by tier relative to the fit (3.2). A resize during a camera ease (the turn to
+  // the open item, L-14, while the phone's band gives way) fits when the ease ends, not halfway.
+  const fitter = useGlobeFit(
+    fitTarget?.map ?? null,
+    fitTarget?.el ?? null,
+    () => (mapRef.current ? gameInsets(mapRef.current.getContainer()) : { top: 64, right: 0, bottom: 0, left: 0 }),
+    (fit) => {
+      const map = mapRef.current;
+      if (map?.getLayer('country-labels')) map.setFilter('country-labels', ['all', ['==', ['get', 'kind'], 'label'], labelFilter(map.getZoom(), fit, window.innerWidth <= PHONE_MAX)] as unknown as maplibregl.FilterSpecification);
+    },
+    { holdWhileEasing: true },
+  );
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;

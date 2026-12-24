@@ -2,9 +2,12 @@
 // islands did nothing; only the polygon under the pointer counted. Guard: in Map mode at laptop
 // and phone widths, a tap in the sea within 12 px of Taiwan's and the Philippines' coast opens
 // that country's order menu; a tap far out at sea opens nothing.
+// The phone's map band is 112 px while a scene is open, its layer bar across the middle, where the
+// country lands: the phone taps on the review screen (the band's full 186 px, as the world map
+// guard measures it), and a tap point counts only where the map itself is under it.
 //   node devloop/instances/world-conflict/scenarios-qa/regressions/QA3R-5d.mjs <outDir> <baseUrl> <apiUrl>
 import path from 'node:path';
-import { args, run, startGame } from './_lib.mjs';
+import { args, mapAtRest, run, startGame } from './_lib.mjs';
 
 const { out, base } = args('QA3R-5d');
 const NAMES = { TWN: 'Taiwan', PHL: 'Philippines' };
@@ -29,7 +32,9 @@ async function nearMiss(p, id) {
         if (hit === id) onLand = true;
         else if (onLand && !hit) {
           const px = x + dx * 8, py = y + dy * 8;
-          if (!at(px, py)) {
+          const r0 = m.getCanvas().getBoundingClientRect();
+          const top = document.elementFromPoint(r0.left + px, r0.top + py);
+          if (!at(px, py) && top && m.getCanvasContainer().contains(top)) {
             const r = m.getCanvas().getBoundingClientRect();
             return { x: r.left + px, y: r.top + py, far: { x: r.left + px + dx * 120, y: r.top + py + dy * 120 } };
           }
@@ -50,7 +55,9 @@ await run('QA3R-5d', async (g, track) => {
     await p.waitForTimeout(600);
     if (!(await p.locator('.game.mode-map').first().isVisible().catch(() => false))) await p.locator('.mode-seg').getByRole('tab', { name: /Map/ }).first().click();
     await p.waitForFunction(() => !!window.__wcMap?.getLayer?.('country-fills'), null, { timeout: 20000 });
+    if (device === 'phone') await p.evaluate(() => window.__wcStore.setState({ review: true }));
     await p.waitForTimeout(1500);
+    await mapAtRest(p);
     for (const id of ['TWN', 'PHL']) {
       const pt = await nearMiss(p, id);
       g.check(!!pt, `${device}: found a sea point just off ${NAMES[id]}`);

@@ -1464,6 +1464,33 @@ findings:
         name: "a crisis let pass is sent with no answer, and every surface says so"
       - vitest: tests/ui/scene-text.spec.ts
         name: "a crisis let pass reads as let pass on every surface"
+  - id: F-05-140
+    title: "The longest month 1 call (the Hormuz seat's) holds every answer and its Skip card in the first view at 720x450, 390x700 and 390x844, above the phone's bar; the guard measures that seat beside Caracas"
+    source: found in the redrawn short-screen picture after P5-25 (F-05-140, S3); sweep both control seats' months 1 and 2 at 720x450, 390x700 and 390x844
+    covers: [ui/src/components/game/scene.css, ui/src/styles/layout.css]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008.mjs
+  - id: F-05-141
+    title: "At 1024x768, 1366x768 and 1440x900 every recommended answer card shows its short Recommended line (B3-a) at the panel's fit 2 and 3, with every answer still in view"
+    source: found in the redrawn month 1 desk pictures after P5-25 (F-05-141, S3); sweep both control seats' months 1 and 2 at 1024x768, 1366x768, 1440x900 and 1920x1080
+    covers: [ui/src/components/game/scene.css]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008.mjs
+  - id: F-05-143
+    title: "Map mode's turn to the open item's subject ends on it on the phone, a resize during the turn fitting when it ends; the world map guard reads the camera at rest and takes the subject from the scene on screen, desk and phone alike"
+    source: the world map guard's phone globe check failed at random on dev (F-05-143, S3); sweep the guards that read the in-game camera after a fixed wait (world map, globe fit, DR-INT-5, QA3R-5d, DR-OC-1, F-01-1, B-07)
+    covers: [ui/src/lib/globeFit.ts, ui/src/components/MapView.tsx]
+    guards:
+      - vitest: tests/ui/globe-fit-hold.spec.ts
+        name: "a resize during Map mode's turn fits when the turn ends, not halfway"
+      - script: devloop/instances/world-conflict/scenarios-qa/worldmap.mjs
+        serial: true # AC16/AC17 time the era switch, as QA2-AC3
+  - id: F-05-144
+    title: "The sea tap guard taps where the map itself is under the point: on the phone from the review screen (the band's full 186 px), never on the 112 px band's layer bar"
+    source: the sea tap guard failed on dev on the phone, found in the fix before Verify (F-05-144, S3)
+    covers: [ui/src/components/MapView.tsx, ui/src/lib/globeFit.ts]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/QA3R-5d.mjs
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)

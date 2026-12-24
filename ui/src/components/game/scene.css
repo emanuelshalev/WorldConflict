@@ -828,15 +828,91 @@ body:has([aria-modal='true']) .v5-scene .sc-bg[data-sheet]:popover-open {
     grid-row: 2;
     align-items: flex-start;
   }
+  /* Folded, the backer line goes; the desk's panel and the small screens keep it as the short line
+     (their own rules below and in the small screens' block) */
   [data-fit='2'] .thing.v5-scene .opt-rec,
   [data-fit='3'] .thing.v5-scene .opt-rec {
     display: none;
+  }
+  /* A card with no stamp to show (not the default, not chosen) keeps no empty row for one */
+  .v5-scene .opt:not(:has(.ans-foot .v5-stamp)) .ans-foot {
+    position: absolute;
   }
   [data-fit='3'] .thing.v5-scene .th-hero.sc-head .txt {
     display: block;
   }
   [data-fit='3'] .thing.v5-scene .hero-title {
     font-size: 1.5rem;
+  }
+}
+
+/* The desk's panel folded on a narrow sheet (1024 to 1599 wide, fit 2 and 3): "Recommended" stays
+   apart from the default (B3-a) as the small screens' short line, "Recommended: Chief of Staff", on
+   the narrow card's lines (sharing the goal line's last line when it fits), so the answers keep
+   their room. The card's accessible name keeps every word. */
+@container sheet (max-width: 30rem) {
+  :is(.desk-panel[data-fit='2'], .desk-panel[data-fit='3']) .thing.v5-scene .opt:not(.skipopt) > .opt-body {
+    grid-column: 1 / -1;
+    display: block;
+  }
+  :is(.desk-panel[data-fit='2'], .desk-panel[data-fit='3']) .thing.v5-scene .opt:not(.skipopt) > .opt-body > .opt-name {
+    display: block;
+    padding-right: 3.6rem;
+  }
+  :is(.desk-panel[data-fit='2'], .desk-panel[data-fit='3']) .thing.v5-scene .opt:not(.skipopt) > .opt-body > .opt-fx {
+    display: inline;
+  }
+  :is(.desk-panel[data-fit='2'], .desk-panel[data-fit='3']) .thing.v5-scene .opt:not(.skipopt) > .opt-body > .opt-rec {
+    display: block;
+    float: right;
+    margin-left: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+  :is(.desk-panel[data-fit='2'], .desk-panel[data-fit='3']) .thing.v5-scene .opt:not(.skipopt) > .opt-body > .opt-rec::before,
+  :is(.desk-panel[data-fit='2'], .desk-panel[data-fit='3']) .v5-scene .opt-rec .rec-by,
+  :is(.desk-panel[data-fit='2'], .desk-panel[data-fit='3']) .v5-scene .opt-rec .rec-why {
+    content: none;
+    display: none;
+  }
+  :is(.desk-panel[data-fit='2'], .desk-panel[data-fit='3']) .v5-scene .opt-rec .rec-lead::after {
+    content: ':';
+  }
+  :is(.desk-panel[data-fit='2'], .desk-panel[data-fit='3']) .thing.v5-scene .opt:not(.skipopt) > .opt-body > .opt-off {
+    display: block;
+    clear: both;
+  }
+  :is(.desk-panel[data-fit='2'], .desk-panel[data-fit='3']) .thing.v5-scene .opt:not(.skipopt) .ans-seal {
+    position: relative;
+    z-index: 1;
+  }
+}
+/* The short screen: "If you leave it" on the default's label line, left of its seal, so it takes no
+   row of its own in the 450 px; a little smaller there, the label kept clear of it. The desk's panel
+   and the phone keep it on its line under the goals. */
+@container sheet (min-width: 25rem) and (max-width: 30rem) {
+  .desk-screen.is-low .thing.v5-scene .opt:has(.ans-foot .v5-stamp.leave) > .ans-side {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 0.45rem;
+    position: relative;
+    z-index: 1;
+  }
+  .desk-screen.is-low .thing.v5-scene .opt:has(.ans-foot .v5-stamp.leave) > .ans-side > .ans-foot {
+    flex-direction: row;
+  }
+  .desk-screen.is-low .thing.v5-scene .opt > .ans-side .v5-stamp.leave {
+    padding: 0.06rem 0.35rem;
+    border-width: 1.5px;
+    letter-spacing: 0;
+    transform: rotate(-2deg);
+  }
+  .desk-screen.is-low .thing.v5-scene .opt:has(.ans-foot .v5-stamp.leave) > .opt-body > .opt-name {
+    padding-right: 12rem;
   }
 }
 

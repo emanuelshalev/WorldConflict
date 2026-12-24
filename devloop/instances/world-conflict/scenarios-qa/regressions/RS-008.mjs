@@ -15,6 +15,12 @@
 // Iteration 5 (the integrated design review): "Recommended" in view at 720x450 and on the phone, one
 // Next on the phone (the bar's), and Background at 1024x768 and 1440x900 a sheet over the chart beside
 // the panel, its first paragraph whole in view, no answer under it.
+// Iteration 5 (the fix before Verify): "Recommended" in view at 1024x768, 1366x768 and 1440x900 too
+// (the desk's folded panel, B3-a), and the worst case of the first view: the Hormuz seat's month 1
+// call (seed code HC-USA-BEN01, the longest call in the seats' first months) at 720x450, 390x700 and
+// 390x844, every answer and the Skip card in the first view, and "Recommended" at the desk widths.
+// The audit counts a control as in view when its centre is; these sizes also check every answer and
+// the Skip card whole above the fold (the panel's foot, the phone's bar), which the centre rule let pass.
 // Viewports: 3440x1440 (the CEO's screen, 100% zoom, reported first as "CEO"), 390x844 (phone),
 // 1024x768 (tablet), and one desktop session resized through 1366x768, 1440x900, 1920x1080,
 // 2560x1440, 3440x1440 and 3840x2160.
@@ -29,6 +35,12 @@ import { args, run, startGame, toPhoneReview } from './_lib.mjs';
 
 const { out, base } = args('RS-008');
 const SEAT = { flashpointId: 'caracas-after-maduro', countryId: 'USA', title: 'Caracas After Maduro', seedCode: 'CA-USA-OLIV1' };
+// The worst case of the first view: the longest call in the seats' first months (scenarios.yaml control: ben)
+const HORMUZ = { flashpointId: 'hormuz-convoy', countryId: 'USA', title: 'Hormuz Convoy', seedCode: 'HC-USA-BEN01' };
+const WORST = [
+  { device: 'phone', viewports: [{ width: 390, height: 700, label: 'small phone' }, { width: 390, height: 844, label: 'phone' }] },
+  { device: 'desktop', viewports: [{ width: 720, height: 450, label: 'short' }, { width: 1024, height: 768, label: 'tablet' }, { width: 1366, height: 768, label: 'laptop' }, { width: 1440, height: 900, label: 'laptop' }] },
+];
 
 // The layout ruling 2.1: the small phone 390x700 is measured here too (it is not in the config)
 const SESSIONS = [
@@ -105,6 +117,8 @@ const stripLine = (page) =>
   });
 
 const DECISION_SIZES = new Set(['720x450', '1024x768', '390x844', '390x700', '1440x900']);
+// "Recommended" is checked at these (the small sizes and the desk's folded panel)
+const REC_SIZES = new Set([...DECISION_SIZES, '1366x768']);
 /** An opened state: the same rules but the arrival's first focus. */
 const OPENED = { ...cfg.game, rules: cfg.game.rules.filter((r) => r.check !== 'first-focus') };
 
@@ -160,12 +174,13 @@ async function nextScene(page) {
 let recsSeen = 0;
 
 /**
- * The small sizes (the integrated review): "Recommended" stays in view on every recommended card
- * (B3-a, its short line), the answers still in the first view (the audit's rule), and on the phone
- * one Next in view, the bottom bar's.
+ * The small sizes and the desk's folded panel (the integrated review, the fix before Verify):
+ * "Recommended" stays in view on every recommended card (B3-a, its short line), every answer and the
+ * Skip card whole in the first view (above the panel's foot and the phone's bar, stricter than the
+ * audit's centre rule), and on the phone one Next in view, the bottom bar's.
  */
 async function smallSceneChecks(g, page, name, sizes) {
-  for (const v of sizes.filter((x) => x.width <= 700 || x.height <= 560)) {
+  for (const v of sizes.filter((x) => REC_SIZES.has(`${x.width}x${x.height}`))) {
     await page.setViewportSize({ width: v.width, height: v.height });
     await page.waitForTimeout(450);
     // the first view, as the audit measures it: the page (the phone's scroller) at its top
@@ -180,8 +195,15 @@ async function smallSceneChecks(g, page, name, sizes) {
       const shown = recs.filter((e) => inView(e.getBoundingClientRect()));
       // the forward controls: a Next by its words, the scene's own (data-next) and the bar's (its last step reads Review your month)
       const nexts = [...document.querySelectorAll('button')].filter((b) => (/^Next\b/.test(b.textContent.trim()) || b.matches('[data-next], .ph-next')) && b.offsetParent !== null && inView(b.getBoundingClientRect()));
-      return { recs: recs.length, shown: shown.length, nexts: nexts.map((b) => b.className.split(' ').slice(-1)[0]) };
+      // the fold: the window, the phone's bottom bar, the desk's panel foot (the short screen's panel may end above the window's)
+      const ans = document.querySelector('[data-region="answers"]');
+      const bar = document.querySelector('.ph-bottom');
+      const panel = document.querySelector('.desk-panel');
+      const fold = Math.min(innerHeight, bar ? bar.getBoundingClientRect().top : Infinity, panel && !bar ? panel.getBoundingClientRect().bottom : Infinity);
+      const end = ans ? Math.round(ans.getBoundingClientRect().bottom) : null;
+      return { recs: recs.length, shown: shown.length, nexts: nexts.map((b) => b.className.split(' ').slice(-1)[0]), end, fold: Math.round(fold) };
     });
+    if (r.end !== null) g.check(r.end <= r.fold + 1, `${name} ${v.width}x${v.height}: every answer and the Skip card whole in the first view (they end at ${r.end} of ${r.fold})`);
     if (r.recs) {
       recsSeen += r.shown;
       g.check(r.shown === r.recs, `${name} ${v.width}x${v.height}: "Recommended" in view on every recommended card (${r.shown} of ${r.recs})`);
@@ -261,7 +283,7 @@ async function decisionStates(g, s, name, audit, viewports) {
   const sizes = viewports.filter((v) => DECISION_SIZES.has(`${v.width}x${v.height}`));
   if (!sizes.length) return [];
   const seen = [];
-  await smallSceneChecks(g, s.page, name, sizes);
+  await smallSceneChecks(g, s.page, name, viewports);
   await s.page.setViewportSize({ width: sizes[0].width, height: sizes[0].height });
   await s.page.waitForTimeout(500);
   if (name === 'month-1') await skipStatusCheck(g, s.page, name);
@@ -340,8 +362,17 @@ await run('RS-008', async (g, track) => {
     await audit('month-2-map', cfg.game);
     g.check(s.errors.length === 0, `${device}: no page errors (${s.errors.slice(0, 2).join(' | ')})`);
   }));
+  // The worst case of the first view: the Hormuz seat's month 1 call, its answers and Skip card in
+  // the first view (the audit) and "Recommended" in view, beside the three sessions
+  await Promise.all(WORST.filter((x) => !process.env.RS008_ONLY || x.device === process.env.RS008_ONLY).map(async ({ device, viewports }) => {
+    const s = track(await startGame({ variant: `rs008-hormuz-${device}`, device, out: path.join(out, `hormuz-${device}`), base, seat: HORMUZ }));
+    const r = await auditViewports(s.page, { config: cfg.game, viewports, out: path.join(out, 'shots'), name: 'hormuz-month-1', before: settle });
+    rows.push(...r);
+    await smallSceneChecks(g, s.page, 'hormuz-month-1', viewports);
+    g.check(s.errors.length === 0, `hormuz ${device}: no page errors (${s.errors.slice(0, 2).join(' | ')})`);
+  }));
   // The CEO's screen first (every state), then by state and viewport width
-  const order = ['month-1', 'month-1+bg', 'month-1+how', 'month-1-step2', 'month-1-step2+bg', 'month-1-step2+how', 'result-card', 'month-2-desk', 'month-2-desk+bg', 'month-2-desk+how', 'month-2-step2', 'month-2-step2+bg', 'month-2-step2+how', 'month-2-step3', 'month-2-step3+bg', 'month-2-step3+how', 'month-2-map'];
+  const order = ['month-1', 'month-1+bg', 'month-1+how', 'month-1-step2', 'month-1-step2+bg', 'month-1-step2+how', 'result-card', 'month-2-desk', 'month-2-desk+bg', 'month-2-desk+how', 'month-2-step2', 'month-2-step2+bg', 'month-2-step2+how', 'month-2-step3', 'month-2-step3+bg', 'month-2-step3+how', 'month-2-map', 'hormuz-month-1'];
   rows.sort((a, b) => (a.label === 'CEO' ? 0 : 1) - (b.label === 'CEO' ? 0 : 1) || order.indexOf(a.name) - order.indexOf(b.name) || Number.parseInt(a.viewport, 10) - Number.parseInt(b.viewport, 10));
   g.check(!!process.env.RS008_ONLY || recsSeen > 0, `the small sizes showed "Recommended" on ${recsSeen} cards in all (some must be seen)`);
   writeReport(rows, out);
