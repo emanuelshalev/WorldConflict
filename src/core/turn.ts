@@ -600,12 +600,16 @@ export class TurnEngine {
     world.gameOver = gameOver;
     if (gameOver) world.outcome = computeOutcome(world);
     if (player) {
-      // Next month's capital: the income, +1 for each goal still met a month after it was won,
-      // up to the cap (what is over is lost). The report says where the month's capital went.
+      // Next month's capital: the income, +1 for each goal still met two month-ends after it was
+      // won, up to the cap (what is over is lost). The report says where the month's capital went.
       const income = politicalCapitalIncome(world, player);
       const statusAtEnd = objectiveStatus(world);
       const earned = earnedCapital(world, statusAtEnd);
       for (const e of earned) world.director.goalsPaid.push(e.goal);
+      // Last month's wins still met wait one more month-end; this month's wins start waiting
+      world.director.goalsHeld = (world.director.goalsWon ?? []).filter(
+        (i) => statusAtEnd[i]?.met === true && !world.director.goalsPaid.includes(i),
+      );
       world.director.goalsWon = goalsWon(world, metAtStart, statusAtEnd);
       const left = world.politicalCapital;
       const total = left + income + earned.reduce((n, e) => n + e.amount, 0);

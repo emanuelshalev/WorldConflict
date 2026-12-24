@@ -582,7 +582,7 @@ export interface WorldState {
   flashpointId: string | null;
   objective: Objective | null;
   politicalCapital: number;
-  director: { closeCalls: number; rallies: number; inDanger: boolean; lowPoint: number; record?: Record<string, number>; counterIntelUntil?: number; denounceTurns?: number[]; ledger?: Record<string, Array<{ turn: number; value: number; target?: string }>>; shocks?: Array<{ kind: string; by?: string; target?: string; turn: number }>; held?: PendingDecision[]; goalsPaid?: number[]; goalsWon?: number[] };
+  director: { closeCalls: number; rallies: number; inDanger: boolean; lowPoint: number; record?: Record<string, number>; counterIntelUntil?: number; denounceTurns?: number[]; ledger?: Record<string, Array<{ turn: number; value: number; target?: string }>>; shocks?: Array<{ kind: string; by?: string; target?: string; turn: number }>; held?: PendingDecision[]; goalsPaid?: number[]; goalsWon?: number[]; goalsHeld?: number[] };
   turnReport: TurnReport | null;
   outcome: Outcome | null;
   pendingDecisions: PendingDecision[];

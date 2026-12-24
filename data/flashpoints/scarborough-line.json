@@ -354,7 +354,7 @@
           "situation": "Full-speed reclamation presents everyone with a fait accompli before Washington decides anything. A slow, deniable 'environmental survey' buys time and lets the anger fade. Pausing and expressing regret for the death might split Manila from Washington, and looks like a retreat.",
           "affectedCountries": ["CHN", "PHL", "USA"],
           "urgency": "URGENT",
-          "defaultOptionId": "pause",
+          "defaultOptionId": "survey",
           "options": [
             {"id": "pour", "label": "Full-speed reclamation", "description": "Sand, concrete and an airstrip by summer. A fact before a debate.", "you": "You reclaimed the shoal at full speed.", "effects": {"approval": 6, "relations:PHL": -12, "relations:USA": -10, "relations:JPN": -5}, "tensionDelta": 8, "backedBy": ["DEFENSE_MINISTER"]},
             {"id": "survey", "label": "An 'environmental survey'", "description": "Dredge slowly, call it science. Everyone knows; nobody can prove it.", "you": "You dredged slowly under an environmental survey.", "effects": {"approval": 2, "relations:PHL": -5, "relations:USA": -3}, "tensionDelta": 3, "backedBy": ["FOREIGN_MINISTER"]},

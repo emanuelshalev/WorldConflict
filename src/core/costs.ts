@@ -96,22 +96,27 @@ export function politicalCapitalIncome(world: WorldState, _player: CountryState)
 }
 
 /**
- * Capital earned by results (the month's rules C2): +1 for each goal still met a month after it was won, once
- * per goal, with next month's income and under the cap. It cannot loop: there are as many
- * payments as goals, and nothing pays for a level of approval, stability or relations.
+ * Capital earned by results (the month's rules C2): +1 for each goal still met two month-ends after
+ * it was won, once per goal, with next month's income and under the cap. It cannot loop: there are
+ * as many payments as goals, and nothing pays for a level of approval, stability or relations.
  */
 export const GOAL_PAY = 1;
 
 /**
  * The goals that earn, as indexes in objectiveStatus order: the primary goals, or the bonus goals
- * where the mission has no primary one (an electoral Term, a Flashpoint's "Weather the storm").
+ * where the mission has no primary one (an electoral Term, a Flashpoint's "Weather the storm"),
+ * except the score goal: the score is the result itself, not a result you work for (balance
+ * ruling 2.2). A mission whose only earning goals are score goals keeps them.
  */
 export function earningGoals(world: WorldState): number[] {
   const o = world.objective;
   if (!o) return [];
   const p = o.primary.length;
   const n = p > 0 ? p : o.bonus.length;
-  return Array.from({ length: n }, (_, i) => (p > 0 ? i : p + i));
+  const all = Array.from({ length: n }, (_, i) => (p > 0 ? i : p + i));
+  const conds = [...o.primary, ...o.bonus];
+  const paying = all.filter((i) => conds[i]?.kind !== "SCORE_PAR");
+  return paying.length > 0 ? paying : all;
 }
 
 /**
@@ -130,17 +135,17 @@ export function goalsWon(
 }
 
 /**
- * The goals that pay this month: a goal pays when it is still met a month after it was won
- * (design month rules 7.2, the lever for the guided and mission-card ceilings: a goal met for one
- * month-end and lost again pays nothing). `director.goalsWon` holds last month's wins; a goal
- * lost before the next month-end can be won again.
+ * The goals that pay this month: a goal pays when it is still met two month-ends after the one it
+ * was won at (balance ruling 2.3, the lever for the guided and mission-card ceilings: a goal held
+ * one or two month-ends and lost again pays nothing). `director.goalsHeld` holds the goals won the
+ * month before last and still met at last month's end; a goal lost before it pays can be won again.
  */
 export function earnedCapital(
   world: WorldState,
   statusAtEnd: ConditionStatus[],
 ): Array<{ goal: number; label: string; amount: number }> {
   const paid = new Set(world.director.goalsPaid ?? []);
-  return (world.director.goalsWon ?? [])
+  return (world.director.goalsHeld ?? [])
     .filter((i) => !paid.has(i) && statusAtEnd[i]?.met === true)
     .map((i) => ({
       goal: i,
