@@ -1,4 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useLayout } from '../lib/layout';
+import { useModalFocus } from '../lib/useModalFocus';
 import { IconChevronDown, IconChevronUp, IconFileText, IconX } from '@tabler/icons-react';
 import { useGameStore } from '../store/gameStore';
 import { flag } from '../lib/format';
@@ -41,6 +44,23 @@ export function MapActionMenu({ countryId, x, y, bounds, onClose, onChangeCountr
   const ref = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [rows] = useState(narrow);
+  // The short screen's map is a 240 px column beside the scene card: the menu opens over the card's
+  // column, in front of it and wholly in view (drawn from the page's root, out of the map's stacking),
+  // and while it covers the card it is a layer (useModalFocus): the card behind inert, the Desk switch
+  // live (F-02-5), a press outside closes it. Elsewhere it floats beside the click, not modal.
+  const low = useLayout().low;
+  const cover = !inline && low;
+  useModalFocus(cover, { ref, onDismiss: onClose, keep: () => [document.querySelector('[data-desk-switch]')] });
+  // Closed with the focus in it (Escape, Close, an order given), the focus goes back to the map
+  useEffect(
+    () => () => {
+      requestAnimationFrame(() => {
+        const a = document.activeElement;
+        if (!a || a === document.body) document.querySelector<HTMLElement>('.maplibregl-canvas')?.focus({ preventScroll: true });
+      });
+    },
+    [],
+  );
 
   // Place beside the click, flipped and clamped to stay inside the visible map
   useLayoutEffect(() => {
@@ -52,6 +72,16 @@ export function MapActionMenu({ countryId, x, y, bounds, onClose, onChangeCountr
     const w = el.offsetWidth;
     const h = Math.min(el.scrollHeight, el.offsetHeight);
     const pad = 8;
+    if (cover) {
+      el.classList.remove('sheet');
+      el.classList.add('cover');
+      el.style.left = '';
+      el.style.top = '';
+      el.style.maxHeight = '';
+      el.style.visibility = '';
+      return;
+    }
+    el.classList.remove('cover');
     // Too little map showing (phones): dock as a sheet at the bottom of the screen instead
     if (!inline && (rows || w > bounds.right - bounds.left - pad * 2)) {
       el.classList.add('sheet');
@@ -73,7 +103,7 @@ export function MapActionMenu({ countryId, x, y, bounds, onClose, onChangeCountr
     el.style.left = `${left}px`;
     el.style.top = `${top}px`;
     el.style.visibility = '';
-  }, [x, y, bounds.top, bounds.bottom, bounds.left, bounds.right, countryId, expanded, rows, inline]);
+  }, [x, y, bounds.top, bounds.bottom, bounds.left, bounds.right, countryId, expanded, rows, inline, cover]);
 
   // Escape closes the menu first (before the dossier or a drawer); a confirm face handles its own
   useEffect(() => {
@@ -102,7 +132,7 @@ export function MapActionMenu({ countryId, x, y, bounds, onClose, onChangeCountr
   const relWord = relationWord(view.relationWithPlayer, { atWar, ally: me.alliances.includes(countryId) });
   const left = Math.max(0, month.pcLeft);
 
-  return (
+  const menu = (
     <div
       ref={ref}
       className={`map-action-menu ord-menu${rows ? ' ord-menu-rows' : ''}`}
@@ -167,4 +197,5 @@ export function MapActionMenu({ countryId, x, y, bounds, onClose, onChangeCountr
       </button>
     </div>
   );
+  return cover ? createPortal(menu, document.body) : menu;
 }

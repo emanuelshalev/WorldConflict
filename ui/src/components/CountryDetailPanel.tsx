@@ -1,5 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { countryNames, useGameStore, useViewCountry } from '../store/gameStore';
+import { useLayout } from '../lib/layout';
+import { useModalFocus } from '../lib/useModalFocus';
 import type { UncertainRange } from '../store/gameStore';
 import { ordersFor } from '../lib/orders';
 import { OrderCard } from './orders/OrderCard';
@@ -75,9 +78,27 @@ const LEVEL_COLORS: Record<string, string> = {
   WAR: '#ff4040',
 };
 
-export function CountryDetailPanel() {
+export function CountryDetailPanel({ inline = false }: { inline?: boolean } = {}) {
   const selectedCountryId = useGameStore((s) => s.selectedCountryId);
   const selectCountry = useGameStore((s) => s.selectCountry);
+  const ref = useRef<HTMLDivElement>(null);
+  // As the order menu: on the short screen's Map mode the map is a 240 px column beside the scene
+  // card, so the dossier opens over the card's column, in front of it and wholly in view, and while
+  // it covers the card it is a layer, the Desk switch kept live (F-02-5). Elsewhere it is unchanged.
+  const low = useLayout().low;
+  const mapMode = useGameStore((s) => s.deskMode === 'map');
+  const cover = !inline && low && mapMode;
+  useModalFocus(cover, { ref, onDismiss: () => selectCountry(null), keep: () => [document.querySelector('[data-desk-switch]')] });
+  // Closed with the focus in it, the focus goes back to the map, not to the page
+  useEffect(
+    () => () => {
+      requestAnimationFrame(() => {
+        const a = document.activeElement;
+        if (!a || a === document.body) document.querySelector<HTMLElement>('.maplibregl-canvas')?.focus({ preventScroll: true });
+      });
+    },
+    [],
+  );
   const setFocus = useGameStore((s) => s.setFocus);
   const gameOver = useGameStore((s) => s.gameOver);
   const me = useGameStore((s) => s.worldState?.countries.find((c) => c.id === s.worldState?.playerCountryId));
@@ -96,8 +117,8 @@ export function CountryDetailPanel() {
       ? `every ${Math.round(sys.electionCycleMonths / 12)} yrs`
       : 'none scheduled';
 
-  return (
-    <div className="dossier" style={S.panel} role="region" aria-label={`Dossier: ${view.name}`}>
+  const panel = (
+    <div ref={ref} className={cover ? 'dossier cover' : 'dossier'} style={S.panel} role="region" aria-label={`Dossier: ${view.name}`}>
       <button
         onClick={() => selectCountry(null)}
         style={{ float: 'right', background: 'none', border: 'none', color: '#888', cursor: 'pointer', fontSize: 20, width: 44, height: 44, margin: '-10px -10px 0 0' }}
@@ -234,4 +255,5 @@ export function CountryDetailPanel() {
       )}
     </div>
   );
+  return cover ? createPortal(panel, document.body) : panel;
 }
