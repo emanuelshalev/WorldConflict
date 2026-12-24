@@ -1399,6 +1399,13 @@ findings:
     covers: [ui/src/styles/layout.css]
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008.mjs
+  - id: F-05-123
+    title: "On the phone in Map mode Whole world is in sight on the band (the map's corner in its left column, beside the layer bar; only Whole world in the 112 px band), and it brings the globe back after a hand zoom"
+    source: iteration 5 dev verify, guard QA2-AC3 timed out on the phone (F-05-123, S2); the layout ruling 2.3
+    covers: [ui/src/styles/layout.css, ui/src/components/desk/MapMonth.tsx]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/worldmap.mjs
+        serial: true # AC16/AC17 time the era switch, as QA2-AC3
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)
@@ -1408,4 +1415,8 @@ findings:
 #   QA1-S3-8 text under 13 px and targets under 44 px, QA1-S3-10 delta colours, QA1 S4 items
 #   B-14, B-15 (engine label), B-17 (superseded by D-56), B-23. B-18 and B-19 are listed above
 #   (fixed in 0300b55) although the backlog rows still read Open.
+#   F-05-122  UI lint errors (a component file exporting a helper, a synchronous state set in an
+#             effect): the verify gate's ui-lint step guards it, in every profile, --changed included
+#   F-05-125  --changed ran no lint and no balance: the changed profile itself is the guard
+#             (verify.config.mjs: the covering guards, then lint, ui-lint and balance; base origin/dev)
 # ------------------------------------------------------------------------------------------

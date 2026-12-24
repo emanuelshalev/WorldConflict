@@ -92,7 +92,7 @@ function useDeskKeys(enabled: boolean) {
 }
 
 /** The visible control that moves to the next scene (the panel's Next, the strip's, the phone's). */
-export function visibleNext(): HTMLElement | null {
+function visibleNext(): HTMLElement | null {
   const all = Array.from(document.querySelectorAll<HTMLElement>('[data-next], .mb-next, .ph-bottom .ph-next'));
   return all.find((el) => el.offsetParent !== null && !(el as HTMLButtonElement).disabled) ?? null;
 }

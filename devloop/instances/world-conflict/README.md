@@ -41,7 +41,7 @@ One command before every merge (runner `../../kit/verify-runner.mjs`, config `ve
 | `npm run verify -- --ui` | UI eslint, UI build, smoke, reveal, visual | about 3.5 min |
 | `npm run verify -- --full` | default + orders and world map acceptance scripts | about 13 min |
 | `npm run verify -- --balance` | balance bands only | about 11 s |
-| `npm run verify -- --changed` | unit suites importing files changed since `origin/dev/rc1-synthetic-loop` (`VERIFY_BASE` overrides) and the finding guards whose `covers:` match; combine with `--full` to run them first, then everything | depends on the change |
+| `npm run verify -- --changed` | the unit suites importing files changed since `origin/dev` (`VERIFY_BASE` overrides) and the finding guards whose `covers:` match, then the backend and UI lints and the balance bands; combine with `--full` to run them first, then everything | depends on the change |
 | `npm run verify -- --update-visual` | rewrite the visual baselines after an intended UI change (review the PNG diff in the commit) | about 1 min |
 
 Other flags: `--only a,b`, `--skip a,b`, `--bail`, `--list`, `--out <dir>`, `--serve` (just the two servers, for manual runs or writing a guard).

@@ -443,11 +443,11 @@ html { font-size: clamp(16px, calc(0.42vmin + 11.5px), 22px); }
 .mode-map .game-body > .plan.f-bar { grid-row: 2; }
 /* The card column ends above the Plan bar (row 2): the fit rule then compacts the card instead of the bar covering its Skip card */
 .mode-map .game-body > .map-month:not(.is-phone) { grid-row: 1 / 2; }
-/* The map's zoom buttons move out from under the card */
-.mode-map .map-stage .maplibregl-ctrl-bottom-left { left: calc(clamp(24rem, 28vw, 40rem) + 2 * var(--gap)); }
-@media (min-width: 1600px) { .mode-map .map-stage .maplibregl-ctrl-bottom-left { left: calc(clamp(26rem, 26vw, 42rem) + 2 * var(--gap)); } }
-@media (min-width: 2240px) { .mode-map .map-stage .maplibregl-ctrl-bottom-left { left: calc(clamp(26rem, 24vw, 44rem) + 2 * var(--gap)); } }
-@media (min-width: 3200px) { .mode-map .map-stage .maplibregl-ctrl-bottom-left { left: calc(clamp(26rem, 22vw, 46rem) + 2 * var(--gap)); } }
+/* The map's zoom buttons move out from under the card (the phone has no card beside its map: its own rule in the phone block) */
+:where(.game:not([data-cls='P'])).mode-map .map-stage .maplibregl-ctrl-bottom-left { left: calc(clamp(24rem, 28vw, 40rem) + 2 * var(--gap)); }
+@media (min-width: 1600px) { :where(.game:not([data-cls='P'])).mode-map .map-stage .maplibregl-ctrl-bottom-left { left: calc(clamp(26rem, 26vw, 42rem) + 2 * var(--gap)); } }
+@media (min-width: 2240px) { :where(.game:not([data-cls='P'])).mode-map .map-stage .maplibregl-ctrl-bottom-left { left: calc(clamp(26rem, 24vw, 44rem) + 2 * var(--gap)); } }
+@media (min-width: 3200px) { :where(.game:not([data-cls='P'])).mode-map .map-stage .maplibregl-ctrl-bottom-left { left: calc(clamp(26rem, 22vw, 46rem) + 2 * var(--gap)); } }
 
 /* ---------- Phones: their own tree (L-15) ---------- */
 @media (max-width: 700px) {
@@ -740,6 +740,12 @@ button.slip:hover { background: rgba(255, 253, 247, 0.85); }
   .game[data-cls='P'].mode-map .game-body > .map-stage { height: 186px; }
   .game[data-cls='P'].mode-map:has(.map-month.band-1, .map-month.band-2) .game-body > .map-stage { height: 112px; }
   .game[data-cls='P'].mode-map:has(.map-month.band-3) .game-body > .map-stage { display: none; }
+  /* The map's corner on the phone (Whole world, zoom, the credit) stays in the band's left column, beside
+     the layer bar, as the layer bar's own rule leaves it (the desktop offset clears the card, which the
+     phone does not have). In the 112 px band it keeps only Whole world, the way back after a pinch,
+     so nothing of it slides under the pinned top */
+  .game[data-cls='P'].mode-map .map-stage .maplibregl-ctrl-bottom-left .maplibregl-ctrl { margin-left: 6px; }
+  .game[data-cls='P'].mode-map:has(.map-month.band-1, .map-month.band-2) .map-stage .maplibregl-ctrl-bottom-left > :not(.wcm-world) { display: none; }
   .map-month.is-phone { min-height: 0; }
 }
 /* The short screen's strip is one row of at most 44 px (the layout ruling 1, 2.7): the title on one
