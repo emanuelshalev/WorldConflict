@@ -455,7 +455,7 @@ html { font-size: clamp(16px, calc(0.42vmin + 11.5px), 22px); }
   .game[data-cls='P'] { display: block; overflow-x: hidden; overflow-y: auto; font-size: 17px; }
   /* What lies over the page's list (PhoneMonth useCoverHeights): an order's confirmation brought
      into view ends below the sticky top and above the bottom bar (ConfirmFace, DR-OC-4) */
-  .game[data-cls='P'] { scroll-padding-top: var(--ph-top-h, 0px); --cover-bottom: var(--ph-bottom-h, 0px); }
+  .game[data-cls='P'] { scroll-padding-top: var(--ph-top-h, 0px); scroll-padding-bottom: calc(var(--ph-bottom-h, 0px) + 8px); --cover-bottom: var(--ph-bottom-h, 0px); }
   .game[data-cls='P'] .game-top { position: sticky; top: 0; z-index: 30; }
   .game[data-cls='P'] .game-body { display: block; position: static; }
   .game[data-cls='P'].mode-desk .game-body > .map-stage { position: absolute; inset: 0; height: 100vh; }
@@ -642,7 +642,8 @@ button.slip:hover { background: rgba(255, 253, 247, 0.85); }
 .game.is-low .game-body { display: block; position: static; }
 .game.is-low.mode-desk .game-body > .map-stage { display: none; }
 .game.is-low .ticker { display: none; }
-.game.is-low.mode-desk .game-strip { margin-left: 240px; }
+/* The strip spans the screen above both columns (layout.md 4.3), so it stays one or two short rows */
+.game.is-low.mode-desk .game-strip { position: relative; z-index: 2; background: var(--v5-night, #0d1a26); }
 .game.is-low .game-strip .month-bar { padding: .3rem .6rem; border-top: 0; border-bottom: 1px solid var(--v5-line); }
 .game.is-low .mb-btn { min-height: 2.25rem; }
 .desk-screen.is-atlas.is-low { position: static; inset: auto; display: block; background: var(--v5-ocean); }
@@ -650,11 +651,6 @@ button.slip:hover { background: rgba(255, 253, 247, 0.85); }
 .desk-screen.is-atlas.is-low > .desk-panel { position: static; margin-left: 240px; width: auto; border-radius: 0; box-shadow: none; border-width: 0 0 1px; overflow: visible; }
 .desk-screen.is-atlas.is-low > .plan.f-rail { position: static; margin-left: 240px; width: auto; border-radius: 0; box-shadow: none; }
 .desk-screen.is-atlas.is-low > .plan.f-rail .plan-list { overflow: visible; }
-/* The strip on the short screen: its sentence on one row, the buttons on the next, nothing past the edge */
-.game.is-low .game-strip .month-bar { flex-wrap: wrap; gap: .3rem .4rem; }
-.game.is-low .game-strip .mb-where { flex: 1 0 100%; display: block; font-size: .875rem; }
-.game.is-low .game-strip .mb-where b { font-size: .9375rem; margin-right: .5rem; }
-.game.is-low .game-strip .mb-show { display: none; }
 
 /* ---------- The phone: the chart's band under the pinned line (the scene keeps its own picture until its rewrite) ---------- */
 @media (max-width: 700px) {
@@ -681,3 +677,25 @@ button.slip:hover { background: rgba(255, 253, 247, 0.85); }
 .desk-screen.is-atlas.has-bar > .plan.f-bar { position: relative; z-index: 6; }
 /* A section opened beside the slip is paper too (it inherits the slip's inks) */
 .desk-screen.is-atlas > .plan.f-rail .plan-beside { background-color: var(--v5-paper-2); border: 1px solid var(--v5-p-line-2); box-shadow: var(--v5-shadow-sheet); color: var(--v5-p-ink); }
+/* The answers do not fit above the bottom bar: the picture band gives way first (layout.md 4.2, step 1) */
+@media (max-width: 700px) {
+  .phone-month.band-1 .ph-chart { height: 112px; }
+  .phone-month.band-2 .ph-chart { display: none; }
+}
+/* The mission's goals under the slips (K-10): only from 1920 wide, where the slip has height to spare */
+.slip-goals { display: none; }
+@media (min-width: 1920px) and (min-height: 900px) {
+  .desk-screen.is-atlas > .plan.f-rail .slip-goals { display: block; margin: .2rem 0 .7rem; padding: .55rem .7rem; border: 1px solid var(--v5-p-line-2); border-radius: .4rem; }
+  .slip-goals-h { margin: 0 0 .35rem; font: 700 max(.9375rem, 15px) var(--v5-f-ui); color: var(--v5-p-ink); }
+  .slip-goals ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+  .slip-goal { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 .6rem; font-size: max(.9375rem, 15px); line-height: 1.3; }
+  .slip-goal-n { font-weight: 600; color: var(--v5-p-ink); }
+  .slip-goal-f { grid-column: 1; color: var(--v5-p-ink-2); }
+  .slip-goal-s { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-weight: 700; white-space: nowrap; color: var(--v5-p-ink-2); }
+  .slip-goal.is-on_track .slip-goal-s { color: var(--v5-help); }
+  .slip-goal.is-off_track .slip-goal-s, .slip-goal.is-failed .slip-goal-s { color: var(--v5-hurt); }
+}
+/* The result card on the short screen scrolls inside its layer: a focused control clears its foot */
+@media (max-height: 560px) and (min-width: 701px) {
+  .result-overlay { scroll-padding-bottom: 6rem; }
+}

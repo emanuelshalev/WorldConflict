@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { IconArrowDown, IconChevronLeft, IconChevronRight, IconListDetails } from '@tabler/icons-react';
 import { useGameStore } from '../../store/gameStore';
 import { agendaItems, agendaProgress, currentItem, neighbours, openItem } from '../../lib/agenda';
@@ -193,13 +193,36 @@ export function PhoneBottom({ map = false }: { map?: boolean }) {
   );
 }
 
+/**
+ * When the answers do not fit above the bottom bar, the picture band gives way first (layout.md 4.2:
+ * step 1, 186 px to 112 px; step 3, the band goes and the scene's own picture heads it). A level
+ * holds for its scene until the next one, so the band never flickers between heights.
+ */
+function useBandLevel(on: boolean): number {
+  const agendaKey = useGameStore((s) => s.agendaKey);
+  const [st, setSt] = useState<{ key: string | null; level: number }>({ key: null, level: 0 });
+  const level = on && st.key === agendaKey ? st.level : 0;
+  // Measured after layout, once the scene and the bar are in place
+  useLayoutEffect(() => {
+    if (!on || level >= 2) return;
+    const t = window.setTimeout(() => {
+      const ans = document.querySelector('.ph-body [data-region="answers"]');
+      const bar = document.querySelector('.ph-bottom');
+      if (ans && bar && ans.getBoundingClientRect().bottom > bar.getBoundingClientRect().top + 1) setSt({ key: agendaKey, level: level + 1 });
+    }, 120);
+    return () => window.clearTimeout(t);
+  });
+  return level;
+}
+
 export function PhoneMonth({ target, setTarget }: { target: string; setTarget: (id: string) => void }) {
   const review = useGameStore((s) => s.review);
   const listOpen = useGameStore((s) => s.listOpen);
   const focus = useGameStore((s) => s.focus);
   const detail = focus.kind === 'catalog' || focus.kind === 'order' || focus.kind === 'suggestions';
+  const band = useBandLevel(!review && !detail);
   return (
-    <section className={`phone-month${review || detail ? '' : ' has-chart'}`} aria-label="Your desk">
+    <section className={`phone-month${review || detail ? '' : ' has-chart'}${band ? ` band-${band}` : ''}`} aria-label="Your desk">
       {/* The chart's band under the pinned line (the agreed prototype, 186 px) */}
       {!review && !detail && (
         <div className="ph-chart">

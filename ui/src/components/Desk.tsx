@@ -107,16 +107,60 @@ function useFocusAfterPick() {
     () =>
       useGameStore.subscribe((s, prev) => {
         if (s.decisionChoices === prev.decisionChoices && s.reviewed === prev.reviewed) return;
-        if (s.agendaKey !== prev.agendaKey) return;
+        if (s.agendaKey !== prev.agendaKey || s.worldState !== prev.worldState) return;
+        // A pick sets a card's answer; a new month clears them all (the scene under the result card
+        // holds the focus then, and the result card's Next takes it)
+        const set = <T,>(n: Record<string, T>, o: Record<string, T>) => Object.keys(n).some((k) => n[k] !== o[k]);
+        if (!set(s.decisionChoices, prev.decisionChoices) && !set(s.reviewed, prev.reviewed)) return;
+        // Never under a dialog (the result card opens over the next month's scene)
+        const dialog = () => !!document.querySelector('[aria-modal="true"]');
         const a = document.activeElement as HTMLElement | null;
-        if (!a?.closest('[data-region="answers"], .wc-card-hit, .thing .opts')) return;
+        if (!a?.closest('[data-region="answers"], .wc-card-hit, .thing .opts') || dialog()) return;
         requestAnimationFrame(() => {
+          if (dialog()) return;
           const to = visibleNext() ?? document.querySelector<HTMLElement>('#plan-heading, .ph-bottom .ph-review');
           to?.focus();
         });
       }),
     [],
   );
+}
+
+/** The first answer of the scene on the desk (B2's first focus picks the same control). */
+const firstAnswer = () => document.querySelector<HTMLElement>('article.thing [data-region="answers"] .opt:not(:disabled)');
+
+/** Puts the focus on the scene's first answer when it fell back to the page. */
+function focusHome() {
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      const a = document.activeElement;
+      if (a && a !== document.body && a !== document.documentElement) return;
+      if (document.querySelector('[aria-modal="true"]')) return;
+      firstAnswer()?.focus({ preventScroll: true });
+    }),
+  );
+}
+
+/**
+ * The month opens with the focus on the first answer (layout.md 3.3): the scene mounts under the
+ * briefing and under the result card, so when Take office or Next month closes them and the focus
+ * falls back to the page (the control it came from is gone), it goes there.
+ */
+function useFocusHome() {
+  useEffect(() => {
+    const off = useGameStore.subscribe((s, prev) => {
+      if (!s.showBackstory && prev.showBackstory) focusHome();
+    });
+    const isLayer = (n: Node) => n instanceof Element && (n.matches('[aria-modal="true"]') || !!n.querySelector('[aria-modal="true"]'));
+    const mo = new MutationObserver((list) => {
+      if (list.some((m) => Array.from(m.removedNodes).some(isLayer))) focusHome();
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      off();
+      mo.disconnect();
+    };
+  }, []);
 }
 
 export function Desk() {
@@ -137,7 +181,10 @@ export function Desk() {
   const agendaKey = useGameStore((s) => s.agendaKey);
   const choices = useGameStore((s) => s.decisionChoices);
   // The Thing never scrolls: when its content is taller than the room, it drops detail in steps
-  const fit = useFitLevel(itemRef, `${agendaKey}|${review}|${focus.kind}|${Object.keys(choices).length}|${deskMode}`, 3);
+  const fitted = useFitLevel(itemRef, `${agendaKey}|${review}|${focus.kind}|${Object.keys(choices).length}|${deskMode}`, 3);
+  // The short screen is in the page flow (nothing to overflow): the scene takes its tightest fit, the
+  // picture beside the title, so the answers are in the first view (layout.md 4.3)
+  const fit = L.low && !review ? 3 : fitted;
   // A country picked on the big map becomes the order target until the player picks another
   const target = picked || (selected && selected !== world?.playerCountryId ? selected : '');
   const turn = world?.turn;
@@ -153,6 +200,7 @@ export function Desk() {
   }, [turn]);
   useDeskKeys((deskMode === 'desk' || deskMode === 'map') && !gameOver);
   useFocusAfterPick();
+  useFocusHome();
   if (!world || !me || gameOver || deskMode !== 'desk') return null;
   if (L.cls === 'P') return <PhoneMonth target={target} setTarget={setTarget} />;
   const detail = focus.kind === 'catalog' || focus.kind === 'order' || focus.kind === 'suggestions';
