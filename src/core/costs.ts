@@ -84,13 +84,20 @@ export function actionCostM(action: Action, actor?: CountryState): number {
 }
 
 /**
- * Political Capital earned this month: 2 (3 in a Flashpoint, +1 on Story).
+ * The Flashpoint months whose end refills 3 capital; from the seventh month's end the refill is
+ * 2, as in a Term. With 3 every month the bank sat at 5 or 6 of its 6 in most months of a
+ * Flashpoint's second half, so a price of 1 cost nothing real (iteration 5 play pass).
+ */
+export const FLASHPOINT_RICH_MONTHS = 6;
+
+/**
+ * Political Capital earned this month: 2 (3 in a Flashpoint's first six months, +1 on Story).
  * Popularity no longer pays out: a +1 above 70% approval made "address + reform
  * every month" self-funding. Trouble costs nothing either, so a leader in a
  * crisis can still act instead of spiralling.
  */
 export function politicalCapitalIncome(world: WorldState, _player: CountryState): number {
-  let pc = world.mode === "FLASHPOINT" ? 3 : 2;
+  let pc = world.mode === "FLASHPOINT" && world.turn < FLASHPOINT_RICH_MONTHS ? 3 : 2;
   if (world.difficulty === "ANALYST") pc += 1;
   return pc;
 }

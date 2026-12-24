@@ -1343,6 +1343,13 @@ findings:
     guards:
       - vitest: tests/core/default-status-quo.spec.ts
         name: "F-05-105"
+  - id: F-05-200
+    title: "Capital is a price in a Flashpoint's second half: the refill is 3 for the first six month-ends and 2 after, so guided play and the mission card habit start few months at 5 or 6 capital on the flashpoint control seeds"
+    source: Genesis finding F-05-200 (the game designer's iteration 5 play pass, runs/iter-05/play-pass.md); sweep the harness bands at 36 games and play5 with capital5 on the eight control seats
+    covers: [src/core/costs.ts]
+    guards:
+      - vitest: tests/core/capital-flashpoint.spec.ts
+        name: "F-05-200"
   - id: F-05-98
     title: "At 720x450 the state band is one pinned line, at most 12% of the height, on the desk and in Map mode, with the capital figure and its name on it (it wrapped to four rows, about 185 of 450 px)"
     source: iteration 5 build, B4's walk at 720x450 (F-05-98, S3); layout.md 4.3, the audit's low-one-pinned-line
