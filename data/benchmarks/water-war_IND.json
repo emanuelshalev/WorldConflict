@@ -1,6 +1,6 @@
 {
   "seatKey": "water-war:IND",
-  "fingerprint": "e4ea0b029ab824a0",
+  "fingerprint": "b7b948993489e678",
   "generatedAt": "2026-12-24",
   "games": 36,
   "difficulty": "STATESMAN",
@@ -38,8 +38,8 @@
     "random": {
       "p10": 320,
       "p50": 345,
-      "p90": 663,
-      "max": 732,
+      "p90": 664,
+      "max": 687,
       "n": 36,
       "q": [
         320,
@@ -60,9 +60,9 @@
         419,
         495,
         578,
-        663,
+        664,
         672,
-        732
+        687
       ]
     },
     "none": {
