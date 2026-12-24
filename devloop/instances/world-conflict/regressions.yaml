@@ -1449,6 +1449,12 @@ findings:
     covers: [ui/src/components/game/SealFlight.tsx, ui/src/lib/motion.ts]
     guards:
       - vitest: tests/ui/seal-flight.spec.ts
+  - id: F-05-138
+    title: "The Skipped status reads on the paper: its own paper ground and the paper's inks (at least 4.5 to 1), and Undo brings the Skip card back"
+    source: found while styling Background's Let it pass in P5-23 (F-05-138, S3)
+    covers: [ui/src/components/game/scene.css, ui/src/styles/layout.css]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008.mjs
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)

@@ -178,14 +178,15 @@ async function smallSceneChecks(g, page, name, sizes) {
       const recs = [...document.querySelectorAll('[data-region="answers"] [data-rec]')];
       const inView = (q) => q.width > 0 && q.height > 0 && q.top >= 0 && q.bottom <= innerHeight;
       const shown = recs.filter((e) => inView(e.getBoundingClientRect()));
-      const nexts = [...document.querySelectorAll('button')].filter((b) => /^Next\b/.test(b.textContent.trim()) && inView(b.getBoundingClientRect()));
+      // the forward controls: a Next by its words, the scene's own (data-next) and the bar's (its last step reads Review your month)
+      const nexts = [...document.querySelectorAll('button')].filter((b) => (/^Next\b/.test(b.textContent.trim()) || b.matches('[data-next], .ph-next')) && b.offsetParent !== null && inView(b.getBoundingClientRect()));
       return { recs: recs.length, shown: shown.length, nexts: nexts.map((b) => b.className.split(' ').slice(-1)[0]) };
     });
     if (r.recs) {
       recsSeen += r.shown;
       g.check(r.shown === r.recs, `${name} ${v.width}x${v.height}: "Recommended" in view on every recommended card (${r.shown} of ${r.recs})`);
     }
-    if (v.width <= 700) g.check(r.nexts.length === 1, `${name} ${v.width}x${v.height}: one Next in view on the phone, the bar's (${r.nexts.join(', ') || 'none'})`);
+    if (v.width <= 700) g.check(r.nexts.length === 1 && r.nexts[0] === 'ph-next', `${name} ${v.width}x${v.height}: one Next in view on the phone, the bar's (${r.nexts.join(', ') || 'none'})`);
   }
 }
 
@@ -216,6 +217,46 @@ async function sheetChecks(g, page, name, sizes) {
 }
 
 /** The scene on screen, its Background and its "How much?", at the decision sizes of this session. */
+/**
+ * The Skipped status (month 1's first scene): Skip, back to the scene, its status readable on the
+ * paper (text against the colour behind it, 4.5 to 1 at least), then Undo brings the answers back.
+ */
+async function skipStatusCheck(g, page, name) {
+  const skip = page.locator('[data-region="answers"] [data-skip]').first();
+  if (!(await visible(skip))) return;
+  const phone = (page.viewportSize()?.width ?? 1440) <= 700;
+  await skip.click();
+  await page.waitForTimeout(700);
+  if (phone) await page.locator('.ph-bottom .ph-back').first().click();
+  else await page.keyboard.press('k');
+  await page.waitForTimeout(800);
+  const r = await page.evaluate(() => {
+    const st = [...document.querySelectorAll('.v5-scene .skip-status')].find((e) => e.offsetParent !== null);
+    if (!st) return null;
+    const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+    const lum = ([r, gg, b]) => {
+      const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+      return 0.2126 * f(r) + 0.7152 * f(gg) + 0.0722 * f(b);
+    };
+    let bg = null;
+    for (let e = st; e && !bg; e = e.parentElement) {
+      const c = rgb(getComputedStyle(e).backgroundColor);
+      if (c.length >= 3 && (c.length < 4 || c[3] > 0.5)) bg = c;
+    }
+    const worst = [st.querySelector('p'), st.querySelector('p b')].filter(Boolean).map((t) => {
+      const fg = rgb(getComputedStyle(t).color);
+      const [hi, lo] = [lum(fg), lum(bg ?? [255, 255, 255])].sort((x, y) => y - x);
+      return (hi + 0.05) / (lo + 0.05);
+    });
+    return { ratio: Math.min(...worst), text: st.textContent.trim().slice(0, 60) };
+  });
+  g.check(!!r && r.ratio >= 4.5, `${name} ${page.viewportSize()?.width}x${page.viewportSize()?.height}: the Skipped status reads on the paper (${r ? r.ratio.toFixed(1) + ' to 1, "' + r.text + '"' : 'no status after Skip'})`);
+  const undo = page.locator('.v5-scene .skip-status button').first();
+  if (await visible(undo)) await undo.click();
+  await page.waitForTimeout(700);
+  g.check(await visible(page.locator('[data-region="answers"] [data-skip]').first()), `${name}: Undo brings the Skip card back`);
+}
+
 async function decisionStates(g, s, name, audit, viewports) {
   const sizes = viewports.filter((v) => DECISION_SIZES.has(`${v.width}x${v.height}`));
   if (!sizes.length) return [];
@@ -223,6 +264,7 @@ async function decisionStates(g, s, name, audit, viewports) {
   await smallSceneChecks(g, s.page, name, sizes);
   await s.page.setViewportSize({ width: sizes[0].width, height: sizes[0].height });
   await s.page.waitForTimeout(500);
+  if (name === 'month-1') await skipStatusCheck(g, s.page, name);
   if (await openBackground(s.page)) {
     await sheetChecks(g, s.page, name, sizes);
     await audit(`${name}+bg`, OPENED, sizes);
