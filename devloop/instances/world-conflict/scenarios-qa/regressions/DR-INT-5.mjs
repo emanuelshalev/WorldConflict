@@ -12,7 +12,7 @@
 // (bottom); none is moved by this guard.
 //   node devloop/instances/world-conflict/scenarios-qa/regressions/DR-INT-5.mjs <outDir> <baseUrl> <apiUrl>
 import path from 'node:path';
-import { apiSave, args, openSaved, openThing, run } from './_lib.mjs';
+import { apiSave, args, mapAtRest, openSaved, openThing, run } from './_lib.mjs';
 
 const { out, base, api } = args('DR-INT-5');
 const SIZE = process.env.DRINT5_SIZE ?? '1920x1080';
@@ -34,6 +34,7 @@ await run('DR-INT-5', async (g) => {
       for (const c of calls) {
         if (!(await openThing(p, c.title))) continue;
         await p.waitForTimeout(1400);
+        await mapAtRest(p);
         const m = await p.evaluate((id) => {
           const map = window.__wcMap;
           const st = window.__wcStore.getState();

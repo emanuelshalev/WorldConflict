@@ -4,7 +4,7 @@
 // that country's order menu; a tap far out at sea opens nothing.
 //   node devloop/instances/world-conflict/scenarios-qa/regressions/QA3R-5d.mjs <outDir> <baseUrl> <apiUrl>
 import path from 'node:path';
-import { args, run, startGame } from './_lib.mjs';
+import { args, mapAtRest, run, startGame } from './_lib.mjs';
 
 const { out, base } = args('QA3R-5d');
 const NAMES = { TWN: 'Taiwan', PHL: 'Philippines' };
@@ -51,6 +51,7 @@ await run('QA3R-5d', async (g, track) => {
     if (!(await p.locator('.game.mode-map').first().isVisible().catch(() => false))) await p.locator('.mode-seg').getByRole('tab', { name: /Map/ }).first().click();
     await p.waitForFunction(() => !!window.__wcMap?.getLayer?.('country-fills'), null, { timeout: 20000 });
     await p.waitForTimeout(1500);
+    await mapAtRest(p);
     for (const id of ['TWN', 'PHL']) {
       const pt = await nearMiss(p, id);
       g.check(!!pt, `${device}: found a sea point just off ${NAMES[id]}`);

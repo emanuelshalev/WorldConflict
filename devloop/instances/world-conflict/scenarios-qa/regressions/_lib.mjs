@@ -338,6 +338,37 @@ export async function phoneScrollToFamily(page, fam) {
 }
 
 /**
+ * The in-game camera at rest: Map mode turns the globe to the open item's subject in a 700 ms ease
+ * (L-14), a hand zoom and Whole world ease too, and a loaded machine outruns any fixed wait. Waits
+ * until the map (window.__wcMap) has not moved for `quiet` ms running, at most `timeout` ms, then
+ * returns whether it came to rest; a check reads the camera after it, never after a fixed wait alone.
+ */
+export async function mapAtRest(page, { quiet = 600, timeout = 10000 } = {}) {
+  await page.evaluate(() => {
+    window.__wcRestSince = performance.now();
+  });
+  return page
+    .waitForFunction(
+      (q) => {
+        const m = window.__wcMap;
+        if (!m) return false;
+        const now = performance.now();
+        if (m.isMoving()) {
+          window.__wcRestSince = now;
+          return false;
+        }
+        return now - window.__wcRestSince >= q;
+      },
+      quiet,
+      { timeout, polling: 100 },
+    )
+    .then(
+      () => true,
+      () => false,
+    );
+}
+
+/**
  * Open a thing of the month by its title (iteration 4 month screen: one thing at a time). The thing
  * on screen is `article.thing` with the title as its label; any other is opened from the List (a
  * column, or See all when it is folded; the sheet on a phone). Returns true when it is on screen.

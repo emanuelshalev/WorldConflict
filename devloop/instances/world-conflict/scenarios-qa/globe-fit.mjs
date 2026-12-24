@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { mapAtRest } from './regressions/_lib.mjs';
 
 const out = process.argv[2] ?? '/tmp/playtest/globe-fit';
 const base = (process.argv[3] ?? process.env.DEVLOOP_BASE_URL ?? 'http://localhost:5173/').replace(/#.*$/, '');
@@ -68,6 +69,7 @@ for (const s of SIZES) {
     else await p.evaluate(() => window.__wcStore?.getState().setDeskMode?.('map'));
     await p.waitForFunction(() => !!window.__wcMap, null, { timeout: 15000 });
     await p.waitForTimeout(2500);
+    await mapAtRest(p);
     const closed = await measure(p);
     await p.screenshot({ path: path.join(out, `game-${s.w}.png`) });
     let open = null;
@@ -75,6 +77,7 @@ for (const s of SIZES) {
     if (await toggle.isVisible().catch(() => false)) {
       await toggle.click();
       await p.waitForTimeout(1500);
+      await mapAtRest(p);
       open = await measure(p);
       await p.screenshot({ path: path.join(out, `game-${s.w}-advisors.png`) });
     }

@@ -14,10 +14,13 @@
 //  motion reduced motion era switch (AC17)
 //  idle   20 s without input, then 10 s of repaint counting (AC18)
 //  api    era map payload and B-17 refusals (AC19)
+// The in-game camera is read when the map is at rest (mapAtRest in regressions/_lib.mjs), never
+// after a fixed wait alone, and the subject is the scene on screen on the desk and the phone alike.
 // Writes <outDir>/worldmap-qa.json and prints one line per criterion: PASS, FAIL or MANUAL.
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { mapAtRest } from './regressions/_lib.mjs';
 
 const out = process.argv[2] ?? '/tmp/playtest/worldmap-qa';
 const base = (process.argv[3] ?? process.env.DEVLOOP_BASE_URL ?? 'http://localhost:5173/').replace(/#.*$/, '');
@@ -489,30 +492,40 @@ async function game(size) {
     else await p.evaluate(() => window.__wcStore?.getState().setDeskMode?.('map'));
     await p.waitForFunction(() => !!window.__wcMap, null, { timeout: 15000 });
     await sleep(p, 2500);
+    await mapAtRest(p);
+    // L-14 (iter-04 design-layout.md, DR-INT-5): Map mode centres the subject of the open item, the
+    // crisis's first foreign country; with no crisis open, the player's own capital. The open item
+    // is the scene on screen: the desk's left panel, the phone's card under the band (no left panel
+    // there). One Term starts a new game each run, so the month 1 crisis (and its subject) differs
+    // from run to run: a home strike centres Washington, Gaza centres Israel.
+    const subjectNow = () =>
+      p.evaluate(() => {
+        const st = window.__wcStore.getState();
+        const w = st.worldState;
+        const open = document.querySelector('[data-map-panel="left"] article.thing, .mapcard article.thing')?.getAttribute('aria-label');
+        const d = st.pendingDecisions?.find((x) => x.title === open);
+        return d ? (d.affectedCountries.find((id) => id !== w.playerCountryId) ?? w.playerCountryId) : w.playerCountryId;
+      });
+    const subject = await subjectNow();
     // The phone's map takes the band's place above the scene and gives way like it (the layout
     // ruling 2.3: 186 px, 112, gone); where no scene is open, the review screen, it has its full
     // band. A scene that needs the whole screen is checked there, as the phone's Review your month
-    // opens it (in Map mode)
+    // opens it (in Map mode); the review moves no camera, so the globe still shows the scene's subject
     if (size.phone && !(await p.evaluate(() => (document.querySelector('.map-container')?.getBoundingClientRect().height ?? 0) > 0))) {
       await p.evaluate(() => window.__wcStore.setState({ review: true }));
       await sleep(p, 2500);
+      await mapAtRest(p);
     }
-    const g = await p.evaluate(() => {
+    const g = await p.evaluate((subject) => {
       const m = window.__wcMap;
       const c = m.getCenter();
       const a = m.project([c.lng - 90, 0]);
       const b = m.project([c.lng + 90, 0]);
-      const st = window.__wcStore.getState();
-      const w = st.worldState;
-      // L-14 (iter-04 design-layout.md, DR-INT-5): Map mode centres the subject of the open item,
-      // the crisis's first foreign country; with no crisis open, the player's own capital
-      const open = document.querySelector('[data-map-panel="left"] article.thing')?.getAttribute('aria-label');
-      const d = st.pendingDecisions?.find((x) => x.title === open);
-      const subject = d ? (d.affectedCountries.find((id) => id !== w.playerCountryId) ?? w.playerCountryId) : w.playerCountryId;
+      const w = window.__wcStore.getState().worldState;
       const cap = w.countries.find((x) => x.id === subject)?.capital;
       const ang = cap ? (Math.acos(Math.sin((c.lat * Math.PI) / 180) * Math.sin((cap[1] * Math.PI) / 180) + Math.cos((c.lat * Math.PI) / 180) * Math.cos((cap[1] * Math.PI) / 180) * Math.cos(((cap[0] - c.lng) * Math.PI) / 180)) * 180) / Math.PI : 999;
       return { d: Math.hypot(b.x - a.x, b.y - a.y), ang, subject };
-    });
+    }, subject);
     // Whole pixels, as globe-fit.mjs and the note: the three-pass fit lands within a fraction of a
     // pixel of its target (899.74 for 900 failed while the note printed "D 900")
     if (size.w === 1920) mark(3, Math.round(g.d) >= 900 && g.ang < 80, `1920 in game: D ${Math.round(g.d)} (at least 900), subject ${g.subject} ${Math.round(g.ang)} deg from the centre`);
@@ -542,6 +555,7 @@ async function game(size) {
       await sleep(p, 120);
     }
     await sleep(p, 800);
+    await mapAtRest(p);
     const zoomed = await p.evaluate(() => window.__wcMap.getZoom());
     // in sight where it stands, before the click: a click scrolls the map's clipped stage to reach
     // a button placed off the screen (the desk's offset on the phone put it at x 427 of 390)
@@ -551,6 +565,7 @@ async function game(size) {
     mark(3, !!wb && wb.x >= 0 && wb.y >= 0 && wb.x + wb.width <= vw.width && wb.y + wb.height <= vw.height, `${size.w}: Whole world in sight before the click (${wb ? `${Math.round(wb.x)},${Math.round(wb.y)} ${Math.round(wb.width)}x${Math.round(wb.height)}` : 'no box'} in ${vw.width}x${vw.height})`);
     await ww.click({ timeout: 5000 });
     await sleep(p, 1000);
+    await mapAtRest(p);
     const back = await p.evaluate(() => {
       const m = window.__wcMap;
       const c = m.getCenter();

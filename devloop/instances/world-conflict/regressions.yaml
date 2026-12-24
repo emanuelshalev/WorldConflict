@@ -1476,6 +1476,15 @@ findings:
     covers: [ui/src/components/game/scene.css]
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008.mjs
+  - id: F-05-143
+    title: "Map mode's turn to the open item's subject ends on it on the phone, a resize during the turn fitting when it ends; the world map guard reads the camera at rest and takes the subject from the scene on screen, desk and phone alike"
+    source: the world map guard's phone globe check failed at random on dev (F-05-143, S3); sweep the guards that read the in-game camera after a fixed wait (world map, globe fit, DR-INT-5, QA3R-5d, DR-OC-1, F-01-1, B-07)
+    covers: [ui/src/lib/globeFit.ts, ui/src/components/MapView.tsx]
+    guards:
+      - vitest: tests/ui/globe-fit-hold.spec.ts
+        name: "a resize during Map mode's turn fits when the turn ends, not halfway"
+      - script: devloop/instances/world-conflict/scenarios-qa/worldmap.mjs
+        serial: true # AC16/AC17 time the era switch, as QA2-AC3
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)

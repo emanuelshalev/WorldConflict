@@ -156,15 +156,40 @@ export function zoomForDiameterAt(map: maplibregl.Map, lng: number, lat: number,
   return z;
 }
 
+/** The part of the map a held fit needs: whether a camera ease runs, and its end. */
+export interface EasingMap {
+  isEasing(): boolean;
+  once(type: 'moveend', listener: () => void): unknown;
+}
+
+/**
+ * While a camera ease runs, hold a fit until it ends: `afterEase` is registered once on moveend,
+ * however many resizes come meanwhile (`hold.held` until then; `afterEase` clears it). True when
+ * held. A jump during the ease (the fit's) would stop it where it stands.
+ */
+export function holdForEase(map: EasingMap, hold: { held: boolean }, afterEase: () => void): boolean {
+  if (!map.isEasing()) return false;
+  if (!hold.held) {
+    hold.held = true;
+    map.once('moveend', afterEase);
+  }
+  return true;
+}
+
 /**
  * Fit on load, re-fit on resize (ResizeObserver, debounced 120 ms). If the player zoomed by hand,
  * a resize keeps their offset: z = newFit + (z - oldFit). `onFit` runs after every fit.
+ * `holdWhileEasing`: a resize during a camera ease (Map mode's turn to the open item, Whole world)
+ * fits when the ease ends, since the fit's jump would stop the ease where it stands (the phone's
+ * band giving way mid-turn left the globe short of the subject). MapLibre keeps the canvas size
+ * up to date meanwhile.
  */
 export function useGlobeFit(
   map: maplibregl.Map | null,
   container: HTMLElement | null,
   getInsets: (width: number, height: number) => Insets,
   onFit?: (fit: number, state: GlobeFitState) => void,
+  { holdWhileEasing = false }: { holdWhileEasing?: boolean } = {},
 ): GlobeFitHandle {
   const state = useRef<GlobeFitState>({ fit: Number.NaN, fitLat: 0, diameter: 0, userZoomed: false });
   const mapRef = useRef(map);
@@ -181,9 +206,15 @@ export function useGlobeFit(
   useEffect(() => {
     if (!map || !container) return;
     const s = state.current;
+    const hold = { held: false };
+    const afterEase = () => {
+      hold.held = false;
+      run();
+    };
     const run = () => {
       const { width, height } = container.getBoundingClientRect();
       if (width < 2 || height < 2) return;
+      if (holdWhileEasing && holdForEase(map as unknown as EasingMap, hold, afterEase)) return;
       // Make sure MapLibre's transform has the new canvas size before measuring (its own resize
       // handling may run after this observer)
       map.resize();
@@ -214,8 +245,9 @@ export function useGlobeFit(
       clearTimeout(t);
       ro.disconnect();
       map.off('zoomstart', onZoom);
+      map.off('moveend', afterEase);
     };
-  }, [map, container]);
+  }, [map, container, holdWhileEasing]);
 
   return useMemo(
     () => ({
