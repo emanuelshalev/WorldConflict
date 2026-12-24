@@ -1638,6 +1638,12 @@ findings:
     covers: [ui/src/components/MapActionMenu.tsx]
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-192.mjs
+  - id: F-05-194
+    title: "At 720x450 in Map mode the dossier opened from the order menu is in front of the scene card and wholly in view, a layer with the Desk switch live, and Escape gives the focus back to the map"
+    source: the sweep of the order menu fix (F-05-194, S3): the dossier opened as a bottom sheet behind the card, only its part over the map column showing
+    covers: [ui/src/components/CountryDetailPanel.tsx, ui/src/styles/orders.css, ui/src/lib/useModalFocus.ts]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-192.mjs
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)

@@ -1,4 +1,4 @@
-// F-05-192 (and F-05-193): at 720x450 in Map mode the map is a 240 px column beside the scene card,
+// F-05-192 (and F-05-193, F-05-194): at 720x450 in Map mode the map is a 240 px column beside the scene card,
 // and a click on a country opened its order menu behind the card: 18% of it showed, every order
 // card was covered, and Enter on the focused covered card gave the order. Guard, on a saved Hormuz
 // month 1 (the United States), a click on Iran in the map:
@@ -7,7 +7,9 @@
 //    opens on a card that is on top; while the menu covers the card it is a layer: Tab stays in it and
 //    nothing behind it but the Desk switch can take the focus; a confirmation inside it (Strike
 //    military targets) shows Give the order, Cancel and the menu's close button on top; the Desk
-//    switch still answers (the menu goes, the desk shows);
+//    switch still answers (the menu goes, the desk shows); the menu's Dossier opens the dossier the
+//    same way, in front of the card and wholly in view (its title and body on top), a layer with only
+//    the Desk switch live behind it, and Escape closes it with the focus back on the map;
 //  - at 720x450, 1024x768 and 1440x900, Escape from inside the menu closes it and gives the focus back
 //    to the map, not to the page (F-05-193); at the two larger sizes the menu still floats beside
 //    the click, not a layer (the band stays reachable).
@@ -103,9 +105,9 @@ async function small(g) {
       }
       strike = menu.locator('.ord-wrap[data-order-id="airstrike-military"] .wc-card-hit').first();
     }
-    if (g.check(await strike.count(), `${L}: the menu offers Strike military targets in Iran`)) {
-      await strike.scrollIntoViewIfNeeded();
-      await strike.click();
+    // A covered card cannot be pressed (dev): that fails here and the guard goes on
+    const pressed = (await strike.count()) && (await strike.scrollIntoViewIfNeeded().then(() => strike.click({ timeout: 3000 })).then(() => true, () => false));
+    if (g.check(pressed, `${L}: the menu offers Strike military targets in Iran, and the pointer can press it`)) {
       const face = menu.locator('.ord-confirm[data-confirm]').first();
       const faceUp = await face.waitFor({ state: 'visible', timeout: 4000 }).then(() => true, () => false);
       await p.waitForTimeout(700);
@@ -133,6 +135,39 @@ async function small(g) {
     await p.waitForTimeout(600);
     const gone = !(await p.locator('.map-action-menu').first().isVisible().catch(() => false));
     g.check(gone && (await focusName(p)) === 'the map', `${L}: Escape closes the menu and the focus goes back to the map (closed ${gone}, focus ${await focusName(p)})`);
+    // The menu's Dossier opens the dossier in front of the card, as a layer
+    if (await openIran(p)) {
+      // Pressed from the page's code: on dev the button itself is covered, which the menu checks above catch
+      await p.evaluate(() => document.querySelector('.map-action-menu .mam-dossier')?.click());
+      const up = await p.locator('.dossier').first().waitFor({ state: 'visible', timeout: 4000 }).then(() => true, () => false);
+      await p.waitForTimeout(500);
+      if (g.check(up, `${L}: the menu's Dossier opens Iran's dossier`)) {
+        const d = await p.evaluate(() => {
+          const el = document.querySelector('.dossier');
+          const b = el.getBoundingClientRect();
+          const on = (x, y) => {
+            const e = document.elementFromPoint(x, y);
+            return !!e && el.contains(e);
+          };
+          const pts = [[0.5, 0.06], [0.9, 0.06], [0.5, 0.5], [0.85, 0.85]].map(([fx, fy]) => on(b.left + b.width * fx, b.top + b.height * fy));
+          const sel = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+          const outside = [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length && !e.closest('[inert]') && !el.contains(e));
+          return {
+            whole: b.left >= 0 && b.top >= 0 && b.right <= innerWidth + 0.5 && b.bottom <= innerHeight + 0.5,
+            box: `${Math.round(b.left)},${Math.round(b.top)} ${Math.round(b.width)}x${Math.round(b.height)}`,
+            onTop: pts.filter(Boolean).length,
+            focusIn: el.contains(document.activeElement),
+            outside: outside.map((e) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 20)),
+          };
+        });
+        g.check(d.whole && d.onTop === 4, `${L}: the dossier is in front of the card and wholly in view (${d.box}, ${d.onTop} of 4 points on top)`);
+        g.check(d.focusIn && d.outside.length === 1 && /Desk/.test(d.outside[0] ?? ''), `${L}: the dossier is a layer: the focus in it, only the Desk switch live behind it (focus in ${d.focusIn}; ${d.outside.length}: ${d.outside.slice(0, 4).join(' | ')})`);
+        await p.keyboard.press('Escape');
+        await p.waitForTimeout(600);
+        const shut = !(await p.locator('.dossier').first().isVisible().catch(() => false));
+        g.check(shut && (await focusName(p)) === 'the map', `${L}: Escape closes the dossier and the focus goes back to the map (closed ${shut}, focus ${await focusName(p)})`);
+      }
+    }
     // The Desk switch answers while the menu covers the card
     if (await openIran(p)) {
       await p.locator('[data-desk-switch]').first().click();

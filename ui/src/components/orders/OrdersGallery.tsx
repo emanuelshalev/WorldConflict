@@ -191,7 +191,7 @@ export default function OrdersGallery() {
 
       <H2>4b. The dossier uses the same card</H2>
       <div className="og-map og-dossier" data-og="dossier">
-        <CountryDetailPanel />
+        <CountryDetailPanel inline />
       </div>
 
       <H2>5. Pictograms (28 orders, plate at 52, 42, 34 px and bare at 24 px)</H2>

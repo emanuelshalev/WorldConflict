@@ -729,6 +729,17 @@
   max-height: none;
   z-index: 45;
 }
+/* The dossier opens there too, over its inline placement and the narrow screens' bottom sheet */
+.dossier.cover {
+  position: fixed !important;
+  top: calc(var(--band-h, 47px) + 8px) !important;
+  bottom: 8px !important;
+  left: 248px !important;
+  right: 8px !important;
+  width: auto !important;
+  max-height: none !important;
+  z-index: 45 !important;
+}
 .ord-menu-rows .ord-row > .wc-card .wc-card-desc,
 .ord-menu-rows .ord-meta-blurb { display: none; }
 
