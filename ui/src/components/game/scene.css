@@ -640,7 +640,7 @@ body:has([aria-modal='true']) .v5-scene .sc-bg[data-sheet]:popover-open {
      Chief of Staff", whatever the fit; the card's accessible name keeps every word */
   .thing.v5-scene .opt > .opt-body > .opt-rec {
     display: block;
-    font-size: 0.875rem;
+    font-size: 0.9375rem; /* the 15 px floor (AC-L7) */
     line-height: 1.3;
   }
   /* On the narrow card the lines under the label take the card's whole width (the seal stays on the
