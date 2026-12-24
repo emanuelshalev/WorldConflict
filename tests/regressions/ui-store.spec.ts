@@ -66,8 +66,8 @@ describe("QA repro #7: a crisis is never labelled 'Your call'", () => {
       defaultOptionId: "abstain",
     };
     useGameStore.setState({ advice: { cabinetPicks: { d1: "abstain" }, missionPicks: {}, meetingPicks: {} } as never });
-    // A crisis with no answer (a call left open, D-84) shows none and says what leaving it does
-    // (design-review-your-call.md RC-1); it is never labelled Your call either
+    // Left alone a crisis is on its default and says what leaving it sends (D-130), never
+    // "Recommended"; let pass (D-132) it has none; it is never labelled Your call either
     const cases = [
       crisisSelection(d, { d1: "abstain" }, {}),
       crisisSelection(d, { d1: "abstain" }, { d1: true }),
@@ -77,10 +77,10 @@ describe("QA repro #7: a crisis is never labelled 'Your call'", () => {
     // D-73: the recommended answer chosen reads "You chose" (no "Accepted" for a recommendation);
     // N-3: the leave sentence says "no answer" once
     expect(cases.map((c) => c.text)).toEqual([
-      "Recommended: Abstain",
+      "No answer yet. If you leave it: Abstain",
       "You chose: Abstain",
       "Your pick: Join the sanctions",
-      "No answer yet. If you leave it, the crisis passes with no effect",
+      "Let it pass: no answer, no effect.",
     ]);
     for (const c of cases) expect(`${c.text} ${c.word}`).not.toMatch(/your call/i);
   });

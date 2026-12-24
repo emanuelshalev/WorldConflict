@@ -381,6 +381,22 @@ describe("the formatter on the month's surfaces (F-05-88, F-05-81)", () => {
     expect(storyFigures("Long-run growth edges up to 1.27% a year.")).toBe("Long-run growth edges up to 1.3% a year.");
   });
 
+  it("a proposed order's effects are whole, said with about; growth keeps one decimal (F-05-129)", async () => {
+    const { previewDelta, proposalEffects } = await import("../ui/src/lib/month.js");
+    const eff = (metric: string, delta: string, target = "United States") => ({ target, metric, delta, note: "" });
+    // The engine's preview strings (src/core/preview.ts) through the one formatter
+    expect(proposalEffects({ preview: { effects: [eff("Stability", "+5.9"), eff("Legitimacy", "+2.2")] } as never })).toBe("United States: Stability about +6 · United States: Legitimacy about +2");
+    expect(previewDelta("-0.3%", "Growth")).toBe("about −0.3%");
+    expect(previewDelta("+0.15 pts", "Growth trend")).toBe("+0.2 pts");
+    expect(previewDelta("+5 to +7", "Relations")).toBe("+5 to +7");
+    expect(previewDelta("+2.6 to +4.4", "Relations")).toBe("+3 to +4");
+    expect(previewDelta("+0.3", "Approval")).toBe("a little up");
+    expect(previewDelta("±0", "Approval")).toBe("±0");
+    expect(previewDelta("→ WAR", "Status")).toBe("→ WAR");
+    // No proposal line on the month's surfaces carries a decimal outside growth
+    for (const d of ["+5.9", "-12.4", "+1.5", "-0.6", "+3.25 if peace"]) expect(previewDelta(d, "Stability"), d).not.toMatch(/\d\.\d/);
+  });
+
   it("the cost note is whole, said with about, with a real minus", async () => {
     const { costWords } = await import("../ui/src/lib/numbers.js");
     expect(costWords("at a cost: Approval -2.4")).toBe("at a cost: approval about −2");

@@ -87,7 +87,9 @@ for (const device of devices) {
       const st = window.__wcStore.getState();
       return st.pendingActions.filter((a) => a.proposed).length;
     });
-    check(device, 'staff orders arrive as proposals', before.proposals > 0, `${before.proposals} proposals`);
+    // Since D-129 month 1's sequence has no stack, so the staff propose no orders there; a proposal
+    // (month 2 on) still holds nothing until chosen (F-02-4), checked below whenever one is on the desk
+    check(device, 'month 1 has no stack: no staff order proposals (D-129)', before.proposals === 0, `${before.proposals} proposals`);
     // The month screen: the recommended orders are a Thing of their own (one card per proposal, Choose)
     const ordersRow = p.locator('.lrow[data-agenda-item="orders"]').first();
     if (!(await ordersRow.isVisible().catch(() => false))) await p.locator('.see-all, .ph-list, [data-see-all]').first().click({ timeout: 2000 }).catch(() => {});

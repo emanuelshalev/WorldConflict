@@ -5,7 +5,7 @@ import { useGameStore } from '../../store/gameStore';
 import { pcCost } from '../../lib/actions';
 import { type StaffPickItem, approveLabel, planSummary } from '../../lib/month';
 import { useStaffPicks } from '../../lib/useStaffPicks';
-import { type AgendaItem, agendaItems, chooseAllRecommended, executeNow, openCalls, openItem, skipMeaning, undoSkip } from '../../lib/agenda';
+import { type AgendaItem, agendaItems, chooseAllRecommended, executeNow, monthSteps, openCalls, openItem, skipMeaning, undoSkip } from '../../lib/agenda';
 import { leaveText } from '../../lib/month';
 import { type PlanSection, useFitPlan } from '../../lib/layout';
 import { capitalLine } from '../../lib/budget';
@@ -154,6 +154,8 @@ export function Recommended({ compact = false, folded = false, onShow = () => {}
   // The calls Choose all leaves open (D-84, D-85): with no answer, or a move not made
   const open = openCalls(agenda).filter((x) => !chief || (x.kind === 'crisis' ? !!x.leave : !x.rec));
   const calls = open.length;
+  // Choose all acts on the stack only (D-129): the steps still to do stay open beside the calls
+  const stillOpen = [...open, ...monthSteps(agenda).steps.map((x) => x.item).filter((x) => x.state === 'todo' && !open.includes(x))];
   const callLine = calls ? ` ${calls === 1 ? 'Your call stays open' : `${calls} of your calls stay open`}.` : '';
   const pc = items.filter((x) => x.fits).reduce((s, x) => s + x.cost, 0);
   const summary = `${items.map((x) => short(x.title)).join(', ')}${pc ? ` (◆ ${pc})` : ''}`;
@@ -197,8 +199,8 @@ export function Recommended({ compact = false, folded = false, onShow = () => {}
           <span className="sp-main-label">
             <IconChecks size={16} aria-hidden /> {TERMS.approveAll.name.replace(' ({n})', '')}
           </span>
-          {/* Never "every recommendation is decided" while a call is still open (design-review-your-call RC-1) */}
-          <small className="sp-main-sub">{calls ? `Nothing else to choose. Still open: ${open.map((x) => x.title).join(', ')}` : 'Nothing to choose: every recommendation is decided'}</small>
+          {/* Never "every recommendation is decided" while a call or a step is still open (design-review-your-call RC-1) */}
+          <small className="sp-main-sub">{stillOpen.length ? `Nothing else to choose. Still open: ${stillOpen.map((x) => x.title).join(', ')}` : 'Nothing to choose: every recommendation is decided'}</small>
         </button>
       )}
       {button && (
@@ -314,7 +316,8 @@ function Slips({ items, compact, openOnly = false }: { items: AgendaItem[]; comp
   const reviewed = useGameStore((s) => s.reviewed);
   const actions = useGameStore((s) => s.pendingActions);
   const setFocus = useGameStore((s) => s.setFocus);
-  const steps = items.filter((x) => x.needsYou && x.kind !== 'meetings' && x.kind !== 'orders' && (!openOnly || x.state === 'skipped' || (!!x.call && x.state !== 'decided')));
+  // One slip per step of the engine's sequence (D-129), numbered as the strip numbers them
+  const steps = monthSteps(items).steps.map((x) => x.item).filter((x) => !openOnly || x.state === 'skipped' || (!!x.call && x.state !== 'decided'));
   const mine = openOnly ? [] : actions.map((a, i) => ({ a, i })).filter((x) => !x.a.proposed && x.a.origin !== 'staff');
   // What the ministers take: the meetings you do not attend, as If you execute now counts them (executeNow)
   const agenda = useGameStore((s) => s.worldState?.agenda ?? []);

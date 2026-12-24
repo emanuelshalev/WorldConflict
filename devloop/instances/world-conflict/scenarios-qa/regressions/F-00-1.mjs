@@ -34,7 +34,7 @@ const blockedCards = (p) =>
  * QA re-check (iteration 4): at ◆ 0 the crisis cards with a Remove control beside them squeezed
  * into narrow overlapping columns (HC-ARE-NOAH1 and CO-UKR-RUTH1 month 2). Every answer card of the
  * open item is as wide as the others, nothing overlaps, no card's text runs out of its box, and
- * Leave it open stays under the answers and on screen (1920x1080).
+ * The Skip card stays under the answers and on screen (1920x1080).
  */
 async function cardsFit(g, q, at) {
   const geo = await q.$$eval('article.thing .opts button.opt', (els) =>
@@ -55,8 +55,8 @@ async function cardsFit(g, q, at) {
   const overlaps = boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => hit(a, b)).map(() => i));
   g.check(overlaps.length === 0, `${at}: no answer card or Remove control overlaps another (${overlaps.length})`);
   const skipBox = await q.locator('article.thing .opts .skipopt').first().boundingBox();
-  g.check(!!skipBox && geo.every((c) => c.skip || c.y + c.h <= skipBox.y + 1), `${at}: every answer sits above Leave it open`);
-  g.check(!!skipBox && skipBox.y + skipBox.height <= 1080, `${at}: Leave it open is on screen`);
+  g.check(!!skipBox && geo.every((c) => c.skip || c.y + c.h <= skipBox.y + 1), `${at}: every answer sits above the Skip card`);
+  g.check(!!skipBox && skipBox.y + skipBox.height <= 1080, `${at}: the Skip card is on screen`);
 }
 
 await run('F-00-1', async (g, track) => {
