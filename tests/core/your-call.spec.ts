@@ -194,9 +194,9 @@ describe("D84-SETTING: Let the Chief of Staff make my calls restores the full on
       for (const call of advice.calls) {
         if (call.kind === "crisis") {
           if (call.chiefPick) expect(chief.decisions.some((x) => x.decisionId === call.id && x.optionId === call.chiefPick), where).toBe(true);
-          // Without the setting a call is left to its default: Execute sends it (decision 4.2)
+          // Without the setting a call is left to its default: Execute sends it (decision 4.2), marked left (only its words change)
           const d = before.pendingDecisions.find((x) => x.id === call.id);
-          expect(staff.decisions.filter((x) => x.decisionId === call.id), where).toEqual([{ decisionId: call.id, optionId: d?.defaultOptionId ?? d?.options[0]?.id }]);
+          expect(staff.decisions.filter((x) => x.decisionId === call.id), where).toEqual([{ decisionId: call.id, optionId: d?.defaultOptionId ?? d?.options[0]?.id, left: true }]);
         } else if (call.chiefPick) {
           const card = call.cards.find((c) => c.id === call.chiefPick)!;
           expect(chief.orders.some((o) => o.type === card.action?.type && o.targetCountryId === card.action?.targetCountryId), where).toBe(true);
