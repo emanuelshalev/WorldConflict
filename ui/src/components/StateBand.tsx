@@ -6,7 +6,6 @@ import { CapitalSeal } from './game/CapitalSeal';
 import { useGameStore, usePlayerCountry } from '../store/gameStore';
 import { flag, monthLabel } from '../lib/format';
 import { CAPITAL_LEFT, TERMS } from '../lib/glossary';
-import { pcIncome } from '../lib/month';
 import { goalsLine, missionSummary } from '../lib/goals';
 import { useLayout } from '../lib/layout';
 import { agendaItems, currentItem, openCalls, stepAt } from '../lib/agenda';
@@ -303,6 +302,8 @@ export function StateBand() {
   const setDrawer = useGameStore((s) => s.setDrawer);
   const gameOver = useGameStore((s) => s.gameOver);
   const deskShown = useGameStore((s) => s.deskShown);
+  // Next month's refill as the engine computes it (payload `pcIncome`, politicalCapitalIncome)
+  const income = useGameStore((s) => s.pcIncome);
   const me = usePlayerCountry();
   const L = useLayout();
   const [explain, setExplain] = useState(false);
@@ -363,7 +364,6 @@ export function StateBand() {
   const electionText = toElection !== null ? `election in ${toElection === 0 ? 'days' : `${toElection} month${toElection === 1 ? '' : 's'}`}` : '';
   const who = cls === 'T' ? '' : wide ? `${me.leader.title} of ${/^(United|Philippines|Netherlands|Democratic|Republic|Czech)/.test(me.name) ? 'the ' : ''}${me.name}` : me.name;
 
-  const income = pcIncome(world);
   const bank = b?.pc.bank ?? world.politicalCapital;
   const leaves = preview !== null && preview !== pcLeft ? preview : null;
   // Iteration 5 (layout.md 5.1, 5.2): the resource you can see. One button: the label and the

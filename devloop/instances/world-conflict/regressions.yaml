@@ -1350,6 +1350,13 @@ findings:
     guards:
       - vitest: tests/core/capital-flashpoint.spec.ts
         name: "F-05-200"
+  - id: F-05-206
+    title: "The state band's refill is the engine's (the payload's pcIncome): a Flashpoint from month 7 reads +2 a month, as the engine refills and the Plan and capital panel say, and +3 in its first six months"
+    source: the architect's review of the Flashpoint refill change (F-05-206, S3, only on dev): the band kept the screen's own copy of the old rule and read +3 a month from month 7
+    covers: [ui/src/components/StateBand.tsx, ui/src/lib/month.ts, src/core/costs.ts]
+    guards:
+      - vitest: tests/regressions/band-income.spec.ts
+        name: "F-05-206"
   - id: F-05-98
     title: "At 720x450 the state band is one pinned line, at most 12% of the height, on the desk and in Map mode, with the capital figure and its name on it (it wrapped to four rows, about 185 of 450 px)"
     source: iteration 5 build, B4's walk at 720x450 (F-05-98, S3); layout.md 4.3, the audit's low-one-pinned-line
