@@ -1,5 +1,5 @@
 {
-  "fingerprint": "f6af351044add447",
+  "fingerprint": "e4ea0b029ab824a0",
   "generatedAt": "2026-12-24",
   "games": {
     "FLASHPOINT": 2268,
@@ -7,8 +7,8 @@
   },
   "rates": {
     "FLASHPOINT": {
-      "against_advice": 0.266,
-      "ahead_of_schedule": 0.131,
+      "against_advice": 0.269,
+      "ahead_of_schedule": 0.134,
       "bab_are_quiet_broker": 0.278,
       "bab_sau_peace_on_the_strait": 0,
       "bab_yem_salaries_not_missiles": 0.333,
@@ -20,7 +20,7 @@
       "ceasefire_rus_out_of_trenches": 0,
       "ceasefire_ukr_peace_that_holds": 0.222,
       "ceasefire_usa_deal_of_century": 0.019,
-      "clean_sheet": 0.14,
+      "clean_sheet": 0.142,
       "coalition": 0.202,
       "comeback_kid": 0.114,
       "cooler_heads": 0.553,
@@ -43,7 +43,7 @@
       "no_shot_fired": 0.317,
       "pariah": 0.196,
       "peacemaker": 0.302,
-      "photo_finish": 0.057,
+      "photo_finish": 0.059,
       "quarantine_chn_customs": 0,
       "quarantine_twn_lights_on": 0.324,
       "quarantine_usa_ambiguity": 0.38,
