@@ -1418,5 +1418,5 @@ findings:
 #   F-05-122  UI lint errors (a component file exporting a helper, a synchronous state set in an
 #             effect): the verify gate's ui-lint step guards it, in every profile, --changed included
 #   F-05-125  --changed ran no lint and no balance: the changed profile itself is the guard
-#             (verify.config.mjs: lint, ui-lint, balance, then the covering guards; base origin/dev)
+#             (verify.config.mjs: the covering guards, then lint, ui-lint and balance; base origin/dev)
 # ------------------------------------------------------------------------------------------

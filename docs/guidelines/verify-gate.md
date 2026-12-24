@@ -6,7 +6,7 @@ Last changed 2026-12-23. Kept by the QA engineer. `npm run verify` is the game's
 
 | Command | Steps | Time on the Windows desk | Use it for |
 |---|---|---|---|
-| `npm run verify -- --changed` | The backend and UI lints and the balance bands, then the suites and finding guards that cover the files changed since the base | minutes | A builder's own check before handing back |
+| `npm run verify -- --changed` | The suites and finding guards that cover the files changed since the base, then the backend and UI lints and the balance bands | minutes | A builder's own check before handing back |
 | `npm run verify -- --quick` | Registry check, tests, both lints, build | short | A merge that changes no product code, no guard and no gate step |
 | `npm run verify` | Quick, plus balance bands, the gate's own servers, smoke playtest, reveal run, visual baselines, every finding guard | about 20 minutes | Every merge of product code into `dev`, and the commit the customers get |
 | `npm run verify -- --full` | The default, plus the orders and world map acceptance scripts | longer | A change to orders or the map |
