@@ -240,17 +240,14 @@ async function sheetChecks(g, page, name, sizes) {
 
 /** The scene on screen, its Background and its "How much?", at the decision sizes of this session. */
 /**
- * The Skipped status (month 1's first scene): Skip, back to the scene, its status readable on the
- * paper (text against the colour behind it, 4.5 to 1 at least), then Undo brings the answers back.
+ * The Skipped status (month 1's first scene): Skip (the scene stays, nothing advances by itself:
+ * F-05-146), its status readable on the paper (text against the colour behind it, 4.5 to 1 at
+ * least), then Undo brings the answers back.
  */
 async function skipStatusCheck(g, page, name) {
   const skip = page.locator('[data-region="answers"] [data-skip]').first();
   if (!(await visible(skip))) return;
-  const phone = (page.viewportSize()?.width ?? 1440) <= 700;
   await skip.click();
-  await page.waitForTimeout(700);
-  if (phone) await page.locator('.ph-bottom .ph-back').first().click();
-  else await page.keyboard.press('k');
   await page.waitForTimeout(800);
   const r = await page.evaluate(() => {
     const st = [...document.querySelectorAll('.v5-scene .skip-status')].find((e) => e.offsetParent !== null);

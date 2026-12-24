@@ -15,11 +15,15 @@ import type { Action, CountryIntent, MonthInput, WorldState } from "./types.js";
 /** A month's inputs, deep-copied so later mutation by the engine cannot change the record. */
 export function monthInput(
   actions: Action[],
-  decisions: Array<{ decisionId: string; optionId: string }>,
+  decisions: Array<{ decisionId: string; optionId: string; left?: boolean }>,
 ): MonthInput {
   return {
     actions: structuredClone(actions),
-    decisions: decisions.map((d) => ({ decisionId: d.decisionId, optionId: d.optionId })),
+    decisions: decisions.map((d) => ({
+      decisionId: d.decisionId,
+      optionId: d.optionId,
+      ...(d.left ? { left: true } : {}),
+    })),
   };
 }
 

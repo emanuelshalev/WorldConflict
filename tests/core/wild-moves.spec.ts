@@ -4,8 +4,9 @@ import { createDataLoader } from "../../src/core/data-loader.js";
 import { ceasefireChance, REFUSAL_MEMORY, talksAgainTurn } from "../../src/core/systems/diplomacy.js";
 import { startWar } from "../../src/core/systems/military.js";
 import { TurnEngine } from "../../src/core/turn.js";
-import type { Action, WorldState } from "../../src/core/types.js";
-import { staffMonth } from "../../scripts/policies.js";
+import { monthInput } from "../../src/core/replay.js";
+import { type Action, MonthInputSchema, type WorldState } from "../../src/core/types.js";
+import { staffMonth, withDefaults } from "../../scripts/policies.js";
 import { CONTROL_SEEDS, newControlWorld, playControl, UKR_CONTROL } from "../fixtures/control.js";
 
 /**
@@ -286,5 +287,137 @@ describe("F-04-2: an Execute with nothing chosen reports the crisis left open", 
       checked++;
     }
     expect(checked, "months 3, 4, 5 and 6 of Noah's run").toBeGreaterThanOrEqual(3);
+  });
+});
+
+/**
+ * F-05-159 (the architect's contract): a card the player left on the desk (left alone or skipped)
+ * is sent with `left: true`; the engine runs the same answer with the same price and effects, and
+ * only the words change: the result, the paper and the debrief read Left open. Never inferred from
+ * the default: a pressed default is a choice. Saves keep the field; an old save has none.
+ */
+describe("a card the player left reads Left open; only the words change", () => {
+  const engine = new TurnEngine();
+  /**
+   * The world without the words a left card changes (the report's choice, attended and reason, the
+   * paper's story text, the chronicle's choice). Everything else must match: the highlight and
+   * yourMove, the agenda, director.lastUsed, every number.
+   */
+  const numbers = (w: WorldState) => {
+    const x = structuredClone(w) as WorldState;
+    for (const d of x.turnReport?.decisions ?? []) {
+      const r = d as unknown as Record<string, unknown>;
+      delete r.choice;
+      delete r.attended;
+      delete r.reason;
+    }
+    for (const n of x.newspaper ?? []) delete (n as unknown as Record<string, unknown>).description;
+    for (const m of x.chronicle?.moments ?? []) delete (m as unknown as Record<string, unknown>).choice;
+    return x;
+  };
+  const play = (w: WorldState, decisions: Array<{ decisionId: string; optionId: string; left?: boolean }>) =>
+    engine.executeTurn(structuredClone(w), [], generateDeterministicIntents(w), decisions).newState;
+  const unmarked = (ds: Array<{ decisionId: string; optionId: string; left?: boolean }>) => ds.map(({ left: _l, ...d }) => d);
+  const month = (w: WorldState, p: "none" | "staff") =>
+    p === "none" ? { orders: [] as Action[], decisions: withDefaults(w, []) } : staffMonth(w, "staff");
+  const LEFT = /\(no decision taken\)$/;
+
+  for (const code of CONTROL_SEEDS)
+    for (const p of ["none", "staff"] as const)
+      it(`${code}, 12 months on the ${p} play: with and without left the same world (the highlight, director.lastUsed and the agenda included); only the words differ`, () => {
+        let L = newControlWorld(code);
+        let C = structuredClone(L);
+        let marked = 0;
+        for (let t = 0; t < 12 && !L.gameOver; t++) {
+          const a = month(L, p);
+          const b = month(C, p);
+          if (p === "none") expect(a.decisions.every((d) => d.left), `${code} month ${t + 1}: the none play marks every default left`).toBe(true);
+          L = engine.executeTurn(L, a.orders, generateDeterministicIntents(L), a.decisions).newState;
+          C = engine.executeTurn(C, b.orders, generateDeterministicIntents(C), unmarked(b.decisions)).newState;
+          const at = `${code} ${p} month ${t + 1}`;
+          expect(L.turnReport?.highlight, `${at}: the highlight`).toEqual(C.turnReport?.highlight);
+          expect(L.turnReport?.yourMove, `${at}: your move`).toEqual(C.turnReport?.yourMove);
+          expect(L.director.lastUsed, `${at}: director.lastUsed`).toEqual(C.director.lastUsed);
+          expect((L.agenda ?? []).map((m) => m.id), `${at}: the agenda`).toEqual((C.agenda ?? []).map((m) => m.id));
+          expect(numbers(L), `${at}: the whole world`).toEqual(numbers(C));
+          const dl = L.turnReport?.decisions ?? [];
+          const dc = C.turnReport?.decisions ?? [];
+          dl.forEach((d, i) => {
+            if (d.kind !== "CRISIS" || !LEFT.test(d.choice) || LEFT.test(dc[i]?.choice ?? "")) return;
+            marked++;
+            expect(d.attended, at).toBe(false);
+          });
+          // A pressed default is a choice: the unmarked run never reads Left open on a sent answer
+          if (p === "none") for (const d of dc) if (d.kind === "CRISIS") expect(d.choice, `${at}: a pressed default`).not.toMatch(LEFT);
+        }
+        if (p === "none") expect(marked, "the marker was exercised").toBeGreaterThan(0);
+      }, 60_000);
+
+  it("the war-highlight case (CA-USA-OLIV1 staff, month 7): at war, the front moved 5 or more, a call left on its default, the press window open; the crisis keeps the highlight it has unmarked, so next month's interview and director.lastUsed match", () => {
+    let w = newControlWorld("CA-USA-OLIV1");
+    for (let t = 0; t < 6; t++) {
+      const m = staffMonth(w, "staff");
+      w = engine.executeTurn(w, m.orders, generateDeterministicIntents(w), unmarked(m.decisions)).newState;
+    }
+    w.director.lastUsed["meet:press"] = -99; // the press window open
+    const m = staffMonth(w, "staff");
+    expect(m.decisions.some((d) => d.left), "a call left on its default").toBe(true);
+    const intents = generateDeterministicIntents(w);
+    const L = engine.executeTurn(structuredClone(w), m.orders, structuredClone(intents), m.decisions).newState;
+    const C = engine.executeTurn(structuredClone(w), m.orders, structuredClone(intents), unmarked(m.decisions)).newState;
+    const war = C.turnReport?.wars[0];
+    expect(war, "at war").toBeDefined();
+    expect(Math.abs((war?.frontAfter ?? 0) - (war?.frontBefore ?? 0)), "the front moved 5 or more").toBeGreaterThanOrEqual(5);
+    expect(L.turnReport?.decisions.some((d) => d.kind === "CRISIS" && LEFT.test(d.choice)), "the left call reads Left open").toBe(true);
+    expect(C.turnReport?.highlight?.ref, "unmarked, the crisis leads, not the war").toBe("decision");
+    expect(L.turnReport?.highlight, "marked, the same highlight").toEqual(C.turnReport?.highlight);
+    expect((L.agenda ?? []).map((a) => a.id)).toEqual((C.agenda ?? []).map((a) => a.id));
+    const n = staffMonth(C, "staff");
+    const L2 = engine.executeTurn(L, n.orders, generateDeterministicIntents(L), n.decisions).newState;
+    const C2 = engine.executeTurn(C, n.orders, generateDeterministicIntents(C), unmarked(n.decisions)).newState;
+    expect(C2.director.lastUsed["meet:press"], "the interview ran next month").toBe(C.turn);
+    expect(L2.director.lastUsed).toEqual(C2.director.lastUsed);
+    expect(numbers(L2)).toEqual(numbers(C2));
+  });
+
+  it("a whole Flashpoint played on its defaults ends on the same world with and without left (the benchmarks' none play)", () => {
+    let L = loader.newGame({ scenarioId: "2026", flashpointId: "hormuz-convoy", playerCountryId: "USA", seed: 4242 }) as WorldState;
+    let C = structuredClone(L);
+    for (let t = 0; t < 14 && !L.gameOver; t++) {
+      const d = withDefaults(L, []);
+      L = play(L, d);
+      C = play(C, d.map(({ left: _l, ...x }) => x));
+    }
+    expect(L.gameOver, "the Flashpoint ends").toBeTruthy();
+    expect(numbers(L)).toEqual(numbers(C));
+  });
+
+  it("left counts only on the card's default: a marked answer that is not the default pays its price and reads as chosen", () => {
+    const w = loader.newGame({ scenarioId: "2026", flashpointId: "hormuz-convoy", playerCountryId: "USA", seed: 4242 }) as WorldState;
+    const d = w.pendingDecisions[0];
+    const other = d?.options.find((o) => o.id !== (d.defaultOptionId ?? d.options[0]?.id) && /Hit the IRGC navy now/.test(o.label));
+    expect(other, "a priced answer that is not the default").toBeDefined();
+    if (!d || !other) return;
+    const L = play(w, [{ decisionId: d.id, optionId: other.id, left: true }]);
+    const C = play(w, [{ decisionId: d.id, optionId: other.id }]);
+    // The same price and effects as the answer sent unmarked, and its words say chosen
+    expect(L.politicalCapital).toBe(C.politicalCapital);
+    expect(L.turnReport?.decisions.find((x) => x.kind === "CRISIS")?.choice).toBe(other.label);
+    expect(numbers(L)).toEqual(numbers(C));
+  });
+
+  it("saves keep left; an old save without it reads as chosen", () => {
+    const input = monthInput([], [{ decisionId: "a", optionId: "x", left: true }, { decisionId: "b", optionId: "y" }]);
+    expect(input.decisions).toEqual([{ decisionId: "a", optionId: "x", left: true }, { decisionId: "b", optionId: "y" }]);
+    expect(MonthInputSchema.parse(JSON.parse(JSON.stringify(input))).decisions[0].left).toBe(true);
+    const old = MonthInputSchema.parse({ actions: [], decisions: [{ decisionId: "a", optionId: "x" }] });
+    expect(old.decisions[0].left).toBeUndefined();
+    // The engine reads an unmarked answer as chosen
+    const w = newControlWorld("HC-ARE-NOAH1");
+    const d = w.pendingDecisions[0];
+    expect(d).toBeDefined();
+    if (!d) return;
+    const r = play(w, old.decisions.map(() => ({ decisionId: d.id, optionId: d.defaultOptionId ?? d.options[0].id }))).turnReport;
+    expect(r?.decisions.find((x) => x.kind === "CRISIS")?.choice).not.toMatch(/\(no decision taken\)$/);
   });
 });

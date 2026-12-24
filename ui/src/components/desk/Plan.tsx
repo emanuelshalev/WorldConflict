@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { IconAlertTriangle, IconChecks, IconChevronRight, IconListDetails, IconSend, IconX } from '@tabler/icons-react';
 import { useExecute } from '../../lib/useExecute';
-import { useGameStore } from '../../store/gameStore';
+import { type PendingAction, useGameStore } from '../../store/gameStore';
 import { pcCost } from '../../lib/actions';
 import { type StaffPickItem, approveLabel, planSummary } from '../../lib/month';
 import { useStaffPicks } from '../../lib/useStaffPicks';
@@ -258,7 +258,7 @@ function Decided({ items, folded, compact, onShow }: { items: AgendaItem[]; fold
 }
 
 /** The answer a step sends at Execute and whether the player picked it (the order slip). */
-function slipOf(x: AgendaItem, choices: Record<string, string>, reviewed: Record<string, true>): { ans: string; mine: boolean; cost: number; how: string } {
+function slipOf(x: AgendaItem, choices: Record<string, string>, reviewed: Record<string, true>, actions: PendingAction[], prices: Record<string, Record<string, number>> = {}): { ans: string; mine: boolean; cost: number; how: string } {
   // Set aside in its own words: skipped, or let pass with no answer and no effect
   if (x.state === 'skipped') {
     const a = setAside(x);
@@ -266,14 +266,18 @@ function slipOf(x: AgendaItem, choices: Record<string, string>, reviewed: Record
   }
   if (x.kind === 'move') {
     const done = x.state === 'decided';
+    // The move's seal is its chosen order's price, as the capital line spends it (committed orders' pcCost)
+    const cost = (x.orders ?? []).reduce((sum, i) => sum + (actions[i] && !actions[i].proposed ? pcCost(actions[i].type) : 0), 0);
     // The move's default names itself (design review 8.3): nothing is ordered unless you order it
-    return { ans: done ? x.stateText.replace(/^Decided: /, '') : 'No order this month', mine: done, cost: 0, how: done ? 'Your pick' : 'If you leave it' };
+    return { ans: done ? x.stateText.replace(/^Decided: /, '') : 'No order this month', mine: done, cost: done ? cost : 0, how: done ? 'Your pick' : 'If you leave it' };
   }
   const d = x.decision ?? x.meeting;
   if (!d) return { ans: x.stateText, mine: x.state === 'decided', cost: 0, how: '' };
   const chosen = d.options.find((o) => o.id === choices[d.id]);
   const mine = !!chosen && !!reviewed[d.id];
-  if (chosen) return { ans: chosen.label, mine, cost: Math.max(0, -(chosen.effects.pc ?? 0)), how: mine ? 'Your pick' : 'If you leave it' };
+  // With its price on the mission side (D-84), as the capital line counts it; a meeting's deputy pays none
+  const price = chosen && !(x.meeting && chosen.id === x.meeting.defaultOptionId) ? (prices[d.id]?.[chosen.id] ?? 0) : 0;
+  if (chosen) return { ans: chosen.label, mine, cost: Math.max(0, -(chosen.effects.pc ?? 0)) + price, how: mine ? 'Your pick' : 'If you leave it' };
   const left = x.decision ? leaveText(x.decision).replace(/^If you leave it(: |, )/, '') : 'Your minister answers';
   return { ans: left.charAt(0).toUpperCase() + left.slice(1), mine: false, cost: 0, how: 'If you leave it' };
 }
@@ -319,6 +323,7 @@ function Slips({ items, compact, openOnly = false }: { items: AgendaItem[]; comp
   const choices = useGameStore((s) => s.decisionChoices);
   const reviewed = useGameStore((s) => s.reviewed);
   const actions = useGameStore((s) => s.pendingActions);
+  const prices = useGameStore((s) => s.advice?.prices) ?? {};
   const setFocus = useGameStore((s) => s.setFocus);
   // One slip per step of the engine's sequence (D-129), numbered as the strip numbers them
   const steps = monthSteps(items).steps.map((x) => x.item).filter((x) => !openOnly || x.state === 'skipped' || (!!x.call && x.state !== 'decided'));
@@ -330,7 +335,7 @@ function Slips({ items, compact, openOnly = false }: { items: AgendaItem[]; comp
   return (
     <ol className={`slips${compact ? ' compact' : ''}`} aria-label="The month's steps">
       {steps.map((x, i) => {
-        const sl = slipOf(x, choices, reviewed);
+        const sl = slipOf(x, choices, reviewed, actions, prices);
         return (
           <li key={x.key}>
             <button type="button" className={`slip${sl.mine ? ' mine' : ''}`} onClick={() => (x.state === 'skipped' ? undoSetAside(x) : openItem(x.key))} aria-label={x.state === 'skipped' ? `Undo: ${x.title}, ${setAside(x).word.toLowerCase()}` : `Step ${i + 1}, ${x.title}: ${sl.ans}. ${sl.how}`}>

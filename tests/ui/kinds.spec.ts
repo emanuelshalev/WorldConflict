@@ -5,10 +5,12 @@ import {
   CELEBRATORY_SCENES,
   MILITARY_SCENES,
   OPTION_KEYWORDS,
+  PEACE_SCENES,
   SCENE_KINDS,
   actionFamily,
   avoidRepeat,
   guardFamily,
+  isRefusal,
   moodForVerdict,
   optionKeyword,
   sceneForAction,
@@ -264,5 +266,53 @@ describe("the Hormuz month has its own scenes: the war room, the naval escort, t
       expect(SCENE_ART[k]).toBeTypeOf("function");
       expect(SCENE_META[k].bug.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("a refusal never shows the peace picture", () => {
+  /** Every scripted flashpoint answer with its crisis as the desk passes it (templateId, title, situation, scene). */
+  function flashpointAnswers(): Array<{ file: string; templateId?: string; title: string; situation?: string; label: string; scene?: string }> {
+    const out: Array<{ file: string; templateId?: string; title: string; situation?: string; label: string; scene?: string }> = [];
+    const walk = (o: unknown, file: string) => {
+      if (Array.isArray(o)) for (const v of o) walk(v, file);
+      else if (o && typeof o === "object") {
+        const rec = o as Record<string, unknown>;
+        if (Array.isArray(rec.options))
+          for (const op of rec.options as Array<{ label?: string; scene?: string }>)
+            if (op.label) out.push({ file, templateId: rec.templateId as string | undefined, title: String(rec.title ?? ""), situation: rec.situation as string | undefined, label: op.label, scene: op.scene });
+        for (const v of Object.values(rec)) walk(v, file);
+      }
+    };
+    for (const f of readdirSync("data/flashpoints")) if (f.endsWith(".json")) walk(JSON.parse(readFileSync(`data/flashpoints/${f}`, "utf8")), f);
+    return out;
+  }
+
+  it("Sudan's Reject it and fight on shows the troops, on the desk and in the debrief, never the talks table", () => {
+    const a = flashpointAnswers().find((x) => x.label === "Reject it and fight on");
+    expect(a?.title).toBe("The Quad truce");
+    if (!a) return;
+    expect(sceneForChoice(a.templateId, a.title, a.label, { scene: a.scene, situation: a.situation })).toBe("deployment");
+    // Left alone it is the default the engine runs, "(no decision taken)" in the turn report
+    expect(sceneForDecision({ templateId: a.templateId, title: a.title, label: `${a.label} (no decision taken)` })).toBe("deployment");
+    expect(sceneForChoice(a.templateId, a.title, "Accept the truce", { situation: a.situation })).toBe("ceasefire");
+  });
+
+  it("every refusal answer (reject, refuse, decline, walk away, no deal, fight on) across the seats, the Term crises and the calls draws neither the talks table nor the signing", () => {
+    const fp = flashpointAnswers().filter((x) => isRefusal(x.label));
+    const engine = engineOptions().filter(([, l]) => isRefusal(l));
+    const calls = ["Refuse", "Decline politely", "Reject the offer", "Walk away from the talks", "No deal", "Refuse the truce", "Reject the ceasefire and fight on", "Keep fighting"];
+    // The sweep reaches the refusals on record, in several seats
+    for (const l of ["Reject it and fight on", "Refuse, publicly", "Walk away", "No deal without a date", "Decline politely", "Refuse without guarantees"]) expect(fp.map((x) => x.label)).toContain(l);
+    expect(new Set(fp.map((x) => x.file)).size).toBeGreaterThanOrEqual(4);
+    const wrong = [
+      ...fp.filter((x) => PEACE_SCENES.has(sceneForChoice(x.templateId, x.title, x.label, { scene: x.scene, situation: x.situation }))).map((x) => `${x.file} ${x.title}: ${x.label}`),
+      ...engine.filter(([t, l]) => PEACE_SCENES.has(sceneForChoice(t, "", l))).map(([t, l]) => `${t}: ${l}`),
+      // In a truce or a deal crisis of its own (the crisis's scene is the talks table or the signing)
+      ...calls.filter((l) => PEACE_SCENES.has(sceneForChoice(undefined, "The truce talks", l)) || PEACE_SCENES.has(sceneForChoice(undefined, "The treaty", l))),
+    ];
+    expect(wrong).toEqual([]);
+    // Accepting keeps its picture
+    expect(sceneForChoice(undefined, "The truce talks", "Accept the truce")).toBe("ceasefire");
+    expect(sceneForChoice(undefined, "The treaty", "Sign it")).toBe("signing");
   });
 });

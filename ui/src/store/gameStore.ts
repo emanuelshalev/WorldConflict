@@ -1418,6 +1418,22 @@ export async function createNewGame(
   await startGame({ scenarioId, playerCountryId, leaderName, mode: 'TERM' });
 }
 
+/**
+ * The answers Execute sends: every card's answer, and `left` on a card the player did not choose (a
+ * crisis left alone or skipped on what leaving it sends, a meeting left to its deputy), so the
+ * result, the paper and the debrief say Left open, as the harness's none play marks it (scripts/
+ * policies.ts withDefaults). The engine never infers it: a pressed default is a choice. A crisis
+ * on the Chief of Staff's answer (the setting on) is theirs, not left. Let it pass sends nothing.
+ */
+export function turnDecisions(state: Pick<GameState, 'decisionChoices' | 'reviewed' | 'chiefCalls' | 'advice'>): Array<{ decisionId: string; optionId: string; left?: true }> {
+  const chief = state.chiefCalls ? (state.advice?.chief?.decisions ?? {}) : {};
+  return Object.entries(state.decisionChoices).map(([decisionId, optionId]) => ({
+    decisionId,
+    optionId,
+    ...(!state.reviewed[decisionId] && chief[decisionId] !== optionId ? { left: true as const } : {}),
+  }));
+}
+
 export async function executeTurn(): Promise<void> {
   const store = useGameStore.getState();
   const { saveId, pendingActions, decisionChoices, llmSettings } = store;
@@ -1440,10 +1456,7 @@ export async function executeTurn(): Promise<void> {
           value: a.value,
           params: a.params,
         })),
-        decisions: Object.entries(decisionChoices).map(([decisionId, optionId]) => ({
-          decisionId,
-          optionId,
-        })),
+        decisions: turnDecisions({ ...store, decisionChoices }),
         ai: aiRequestBody(llmSettings),
       }),
     });

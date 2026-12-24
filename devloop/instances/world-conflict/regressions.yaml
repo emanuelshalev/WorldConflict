@@ -1534,6 +1534,37 @@ findings:
     covers: [ui/src/styles/state-band.css]
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-147.mjs
+  - id: F-05-146
+    title: "A pick only selects: the scene stays, the focus goes to Next, and only Next moves on, so pick then Enter goes one step and never skips one; a pick on the last step stays there; the month keeps four presses on its defaults and one more per decision"
+    source: iteration 5 Verify (F-05-146, S3, also on main); the agreed layout's rule A-6, nothing advances by itself; the desk, the short screen and the phone
+    covers: [ui/src/lib/agenda.ts, ui/src/components/Desk.tsx]
+    guards:
+      - vitest: tests/ui/month-parity.spec.ts
+        name: "a pick only selects: the scene changes only on Next"
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-146.mjs
+  - id: F-05-155
+    title: "A refusal never shows the peace picture: Reject it and fight on is the troops, and no refusal answer (reject, refuse, decline, walk away, no deal, fight on) draws the talks table or the signing"
+    source: iteration 5 Verify (F-05-155, S3, also on main); sweep every flashpoint seat, the Term crises and the calls
+    covers: [ui/src/scenes/kinds.ts]
+    guards:
+      - vitest: tests/ui/kinds.spec.ts
+        name: "a refusal never shows the peace picture"
+  - id: F-05-160
+    title: "The Plan's slip for the mission move shows its chosen order's price (◆ n, Free only for a free order), and every answer slip counts its price as the capital line does"
+    source: iteration 5 QA round (F-05-160, S3); sweep every slip of the Plan rail against the capital line
+    covers: [ui/src/components/desk/Plan.tsx]
+    guards:
+      - vitest: tests/ui/scene-text.spec.ts
+        name: "the mission move's slip shows its order's price"
+  - id: F-05-159
+    title: "A card the player left on the desk (left alone, skipped, or a meeting left to its deputy) is sent marked left and reads Left open on the result card, the paper and the debrief; a pressed default is a choice and reads You chose; only the words change, never the world"
+    source: iteration 5 QA round (F-05-159, S3, worse than main; REGRESSED F-04-2 on the screen's path); the architect's ruling on the explicit marker; sweep the none play and a whole Flashpoint with and without the marker
+    covers: [src/core/turn.ts, src/core/types.ts, src/core/replay.ts, src/api/routes/game.ts, scripts/policies.ts, ui/src/store/gameStore.ts]
+    guards:
+      - vitest: tests/regressions/left-open-screen.spec.ts
+        name: "a card left on the desk reads Left open on every surface"
+      - vitest: tests/core/wild-moves.spec.ts
+        name: "a card the player left reads Left open; only the words change"
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)

@@ -8,7 +8,8 @@
 // consequence, AC-21 phones have one Execute and only on the review screen, AC-25 the map bar's one
 // primary is Execute and its list button reads "Review n recommended", AC-26 the Skip card is in
 // view without overlap, AC-27 no "Accept" on any button, AF-14 the recommendation line is not
-// styled as a control, auto-advance after Choose, Skip and Undo.
+// styled as a control; Choose, Skip and Undo stay on their scene and Next moves on (nothing advances
+// by itself, layout A-6).
 // Seat: Hormuz Convoy as the United States, seed 4242 (_lib SEAT); month 1, and month 4 (three
 // months resolved with no orders and the default answers: a call on the desk and 7 recommended).
 // Sizes: the CEO's 3440x1440 first, then 3840x2160, 2560x1440, 1920x1080, 1599x900, 1440x900,
@@ -265,12 +266,12 @@ try {
             await p.waitForTimeout(400);
           }
         }
-        // Choose an answer: the Plan updates and the month moves on (One at a time)
+        // Choose an answer: the Plan updates and the scene stays; only Next moves on (layout A-6)
         const before = (await p.locator('.month-bar .mb-where b').innerText()).trim();
         await p.locator('[data-region="item"] .thing .opt:not(.skipopt)').first().click();
         await p.waitForTimeout(600);
         const after = (await p.locator('.month-bar .mb-where b').innerText()).trim();
-        g.check(after !== before, `${label}: Choose moves on to the next thing ("${before}" -> "${after}")`);
+        g.check(after === before, `${label}: Choose stays on its thing, nothing advances by itself ("${before}" -> "${after}")`);
         // The order slip says it on the step's slip (Your pick); the bar and float count Decided (n)
         g.check(/Decided \([1-9]|Your pick/i.test(await p.locator('[data-region="plan"]').innerText()), `${label}: the Plan counts the decision`);
         // Skip, then Undo
@@ -291,6 +292,14 @@ try {
         }
         const c = await p.evaluate(audit);
         g.check(!c.scrollers.length && !c.mustOut.length, `${label}: after Choose, Skip and Undo nothing scrolls and every must-act control is still in view`);
+        // Next moves on to the next thing
+        const nextBtn = p.locator('.month-bar .mb-next, [data-region="item"] [data-next]').first();
+        if (await nextBtn.isVisible().catch(() => false)) {
+          await nextBtn.click();
+          await p.waitForTimeout(500);
+          const moved = (await p.locator('.month-bar .mb-where b').innerText()).trim();
+          g.check(moved !== after, `${label}: Next moves on to the next thing ("${after}" -> "${moved}")`);
+        }
       }
       // Phones: the review screen holds the only Execute (AC-21)
       if (size === '390x844' && mode === 'desk') {

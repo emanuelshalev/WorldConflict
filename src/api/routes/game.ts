@@ -71,7 +71,9 @@ const BranchRequestSchema = z.object({
 const TurnRequestSchema = z.object({
   saveId: z.string(),
   playerActions: z.array(ActionSchema),
-  decisions: z.array(z.object({ decisionId: z.string(), optionId: z.string() })).default([]),
+  decisions: z
+    .array(z.object({ decisionId: z.string(), optionId: z.string(), left: z.boolean().optional() }))
+    .default([]),
   ai: AIConfigSchema.optional(),
 });
 
