@@ -157,17 +157,17 @@ export default function OrdersGallery() {
       <div className="og-grid three" data-og="confirm">
         <Cell label="Declare war" note="Focus lands on Keep the peace.">
           <div className="ord-wrap ord-tile is-confirming">
-            <ConfirmFace layer={false} order={{ id: 'declare-war', family: 'mil', title: 'Declare war on India' }} kind="war" question="Declare war on India?" lines={['World tension +15', 'You are outmatched (force ratio 0.62)', 'Both arsenals are operational: this war can end civilization']} confirmText="Declare war" cancelText="Keep the peace" onConfirm={record('war-declared')} onCancel={record('war-cancelled')} />
+            <ConfirmFace order={{ id: 'declare-war', family: 'mil', title: 'Declare war on India' }} kind="war" question="Declare war on India?" lines={['World tension +15', 'You are outmatched (force ratio 0.62)', 'Both arsenals are operational: this war can end civilization']} confirmText="Declare war" cancelText="Keep the peace" onConfirm={record('war-declared')} onCancel={record('war-cancelled')} />
           </div>
         </Cell>
         <Cell label="Nuclear strike" note="1.2 s press and hold, or Space or Enter held.">
           <div className="ord-wrap ord-tile is-confirming">
-            <ConfirmFace layer={false} order={{ id: 'nuclear-strike', family: 'nuke', title: 'Nuclear strike on India' }} kind="nuclear" question="Authorize a nuclear strike on India?" lines={['A total embargo follows, every nation turns on you (relations -60)', 'India can strike back']} confirmText="Hold to authorize" cancelText="Stand down" onConfirm={record('nuclear-authorized')} onCancel={record('nuclear-cancelled')} />
+            <ConfirmFace order={{ id: 'nuclear-strike', family: 'nuke', title: 'Nuclear strike on India' }} kind="nuclear" question="Authorize a nuclear strike on India?" lines={['A total embargo follows, every nation turns on you (relations -60)', 'India can strike back']} confirmText="Hold to authorize" cancelText="Stand down" onConfirm={record('nuclear-authorized')} onCancel={record('nuclear-cancelled')} />
           </div>
         </Cell>
         <Cell label="Mission warning" note="Amber, shown once on the face.">
           <div className="ord-wrap ord-tile is-confirming">
-            <ConfirmFace layer={false} order={{ id: 'deploy-border', family: 'mil', title: 'Mass troops facing India' }} kind="mission" question="Mass troops facing India anyway?" missionWarning="Mission at risk: keep the Indus Waters Treaty alive." lines={['World tension +4']} confirmText="Give the order" cancelText="Cancel" onConfirm={record('mission-given')} onCancel={record('mission-cancelled')} />
+            <ConfirmFace order={{ id: 'deploy-border', family: 'mil', title: 'Mass troops facing India' }} kind="mission" question="Mass troops facing India anyway?" missionWarning="Mission at risk: keep the Indus Waters Treaty alive." lines={['World tension +4']} confirmText="Give the order" cancelText="Cancel" onConfirm={record('mission-given')} onCancel={record('mission-cancelled')} />
           </div>
         </Cell>
       </div>
