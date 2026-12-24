@@ -10,6 +10,7 @@ import { leaveText } from '../../lib/month';
 import { type PlanSection, useFitPlan } from '../../lib/layout';
 import { capitalLine } from '../../lib/budget';
 import { TERMS } from '../../lib/glossary';
+import { STATE_WORD, nowNeed, stateOf } from '../../lib/goals';
 import { CoachBubble } from './Coach';
 import { sound } from '../../lib/sound';
 import { pointTo } from '../../lib/pointer';
@@ -276,6 +277,38 @@ function slipOf(x: AgendaItem, choices: Record<string, string>, reviewed: Record
  * with what Execute sends, solid when it is your pick and dashed if you leave it, then your own
  * orders, then the row of what your ministers take. A slip opens its step.
  */
+/**
+ * The mission's goals under the slips (the design review, K-10): each goal's name, now and need, its
+ * state in words and "+1 ◆" while it can still pay. Shown from 1920 wide, where the slip has the
+ * height to spare (layout.css), never when the rail is folded to fit.
+ */
+function SlipGoals() {
+  const status = useGameStore((s) => s.objectiveStatus);
+  const world = useGameStore((s) => s.worldState);
+  const goals = status.filter((g) => !g.bonus);
+  if (!goals.length) return null;
+  return (
+    <section className="slip-goals" aria-label="Your mission's goals" data-slip-goals="">
+      <h3 className="slip-goals-h">Your mission</h3>
+      <ul>
+        {goals.map((g, i) => {
+          const st = stateOf(g);
+          return (
+            <li key={i} className={`slip-goal is-${st}`}>
+              <span className="slip-goal-n">{g.short ?? g.label}</span>
+              <span className="slip-goal-f">{nowNeed(g, world) ?? STATE_WORD[st]}</span>
+              <span className="slip-goal-s">
+                {STATE_WORD[st]}
+                {g.pays ? ' · +1 ◆' : ''}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function Slips({ items, compact }: { items: AgendaItem[]; compact: boolean }) {
   const choices = useGameStore((s) => s.decisionChoices);
   const reviewed = useGameStore((s) => s.reviewed);
@@ -445,6 +478,7 @@ export function Plan({ form }: { form: PlanForm }) {
           What will happen
         </h2>
         {form === 'rail' ? <Slips items={items} compact={fit.level >= 1 || folded('decided')} /> : <Decided items={items} folded={folded('decided')} compact={fit.compact} onShow={fit.show} />}
+        {form === 'rail' && fit.level === 0 && <SlipGoals />}
         <Recommended folded={folded('recommended')} compact={fit.compact} onShow={fit.show} button={beside !== 'recommended'} />
         {against.length > 0 && !fit.compact && (
           <p className="plan-against" role="note">
