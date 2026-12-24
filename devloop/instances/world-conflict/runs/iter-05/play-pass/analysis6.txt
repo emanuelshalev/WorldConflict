@@ -1,0 +1,95 @@
+== Real decision, months 2 to 12 (calls only, iteration 4 test) / with the staged meeting card / engine trade flag
+chief    control(10 games, 110 months): 68.2% / 71.8% / trade 77.3%   all(3190): 65.8% / 68.9% / trade 75.1%
+staff    control(10 games, 110 months): 100.0% / 100.0% / trade 100.0%   all(3190): 100.0% / 100.0% / trade 100.0%
+none     control(10 games, 110 months): 100.0% / 100.0% / trade 100.0%   all(3180): 100.0% / 100.0% / trade 100.0%
+pass     control(10 games, 110 months): 100.0% / 100.0% / trade 100.0%   all(3180): 100.0% / 100.0% / trade 100.0%
+mission  control(10 games, 110 months): 62.7% / 65.5% / trade 71.8%   all(3190): 59.7% / 63.0% / trade 70.6%
+smart    control(10 games, 110 months): 54.5% / 60.0% / trade 71.8%   all(3190): 53.0% / 56.5% / trade 69.7%
+callhold control(10 games, 110 months): 60.0% / 66.4% / trade 72.7%   all(3190): 60.8% / 64.1% / trade 72.7%
+random   control(10 games, 110 months): 94.5% / 94.5% / trade 95.5%   all(3180): 95.9% / 96.4% / trade 97.3%
+
+== chief, control seeds, per game (months 2 to 12): real months, staged, month 1 real
+maya    ceasefire-or-collapse:UKR RRRRRR.RRRR  10/11 calls, 10/11 with the meeting card; month 1 real
+olivia  caracas-after-maduro:USA RRRRRRRRRR.  10/11 calls, 10/11 with the meeting card; month 1 real
+ruth    ceasefire-or-collapse:UKR RRRRRR.R.mR  8/11 calls, 9/11 with the meeting card; month 1 real
+noah    hormuz-convoy:ARE RRRRRRRRRRR  11/11 calls, 11/11 with the meeting card; month 1 real
+priya   ceasefire-or-collapse:UKR RRRR.R.Rm.R  7/11 calls, 8/11 with the meeting card; month 1 real
+sam     scarborough-line:CHN R..R....R..  3/11 calls, 3/11 with the meeting card; month 1 real
+leo     quarantine:CHN RRRRR..R.R.  7/11 calls, 7/11 with the meeting card; month 1 real
+ben     hormuz-convoy:USA RRRRRRRRRRR  11/11 calls, 11/11 with the meeting card; month 1 real
+victor  bab-al-mandab-burning:ARE R..R.m...m.  2/11 calls, 4/11 with the meeting card; month 1 real
+salma   fire-on-the-nile:EGY RRRRR....R.  6/11 calls, 6/11 with the meeting card; month 1 real
+
+== chief, all seeds, per seat (months 2 to 12)
+ceasefire-or-collapse:UKR         73.4% calls,  80.6% staged (418 months)
+caracas-after-maduro:USA          76.8% calls,  80.6% staged (396 months)
+hormuz-convoy:ARE                 79.8% calls,  82.3% staged (396 months)
+scarborough-line:CHN              20.7% calls,  20.7% staged (396 months)
+quarantine:CHN                    86.6% calls,  86.9% staged (396 months)
+hormuz-convoy:USA                 98.2% calls,  98.2% staged (396 months)
+bab-al-mandab-burning:ARE         45.2% calls,  51.3% staged (396 months)
+fire-on-the-nile:EGY              45.5% calls,  50.0% staged (396 months)
+
+== chief, all seeds, by month
+month  1: 100.0% calls, 100.0% staged, staged cards 2.00, stack 0.00, bank 3.0
+month  2: 100.0% calls, 100.0% staged, staged cards 3.00, stack 4.51, bank 5.2
+month  3:  77.9% calls,  80.0% staged, staged cards 2.67, stack 1.41, bank 3.5
+month  4:  76.9% calls,  79.7% staged, staged cards 2.74, stack 2.29, bank 4.5
+month  5:  83.8% calls,  84.1% staged, staged cards 2.64, stack 1.74, bank 4.2
+month  6:  63.4% calls,  65.9% staged, staged cards 2.58, stack 3.16, bank 4.6
+month  7:  61.4% calls,  68.3% staged, staged cards 2.44, stack 1.70, bank 4.6
+month  8:  47.9% calls,  50.0% staged, staged cards 2.40, stack 1.89, bank 4.4
+month  9:  63.1% calls,  65.5% staged, staged cards 2.57, stack 1.48, bank 4.1
+month 10:  57.9% calls,  63.8% staged, staged cards 2.41, stack 2.10, bank 4.0
+month 11:  45.2% calls,  51.4% staged, staged cards 2.23, stack 1.58, bank 3.8
+month 12:  46.6% calls,  49.3% staged, staged cards 2.26, stack 1.71, bank 4.1
+
+== Why empty months are empty (chief, all seeds, months 2 to 12, no real call)
+1090 empty months: 493 with no call at all, 0 with only a mission move that fails, 597 with a crisis call that fails
+{
+  'crisis: dominant': 509,
+  'crisis: advisers agree, best on goals': 103
+}
+all primary goals on track: 1043 months, 42.8% real; a goal behind: 2147 months, 77.0% real
+failing crisis calls, most common: [
+  [ 'The runway', 36 ],
+  [ 'Standoff on Socotra', 36 ],
+  [ 'The ports of the south', 34 ],
+  [ 'Gold, guns and Abu Dhabi', 32 ],
+  [ 'Hostages in Iran', 27 ],
+  [ 'The Nile red line', 27 ],
+  [ 'Refugees at Aswan', 27 ],
+  [ 'The election date', 25 ]
+]
+
+== Habits: wins and stars (all seeds; control seeds in brackets)
+chief    wins 90.0% (290 games), stars 2.11, deposed 0 [control 8/10]  UKR@ceasefire:92 USA@caracas:89 ARE@hormuz:86 CHN@scarborough:100 CHN@quarantine:CHN:83 USA@hormuz:69 ARE@bab:100 EGY@fire:100
+staff    wins 0.0% (290 games), stars 0.00, deposed 0 [control 0/10]  UKR@ceasefire:0 USA@caracas:0 ARE@hormuz:0 CHN@scarborough:0 CHN@quarantine:CHN:0 USA@hormuz:0 ARE@bab:0 EGY@fire:0
+none     wins 0.0% (290 games), stars 0.00, deposed 8 [control 0/10]  UKR@ceasefire:0 USA@caracas:0 ARE@hormuz:0 CHN@scarborough:0 CHN@quarantine:CHN:0 USA@hormuz:0 ARE@bab:0 EGY@fire:0
+pass     wins 0.0% (290 games), stars 0.00, deposed 9 [control 0/10]  UKR@ceasefire:0 USA@caracas:0 ARE@hormuz:0 CHN@scarborough:0 CHN@quarantine:CHN:0 USA@hormuz:0 ARE@bab:0 EGY@fire:0
+mission  wins 90.7% (290 games), stars 2.17, deposed 0 [control 9/10]  UKR@ceasefire:95 USA@caracas:92 ARE@hormuz:94 CHN@scarborough:100 CHN@quarantine:CHN:83 USA@hormuz:61 ARE@bab:100 EGY@fire:100
+smart    wins 77.2% (290 games), stars 1.81, deposed 0 [control 7/10]  UKR@ceasefire:89 USA@caracas:36 ARE@hormuz:39 CHN@scarborough:100 CHN@quarantine:CHN:100 USA@hormuz:81 ARE@bab:83 EGY@fire:89
+callhold wins 69.7% (290 games), stars 1.57, deposed 0 [control 7/10]  UKR@ceasefire:66 USA@caracas:81 ARE@hormuz:22 CHN@scarborough:100 CHN@quarantine:CHN:39 USA@hormuz:58 ARE@bab:97 EGY@fire:94
+random   wins 9.0% (290 games), stars 0.16, deposed 8 [control 2/10]  UKR@ceasefire:0 USA@caracas:8 ARE@hormuz:0 CHN@scarborough:44 CHN@quarantine:CHN:0 USA@hormuz:0 ARE@bab:17 EGY@fire:3
+{
+  'chief:OBJECTIVE_FAILED': 29,
+  'staff:OBJECTIVE_FAILED': 290,
+  'none:OBJECTIVE_FAILED': 282,
+  'pass:OBJECTIVE_FAILED': 281,
+  'mission:TERM_COMPLETED': 263,
+  'smart:TERM_COMPLETED': 224,
+  'callhold:TERM_COMPLETED': 202,
+  'random:OBJECTIVE_FAILED': 255,
+  'smart:OBJECTIVE_FAILED': 66,
+  'chief:TERM_COMPLETED': 261,
+  'callhold:OBJECTIVE_FAILED': 88,
+  'random:TERM_COMPLETED': 26,
+  'mission:OBJECTIVE_FAILED': 27,
+  'none:DEPOSED_COUP': 5,
+  'pass:DEPOSED_COUP': 5,
+  'random:DEPOSED_COUP': 3,
+  'random:REVOLUTION': 1,
+  'random:IMPEACHED': 5,
+  'none:IMPEACHED': 3,
+  'pass:IMPEACHED': 4
+}

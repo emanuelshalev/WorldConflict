@@ -1,6 +1,6 @@
 # Play pass, iteration 5: "One real decision a month"
 
-Owner: Game Designer (Rafael). Build: `dev` at d2480ee, the release commit, in a read-only worktree with its own packages. No game code changed, nothing committed. Scripts and summaries: `runs/iter-05/play-pass/` (`play5.ts`, `analyze5.mjs`, `capital5.mjs`, `analysis5.txt`). The engine engineer reruns the harness bands and the iteration 4 measure over all 21 seats separately; this pass covers the control seeds, the habits and the hand play.
+Owner: Game Designer (Rafael). Build: `dev` at d2480ee, the release commit, in a read-only worktree with its own packages. No game code changed, nothing committed. Scripts and summaries: `runs/iter-05/play-pass/` (`play5.ts`, `analyze5.mjs`, `capital5.mjs`, `analysis5.txt`; `analysis6.txt` for the rerun). After one capital round the pass was rerun, scripted, on the new release commit c6312bd: see "After the capital round". The engine engineer reruns the harness bands and the iteration 4 measure over all 21 seats separately; this pass covers the control seeds, the habits and the hand play.
 
 ## Verdict
 
@@ -91,6 +91,34 @@ Other things seen:
 5. S3, content consultant: leader calls reuse the same three answers across leaders and months.
 6. S4, frontend engineer: the move card is headed by a goal its orders do not touch.
 7. S4, content consultant: "Refugees from West Bank" lacks its article.
+
+## After the capital round
+
+Build took one capital change from this pass: a Flashpoint refills 3 capital at the end of months 1 to 6 and 2 after (837ae84), and the state band shows the engine's refill (c6312bd, the new release commit). Rerun on c6312bd, scripted only (the screen change is the band's figure): the same `play5.ts` on the ten control games and 35 more seeds of their eight seats, `analyze5.mjs`, and `capital5.mjs`, which now counts each month's own refill (3 to month 6, then 2; `flat3` reproduces the d2480ee check). Summary in `analysis6.txt`.
+
+| Measure, months 2 to 12 | d2480ee | c6312bd |
+|---|---|---|
+| Real decision (calls), Chief's pick, control games | 68.2% | 68.2% |
+| Same, 36 seeds of the 8 seats | 65.5% | 65.8% |
+| With the staged meeting card, 36 seeds | 68.7% | 68.9% |
+| Months starting with 5 or 6 capital | 58.7% | 46.4% |
+| Capital-aware real decision (approximate), 36 seeds | 27.7% | 38.4% |
+| Same, control games | 34.5% | 42.7% |
+| All goals on track / a goal behind | 43.5% / 76.8% | 42.8% / 77.0% |
+| Mean bank, months 8 to 12 | 4.9 to 5.4 | 3.8 to 4.4 |
+
+| Habit | Wins at d2480ee | Wins at c6312bd |
+|---|---|---|
+| Approve all, skip all, always the default | 0% | 0% |
+| Always the mission card | 94.1% | 90.7% (9 of 10 control games) |
+| Chief's pick | 94.8% | 90.0% |
+| Competent player (`smart`) | 77.6% | 77.2% |
+| Always the calm card | 73.4% | 69.7% |
+| Random | 7.9% | 9.0% |
+
+Per seat the real-decision shares barely move (Scarborough Line China 20.7%, Bab al-Mandab UAE 45.2%, Fire on the Nile Egypt 45.5%), and the control games keep the same pattern month by month; the second half of a Flashpoint now has less spare capital, so a price is real more often (38% against 28% of months), but most empty months have no call or a dominant crisis, which capital does not change.
+
+**Verdict after the capital round: still a fail.** Real decisions stay at 66 to 68% of months 2 to 12 against 80%, and always the mission card still wins 90.7% against the competent player's 77.2% (13.5 points ahead, from 16.5). The capital finding is improved but not closed (46% of months still start at 5 or 6). No new problem was found. The lead's decision sends the known problems to the customers in this iteration, with the next Plan taking them first: the real decision target, the mission card habit, the weak seats and the repeated leader calls.
 
 ## For the next iteration (designer's proposals)
 
