@@ -7,7 +7,7 @@ vi.hoisted(() => {
 import { CONTROL_SEEDS, playControl } from "../fixtures/control";
 import { capitalAfter, staffMonth, withDefaults } from "../../scripts/policies";
 import type { WorldState } from "../../src/core/types";
-import { capitalLeft, useGameStore, type GameState } from "../../ui/src/store/gameStore";
+import { capitalLeft, turnDecisions, useGameStore, type GameState } from "../../ui/src/store/gameStore";
 import { PASSED_TEXT, approveAll, crisisChoices, crisisSelection, defaultAnswer, leaveAnswer, mayPass, passKey, pendingApprovals } from "../../ui/src/lib/month";
 import { agendaItems, chooseAnswer, chooseSmall, currentItem, executeMeaning, executeNow, letPass, monthSteps, neighbours, openItem, setAside, skipItem, undoSetAside } from "../../ui/src/lib/agenda";
 
@@ -24,13 +24,16 @@ import { agendaItems, chooseAnswer, chooseSmall, currentItem, executeMeaning, ex
 const SEEDS = [...CONTROL_SEEDS.slice(0, 5), "T2026-RUS-DAN01", "L2026-IND-RAVI1", "L1990-USA-MARC2"];
 const months = SEEDS.flatMap((code) => playControl(code, "staff", 8).months.map((m) => ({ code, m })));
 
-type Sent = { decisionId: string; optionId: string };
+type Sent = { decisionId: string; optionId: string; left?: boolean };
 const sorted = (xs: Sent[]) => [...xs].sort((a, b) => a.decisionId.localeCompare(b.decisionId));
 
-/** What Execute sends (gameStore executeTurn: decisionChoices), as the engine reads it: a meeting not sent goes to its deputy (turn.ts resolveDecisions). */
+/**
+ * What Execute sends (gameStore turnDecisions: each answer, `left` on a card the player did not
+ * choose), as the engine reads it: a meeting not sent goes to its deputy, left (turn.ts resolveDecisions).
+ */
 function sent(world: WorldState, choices: Record<string, string>): Sent[] {
-  const out = Object.entries(choices).map(([decisionId, optionId]) => ({ decisionId, optionId }));
-  for (const m of world.agenda ?? []) if (!(m.id in choices) && m.defaultOptionId) out.push({ decisionId: m.id, optionId: m.defaultOptionId });
+  const out: Sent[] = turnDecisions({ ...useGameStore.getState(), decisionChoices: choices });
+  for (const m of world.agenda ?? []) if (!(m.id in choices) && m.defaultOptionId) out.push({ decisionId: m.id, optionId: m.defaultOptionId, left: true });
   return sorted(out);
 }
 

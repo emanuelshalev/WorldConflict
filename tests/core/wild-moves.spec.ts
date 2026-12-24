@@ -4,8 +4,9 @@ import { createDataLoader } from "../../src/core/data-loader.js";
 import { ceasefireChance, REFUSAL_MEMORY, talksAgainTurn } from "../../src/core/systems/diplomacy.js";
 import { startWar } from "../../src/core/systems/military.js";
 import { TurnEngine } from "../../src/core/turn.js";
-import type { Action, WorldState } from "../../src/core/types.js";
-import { staffMonth } from "../../scripts/policies.js";
+import { monthInput } from "../../src/core/replay.js";
+import { type Action, MonthInputSchema, type WorldState } from "../../src/core/types.js";
+import { staffMonth, withDefaults } from "../../scripts/policies.js";
 import { CONTROL_SEEDS, newControlWorld, playControl, UKR_CONTROL } from "../fixtures/control.js";
 
 /**
@@ -286,5 +287,71 @@ describe("F-04-2: an Execute with nothing chosen reports the crisis left open", 
       checked++;
     }
     expect(checked, "months 3, 4, 5 and 6 of Noah's run").toBeGreaterThanOrEqual(3);
+  });
+});
+
+/**
+ * F-05-159 (the architect's contract): a card the player left on the desk (left alone or skipped)
+ * is sent with `left: true`; the engine runs the same answer with the same price and effects, and
+ * only the words change: the result, the paper and the debrief read Left open. Never inferred from
+ * the default: a pressed default is a choice. Saves keep the field; an old save has none.
+ */
+describe("a card the player left reads Left open; only the words change", () => {
+  const engine = new TurnEngine();
+  /** The world without its words: the report, and the text of the paper and the chronicle. */
+  const numbers = (w: WorldState) =>
+    JSON.parse(JSON.stringify(w, (k, v) => (["turnReport", "description", "choice", "detail", "headline", "reason"].includes(k) ? undefined : v)));
+  const play = (w: WorldState, decisions: Array<{ decisionId: string; optionId: string; left?: boolean }>) =>
+    engine.executeTurn(structuredClone(w), [], generateDeterministicIntents(w), decisions).newState;
+
+  it("HC-ARE-NOAH1 and T2026-RUS-DAN01, 8 months on the none play: with and without left the world is the same, the words Left open and You chose", () => {
+    let months = 0;
+    for (const code of ["HC-ARE-NOAH1", "T2026-RUS-DAN01"]) {
+      let w = newControlWorld(code);
+      for (let t = 0; t < 8 && !w.gameOver; t++) {
+        const left = withDefaults(w, []);
+        expect(left.every((d) => d.left), `${code} month ${t + 1}: the none play marks every default left`).toBe(true);
+        const L = play(w, left);
+        const C = play(w, left.map(({ left: _l, ...d }) => d));
+        const at = `${code} month ${t + 1}`;
+        expect(numbers(L), `${at}: same world`).toEqual(numbers(C));
+        expect(L.politicalCapital, at).toBe(C.politicalCapital);
+        const crisesL = L.turnReport?.decisions.filter((d) => d.kind === "CRISIS") ?? [];
+        const crisesC = C.turnReport?.decisions.filter((d) => d.kind === "CRISIS") ?? [];
+        for (const d of crisesL) expect(d.choice, at).toMatch(/\(no decision taken\)$/);
+        for (const d of crisesL) expect(d.attended, at).toBe(false);
+        for (const d of crisesC) expect(d.choice, `${at}: a pressed default is a choice`).not.toMatch(/\(no decision taken\)$/);
+        if (crisesL.length) months++;
+        w = L;
+      }
+    }
+    expect(months).toBeGreaterThanOrEqual(8);
+  });
+
+  it("a whole Flashpoint played on its defaults ends on the same world with and without left (the benchmarks' none play)", () => {
+    let L = loader.newGame({ scenarioId: "2026", flashpointId: "hormuz-convoy", playerCountryId: "USA", seed: 4242 }) as WorldState;
+    let C = structuredClone(L);
+    for (let t = 0; t < 14 && !L.gameOver; t++) {
+      const d = withDefaults(L, []);
+      L = play(L, d);
+      C = play(C, d.map(({ left: _l, ...x }) => x));
+    }
+    expect(L.gameOver, "the Flashpoint ends").toBeTruthy();
+    expect(numbers(L)).toEqual(numbers(C));
+  });
+
+  it("saves keep left; an old save without it reads as chosen", () => {
+    const input = monthInput([], [{ decisionId: "a", optionId: "x", left: true }, { decisionId: "b", optionId: "y" }]);
+    expect(input.decisions).toEqual([{ decisionId: "a", optionId: "x", left: true }, { decisionId: "b", optionId: "y" }]);
+    expect(MonthInputSchema.parse(JSON.parse(JSON.stringify(input))).decisions[0].left).toBe(true);
+    const old = MonthInputSchema.parse({ actions: [], decisions: [{ decisionId: "a", optionId: "x" }] });
+    expect(old.decisions[0].left).toBeUndefined();
+    // The engine reads an unmarked answer as chosen
+    const w = newControlWorld("HC-ARE-NOAH1");
+    const d = w.pendingDecisions[0];
+    expect(d).toBeDefined();
+    if (!d) return;
+    const r = play(w, old.decisions.map(() => ({ decisionId: d.id, optionId: d.defaultOptionId ?? d.options[0].id }))).turnReport;
+    expect(r?.decisions.find((x) => x.kind === "CRISIS")?.choice).not.toMatch(/\(no decision taken\)$/);
   });
 });

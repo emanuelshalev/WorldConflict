@@ -1091,7 +1091,10 @@ export type SessionOrigin = z.infer<typeof SessionOriginSchema>;
 /** What the player sent for one month: replaying these from the origin rebuilds the save. */
 export const MonthInputSchema = z.object({
   actions: z.array(ActionSchema).default([]),
-  decisions: z.array(z.object({ decisionId: z.string(), optionId: z.string() })).default([]),
+  // left: the player left the card on the answer it sends (only its words change); an old save has none
+  decisions: z
+    .array(z.object({ decisionId: z.string(), optionId: z.string(), left: z.boolean().optional() }))
+    .default([]),
   // The AI tier that drove the rivals that month, when it was not ALGORITHMIC
   tier: z.string().optional(),
 });

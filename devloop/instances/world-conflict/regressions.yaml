@@ -1513,6 +1513,15 @@ findings:
     guards:
       - vitest: tests/ui/scene-text.spec.ts
         name: "the mission move's slip shows its order's price"
+  - id: F-05-159
+    title: "A card the player left on the desk (left alone, skipped, or a meeting left to its deputy) is sent marked left and reads Left open on the result card, the paper and the debrief; a pressed default is a choice and reads You chose; only the words change, never the world"
+    source: iteration 5 QA round (F-05-159, S3, worse than main; REGRESSED F-04-2 on the screen's path); the architect's ruling on the explicit marker; sweep the none play and a whole Flashpoint with and without the marker
+    covers: [src/core/turn.ts, src/core/types.ts, src/core/replay.ts, src/api/routes/game.ts, scripts/policies.ts, ui/src/store/gameStore.ts]
+    guards:
+      - vitest: tests/regressions/left-open-screen.spec.ts
+        name: "a card left on the desk reads Left open on every surface"
+      - vitest: tests/core/wild-moves.spec.ts
+        name: "a card the player left reads Left open; only the words change"
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)

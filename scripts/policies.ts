@@ -89,13 +89,14 @@ export function staffMonth(world: WorldState, policy: string | boolean = "staff"
 /** These answers, and every other card's default: what Execute sends (decision 4.2). */
 export function withDefaults(
   world: WorldState,
-  decisions: { decisionId: string; optionId: string }[],
-): { decisionId: string; optionId: string }[] {
+  decisions: { decisionId: string; optionId: string; left?: boolean }[],
+): { decisionId: string; optionId: string; left?: boolean }[] {
   const out = [...decisions];
   const chosen = new Set(out.map((d) => d.decisionId));
+  // Each default goes as the screen sends a card left alone: marked left (only its words change)
   for (const d of [...world.pendingDecisions, ...(world.agenda ?? [])]) {
     const optionId = d.defaultOptionId ?? d.options[0]?.id;
-    if (!chosen.has(d.id) && optionId) out.push({ decisionId: d.id, optionId });
+    if (!chosen.has(d.id) && optionId) out.push({ decisionId: d.id, optionId, left: true });
   }
   return out;
 }

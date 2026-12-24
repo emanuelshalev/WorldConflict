@@ -91,6 +91,12 @@ import { fillYou, ORDER_YOU } from "./youLines.js";
 export interface DecisionChoice {
   decisionId: string;
   optionId: string;
+  /**
+   * The player left this card on the answer it sends (a card left alone or skipped on the desk):
+   * the same answer, price and effects as a choice, told in the Left-open words. Explicit, never
+   * inferred from the default: a player who presses the default chose it.
+   */
+  left?: boolean;
 }
 
 export interface TurnResult {
@@ -719,6 +725,8 @@ export class TurnEngine {
       let choice = choices.find((c) => c.decisionId === pending.id);
       if (choice && unaffordable(pending.id, choice.optionId, pending.title)) choice = undefined;
       const byDefault = !choice;
+      // Only the words: a card the player left reads as left open, its effects stay a choice's
+      const leftOpen = byDefault || !!choice?.left;
       if (!choice && world.turn > pending.deadlineTurn - 1) {
         // Ignored crises resolve themselves: usually not in your favor
         choice = {
@@ -761,13 +769,13 @@ export class TurnEngine {
       const reaction = crisisReaction(option.effects, { them, player }, facts, seed);
       this.report?.decisions.push({
         title: pending.title,
-        choice: byDefault ? `${option.label} (no decision taken)` : option.label,
+        choice: leftOpen ? `${option.label} (no decision taken)` : option.label,
         templateId: pending.templateId,
         kind: "CRISIS",
         optionId: option.id,
         ...(option.you ? { you: option.you } : {}),
         withCountry: them?.id,
-        attended: !byDefault,
+        attended: !leftOpen,
         headline: outcomeHeadline(
           "CRISIS",
           reaction?.tone ?? "neutral",
@@ -777,7 +785,7 @@ export class TurnEngine {
         facts,
         reaction,
         watch: watchLine({ followUpDelay: option.followUp?.delay }),
-        ...decisionOutcome({ kind: "CRISIS", attended: !byDefault, byDefault, facts }),
+        ...decisionOutcome({ kind: "CRISIS", attended: !leftOpen, byDefault: leftOpen, facts }),
       });
       world.pendingDecisions = world.pendingDecisions.filter((d) => d.id !== pending.id);
     }
@@ -816,7 +824,8 @@ export class TurnEngine {
         snapBefore,
         outcomeSnap(world, player),
       );
-      const attendedIt = option !== deputy;
+      // A meeting the player left to its deputy reads so (only the words, never the slot or the price)
+      const attendedIt = option !== deputy && !picked?.left;
       const seed = hashParts(world.seed, world.turn, meeting.id, option.id);
       // The tone follows the measured change: their view of us, else our approval
       const relFact = them
