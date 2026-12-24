@@ -524,9 +524,19 @@ async function game(size) {
       mark(7, o.clashes.length === 0, `in game ${size.w}: ${o.labels} label boxes vs ${o.boxes} markers, ${o.clashes.length} overlaps${o.clashes.length ? `: ${o.clashes.slice(0, 3).join('; ')}` : ''}`);
       mark(6, small === 0, `in game ${size.w}: ${o.names.length} names, ${small} under 13 px`);
     }
-    // Whole world after a hand zoom
-    const box = await p.locator('.map-container').boundingBox();
-    await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    // Whole world after a hand zoom, made where the map shows: in the phone's 112 px band the layer
+    // bar lies across the map's middle, and a wheel over it zooms nothing
+    const at = await p.evaluate(() => {
+      const r = document.querySelector('.map-container').getBoundingClientRect();
+      const cc = window.__wcMap.getCanvasContainer();
+      for (const fy of [0.5, 0.25, 0.75, 0.12, 0.88]) for (const fx of [0.5, 0.3, 0.7]) {
+        const x = r.left + r.width * fx;
+        const y = r.top + r.height * fy;
+        if (cc.contains(document.elementFromPoint(x, y))) return { x, y };
+      }
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    });
+    await p.mouse.move(at.x, at.y);
     for (let i = 0; i < 4; i++) {
       await p.mouse.wheel(0, -300);
       await sleep(p, 120);
