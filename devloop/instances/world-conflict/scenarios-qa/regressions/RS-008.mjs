@@ -155,8 +155,10 @@ async function decisionStates(s, name, audit, viewports) {
 
 const rows = [];
 await run('RS-008', async (g, track) => {
-  // RS008_ONLY=desktop (or phone, tablet) runs one session while iterating; the registry runs all
-  for (const { device, viewports } of SESSIONS.filter((x) => !process.env.RS008_ONLY || x.device === process.env.RS008_ONLY)) {
+  // RS008_ONLY=desktop (or phone, tablet) runs one session while iterating; the registry runs all,
+  // the three sessions side by side (each its own browser context), so the guard ends in the time of
+  // its longest session
+  await Promise.all(SESSIONS.filter((x) => !process.env.RS008_ONLY || x.device === process.env.RS008_ONLY).map(async ({ device, viewports }) => {
     const s = track(await startGame({ variant: `rs008-${device}`, device, out: path.join(out, device), base, seat: SEAT }));
     const shots = path.join(out, 'shots');
     const audit = async (name, config, vps = viewports) => {
@@ -199,7 +201,7 @@ await run('RS-008', async (g, track) => {
     g.check(await toMap(s.page), `${device}: Map mode opens`);
     await audit('month-2-map', cfg.game);
     g.check(s.errors.length === 0, `${device}: no page errors (${s.errors.slice(0, 2).join(' | ')})`);
-  }
+  }));
   // The CEO's screen first (every state), then by state and viewport width
   const order = ['month-1', 'month-1+bg', 'month-1+how', 'month-1-step2', 'month-1-step2+bg', 'month-1-step2+how', 'result-card', 'month-2-desk', 'month-2-desk+bg', 'month-2-desk+how', 'month-2-step2', 'month-2-step2+bg', 'month-2-step2+how', 'month-2-step3', 'month-2-step3+bg', 'month-2-step3+how', 'month-2-map'];
   rows.sort((a, b) => (a.label === 'CEO' ? 0 : 1) - (b.label === 'CEO' ? 0 : 1) || order.indexOf(a.name) - order.indexOf(b.name) || Number.parseInt(a.viewport, 10) - Number.parseInt(b.viewport, 10));

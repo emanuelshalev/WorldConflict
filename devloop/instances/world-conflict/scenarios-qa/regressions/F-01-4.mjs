@@ -56,7 +56,19 @@ await run('F-01-4', async (g, track) => {
     await p.locator('[data-agenda-item="own"]').first().click();
     await p.waitForTimeout(700);
     g.check((await visibleCount(p, '.adv-row')) >= 1, `${device}: and your own orders bring the advisors' order ideas`);
-    if (device === 'laptop') g.check(/Meetings/.test(await band()), `${device}: and the meeting budget`);
+    // From 701 to 1599 wide the band keeps two lines: Meetings and Defense are in Your country, one
+    // press away (the layout ruling 2.4)
+    const budget = async () => {
+      let t = await band();
+      if (!/Meetings/.test(t)) {
+        await p.locator('.state-band .sb-country-btn').first().click().catch(() => {});
+        await p.waitForTimeout(300);
+        t = await band();
+        await p.locator('.state-band .sb-country-btn').first().click().catch(() => {});
+      }
+      return t;
+    };
+    if (device === 'laptop') g.check(/Meetings/.test(await budget()), `${device}: and the meeting budget (in the band or one press away in Your country)`);
     await s.look(`${device}-whole-desk`);
     g.check(!s.errors.length, `${device}: no page errors (${s.errors.slice(0, 2).join(' | ')})`);
   }

@@ -35,11 +35,21 @@ for (const device of devices) {
     const sentence = p.locator('[data-mission-sentence]');
     const text = (await sentence.textContent().catch(() => '')) ?? '';
     // The daily crisis rotates by date, so check the shape, not one crisis: a win condition naming a concrete place or actor
-    check(device, 'month 1 goal sentence', /You win if/.test(text) && /\b(?!You\b|Your\b|Contain\b|Keep\b|Stay\b)[A-Z][a-z]{2,}/.test(text.replace(/^Your goal\.\s*You win if/, '')), text.slice(0, 160));
-    const sBox = await sentence.boundingBox().catch(() => null);
+    // Iteration 5 (the layout ruling 2.1): on the phone the goal sentence's home is the pinned Mission
+    // button from month 1 (it opens the mission sheet); on the desk it folds to one line with See them
+    // from the first fit step, the whole sentence its name
+    const phone = device === 'phone';
+    if (phone) {
+      const mission = p.locator('.state-band [data-point="mission"]').first();
+      const name = (await mission.getAttribute('aria-label').catch(() => '')) ?? '';
+      check(device, 'month 1 goal sentence (the pinned Mission button)', (await mission.isVisible().catch(() => false)) && /^Mission: \S/.test(name) && /goals? on track/.test(name), name.slice(0, 160));
+    } else check(device, 'month 1 goal sentence', /You win if/.test(text) && /\b(?!You\b|Your\b|Contain\b|Keep\b|Stay\b)[A-Z][a-z]{2,}/.test(text.replace(/^Your goal\.\s*You win if/, '')), text.slice(0, 160));
+    const shown = p.locator('[data-mission-sentence]:visible, [data-mission-fold]:visible').first();
+    const sBox = await shown.boundingBox().catch(() => null);
     // The crisis: the old desk's primary stage, or the month screen's Thing (its scene band)
     const stage = await p.locator('.stage.is-primary, article.thing[data-thing="crisis"] .th-hero').first().boundingBox().catch(() => null);
-    check(device, 'goal sentence sits above the crisis', !!sBox && !!stage && sBox.y < stage.y);
+    if (phone) check(device, 'goal sentence on the pinned top, above the crisis', !!stage && (await p.locator('.state-band [data-point="mission"]').first().boundingBox().catch(() => null))?.y < stage.y);
+    else check(device, 'goal sentence sits above the crisis', !!sBox && !!stage && sBox.y < stage.y);
     // F-02-1: fewer words at Guide me: a short lede and no option descriptions before More
     const ledeEl = p.locator('.stage-lede:visible, .stage-lede-phone:visible, article.thing[data-thing="crisis"] .hero-quote:visible').first();
     const lede = (await ledeEl.textContent().catch(() => '')) ?? '';

@@ -11,6 +11,9 @@
 // the List (_lib.mjs openThing) and its badge sits under the question on the Thing (`article.thing
 // .sel-badge`); the old desk's `article.stage` is gone. Wording: "You chose" (D-73, no "Accepted"),
 // and before the deadline month "If you leave it, the crisis passes with no effect" (N-3).
+// Iteration 5 (the layout ruling 1): on the phone the badge is said to a screen reader only, since
+// the default card's stamp, the Skip card and the order slip say the same words on screen; such a
+// badge is not drawn, so only its sentence is checked (whole, and one per crisis).
 //   node devloop/instances/world-conflict/scenarios-qa/regressions/D84-BADGE-FIT.mjs <outDir> <baseUrl> <apiUrl>
 import path from 'node:path';
 import { args, openThing, run, startGame, toPhoneReview } from './_lib.mjs';
@@ -52,6 +55,8 @@ const measure = (p) =>
         client: b.clientWidth,
         cutBy,
         stage: b.closest('article.thing')?.getAttribute('aria-label') ?? '',
+        // screen-reader only: clipped to a 1 px box on purpose
+        sr: getComputedStyle(b).position === 'absolute' && (b.clientWidth <= 1 || /^rect\(0/.test(getComputedStyle(b).clip)),
       };
     });
   });
@@ -63,9 +68,9 @@ async function checkBadge(g, p, where, title) {
   g.check(badges.length === 1, `${where} "${title}": one selection badge on the crisis (${badges.length})`);
   for (const b of badges) {
     const w = `${where} "${b.stage}"`;
-    g.check(b.left >= 0 && b.right <= b.vw, `${w}: the badge lies inside the screen (${b.left} to ${b.right} px of ${b.vw}): "${b.text}"`);
-    g.check(b.scroll <= b.client + 1, `${w}: the badge text is not clipped (scrollWidth ${b.scroll}, clientWidth ${b.client})`);
-    g.check(!b.cutBy, `${w}: no ancestor cuts the badge off (${b.cutBy || 'none'})`);
+    if (!b.sr) g.check(b.left >= 0 && b.right <= b.vw, `${w}: the badge lies inside the screen (${b.left} to ${b.right} px of ${b.vw}): "${b.text}"`);
+    if (!b.sr) g.check(b.scroll <= b.client + 1, `${w}: the badge text is not clipped (scrollWidth ${b.scroll}, clientWidth ${b.client})`);
+    if (!b.sr) g.check(!b.cutBy, `${w}: no ancestor cuts the badge off (${b.cutBy || 'none'})`);
     g.check(WHOLE.test(b.text), `${w}: the badge carries a whole sentence ("${b.text}")`);
   }
   const page = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));

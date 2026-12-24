@@ -126,7 +126,12 @@ export interface PlanFit {
  * overflow counts too (the map card inside the left column: the column is the room, the card and the
  * List under it share it), measured but not watched for size.
  */
-export function useFitLevel(ref: RefObject<HTMLElement | null>, key: string, max: number, also: Array<RefObject<HTMLElement | null>> = [], watchChildren = false): number {
+/**
+ * `roomFromParent`: the element takes its content's height up to a max (the desk's scene sheet, the
+ * layout ruling 2.6), so its own height changes with the level: the room is then its parent's size,
+ * or each step would read as a new room and start the level again from 0.
+ */
+export function useFitLevel(ref: RefObject<HTMLElement | null>, key: string, max: number, also: Array<RefObject<HTMLElement | null>> = [], watchChildren = false, roomFromParent = false): number {
   const [size, setSize] = useState('');
   // Web fonts change how the text wraps: measure again once they are in
   const [fonts, setFonts] = useState(0);
@@ -181,8 +186,9 @@ export function useFitLevel(ref: RefObject<HTMLElement | null>, key: string, max
     // month 4). The stepped elements themselves are left out: they change with the level.
     const stepped = also.map((r) => r.current);
     const others = stepped.length ? [...el.children].filter((c) => !stepped.includes(c as HTMLElement)) : [];
-    const ro = new ResizeObserver(() => setSize(`${el.clientHeight}x${el.clientWidth}|${others.map((c) => Math.round(c.getBoundingClientRect().height)).join(',')}`));
-    ro.observe(el);
+    const box = roomFromParent && el.parentElement ? el.parentElement : el;
+    const ro = new ResizeObserver(() => setSize(`${box.clientHeight}x${box.clientWidth}|${others.map((c) => Math.round(c.getBoundingClientRect().height)).join(',')}`));
+    ro.observe(box);
     for (const c of others) ro.observe(c);
     return () => ro.disconnect();
     // `key` re-attaches the observer when the content changes: the element can mount after the

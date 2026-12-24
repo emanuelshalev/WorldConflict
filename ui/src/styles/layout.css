@@ -713,7 +713,7 @@ button.slip:hover { background: rgba(255, 253, 247, 0.85); }
 /* The sentence badge says once what the stamp, the Skip card and the slip say: screen-reader only
    at fit 3 and on the phone (and the short screen, which takes fit 3) */
 [data-fit='3'] .thing .sel-badge, .game[data-cls='P'] .thing .sel-badge, .game.is-low .thing .sel-badge {
-  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0 0 0 0); white-space: nowrap; border: 0 !important;
 }
 /* Month 1's goal sentence on the desk: in full at fit 0, one line with See them from fit 1 */
 .mission-fold { display: none; }
@@ -766,7 +766,7 @@ button.slip:hover { background: rgba(255, 253, 247, 0.85); }
 /* The scene panel is a paper sheet over the chart: it takes its content's height, up to the room it
    has, so no empty paper is left at its foot; the fit steps start only when the content passes the
    room (the layout ruling 2.6) */
-.desk-screen.is-atlas:not(.is-low):not(.has-bar) > .desk-panel { bottom: auto; max-height: calc(100% - 2 * var(--gap)); }
+.desk-screen.is-atlas:not(.is-low):not(.has-bar) > .desk-panel.is-scene { bottom: auto; max-height: calc(100% - 2 * var(--gap)); }
 @media (max-width: 700px) {
   /* One row (the layout ruling 2.2): a long title takes two short lines inside the button, never a second row */
   .ph-bottom { padding-top: 5px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
@@ -777,3 +777,6 @@ button.slip:hover { background: rgba(255, 253, 247, 0.85); }
    and 1024x768, the layout ruling 2.4): a wider card wraps its goal line less */
 .desk-screen.is-atlas:not(.is-low) > .desk-panel[data-fit='3'] { padding: .5rem; }
 .desk-screen.is-atlas:not(.is-low) > .desk-panel[data-fit='3'] .thing.v5-scene { padding: .45rem .6rem .55rem; }
+/* Ask your staff in Background once the advisers' voices fold away (fit 1 and up, the small sizes) */
+.sc-bg-ask { display: none; }
+[data-fit='1'] .sc-bg-ask, [data-fit='2'] .sc-bg-ask, [data-fit='3'] .sc-bg-ask, .game.is-low .sc-bg-ask, .game[data-cls='P'] .sc-bg-ask { display: inline-flex; margin-top: .5rem; }

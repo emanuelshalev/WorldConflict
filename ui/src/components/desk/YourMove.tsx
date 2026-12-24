@@ -489,6 +489,13 @@ function DecisionThing({ item, compact }: { item: AgendaItem; compact: boolean }
             {!compact && <GoalsAtStake id={d.id} options={options} cls="in-bg" />}
             {!compact && <Story countries={d.affectedCountries} />}
             {!meeting && <SituationButton blocks={[d.situation, ...options.map((o) => o.description)]} cardTitle={d.title} />}
+            {/* Folded (fit 1 and up) the advisers' voices give way: Ask your staff is here then, one tap
+                from the same place on every scene */}
+            {!compact && (
+              <button type="button" className="wc-btn small sc-bg-ask" onClick={consult}>
+                <IconMessageCircle size={15} aria-hidden /> Ask your staff
+              </button>
+            )}
             {/* Where the scene folds (the phone, 720x450, fit 2 and 3) the cards have no How much? link:
                 each answer's sizes are here, in the answers' order (the layout ruling 1) */}
             {!compact && (

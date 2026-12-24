@@ -181,7 +181,8 @@ export function Desk() {
   const agendaKey = useGameStore((s) => s.agendaKey);
   const choices = useGameStore((s) => s.decisionChoices);
   // The Thing never scrolls: when its content is taller than the room, it drops detail in steps
-  const fitted = useFitLevel(itemRef, `${agendaKey}|${review}|${focus.kind}|${Object.keys(choices).length}|${deskMode}`, 3);
+  // The scene sheet takes its content's height: its room is the desk screen (layout.css is-scene)
+  const fitted = useFitLevel(itemRef, `${agendaKey}|${review}|${focus.kind}|${Object.keys(choices).length}|${deskMode}`, 3, undefined, false, true);
   // The short screen is in the page flow (nothing to overflow): the scene takes its tightest fit, the
   // picture beside the title, so the answers are in the first view (layout.md 4.3)
   const fit = L.low && !review ? 3 : fitted;
@@ -213,7 +214,7 @@ export function Desk() {
       <div className="desk-chart">
         <StageChart />
       </div>
-      <main className="item desk-panel" data-region="item" data-map-panel="left" id="desk-stage" ref={itemRef} data-fit={fit}>
+      <main className={`item desk-panel${!detail && !review && !listOpen ? ' is-scene' : ''}`} data-region="item" data-map-panel="left" id="desk-stage" ref={itemRef} data-fit={fit}>
         {review ? <ReviewPage /> : detail ? <Detail target={target} setTarget={setTarget} /> : <Thing />}
         {listOpen && <AgendaList form="panel" />}
       </main>
