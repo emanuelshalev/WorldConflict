@@ -209,7 +209,8 @@ export async function openSaved(base, size, sv, { init } = {}) {
     [sv.guest, sv.save],
   );
   if (init) await page.addInitScript(init);
-  await page.goto(base);
+  // The first load of a busy dev server takes longer than a click (several guards' browsers at once)
+  await page.goto(base, { timeout: 30000 });
   await page.getByRole('button', { name: /^Continue/i }).first().click({ timeout: 30000 });
   await page.locator('[data-region="item"]').first().waitFor({ timeout: 30000 });
   await page.waitForTimeout(1200);

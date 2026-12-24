@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useGameStore } from '../../store/gameStore';
 import { type AgendaItem, agendaItems, asideLabel, costLabel, executeMeaning, openCalls, openItem, reviewRows, skipMeaning, undoSetAside } from '../../lib/agenda';
 import { capitalLine } from '../../lib/budget';
@@ -7,6 +7,24 @@ import { ExecuteButton, Recommended } from './Plan';
 import { executeNow } from '../../lib/agenda';
 import { useStaffPicks } from '../../lib/useStaffPicks';
 import { CoachBubble } from './Coach';
+import { useLayout } from '../../lib/layout';
+
+/**
+ * Arriving at the review, the focus goes to the first thing to act on (layout.md 3.3): the first
+ * call still open, else Execute (the review's own, or on the phone the bar's). Never under a dialog.
+ * The short screen's page flows: it starts at its top.
+ */
+function focusFirstAction(low: boolean) {
+  if (low) window.scrollTo(0, 0);
+  if (document.querySelector('[aria-modal="true"]')) return;
+  const shown = (el: HTMLElement | null) => (el && el.offsetParent !== null && !(el as HTMLButtonElement).disabled ? el : null);
+  const call = shown(document.querySelector<HTMLElement>('.review-page [data-open-calls] button'));
+  // The review's own Execute first, then the phone's bar, then any other on the screen
+  const exec = ['.review-page .execute-btn', '.ph-bottom .execute-btn', '.execute-btn']
+    .map((q) => [...document.querySelectorAll<HTMLElement>(q)].find((el) => shown(el)))
+    .find(Boolean);
+  (call ?? exec)?.focus({ preventScroll: low });
+}
 
 /**
  * "Check what will happen" (design-agenda 0.1, 0.12 D11; design-layout section 4): one page in the
@@ -37,6 +55,16 @@ export function ReviewPage({ phone = false }: { phone?: boolean }) {
   useGameStore((s) => s.reviewed);
   useGameStore((s) => s.skipped);
   const setFocus = useGameStore((s) => s.setFocus);
+  const L = useLayout();
+  // The short screen (560 px tall or less, not the phone): Execute is pinned at the foot of the view
+  // while the review scrolls, so the month's last step is in the first view (the layout ruling 2.7)
+  const pin = L.low && !phone;
+  useEffect(() => {
+    const t = requestAnimationFrame(() => requestAnimationFrame(() => focusFirstAction(L.low && !phone)));
+    return () => cancelAnimationFrame(t);
+    // Once, on arriving
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const items = agendaItems();
   const { n } = useStaffPicks();
   // The phone: once the month had recommendations, the group stays after Choose all, its button
@@ -166,13 +194,19 @@ export function ReviewPage({ phone = false }: { phone?: boolean }) {
         <p className="execb-pc" data-capital-line="">
           {capitalLine()}
         </p>
-        {!phone && (
+        {!phone && !pin && (
           <div className="ex-wrap">
             <CoachBubble step="execute" place="above" />
             <ExecuteButton />
           </div>
         )}
       </div>
+      {pin && (
+        <div className="ex-wrap rv-pin" data-pinned-execute="">
+          <CoachBubble step="execute" place="above" />
+          <ExecuteButton />
+        </div>
+      )}
     </article>
   );
 }

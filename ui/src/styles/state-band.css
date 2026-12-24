@@ -107,6 +107,10 @@
 
 /* The short screen (720x450): one pinned line, at most 12% of the height (layout.md 4.3) */
 .state-band.is-low { display: block; position: sticky; top: 0; padding: .2rem .6rem; font-size: .875rem; }
+/* Its wrapper has no box on the short screen (.game-top: display contents), so the band stacks
+   itself: above the page that scrolls under it, the scene's cards included (they are positioned and
+   came later in the page, so they painted over its line, also around the result card) */
+.state-band.is-low { z-index: 25; }
 .state-band.is-low .sb-line { display: flex; align-items: center; gap: .3rem .7rem; min-width: 0; flex-wrap: nowrap; }
 .state-band.is-low .sb-right { margin-left: auto; display: flex; align-items: center; gap: .35rem; }
 .state-band.is-low .wc-btn.small, .state-band.is-low .sb-cap, .state-band.is-low .mode-seg button { min-height: 2rem; padding: .1rem .5rem; font-size: .875rem; }
@@ -114,6 +118,9 @@
 .state-band.is-low .mode-seg span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .state-band.is-low .sb-menu .lx-chip, .state-band.is-low .sb-menu .hud-sound { display: none; }
 .state-band.is-low .sb-cap-panel { position: absolute; left: .6rem; top: calc(100% + 4px); z-index: 40; box-shadow: var(--shadow); }
+/* It hangs from the pinned band, so the page's scroll never brings its foot (Close) into view: it
+   ends above the screen's foot and scrolls inside when its text is taller (720x450) */
+.state-band.is-low .sb-cap-panel { max-height: calc(100vh - 100% - 12px); overflow-y: auto; overscroll-behavior: contain; }
 /* The phone's pinned top: two lines of at most 64 px, nothing wrapping at 390 (the layout ruling 2.1).
    Line 1 the month, capital and State; line 2 the Mission button and the step button. */
 .state-band.is-phone { padding: 2px 10px; }
