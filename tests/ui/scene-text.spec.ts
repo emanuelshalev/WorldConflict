@@ -164,4 +164,31 @@ describe("the mission move's slip shows its order's price", () => {
     expect(priced).toBeGreaterThan(0);
     expect(free).toBeGreaterThan(0);
   });
+
+  it("Hormuz Convoy, month 1: an answer with a mission price (Hit the IRGC navy now) reads its ◆ on its slip, as the capital line spends it; a free one reads Free", async () => {
+    const world = loader.newGame({ scenarioId: "2026", flashpointId: "hormuz-convoy", playerCountryId: "USA", seed: 4242 }) as WorldState;
+    await sceneOf(world);
+    const store = await import("../../ui/src/store/gameStore.js");
+    const { agendaItems, chooseAnswer } = await import("../../ui/src/lib/agenda.js");
+    const { Plan } = await import("../../ui/src/components/desk/Plan.js");
+    const crisis = world.pendingDecisions[0];
+    const item = agendaItems().find((x) => x.decision?.id === crisis?.id);
+    expect(item).toBeDefined();
+    if (!crisis || !item) return;
+    const prices = store.useGameStore.getState().advice?.prices?.[crisis.id] ?? {};
+    let priced = 0;
+    let free = 0;
+    for (const o of crisis.options) {
+      chooseAnswer(item, o.id);
+      const cost = Math.max(0, -(o.effects.pc ?? 0)) + (prices[o.id] ?? 0);
+      const rail = textOf(renderToStaticMarkup(createElement(Plan, { form: "rail" })));
+      expect(rail, `${o.label}: ${rail.slice(0, 300)}`).toContain(`${item.title} ${o.label} Your pick ${cost ? `◆ ${cost}` : "Free"}`);
+      if (cost) {
+        priced++;
+        expect(rail).toContain(`◆ ${cost} spent`);
+      } else free++;
+    }
+    expect(priced).toBeGreaterThan(0);
+    expect(free).toBeGreaterThan(0);
+  });
 });
