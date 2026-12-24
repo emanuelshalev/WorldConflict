@@ -12,9 +12,13 @@ import { setBackground, useBackground } from './sceneState';
  * at its foot). The focus moves to it when the player opens it; Escape or Close shuts it and gives
  * the focus back to the Background button. Under a dialog (the result card, a drawer) it is not drawn
  * (scene.css). Elsewhere (the phone, the short screen, 1600 and up, Map mode) it stays where the
- * scene puts it.
+ * scene puts it. On the short screen (701 wide and up, 560 tall or less) that place is below the
+ * first view, so opening it there scrolls the page to it, its head under the pinned band, and moves
+ * the focus to it (a press that changed nothing in view looked like it did nothing; "How much?" is
+ * a section of it at that size); Escape shuts it and gives the focus back to the button.
  */
 const SIZES = '(min-width: 701px) and (max-width: 1599px) and (min-height: 561px)';
+const SHORT = '(min-width: 701px) and (max-height: 560px)';
 const GAP = 16;
 const WIDTH = 416;
 
@@ -39,6 +43,24 @@ function place(el: HTMLElement) {
   el.style.setProperty('--bgs-h', `${Math.round(panel.height)}px`);
 }
 
+/** The short screen: bring the section, opened at the panel's foot, into view and give it the focus. */
+function reveal(el: HTMLElement) {
+  // A sheet let down (a resize) takes its tabindex with it: set it each time
+  el.tabIndex = -1;
+  if (!el.hasAttribute('data-reveal')) {
+    el.setAttribute('data-reveal', '');
+    el.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || el.hasAttribute('data-sheet')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    });
+  }
+  const top = document.querySelector('[data-region="state"]')?.getBoundingClientRect().bottom ?? 0;
+  window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - top - 8));
+  el.focus({ preventScroll: true });
+}
+
 /** Lift the open section into its sheet (once per section), or let it down where the size does not take one. */
 function apply(focus: boolean) {
   const el = section();
@@ -57,6 +79,7 @@ function apply(focus: boolean) {
       // Back at the panel's foot it can be out of view: the focus goes back to its button
       if (had) toButton();
     }
+    if (focus && window.matchMedia(SHORT).matches) reveal(el);
     return;
   }
   place(el);
