@@ -1620,6 +1620,12 @@ findings:
     covers: [ui/src/lib/useModalFocus.ts, ui/src/components/reveal/RevealSequence.tsx, ui/src/components/StateBand.tsx, ui/src/components/MapGuide.tsx, ui/src/components/desk/Plan.tsx, ui/src/components/game/Answer.tsx]
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-190.mjs
+  - id: F-05-191
+    title: "Escape closes the top layer and the focus goes back to what opened it: a drawer page to Menu, the score's explanation before Your country, the map guide to its button"
+    source: the layer matrix for F-05-190 (F-05-191, S4, also on main): drawers from Menu gave the focus to the desk, Escape closed Your country under the score's explanation, and the map guide had no Escape
+    covers: [ui/src/lib/useModalFocus.ts, ui/src/components/StateBand.tsx, ui/src/components/MapGuide.tsx]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-190.mjs
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)
