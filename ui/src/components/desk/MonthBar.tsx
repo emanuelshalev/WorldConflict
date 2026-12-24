@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { IconCheck, IconChevronDown, IconChevronLeft, IconChevronRight, IconChevronUp } from '@tabler/icons-react';
 import { useGameStore } from '../../store/gameStore';
-import { agendaItems, agendaProgress, currentItem, monthSteps, neighbours, openItem, stackLine, stackSentences, stepAt } from '../../lib/agenda';
+import { agendaItems, agendaProgress, currentItem, goStep, monthSteps, neighbours, openItem, stackLine, stackSentences, stepAt } from '../../lib/agenda';
 import { useLayout } from '../../lib/layout';
 import { TERMS } from '../../lib/glossary';
 import { budgetStatus } from '../../lib/budget';
@@ -69,30 +69,6 @@ function useTightStrip(key: string) {
   return { ref, tight: at.length };
 }
 
-/**
- * A new month opens at its top (layout.md 3.3). The short screen's page flows (the others' window does
- * not scroll, so this is no change there), and the scroll a player
- * left at the review kept the next month's first answers above the view, under the band, with the
- * focus on a hidden one. The month changes under the result card, so the page goes up once no layer
- * is left over it (Next month, the paper's, Escape alike), before the focus moves to the first answer.
- */
-function useNewMonthAtTop(turn: number | undefined) {
-  useEffect(() => {
-    if (turn === undefined) return;
-    let pending = true;
-    const up = () => {
-      if (!pending || document.querySelector('[aria-modal="true"]')) return;
-      pending = false;
-      mo.disconnect();
-      window.scrollTo(0, 0);
-    };
-    const mo = new MutationObserver(up);
-    mo.observe(document.body, { childList: true, subtree: true });
-    up();
-    return () => mo.disconnect();
-  }, [turn]);
-}
-
 export function MonthBar() {
   const L = useLayout();
   const { ref, tight } = useTightStrip(`${L.cls}|${L.low}|${L.short}`);
@@ -109,7 +85,6 @@ export function MonthBar() {
   useGameStore((s) => s.pendingActions);
   useGameStore((s) => s.skipped);
   useGameStore((s) => s.missionImpact);
-  useNewMonthAtTop(world?.turn);
   const budget = budgetStatus();
   if (!world || gameOver) return null;
   const pcLeft = budget ? budget.pc.left : world.politicalCapital;
@@ -156,7 +131,7 @@ export function MonthBar() {
             const ok = s.item.state === 'decided' || s.item.state === 'skipped';
             return (
               <li key={s.item.key}>
-                <button type="button" className={`mb-step${here ? ' now' : ''}${ok ? ' is-done' : ''}`} aria-current={here ? 'step' : undefined} onClick={() => openItem(s.item.key)} data-step-key={s.item.key}>
+                <button type="button" className={`mb-step${here ? ' now' : ''}${ok ? ' is-done' : ''}`} aria-current={here ? 'step' : undefined} onClick={() => goStep(s.item.key)} data-step-key={s.item.key}>
                   <span className="v5-sn" aria-hidden>
                     {s.n}
                   </span>
@@ -201,12 +176,12 @@ export function MonthBar() {
           {said.length > 1 ? ` And ${said.length - 1} more in the list.` : ''}
         </p>
       )}
-      <button type="button" className="wc-btn mb-btn mb-back" disabled={!back && !review && !detail} onClick={() => (review || detail ? openItem(cur?.key ?? '') : back && openItem(back.key))} aria-label={arrows ? 'Back' : undefined}>
+      <button type="button" className="wc-btn mb-btn mb-back" disabled={!back && !review && !detail} onClick={() => (review || detail ? openItem(cur?.key ?? '') : back && goStep(back.key))} aria-label={arrows ? 'Back' : undefined}>
         <IconChevronLeft size={16} aria-hidden /> {!arrows && 'Back '}<kbd className="v5-key">k</kbd>
       </button>
       {/* Next walks the steps; from the last step (or a thing of the stack) it is Check and execute (D-129) */}
       {!review && !detail && steps.length > 0 && (
-        <button type="button" className="wc-btn mb-btn mb-next" onClick={() => (next ? openItem(next.key) : goReview())} aria-label={`Next: ${next ? next.title : 'Check and execute'}`} data-next-to={next ? next.key : 'review'}>
+        <button type="button" className="wc-btn mb-btn mb-next" onClick={() => goStep(next?.key)} aria-label={`Next: ${next ? next.title : 'Check and execute'}`} data-next-to={next ? next.key : 'review'}>
           {arrows ? null : L.planRail && !narrow ? (
             <>
               Next: <span className="mb-next-t">{next ? next.title : 'Check and execute'}</span>
