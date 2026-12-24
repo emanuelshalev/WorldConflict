@@ -120,10 +120,28 @@ async function checkFolded(g, page, where) {
   await page.waitForTimeout(600);
 }
 
+/**
+ * Month 2: month 1's sequence has no stack, so nothing is recommended there (D-129); the checks read
+ * month 2's stack, Choose all's scope. Month 1 is executed as left (every card on its default).
+ */
+async function toMonth2(s, p, device) {
+  if (device === 'phone') await toPhoneReview(p);
+  if (!(await s.click(/Execute month/i, { timeout: 12000 }))) throw new Error('Execute month not clickable in month 1');
+  const next = p.getByRole('button', { name: /^Next month/i }).first();
+  await next.waitFor({ timeout: 30000 });
+  for (let i = 0; i < 3 && (await next.isVisible().catch(() => false)); i++) {
+    await next.click().catch(() => {});
+    await p.waitForTimeout(1500);
+  }
+  await p.locator('[data-region="item"], .ph-body').first().waitFor({ timeout: 30000 }).catch(() => {});
+  await p.waitForTimeout(1200);
+}
+
 await run('RS-005', async (g, track) => {
   for (const device of ['laptop', 'phone']) {
     const s = track(await startGame({ variant: `rs005-${device}`, device, out: path.join(out, device), base }));
     const p = s.page;
+    await toMonth2(s, p, device);
     // Desk mode: the laptop's Plan rail; the phone's review screen (its Plan, the only Execute)
     if (device === 'phone') await toPhoneReview(p);
     await p.waitForTimeout(600);

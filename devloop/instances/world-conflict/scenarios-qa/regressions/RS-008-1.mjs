@@ -244,7 +244,8 @@ try {
         const p = s.page;
         const choose = p.getByRole('button', { name: /^Choose all recommended \((\d+)\)/ }).first();
         const n = Number(/\((\d+)\)/.exec((await choose.innerText().catch(() => '')) ?? '')?.[1] ?? 0);
-        g.check(n >= 5, `${label}: month 4 has at least 5 recommended (${n})`);
+        // Choose all recommended counts the stack's picks only (D-129): the steps keep their own press
+        g.check(n >= 3, `${label}: month 4 has at least 3 recommended in its stack (${n})`);
         // AC-L12: folded sections show count, summary and Show; Show opens one with no scroll
         if (size !== '3440x1440') {
           g.check(a.folded > 0, `${label} AC-L12: the fit rule folds a section (${a.folded} folded)`);

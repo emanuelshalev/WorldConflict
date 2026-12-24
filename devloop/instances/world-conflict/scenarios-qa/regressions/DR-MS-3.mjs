@@ -111,12 +111,14 @@ await run('DR-MS-3', async (g) => {
           } else if (r.kind === 'call') {
             const d = pending.find((x) => x.title === r.title);
             if (!d) continue; // the move for the mission: an order call, Hold sends nothing
-            const passes = /crisis passes with no effect/.test(r.small);
-            const y = r.small.match(/^If you leave it: (.+?)(?: · ◆ \d+)?\.$/)?.[1];
-            g.check(passes || !!y, `${where} "${r.title}": the row says what leaving it does ("${r.small}")`);
-            g.check(!sent[d.id], `${where} "${r.title}": nothing is sent for the open call (${sent[d.id] ?? 'none'})`);
+            // D-130: a call left open sends its default ("Execute sends Y."); let pass (D-132) it sends none
+            const passes = /no answer, no effect/.test(r.small);
+            const y = r.small.match(/Execute sends (.+?)\.$/)?.[1];
+            const o = d.options.find((oo) => oo.label === y);
+            g.check(passes || !!o, `${where} "${r.title}": the row says what leaving it sends ("${r.small}")`);
+            g.check(passes ? !sent[d.id] : sent[d.id] === o?.id && o?.id === (d.defaultOptionId ?? d.options[0]?.id), `${where} "${r.title}": the open call sends its default (${sent[d.id] ?? 'none'})`);
             const e = report.find((rr) => rr.title === d.title);
-            g.check(passes ? !e : e?.choice === `${y} (no decision taken)`, `${where} "${r.title}": the report shows what the row said (${e?.choice ?? 'no entry'})`);
+            g.check(passes ? !e : e?.choice === y, `${where} "${r.title}": the report shows what the row said (${e?.choice ?? 'no entry'})`);
           }
         }
         g.check(!errors.length, `${where}: no page errors (${errors.slice(0, 2).join(' | ')})`);

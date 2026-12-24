@@ -71,7 +71,7 @@ function SkipCard({ item }: { item: AgendaItem }) {
     return (
       <div className="skip-status" role="status">
         <p>
-          <b>Skipped.</b> {sk.means}
+          <b>Skipped.</b> {sk.short ?? sk.means}
         </p>
         <button type="button" className="wc-btn small" onClick={() => undoSkip(item)}>
           Undo
@@ -143,10 +143,12 @@ function BackgroundButton({ id, open, onToggle, extra }: { id: string; open: boo
 function SceneNext({ item }: { item: AgendaItem }) {
   const items = agendaItems();
   const { next } = neighbours(items, item);
+  const phone = useLayout().cls === 'P';
   const go = () => {
     if (next) openItem(next.key);
     else {
-      useGameStore.setState({ review: true, deskMode: 'desk', listOpen: false, focus: { kind: 'mission' } });
+      // The phone's Map mode is Desk mode's tree (the layout ruling 2.3): its review keeps the mode the player chose
+      useGameStore.setState({ review: true, listOpen: false, focus: { kind: 'mission' }, ...(phone ? {} : { deskMode: 'desk' as const }) });
       (document.getElementById('plan-heading') as HTMLElement | null)?.focus?.();
     }
   };

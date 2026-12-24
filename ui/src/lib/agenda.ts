@@ -324,7 +324,8 @@ export function skipMeaning(item: AgendaItem, state: GameState = useGameStore.ge
     // the same words as the badge and the plan
     const o = leaveAnswer(state, item.decision);
     const by = chiefPick(state, item.decision) ? "the Chief of Staff's answer" : 'its default answer';
-    return { label: `If you leave it: ${o.label}`, means: `Execute sends ${by}. ${costPhrase(o)}.`, short: `Execute sends ${o.label}.`, after: `You can still ${item.call ? 'make this call' : 'choose'} before you execute.` };
+    // Short on the card (it sits in the first view at 1024x768, QA4-S2-4): the answer in the label, its cost under it
+    return { label: `If you leave it: ${o.label}`, means: `${costPhrase(o)}.`, short: `Execute sends ${by === 'its default answer' ? o.label : `the Chief of Staff's answer, ${o.label}`}.`, after: `You can still ${item.call ? 'make this call' : 'choose'} before you execute.` };
   }
   if (item.kind === 'move') {
     const mv = item.yourCall;

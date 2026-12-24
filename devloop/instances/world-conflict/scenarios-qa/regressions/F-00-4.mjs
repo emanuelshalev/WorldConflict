@@ -125,7 +125,12 @@ await run('F-00-4', async (g, track) => {
       await accept.waitFor({ state: 'attached', timeout: 8000 }).catch(() => {});
       await p.waitForTimeout(400);
       const at = `${size} month ${month}`;
-      for (const [label, loc] of [['Execute month', p.getByRole('button', { name: /Execute month/i }).first()], ['Choose all recommended or Review n recommended', accept]]) {
+      // Month 1's sequence has no stack (D-129): nothing to choose all of, so no counted Choose all there
+      const stackless = month === 1;
+      if (stackless) g.check(!(await p.getByRole('button', { name: /^Choose all recommended \([1-9]/ }).first().isVisible().catch(() => false)), `${at}: month 1 has no stack, so no counted Choose all (D-129)`);
+      const controls = [['Execute month', p.getByRole('button', { name: /Execute month/i }).first()]];
+      if (!stackless) controls.push(['Choose all recommended or Review n recommended', accept]);
+      for (const [label, loc] of controls) {
         const r = await loc
           .evaluate((e) => {
             const x = e.getBoundingClientRect();
@@ -147,7 +152,7 @@ await run('F-00-4', async (g, track) => {
         const tog = plan.querySelector('[data-staff-picks] .psec-tog');
         return { ok: !!sum && !!tog && inView(sum) && inView(tog), why: 'folded: summary and Show' };
       });
-      g.check(whole.ok, `${at}: one whole recommendation is in view (${whole.why})`);
+      if (!stackless) g.check(whole.ok, `${at}: one whole recommendation is in view (${whole.why})`);
       const off = await p.evaluate(() =>
         [...document.querySelectorAll('.game-top button, .game-top [role=tab]')]
           .filter((e) => { const x = e.getBoundingClientRect(); return x.width > 0 && getComputedStyle(e).visibility !== 'hidden'; })

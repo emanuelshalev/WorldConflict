@@ -220,7 +220,7 @@ describe("RS-005: staff picks are listed next to their Approve button", () => {
     // The Skip card says what it sends (D-131): the default, before and after the deadline month alike
     const sk = agenda.skipMeaning(crisis!);
     expect(sk.label).toBe(`If you leave it: ${def.label}`);
-    expect(sk.means).toMatch(/^Execute sends its default answer\. (Free|Costs ◆ \d)/);
+    expect(sk.means).toMatch(/^(Free|Costs ◆ \d)/);
     const w = store.useGameStore.getState().worldState as { turn: number };
     for (const turn of [d.deadlineTurn - 1, d.deadlineTurn])
       expect(agenda.skipMeaning(crisis!, { ...store.useGameStore.getState(), worldState: { ...w, turn } as never }).label).toBe(sk.label);
