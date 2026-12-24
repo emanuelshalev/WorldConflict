@@ -71,7 +71,7 @@ export const CALL_POOLS: CallAsk[] = [
         description: "No talks until their attacks on you stop.",
         you: "You refused talks until the attacks stop.",
         effects: {
-          "relations:@caller": -4,
+          "relations:@caller": -8,
           approval: 0.5,
         },
         tension: 1,
@@ -82,7 +82,7 @@ export const CALL_POOLS: CallAsk[] = [
         description: "Ends the call. Your hardliners cheer.",
         you: "You hung up on {country}.",
         effects: {
-          "relations:@caller": -6,
+          "relations:@caller": -12,
           approval: 1,
         },
         tension: 2,
@@ -203,7 +203,7 @@ export const CALL_POOLS: CallAsk[] = [
         description: "You push for peace. {Country} feels let down.",
         you: "You urged {country} to stop the fighting.",
         effects: {
-          "relations:@caller": -3,
+          "relations:@caller": -6,
           "relations:@enemy": 2,
         },
         tension: -1,
@@ -276,7 +276,7 @@ export const CALL_POOLS: CallAsk[] = [
             description: "Your voters approve. Their government will not forget.",
             you: "You stood by your strike on {country}.",
             effects: {
-              "relations:@caller": -3,
+              "relations:@caller": -6,
               approval: 0.5,
             },
             tension: 1,
@@ -352,7 +352,7 @@ export const CALL_POOLS: CallAsk[] = [
             description: "Your voters approve. Their generals take note.",
             you: "You kept your troops facing {country}.",
             effects: {
-              "relations:@caller": -3,
+              "relations:@caller": -6,
               approval: 0.5,
             },
             tension: 2,
@@ -438,7 +438,7 @@ export const CALL_POOLS: CallAsk[] = [
             description: "Your voters like it. Their government will remember.",
             you: "You stood by your move against {country}.",
             effects: {
-              "relations:@caller": -3,
+              "relations:@caller": -6,
               approval: 0.5,
             },
             tension: 1,
@@ -540,7 +540,7 @@ export const CALL_POOLS: CallAsk[] = [
             description: "Something for your country. They may think you cheap.",
             you: "You asked {country} for a favour in return.",
             effects: {
-              "relations:@caller": -2,
+              "relations:@caller": -4,
               growth: 0.05,
             },
             tension: 0,
@@ -622,7 +622,7 @@ export const CALL_POOLS: CallAsk[] = [
         description: "Your independence is clear. {Country} is hurt.",
         you: "You told {country} your friendships are your business.",
         effects: {
-          "relations:@caller": -3,
+          "relations:@caller": -6,
           approval: 0.5,
         },
         tension: 0,
@@ -704,7 +704,7 @@ export const CALL_POOLS: CallAsk[] = [
         description: "No new commitments. {Country} is disappointed.",
         you: "You stayed out of {zone}.",
         effects: {
-          "relations:@caller": -1,
+          "relations:@caller": -2,
         },
         tension: 0,
       },
@@ -772,7 +772,7 @@ export const CALL_POOLS: CallAsk[] = [
         description: "A smaller deal now, and a partner who feels pushed.",
         you: "You held out for better terms from {country}.",
         effects: {
-          "relations:@caller": -1,
+          "relations:@caller": -2,
           growth: 0.05,
         },
         tension: 0,
@@ -783,7 +783,7 @@ export const CALL_POOLS: CallAsk[] = [
         description: "Your own producers are relieved. {Country} is not.",
         you: "You declined a trade offer from {country}.",
         effects: {
-          "relations:@caller": -2,
+          "relations:@caller": -4,
           approval: 0.5,
         },
         tension: 0,

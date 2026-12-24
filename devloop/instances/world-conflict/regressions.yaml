@@ -1336,6 +1336,13 @@ findings:
     guards:
       - vitest: tests/ui/chart.spec.ts
         name: "the legend says what the phase on screen draws"
+  - id: F-05-105
+    title: "A crisis left alone keeps the status quo, never a concession the player did not choose: the Scarborough dredgers default to the survey (the dredgers keep working), and doing nothing or Accept all alone as China loses, Manila below its line"
+    source: Genesis finding F-05-105 (the game designer's balance ruling, runs/iter-05/design/balance-ruling.md 1.1 and 2.1); sweep the bands spec's none band on every seat at 36 games
+    covers: [data/flashpoints/scarborough-line.json]
+    guards:
+      - vitest: tests/core/default-status-quo.spec.ts
+        name: "F-05-105"
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)

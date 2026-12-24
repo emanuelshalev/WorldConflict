@@ -211,7 +211,7 @@ describe("UI glossary", () => {
     expect(TERMS.background.name).toBe("Background");
     expect(TERMS.free.name).toBe("Free");
     // C2: one way to earn more, a goal met, said where capital is defined
-    expect(TERMS.capital.definition).toContain("+1 for each goal you meet and still meet a month later");
+    expect(TERMS.capital.definition).toContain("+1 for each goal you meet and still meet two months later");
     // R2: score points are never labelled Approval
     expect(TERMS.homeSupport.name).not.toMatch(/approval/i);
     const hit = (text: string) => BANNED.some((b) => b.re.test(text));
