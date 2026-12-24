@@ -819,9 +819,10 @@ button.slip:hover { background: rgba(255, 253, 247, 0.85); }
   position: absolute !important; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0;
 }
 /* Still too long for the row (the review's title, four steps): the steps keep their numbers and the
-   current one its name, the others' names are said to a screen reader; the count keeps its place */
+   current one its name, the others' names are said to a screen reader; Execute keeps its words and
+   its count (it stands in for the Plan here), and the count of steps keeps its place */
 .game.is-low .game-strip .month-bar.is-tighter .mb-where b { display: block; }
-.game.is-low .game-strip .month-bar.is-tighter .mb-step:not(.now) .mb-step-t {
+.game.is-low .game-strip .month-bar.is-tighter .mb-step:not(.now):not(.mb-exec) .mb-step-t {
   position: absolute !important; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0;
 }
 /* The short screen's review: Execute stays at the foot of the view while the review scrolls, on

@@ -52,8 +52,14 @@ async function shortWalk(g, { device, size }) {
   const low = size === '720x450';
   // Month 2 of the Flashpoint: three steps (a crisis, the move, a call)
   const sv = await apiSave(api, 1, undefined, 'rs008short');
-  let { browser, page: p } = await openSaved(base, size, sv);
+  // The short screen is reached by a resize from 1366x768, as a player makes the window small (the
+  // visual picture of month 4's call at 720x450 caught the strip keeping a passing tightness that way)
+  let { browser, page: p } = await openSaved(base, low ? '1366x768' : size, sv);
   try {
+    if (low) {
+      await p.setViewportSize({ width: 720, height: 450 });
+      await p.waitForTimeout(900);
+    }
     if (!phone) {
       // The strip: a pick (by the keyboard, as the focus then moves to Next) keeps the one row and Next whole
       const pick = p.locator('[data-region="answers"] .opt:not(.skipopt):not(:disabled)').first();
@@ -62,8 +68,12 @@ async function shortWalk(g, { device, size }) {
       await p.waitForTimeout(900);
       const strip = await p.evaluate(() => {
         const bar = document.querySelector('.month-bar');
-        return { over: bar ? bar.scrollWidth - bar.clientWidth : 0, sx: Math.round(window.scrollX) };
+        // the names drawn (a name said only to a screen reader is clipped to 1 px)
+        const drawn = [...(bar?.querySelectorAll('.mb-step .mb-step-t') ?? [])].filter((e) => e.getBoundingClientRect().width > 2).length;
+        const exec = bar?.querySelector('[data-step="execute"] .mb-step-t')?.getBoundingClientRect().width ?? 0;
+        return { over: bar ? bar.scrollWidth - bar.clientWidth : 0, sx: Math.round(window.scrollX), drawn, names: bar?.querySelectorAll('.mb-step .mb-step-t').length ?? 0, exec: Math.round(exec) };
       });
+      g.check(strip.exec > 2 && strip.drawn === strip.names, `short walk ${size}: the three-step strip keeps every step's name and Execute's words (${strip.drawn} of ${strip.names} names drawn, Execute ${strip.exec} px)`);
       const next = await whole(p, '.mb-next');
       const f = await focused(p);
       g.check(strip.over <= 1 && strip.sx === 0, `short walk ${size}: after the first pick the strip holds its row (${strip.over} px over, the page ${strip.sx} px sideways)`);

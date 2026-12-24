@@ -18,10 +18,11 @@ import '../game/strip.css';
  */
 /**
  * True when the strip took a second row, or (the short screen's one row, which does not wrap) its
- * content runs past its width: a done mark or a long title would push Next off the screen.
+ * content runs past its width: four steps or a long title would push Next off the screen. The width
+ * is read only once the fonts are in (a fallback font is wider, and the ladder only goes down).
  */
 function stripWraps(el: HTMLElement): boolean {
-  if (el.scrollWidth > el.clientWidth + 1) return true;
+  if (document.fonts.status === 'loaded' && el.scrollWidth > el.clientWidth + 1) return true;
   const kids = [...el.children].filter((k): k is HTMLElement => k instanceof HTMLElement && k.offsetParent !== null && !k.hasAttribute('data-own-row'));
   if (kids.length < 2) return false;
   const lowestTop = Math.max(...kids.map((k) => k.offsetTop));
@@ -33,19 +34,24 @@ function stripWraps(el: HTMLElement): boolean {
  * The strip stays one row (the prototype's 3rem route): when the full words would take a second row
  * it goes tight (1: the steps' short names, "4 more · Free", Next without the title; 2: the where
  * line keeps only its progress, the steps mark where you are), and back when the window grows 80 px
- * past the width it went tight at.
+ * past the width it went tight at. A new layout (key: the class, short or not) starts loose again, so
+ * a resize's passing frame, the old words in the new width, leaves nothing behind.
  */
-function useTightStrip() {
+function useTightStrip(key: string) {
   const ref = useRef<HTMLElement>(null);
-  const [at, setAt] = useState<number[]>([]);
+  const [state, setState] = useState<{ key: string; at: number[] }>({ key, at: [] });
+  const at = state.key === key ? state.at : [];
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
+    const setAt = (next: number[]) => setState({ key, at: next });
     const check = () => {
       const w = window.innerWidth;
       if (at.length && w > at[at.length - 1] + 80) setAt(at.slice(0, -1));
       else if (at.length < 2 && stripWraps(el)) setAt([...at, w]);
     };
+    let live = true;
+    void document.fonts.ready.then(() => live && check());
     // The strip's height reaches the page as --strip-h (the short screen's first view, layout.css)
     const strip = () => document.documentElement.style.setProperty('--strip-h', `${Math.round(el.getBoundingClientRect().height)}px`);
     check();
@@ -55,7 +61,10 @@ function useTightStrip() {
       strip();
     });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      live = false;
+      ro.disconnect();
+    };
   });
   return { ref, tight: at.length };
 }
@@ -85,7 +94,8 @@ function useNewMonthAtTop(turn: number | undefined) {
 }
 
 export function MonthBar() {
-  const { ref, tight } = useTightStrip();
+  const L = useLayout();
+  const { ref, tight } = useTightStrip(`${L.cls}|${L.low}|${L.short}`);
   const world = useGameStore((s) => s.worldState);
   const gameOver = useGameStore((s) => s.gameOver);
   const review = useGameStore((s) => s.review);
@@ -99,7 +109,6 @@ export function MonthBar() {
   useGameStore((s) => s.pendingActions);
   useGameStore((s) => s.skipped);
   useGameStore((s) => s.missionImpact);
-  const L = useLayout();
   useNewMonthAtTop(world?.turn);
   const budget = budgetStatus();
   if (!world || gameOver) return null;

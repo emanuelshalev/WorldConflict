@@ -1528,6 +1528,12 @@ findings:
     covers: [ui/src/components/desk/MonthBar.tsx]
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-147.mjs
+  - id: F-05-171
+    title: "At 720x450 the political capital panel opens whole in view, its Close in reach: it ends above the screen's foot and scrolls inside"
+    source: the sweep of opened panels at short heights for Background (F-05-171, S3): it ran from 50 to 476 px of 450, hanging from the pinned band
+    covers: [ui/src/styles/state-band.css]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-147.mjs
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)
