@@ -98,7 +98,7 @@ After the six: `VERIFY_BASE=origin/dev npm run verify -- --changed` in the build
 - One cost seal component: `Answer.tsx`'s seal and `CardCost` read the same fact two ways ("Free" and "free", a numeral and seal icons); one component, as layout 5.2 asks.
 - `ui/src/scenes/ContextMap.tsx` is dead since this iteration; remove it.
 - The wide monitor: Background as a docked column at 3440; the paper's grid across the width; the debrief in columns (the S3 finding above).
-- One fact, two figures after Execute: the result's status line says "at a cost: China's view of you about -12" and the paper "China's view of you fell by 12" while the month's change is -25 on the same card; after Execute say the move's own effect as the move's, or only what happened (design review 8.5).
+- The paper's lead says "China's view of you fell by 12" (the answer's own part, engine prose in `newspaper.ts`) while the month's change is -25 on the result card; the result's status line says the same part as "about -12", as the earlier one-figure fix chose. The paper should say it as the answer's part ("about 12 from this answer") or give the month's figure.
 - The coach's pill reads "Your move: pick one · 1 of 3" on every scene, a crisis and step 3 included: the tip's count reads as the step count (largely gone with M1's one counter; check after).
 - The Plan rail folded at 1440 and 1920 in a busy month shows one slip, "1 No order this month", numbered 1 for step 2.
 - The paper's masthead reads "DEC 2026" beside "MONTH 1 OF 12" for the month that ran in November.
