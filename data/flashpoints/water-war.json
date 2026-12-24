@@ -157,7 +157,7 @@
       "primary": [
         {"kind": "NO_WAR_WITH", "targetId": "IND", "label": "No full-scale war with India"},
         {"kind": "RELATION_MIN", "targetId": "SAU", "min": 74, "label": "Riyadh stays in your corner (relations 74+)"},
-        {"kind": "SCORE_PAR", "min": 82, "label": "Score of 82+: the state holds together"},
+        {"kind": "SCORE_PAR", "min": 80, "label": "Score of 80+: the state holds together"},
         {"kind": "RELATION_MIN", "targetId": "USA", "min": 40, "label": "Washington leans your way (relations 40+)"}
       ],
       "bonus": [
