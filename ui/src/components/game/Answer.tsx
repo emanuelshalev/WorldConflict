@@ -52,6 +52,34 @@ export interface AnswerProps {
   onPreview?: (on: boolean) => void;
 }
 
+/**
+ * "Recommended by your Chief of Staff" with its words marked, so a small screen can say it as one
+ * short line, "Recommended: Chief of Staff" (scene.css: "by your" hidden, the colon drawn), while the
+ * text and the card's accessible name keep every word. Any other wording is kept as it is.
+ */
+function RecLine({ rec }: { rec: string }) {
+  const m = /^Recommended by (?:your )?(.+)$/.exec(rec);
+  if (!m) return <>{rec}</>;
+  const who = m[1].split(' and your ');
+  return (
+    <>
+      <span className="rec-lead">Recommended</span>
+      <span className="rec-by">{rec.startsWith('Recommended by your ') ? ' by your' : ' by'}</span>{' '}
+      {who.map((w, i) => (
+        <span key={w}>
+          {i > 0 && (
+            <>
+              {' and'}
+              <span className="rec-by"> your</span>{' '}
+            </>
+          )}
+          {w}
+        </span>
+      ))}
+    </>
+  );
+}
+
 export function AnswerCard(p: AnswerProps) {
   const [rec, why] = p.rec ? [p.rec.split(': ')[0], p.rec.includes(': ') ? p.rec.split(': ').slice(1).join(': ') : ''] : ['', ''];
   const on = () => p.onPreview?.(true);
@@ -84,7 +112,7 @@ export function AnswerCard(p: AnswerProps) {
         <span className="opt-fx">{p.fx}</span>
         {rec && (
           <span className="opt-rec" data-rec="">
-            {rec}
+            <RecLine rec={rec} />
             {why && <span className="rec-why">: {why}</span>}
           </span>
         )}

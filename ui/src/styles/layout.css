@@ -747,6 +747,10 @@ button.slip:hover { background: rgba(255, 253, 247, 0.85); }
   .game[data-cls='P'].mode-map .map-stage .maplibregl-ctrl-bottom-left .maplibregl-ctrl { margin-left: 6px; }
   .game[data-cls='P'].mode-map:has(.map-month.band-1, .map-month.band-2) .map-stage .maplibregl-ctrl-bottom-left > :not(.wcm-world) { display: none; }
   .map-month.is-phone { min-height: 0; }
+  /* One Next on the phone, the bottom bar's (the integrated review): pinned, in thumb reach, the one
+     the layout ruling budgets; the scene's own Next row is not drawn, and a pick moves the focus to
+     the bar's (Desk.tsx visibleNext) */
+  .game[data-cls='P'] .thing.v5-scene .sc-nextrow { display: none; }
 }
 /* The short screen's strip is one row of at most 44 px (the layout ruling 1, 2.7): the title on one
    line, its count said to a screen reader, Back and Next by their arrows and key caps */

@@ -460,6 +460,51 @@
 .v5-scene .sc-bg p {
   margin: 0 0 0.5rem;
 }
+/* Its text in the paper's inks (layout.css's .bg p is the dark desk's light grey) */
+.v5-scene .sc-bg p {
+  color: var(--v5-p-ink-2);
+}
+.v5-scene .sc-bg p.ans-fig-k {
+  color: var(--v5-p-ink-3);
+}
+/* Background as a sheet over the chart's free area, 701 to 1599 wide (BackgroundSheet.tsx lifts it
+   into the top layer and sets its place): the paper of the scene, raised over the chart */
+.v5-scene .sc-bg[data-sheet]:popover-open {
+  position: fixed;
+  inset: auto;
+  left: var(--bgs-left);
+  top: var(--bgs-top);
+  width: var(--bgs-w);
+  max-height: var(--bgs-h);
+  margin: 0;
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid var(--v5-p-line-2);
+  border-radius: 10px;
+  background-color: var(--v5-paper);
+  background-image: var(--v5-tex), linear-gradient(180deg, var(--v5-paper-2), var(--v5-paper) 40%);
+  color: var(--v5-p-ink-2);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+/* Under a dialog (the result card, a drawer, Ask your staff) the sheet is not drawn: the top layer
+   would put it over them */
+body:has([aria-modal='true']) .v5-scene .sc-bg[data-sheet]:popover-open {
+  display: none;
+}
+.v5-scene .sc-bg[data-sheet]::backdrop {
+  background: transparent;
+  pointer-events: none;
+}
+.v5-scene .sc-bg .sc-bg-close {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.7rem;
+}
+.v5-scene .sc-bg[data-sheet] > h3 {
+  padding-right: 5rem;
+  min-height: 2rem;
+}
 .v5-scene .sc-bg .th-story,
 .v5-scene .sc-bg .th-facts {
   margin-top: 0.5rem;
@@ -588,9 +633,52 @@
   .v5-scene .opt-name {
     font-size: 1rem;
   }
-  .v5-scene .opt-rec,
   .v5-scene .opt-more {
     display: none;
+  }
+  /* "Recommended" stays apart from the default here too (B3-a): one short line, "Recommended:
+     Chief of Staff", whatever the fit; the card's accessible name keeps every word */
+  .thing.v5-scene .opt > .opt-body > .opt-rec {
+    display: block;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+  /* On the narrow card the lines under the label take the card's whole width (the seal stays on the
+     label's line, the label clear of it), and "Recommended" shares the goal line's last line when it
+     fits there, so it costs the first view a line only where it must (the layout ruling 1) */
+  @container sheet (max-width: 30rem) {
+    .thing.v5-scene .opt:not(.skipopt) > .opt-body {
+      grid-column: 1 / -1;
+      display: block;
+    }
+    .thing.v5-scene .opt:not(.skipopt) > .opt-body > .opt-name {
+      display: block;
+      padding-right: 3.6rem;
+    }
+    .thing.v5-scene .opt:not(.skipopt) > .opt-body > .opt-fx {
+      display: inline;
+    }
+    .thing.v5-scene .opt:not(.skipopt) > .opt-body > .opt-rec {
+      float: right;
+      margin-left: 0.75rem;
+    }
+    .thing.v5-scene .opt:not(.skipopt) > .opt-body > .opt-off {
+      display: block;
+      clear: both;
+    }
+    .thing.v5-scene .opt:not(.skipopt) .ans-seal {
+      position: relative;
+      z-index: 1;
+    }
+  }
+  .thing.v5-scene .opt:not(.skipopt) > .opt-body > .opt-rec::before,
+  .v5-scene .opt-rec .rec-by,
+  .v5-scene .opt-rec .rec-why {
+    content: none;
+    display: none;
+  }
+  .v5-scene .opt-rec .rec-lead::after {
+    content: ':';
   }
 }
 @media (max-width: 1100px) and (min-width: 701px) {
@@ -725,5 +813,17 @@
   }
   [data-fit='3'] .thing.v5-scene .hero-title {
     font-size: 1.5rem;
+  }
+}
+
+/* The short screen (fit 3 there, always) holds every answer with its "Recommended" line and the Skip
+   card in its 450 px (the layout ruling 1): the cards' padding and gap a little tighter than fit 3's */
+@media (max-height: 560px) and (min-width: 701px) {
+  [data-fit='3'] .thing.v5-scene .th-ans > .opts {
+    gap: 0.28rem 0.7rem;
+  }
+  [data-fit='3'] .thing.v5-scene .opt {
+    padding-top: 0.28rem;
+    padding-bottom: 0.22rem;
   }
 }
