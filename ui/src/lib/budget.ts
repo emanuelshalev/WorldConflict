@@ -124,12 +124,14 @@ export function goalsThatPay(state: GameState = useGameStore.getState()): Array<
 }
 
 /**
- * The goals won last month and still met now (the month's rules, the lever): each pays its +1 at
- * Execute if it is still met then. `director.goalsWon` indexes objectiveStatus.
+ * The goals due at Execute (the month's rules, the lever as tuned): a goal pays its +1 once, when it
+ * is met and still met two month-ends after it was won. `director.goalsHeld` holds the goals won the
+ * month before last and still met at last month's end (objectiveStatus indexes); each pays at this
+ * Execute if it is still met then. None on an older save.
  */
 export function goalsDue(state: GameState = useGameStore.getState()): Array<{ label: string; short?: string }> {
-  const won = new Set(state.worldState?.director?.goalsWon ?? []);
-  return (state.objectiveStatus ?? []).filter((g, i) => won.has(i) && g.pays === true && g.met);
+  const held = new Set((state.worldState?.director as { goalsHeld?: number[] } | undefined)?.goalsHeld ?? []);
+  return (state.objectiveStatus ?? []).filter((g, i) => held.has(i) && g.pays === true && g.met);
 }
 
 /** " (◆ 2 lost: you can hold at most ◆ 6)" when next month's income overflows, else ''. */

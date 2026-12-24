@@ -86,9 +86,9 @@ describe("leavesIf: what choosing would leave", () => {
   });
 });
 
-// The month's rules, the lever: a goal pays its +1 once, when it is still met a month after it was
-// met. The engine marks the goals that can still pay (`pays`) and keeps last month's wins
-// (`director.goalsWon`); the capital panel names those due at Execute.
+// The month's rules, the lever as tuned: a goal pays its +1 once, when it is still met two months
+// after it was met. The engine marks the goals that can still pay (`pays`) and keeps the goals held
+// a month (`director.goalsHeld`); the capital panel names those due at Execute.
 describe("goalsThatPay and goalsDue: the earning line's goals", () => {
   beforeEach(() => {
     vi.resetModules();
@@ -96,12 +96,12 @@ describe("goalsThatPay and goalsDue: the earning line's goals", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("a goal won last month and still met is due at Execute; one not met yet can still pay; one that paid is neither", async () => {
+  it("a goal held a month and still met is due at Execute; one not met yet can still pay; one that paid is neither", async () => {
     const store = await import("../ui/src/store/gameStore.js");
     const budget = await import("../ui/src/lib/budget.js");
     const state = {
       ...store.useGameStore.getState(),
-      worldState: { director: { goalsWon: [0, 2] } } as never,
+      worldState: { director: { goalsWon: [1], goalsHeld: [0, 2] } } as never,
       objectiveStatus: [
         { label: "Approval of 56%+", short: "voters stay on side", met: true, failed: false, bonus: false, pays: true },
         { label: "Relations with UAE of 66+", short: "the Gulf trusts you", met: false, failed: false, bonus: false, pays: true },
@@ -110,7 +110,7 @@ describe("goalsThatPay and goalsDue: the earning line's goals", () => {
     };
     expect(budget.goalsThatPay(state).map((g) => g.short)).toEqual(["voters stay on side", "the Gulf trusts you"]);
     expect(budget.goalsDue(state).map((g) => g.short)).toEqual(["voters stay on side"]);
-    // An older save has no goalsWon: nothing is due
+    // A goal won only last month is not due yet; an older save has no goalsHeld: nothing is due
     expect(budget.goalsDue({ ...state, worldState: { director: {} } as never })).toEqual([]);
   });
 });

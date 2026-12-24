@@ -119,7 +119,7 @@ function useEscapeReturn(open: boolean, close: () => void, opener: RefObject<HTM
 /**
  * The capital panel (layout.md 5.4, the month's rules on earned capital): one glance, one row each,
  * the figures from capitalOutlook, and how to get more: "Meet a goal: +1 (n goals still pay)", a goal
- * paying once it is still met a month after it was met (the goals due at Execute by name), and last
+ * paying once it is still met two months after it was met (the goals due at Execute by name), and last
  * month's account from the engine's report (where the capital went, a goal's +1 by name).
  */
 function CapitalPanel({ onClose }: { onClose: () => void }) {
@@ -171,7 +171,7 @@ function CapitalPanel({ onClose }: { onClose: () => void }) {
         <b>
           Meet a goal: +1 ({pay.length} {pay.length === 1 ? 'goal still pays' : 'goals still pay'}).
         </b>{' '}
-        Each goal of your mission pays ◆ 1 once: met at the end of a month and still met at the end of the next, it comes with that month's income, up to ◆ {o.cap}.
+        Each goal of your mission pays ◆ 1 once, when you meet it and still meet it two months later: it comes with that month's income, up to ◆ {o.cap}.
         {pay.length > 0 && <span className="sb-cap-pays"> Goals that can still pay: {named(pay)}.</span>}
       </div>
       {last && (

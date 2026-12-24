@@ -87,6 +87,9 @@
 .state-band .sb-cap { position: relative; }
 .sb-cap-to { position: absolute; left: calc(100% + .3rem); top: 50%; transform: translateY(-50%); z-index: 3; padding: .1rem .45rem; border-radius: .4rem; background: var(--bg-0); border: 1px solid var(--accent); color: var(--accent); font-weight: 700; pointer-events: none; white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) { .sb-cap-to { animation: sb-flash 200ms ease-out; } }
+/* With the income in the button, the preview sits over it (inside), never over the next count */
+.state-band .sb-cap:has(.sb-income) .sb-cap-to { left: auto; right: .3rem; }
+.state-band .sb-cap[data-preview] .sb-income { visibility: hidden; }
 .sb-cap-panel {
   grid-column: 1 / -1; display: grid; gap: .55rem; max-width: 34rem; padding: .7rem .9rem;
   border: 1.5px solid var(--line-2); border-radius: .6rem; background: var(--surface-1); color: var(--text-1); font-size: .9375rem;
