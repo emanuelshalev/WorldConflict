@@ -15,6 +15,7 @@ import { ReviewPage } from './desk/ReviewPage';
 import { PhoneMonth } from './desk/PhoneMonth';
 import '../styles/layout.css';
 import '../styles/desk-stage.css';
+import { BackgroundSheet } from './game/BackgroundSheet';
 
 
 /**
@@ -220,6 +221,7 @@ export function Desk() {
         {review ? <ReviewPage /> : detail ? <Detail target={target} setTarget={setTarget} /> : <Thing />}
         {listOpen && <AgendaList form="panel" />}
       </main>
+      <BackgroundSheet />
       {!review && <Plan form={bar ? 'bar' : 'rail'} />}
     </section>
   );

@@ -32,8 +32,11 @@ function useBelow(dep: unknown): { n: number; skip: boolean; first: HTMLElement 
       const hidden = cards.filter((c) => c.getBoundingClientRect().bottom > limit + 1);
       // The crisis sentence (what Execute does with it) still below the fold: the bar says it (D-85)
       // The leave line keys on the Skip card, which carries the same words (the layout ruling 2.2)
+      // Measured against the bar without that line: against its own top, a Skip card the line itself
+      // covered would keep it there (a bar grown while the band was still giving way stayed grown)
       const skipCard = document.querySelector<HTMLElement>('.ph-body .thing .skipopt');
-      const badgeBelow = !!skipCard && skipCard.getBoundingClientRect().bottom > limit + 1;
+      const leave = document.querySelector('.ph-bottom .ph-leave')?.getBoundingClientRect();
+      const badgeBelow = !!skipCard && skipCard.getBoundingClientRect().bottom > limit + (leave ? leave.height : 0) + 1;
       set({ n: hidden.length, skip: hidden.some((c) => c.classList.contains('skipopt')), first: hidden[0] ?? null, badgeBelow });
     };
     measure();
@@ -100,9 +103,12 @@ export function PhoneBottom({ map = false }: { map?: boolean }) {
   // The cue only on phones smaller than 390x700: from there the budget leaves it nothing to cue
   const small = typeof window !== 'undefined' && (window.innerWidth < 390 || window.innerHeight < 700);
   const cue = below.n > 0 && !review && small ? `${answers > 0 ? `${answers} more answer${answers === 1 ? '' : 's'}${below.skip ? ' and Skip' : ''}` : 'Skip'} below` : '';
+  // The bar's Next is the phone's one Next (the integrated review): the scene it opens takes the
+  // focus on its first answer, as a scene arriving does (the bar's button would keep it otherwise)
   const go = (key: string) => {
     openItem(key);
     document.querySelector('.game')?.scrollTo({ top: 0 });
+    requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector<HTMLElement>('.ph-body [data-region="answers"] .opt:not(:disabled)')?.focus({ preventScroll: true })));
   };
   return (
     <div className="ph-bottom" ref={barRef} data-region="plan" data-form="sheet">

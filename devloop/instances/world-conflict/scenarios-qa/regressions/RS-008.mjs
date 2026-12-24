@@ -12,6 +12,9 @@
 // open, at 720x450, 1024x768, 390x844 and 1440x900, measured with the same rules (the three
 // keyboard and pinned checks among them). An opened state drops only the first-focus rule, which is
 // about a scene arriving: the walk starts from the control that opened it.
+// Iteration 5 (the integrated design review): "Recommended" in view at 720x450 and on the phone, one
+// Next on the phone (the bar's), and Background at 1024x768 and 1440x900 a sheet over the chart beside
+// the panel, its first paragraph whole in view, no answer under it.
 // Viewports: 3440x1440 (the CEO's screen, 100% zoom, reported first as "CEO"), 390x844 (phone),
 // 1024x768 (tablet), and one desktop session resized through 1366x768, 1440x900, 1920x1080,
 // 2560x1440, 3440x1440 and 3840x2160.
@@ -153,14 +156,117 @@ async function nextScene(page) {
   await page.waitForTimeout(700);
 }
 
+/** How many recommended cards the small sizes showed their line on (the guard must have seen some). */
+let recsSeen = 0;
+
+/**
+ * The small sizes (the integrated review): "Recommended" stays in view on every recommended card
+ * (B3-a, its short line), the answers still in the first view (the audit's rule), and on the phone
+ * one Next in view, the bottom bar's.
+ */
+async function smallSceneChecks(g, page, name, sizes) {
+  for (const v of sizes.filter((x) => x.width <= 700 || x.height <= 560)) {
+    await page.setViewportSize({ width: v.width, height: v.height });
+    await page.waitForTimeout(450);
+    // the first view, as the audit measures it: the page (the phone's scroller) at its top
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+      document.querySelector('.game')?.scrollTo({ top: 0 });
+    });
+    await page.waitForTimeout(250);
+    const r = await page.evaluate(() => {
+      const recs = [...document.querySelectorAll('[data-region="answers"] [data-rec]')];
+      const inView = (q) => q.width > 0 && q.height > 0 && q.top >= 0 && q.bottom <= innerHeight;
+      const shown = recs.filter((e) => inView(e.getBoundingClientRect()));
+      // the forward controls: a Next by its words, the scene's own (data-next) and the bar's (its last step reads Review your month)
+      const nexts = [...document.querySelectorAll('button')].filter((b) => (/^Next\b/.test(b.textContent.trim()) || b.matches('[data-next], .ph-next')) && b.offsetParent !== null && inView(b.getBoundingClientRect()));
+      return { recs: recs.length, shown: shown.length, nexts: nexts.map((b) => b.className.split(' ').slice(-1)[0]) };
+    });
+    if (r.recs) {
+      recsSeen += r.shown;
+      g.check(r.shown === r.recs, `${name} ${v.width}x${v.height}: "Recommended" in view on every recommended card (${r.shown} of ${r.recs})`);
+    }
+    if (v.width <= 700) g.check(r.nexts.length === 1 && r.nexts[0] === 'ph-next', `${name} ${v.width}x${v.height}: one Next in view on the phone, the bar's (${r.nexts.join(', ') || 'none'})`);
+  }
+}
+
+/**
+ * Background at 1024 to 1599 wide (the integrated review): a sheet over the chart beside the panel,
+ * its first paragraph whole in view and no answer under it.
+ */
+async function sheetChecks(g, page, name, sizes) {
+  for (const v of sizes.filter((x) => x.width > 700 && x.width < 1600 && x.height > 560)) {
+    await page.setViewportSize({ width: v.width, height: v.height });
+    await page.waitForTimeout(500);
+    const r = await page.evaluate(() => {
+      const bg = document.querySelector('.desk-panel .sc-bg');
+      const p0 = bg?.querySelector('p');
+      const panel = document.querySelector('.desk-panel')?.getBoundingClientRect();
+      if (!bg || !p0 || !panel) return { why: 'no Background text' };
+      const a = p0.getBoundingClientRect();
+      const b = bg.getBoundingClientRect();
+      const whole = a.height > 0 && a.top >= Math.max(0, b.top - 1) && a.bottom <= Math.min(innerHeight, b.bottom + 1) && a.left >= 0 && a.right <= innerWidth;
+      const under = [...document.querySelectorAll('[data-region="answers"] .opt, [data-region="answers"] [data-skip]')].filter((o) => {
+        const q = o.getBoundingClientRect();
+        return q.width > 0 && !(b.right <= q.left || b.left >= q.right || b.bottom <= q.top || b.top >= q.bottom);
+      });
+      return { whole, under: under.length, beside: b.left >= panel.right - 1, at: `${Math.round(b.left)},${Math.round(b.top)} ${Math.round(b.width)}x${Math.round(b.height)}` };
+    });
+    g.check(!r.why && r.whole && r.under === 0 && r.beside, `${name}+bg ${v.width}x${v.height}: Background opens over the chart beside the panel, its first paragraph whole in view, no answer under it (${r.why ?? `${r.at}, ${r.whole ? 'text whole' : 'text cut'}, ${r.under} answers under it`})`);
+  }
+}
+
 /** The scene on screen, its Background and its "How much?", at the decision sizes of this session. */
-async function decisionStates(s, name, audit, viewports) {
+/**
+ * The Skipped status (month 1's first scene): Skip, back to the scene, its status readable on the
+ * paper (text against the colour behind it, 4.5 to 1 at least), then Undo brings the answers back.
+ */
+async function skipStatusCheck(g, page, name) {
+  const skip = page.locator('[data-region="answers"] [data-skip]').first();
+  if (!(await visible(skip))) return;
+  const phone = (page.viewportSize()?.width ?? 1440) <= 700;
+  await skip.click();
+  await page.waitForTimeout(700);
+  if (phone) await page.locator('.ph-bottom .ph-back').first().click();
+  else await page.keyboard.press('k');
+  await page.waitForTimeout(800);
+  const r = await page.evaluate(() => {
+    const st = [...document.querySelectorAll('.v5-scene .skip-status')].find((e) => e.offsetParent !== null);
+    if (!st) return null;
+    const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+    const lum = ([r, gg, b]) => {
+      const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+      return 0.2126 * f(r) + 0.7152 * f(gg) + 0.0722 * f(b);
+    };
+    let bg = null;
+    for (let e = st; e && !bg; e = e.parentElement) {
+      const c = rgb(getComputedStyle(e).backgroundColor);
+      if (c.length >= 3 && (c.length < 4 || c[3] > 0.5)) bg = c;
+    }
+    const worst = [st.querySelector('p'), st.querySelector('p b')].filter(Boolean).map((t) => {
+      const fg = rgb(getComputedStyle(t).color);
+      const [hi, lo] = [lum(fg), lum(bg ?? [255, 255, 255])].sort((x, y) => y - x);
+      return (hi + 0.05) / (lo + 0.05);
+    });
+    return { ratio: Math.min(...worst), text: st.textContent.trim().slice(0, 60) };
+  });
+  g.check(!!r && r.ratio >= 4.5, `${name} ${page.viewportSize()?.width}x${page.viewportSize()?.height}: the Skipped status reads on the paper (${r ? r.ratio.toFixed(1) + ' to 1, "' + r.text + '"' : 'no status after Skip'})`);
+  const undo = page.locator('.v5-scene .skip-status button').first();
+  if (await visible(undo)) await undo.click();
+  await page.waitForTimeout(700);
+  g.check(await visible(page.locator('[data-region="answers"] [data-skip]').first()), `${name}: Undo brings the Skip card back`);
+}
+
+async function decisionStates(g, s, name, audit, viewports) {
   const sizes = viewports.filter((v) => DECISION_SIZES.has(`${v.width}x${v.height}`));
   if (!sizes.length) return [];
   const seen = [];
+  await smallSceneChecks(g, s.page, name, sizes);
   await s.page.setViewportSize({ width: sizes[0].width, height: sizes[0].height });
   await s.page.waitForTimeout(500);
+  if (name === 'month-1') await skipStatusCheck(g, s.page, name);
   if (await openBackground(s.page)) {
+    await sheetChecks(g, s.page, name, sizes);
     await audit(`${name}+bg`, OPENED, sizes);
     seen.push('bg');
     await closeBackground(s.page);
@@ -194,7 +300,7 @@ await run('RS-008', async (g, track) => {
         await nextScene(s.page);
         if (!(await answersShown())) break;
         await audit(`${month}-step${step}`, cfg.game, decisionSizes);
-        await decisionStates(s, `${month}-step${step}`, audit, viewports);
+        await decisionStates(g, s, `${month}-step${step}`, audit, viewports);
       }
     };
     await audit('month-1', cfg.game);
@@ -215,7 +321,7 @@ await run('RS-008', async (g, track) => {
       await s.page.evaluate(() => window.scrollTo(0, 0));
       await s.page.waitForTimeout(300);
     }
-    g.check(!decisionSizes.length || (await decisionStates(s, 'month-1', audit, viewports)).length === 2, `${device}: month 1's crisis opens Background and "How much?"`);
+    g.check(!decisionSizes.length || (await decisionStates(g, s, 'month-1', audit, viewports)).length === 2, `${device}: month 1's crisis opens Background and "How much?"`);
     await laterScenes('month-1', 2);
     await toResult(s);
     await audit('result-card', cfg.result);
@@ -228,7 +334,7 @@ await run('RS-008', async (g, track) => {
       g.check(!line.why, `720x450 month 2: the strip holds its count and every button on its line (${line.why || line.title.slice(0, 40)})`);
     }
     await audit('month-2-desk', cfg.game);
-    await decisionStates(s, 'month-2-desk', audit, viewports);
+    await decisionStates(g, s, 'month-2-desk', audit, viewports);
     await laterScenes('month-2', 2);
     g.check(await toMap(s.page), `${device}: Map mode opens`);
     await audit('month-2-map', cfg.game);
@@ -237,6 +343,7 @@ await run('RS-008', async (g, track) => {
   // The CEO's screen first (every state), then by state and viewport width
   const order = ['month-1', 'month-1+bg', 'month-1+how', 'month-1-step2', 'month-1-step2+bg', 'month-1-step2+how', 'result-card', 'month-2-desk', 'month-2-desk+bg', 'month-2-desk+how', 'month-2-step2', 'month-2-step2+bg', 'month-2-step2+how', 'month-2-step3', 'month-2-step3+bg', 'month-2-step3+how', 'month-2-map'];
   rows.sort((a, b) => (a.label === 'CEO' ? 0 : 1) - (b.label === 'CEO' ? 0 : 1) || order.indexOf(a.name) - order.indexOf(b.name) || Number.parseInt(a.viewport, 10) - Number.parseInt(b.viewport, 10));
+  g.check(!!process.env.RS008_ONLY || recsSeen > 0, `the small sizes showed "Recommended" on ${recsSeen} cards in all (some must be seen)`);
   writeReport(rows, out);
   printAudit(rows);
   for (const r of rows) g.check(r.violations.length === 0, `${r.name} ${r.viewport}${r.label ? ` ${r.label}` : ''}: ${r.violations.map((v) => v.rule).join(', ') || 'layout rules hold'}`);
