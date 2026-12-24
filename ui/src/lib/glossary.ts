@@ -24,10 +24,10 @@ export const TERMS = {
     name: 'Political capital',
     compact: '◆ {n} left',
     token: '◆',
-    // The month's rules C2: one way to earn more, a goal met and still met a month later (+1, once
+    // The month's rules C2: one way to earn more, a goal met and still met two months later (+1, once
     // per goal; the 7.2 lever, applied at 36 games)
     definition:
-      'What your orders cost. You get +2 each month (+3 in a Flashpoint) and +1 for each goal you meet and still meet a month later, up to ◆ 6. Unspent capital carries over.',
+      'What your orders cost. You get +2 each month (+3 in a Flashpoint) and +1 for each goal you meet and still meet two months later, up to ◆ 6. Unspent capital carries over.',
     // "Capital city" is the map legend's city dot, not the resource. F-04-4: the band shows what
     // is left after this month's choices; "(what orders cost)" beside it read as the bank
     banned: [/\bpolitical capital \(what orders cost\)/i, /\bpolitical credit\b/i, /^\s*credits?\s*$/i, /\bPC\b/, /\bCap\b/, /\bCAP\b/, /(?<!Political |political )\bCapital\b(?! city)/],

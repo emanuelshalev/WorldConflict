@@ -5,10 +5,11 @@ import type { ObjectiveCondition, WorldState } from "../../src/core/types.js";
 import { CONTROL_SEEDS, newControlWorld, playControl } from "../fixtures/control.js";
 
 /**
- * Capital earned by results (the month's rules C2, with the 7.2 lever the 36-game run called
- * for): a goal won in one month (unmet at its start, met at its end) pays +1 if still met at the
- * end of the next, once per goal, primary goals (bonus goals where the mission has none), with
- * next month's income and under the cap; the report's capital block says where it went.
+ * Capital earned by results (the month's rules C2, with the balance ruling's two month-ends): a
+ * goal won in one month (unmet at its start, met at its end) pays +1 if still met at the end of
+ * each of the next two, once per goal, primary goals (bonus goals where the mission has none), the
+ * score goal aside unless it is the only one, with next month's income and under the cap; the
+ * report's capital block says where it went.
  */
 const cond = (label: string): ObjectiveCondition => ({ kind: "STAT_MIN", stat: "approval", min: 50, label });
 const st = (met: boolean, label = "g"): ConditionStatus => ({ label, met, failed: false, bonus: false });
@@ -35,26 +36,52 @@ describe("which goals earn", () => {
     noObjective.objective = null;
     expect(earningGoals(noObjective)).toEqual([]);
   });
+
+  it("the score goal does not earn while another goal does, and earns where it is the only one", () => {
+    const score: ObjectiveCondition = { kind: "SCORE_PAR", label: "score" };
+    const mixed = withGoals(2, 1);
+    mixed.objective?.primary.splice(1, 1, score);
+    expect(earningGoals(mixed)).toEqual([0]);
+    const alone = withGoals(0, 0);
+    alone.objective?.primary.push(score);
+    expect(earningGoals(alone)).toEqual([0]);
+    // No primary goal: the bonus goals earn, the score among them aside
+    const bonusOnly = withGoals(0, 2);
+    bonusOnly.objective?.bonus.splice(0, 1, score);
+    expect(earningGoals(bonusOnly)).toEqual([1]);
+  });
 });
 
-describe("a goal pays once, when still met a month after it was won", () => {
+describe("a goal pays once, when still met two month-ends after it was won", () => {
   it("a goal is won when unmet at the month's start and met at its end; met at both is not a win", () => {
     const w = withGoals(2, 1);
     expect(goalsWon(w, [false, true, false], [st(true), st(true), st(true)])).toEqual([0]);
   });
 
-  it("a win pays the next month only if the goal is still met then", () => {
+  it("a win pays only if the goal is still met at the next two month-ends", () => {
     const w = withGoals(2, 0);
-    w.director.goalsWon = [0, 1];
+    w.director.goalsHeld = [0, 1];
     expect(earnedCapital(w, [st(true, "a"), st(false, "b")])).toEqual([{ goal: 0, label: "a", amount: GOAL_PAY }]);
-    // Nothing won last month: nothing pays, however many goals are met
-    w.director.goalsWon = [];
+    // Nothing held from the month before last: nothing pays, however many goals are met
+    w.director.goalsHeld = [];
     expect(earnedCapital(w, [st(true), st(true)])).toEqual([]);
+  });
+
+  it("a goal won, met at the next month-end and lost at the one after pays nothing", () => {
+    const w = withGoals(1, 0);
+    // Won last month: the first month-end after the win pays nothing yet
+    w.director.goalsWon = [0];
+    w.director.goalsHeld = [];
+    expect(earnedCapital(w, [st(true)])).toEqual([]);
+    // Met at that month-end, so it waits in goalsHeld; lost at the next one, it pays nothing
+    w.director.goalsWon = [];
+    w.director.goalsHeld = [0];
+    expect(earnedCapital(w, [st(false)])).toEqual([]);
   });
 
   it("met, lost and won again: one payment a goal", () => {
     const w = withGoals(1, 0);
-    w.director.goalsWon = [0];
+    w.director.goalsHeld = [0];
     const first = earnedCapital(w, [st(true)]);
     expect(first).toHaveLength(1);
     w.director.goalsPaid.push(...first.map((e) => e.goal));
@@ -66,7 +93,7 @@ describe("a goal pays once, when still met a month after it was won", () => {
     const w = withGoals(1, 0);
     expect(goalsWon(w, [true], [st(true)])).toEqual([]); // still met: no win
     expect(goalsWon(w, [true], [st(false)])).toEqual([]); // lost
-    expect(goalsWon(w, [false], [st(true)])).toEqual([0]); // won back, pays if held a month
+    expect(goalsWon(w, [false], [st(true)])).toEqual([0]); // won back, pays if held two months
   });
 
   it("a bonus goal is never won while the mission has a primary goal", () => {
@@ -95,7 +122,7 @@ describe("a goal pays once, when still met a month after it was won", () => {
     expect(objectiveStatus(w)[0]).toMatchObject({ now: 70, need: 70, met: true });
   });
 
-  it("each goal that still pays wears pays: unmet, or won last month and met; a paid goal does not", () => {
+  it("each goal that still pays wears pays: unmet, or won and waiting and met; a paid goal does not", () => {
     const w = withGoals(2, 1);
     const me = w.countries.find((c) => c.id === w.playerCountryId);
     if (!me) throw new Error("no player");
@@ -106,12 +133,17 @@ describe("a goal pays once, when still met a month after it was won", () => {
     expect(objectiveStatus(w).map((s) => !!s.pays)).toEqual([false, false, false]);
     w.director.goalsWon = [0];
     expect(objectiveStatus(w).map((s) => !!s.pays)).toEqual([true, false, false]);
+    // Won the month before last and still met: it waits in goalsHeld and still wears pays
+    w.director.goalsWon = [];
+    w.director.goalsHeld = [0];
+    expect(objectiveStatus(w).map((s) => !!s.pays)).toEqual([true, false, false]);
   });
 });
 
 describe("the month's capital, played (control seeds, 12 months)", () => {
   const games = CONTROL_SEEDS.flatMap((code) =>
-    (["staff", "picks"] as const).map((policy) => ({ code, policy, g: playControl(code, policy, 12) })),
+    // Guided play is where goals pay on the control seeds (staff and picks rarely hold one two months)
+    (["staff", "picks", "guided"] as const).map((policy) => ({ code, policy, g: playControl(code, policy, 12) })),
   );
 
   it("the report's capital block adds up, and nothing lifts the bank above the cap", () => {
@@ -129,7 +161,7 @@ describe("the month's capital, played (control seeds, 12 months)", () => {
       }
   });
 
-  it("every payment is a goal won the month before (unmet at its start, met at its end) and met at this month's end, paid once a game", () => {
+  it("every payment is a goal won two months before and met at both month-ends since, paid once a game", () => {
     let payments = 0;
     for (const { code, policy, g } of games) {
       const paid = new Set<number>();
@@ -139,7 +171,8 @@ describe("the month's capital, played (control seeds, 12 months)", () => {
           const where = `${code} ${policy} m${m.before.turn} goal ${e.goal}`;
           expect(paid.has(e.goal), where).toBe(false);
           paid.add(e.goal);
-          expect(m.before.director.goalsWon ?? [], where).toContain(e.goal);
+          expect(m.before.director.goalsHeld ?? [], where).toContain(e.goal);
+          expect(objectiveStatus(m.before)[e.goal]?.met, where).toBe(true);
           expect(objectiveStatus(m.after)[e.goal]?.met, where).toBe(true);
           expect(earningGoals(m.before)).toContain(e.goal);
           expect(m.after.director.goalsPaid).toContain(e.goal);
@@ -148,5 +181,18 @@ describe("the month's capital, played (control seeds, 12 months)", () => {
     }
     // The rule is live on the control seeds, not only in theory
     expect(payments).toBeGreaterThan(0);
+  });
+
+  it("a month's wins wait in goalsHeld only while still met at the next month-end and unpaid", () => {
+    let held = 0;
+    for (const { code, policy, g } of games)
+      for (const m of g.months) {
+        const status = objectiveStatus(m.after);
+        const paid = m.after.director.goalsPaid ?? [];
+        const expected = (m.before.director.goalsWon ?? []).filter((i) => status[i]?.met === true && !paid.includes(i));
+        expect(m.after.director.goalsHeld ?? [], `${code} ${policy} m${m.before.turn}`).toEqual(expected);
+        held += expected.length;
+      }
+    expect(held).toBeGreaterThan(0);
   });
 });

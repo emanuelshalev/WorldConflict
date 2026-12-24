@@ -35,7 +35,7 @@ export interface ConditionStatus {
   state?: ObjectiveState;
   helps?: ObjectiveHelp[];
   step?: boolean; // this month's step: the off-track goal with the largest gap the desk can move
-  // This goal still pays +1 capital when met and still met a month later (costs.ts GOAL_PAY): it
+  // This goal still pays +1 capital when met and still met two months later (costs.ts GOAL_PAY): it
   // counts for earning (primary goals, or bonus goals when the mission has none), has not paid
   pays?: boolean;
 }
@@ -221,15 +221,15 @@ export function objectiveStatus(world: WorldState): ConditionStatus[] {
   const monthsLeft = world.maxTurns - world.turn;
   const earning = new Set(earningGoals(world));
   const paid = new Set(world.director.goalsPaid ?? []);
-  const won = new Set(world.director.goalsWon ?? []);
+  const won = new Set([...(world.director.goalsWon ?? []), ...(world.director.goalsHeld ?? [])]);
   return objectiveConditions(world).map(({ cond, bonus }, i) => {
     const s = evaluateCondition(world, cond, bonus);
     const m = conditionMeasure(world, cond);
     const was = before?.[i];
     const trend =
       m && was !== undefined && was !== null ? Math.round((m.now - was) * 10) / 10 : undefined;
-    // "+1 ◆" on the goal: it earns, has not paid, and meeting it (or holding it a month after it
-    // was won) is still ahead
+    // "+1 ◆" on the goal: it earns, has not paid, and meeting it (or holding it two month-ends
+    // after it was won) is still ahead
     const pays = earning.has(i) && !paid.has(i) && !s.failed && (!s.met || won.has(i));
     return {
       ...s,
