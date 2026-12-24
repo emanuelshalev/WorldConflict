@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { useGameStore, usePlayerCountry } from '../store/gameStore';
 import { defaultDeskView, meetingPick, setupMonth } from '../lib/month';
 import { agendaItems, chooseAllRecommended, chooseAnswer, chooseSmall, currentItem, neighbours, openItem, skipItem } from '../lib/agenda';
+import { StageChart } from './desk/StageChart';
 import { cabinetPick } from '../lib/month';
 import { useFitLevel, useLayout } from '../lib/layout';
 import { useExecute } from '../lib/useExecute';
@@ -15,13 +16,14 @@ import { PhoneMonth } from './desk/PhoneMonth';
 import '../styles/layout.css';
 import '../styles/desk-stage.css';
 
+
 /**
- * The desk (design-layout.md L-1, sections 3 and 4): the five regions as one grid. The State band
- * and the month Bar sit above (App); here the List (a column from 1600 wide, or with Everything
- * from 1280), the Thing (the current thing of the agenda, the review page, or an order view) and
- * the Plan (rail from 1280 wide, the bar below it). Nothing scrolls at 1024 x 768 and up: the
- * Thing compacts on short screens and fills tall ones, the Plan folds by the fit rule. Phones get
- * their own tree (PhoneMonth).
+ * The desk, iteration 5's frame (layout.md 4, the agreed prototype "the Atlas"): the chart is the
+ * stage under everything; over it the panel on the left (`[data-map-panel="left"]`, the scene,
+ * the review page or an order view) and the Plan's rail on the right (`[data-map-panel="right"]`);
+ * the chart's camera frames the free area between them. The state band sits above and the strip
+ * below (App). On the short screen (560 px tall or less) the page flows: the chart is a 240 px
+ * column on the left, the panel beside it and the Plan below it. Phones get their own tree.
  */
 
 /** Desk keys: 1-4 choose, S skip, Enter the recommended answer, J/K next and previous thing, Shift+A
@@ -48,7 +50,12 @@ function useDeskKeys(enabled: boolean) {
       const detail = s.focus.kind === 'catalog' || s.focus.kind === 'order' || s.focus.kind === 'suggestions';
       const decision = cur?.decision ?? cur?.meeting;
       const options = decision ? decision.options.filter((o) => !cur?.meeting || o.id !== cur.meeting.defaultOptionId) : [];
-      if (e.key === 'j' || e.key === 'k') {
+      if ((e.key === 'b' || e.key === 'B') && !e.shiftKey) {
+        // B opens and closes the background, in the same place on every scene (layout.md 3.3)
+        const bg = document.querySelector<HTMLElement>('[data-region="item"] [data-background], .ph-body [data-background]');
+        if (!bg) return;
+        bg.click();
+      } else if (e.key === 'j' || e.key === 'k') {
         const { back, next } = neighbours(items, cur);
         const to = e.key === 'j' ? next : back;
         if (to) openItem(to.key);
@@ -84,6 +91,78 @@ function useDeskKeys(enabled: boolean) {
   }, [enabled, ex]);
 }
 
+/** The visible control that moves to the next scene (the panel's Next, the strip's, the phone's). */
+export function visibleNext(): HTMLElement | null {
+  const all = Array.from(document.querySelectorAll<HTMLElement>('[data-next], .mb-next, .ph-bottom .ph-next'));
+  return all.find((el) => el.offsetParent !== null && !(el as HTMLButtonElement).disabled) ?? null;
+}
+
+/**
+ * After a pick the focus moves to the visible Next (design review 8.3, the keyboard's one path); on
+ * the last card, where no Next is left, to the Plan's heading (the phone: its Review button). Only
+ * when the pick came from the answers, so a pointer user's focus is not moved.
+ */
+function useFocusAfterPick() {
+  useEffect(
+    () =>
+      useGameStore.subscribe((s, prev) => {
+        if (s.decisionChoices === prev.decisionChoices && s.reviewed === prev.reviewed) return;
+        if (s.agendaKey !== prev.agendaKey || s.worldState !== prev.worldState) return;
+        // A pick sets a card's answer; a new month clears them all (the scene under the result card
+        // holds the focus then, and the result card's Next takes it)
+        const set = <T,>(n: Record<string, T>, o: Record<string, T>) => Object.keys(n).some((k) => n[k] !== o[k]);
+        if (!set(s.decisionChoices, prev.decisionChoices) && !set(s.reviewed, prev.reviewed)) return;
+        // Never under a dialog (the result card opens over the next month's scene)
+        const dialog = () => !!document.querySelector('[aria-modal="true"]');
+        const a = document.activeElement as HTMLElement | null;
+        if (!a?.closest('[data-region="answers"], .wc-card-hit, .thing .opts') || dialog()) return;
+        requestAnimationFrame(() => {
+          if (dialog()) return;
+          const to = visibleNext() ?? document.querySelector<HTMLElement>('#plan-heading, .ph-bottom .ph-review');
+          to?.focus();
+        });
+      }),
+    [],
+  );
+}
+
+/** The first answer of the scene on the desk (B2's first focus picks the same control). */
+const firstAnswer = () => document.querySelector<HTMLElement>('article.thing [data-region="answers"] .opt:not(:disabled)');
+
+/** Puts the focus on the scene's first answer when it fell back to the page. */
+function focusHome() {
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      const a = document.activeElement;
+      if (a && a !== document.body && a !== document.documentElement) return;
+      if (document.querySelector('[aria-modal="true"]')) return;
+      firstAnswer()?.focus({ preventScroll: true });
+    }),
+  );
+}
+
+/**
+ * The month opens with the focus on the first answer (layout.md 3.3): the scene mounts under the
+ * briefing and under the result card, so when Take office or Next month closes them and the focus
+ * falls back to the page (the control it came from is gone), it goes there.
+ */
+function useFocusHome() {
+  useEffect(() => {
+    const off = useGameStore.subscribe((s, prev) => {
+      if (!s.showBackstory && prev.showBackstory) focusHome();
+    });
+    const isLayer = (n: Node) => n instanceof Element && (n.matches('[aria-modal="true"]') || !!n.querySelector('[aria-modal="true"]'));
+    const mo = new MutationObserver((list) => {
+      if (list.some((m) => Array.from(m.removedNodes).some(isLayer))) focusHome();
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      off();
+      mo.disconnect();
+    };
+  }, []);
+}
+
 export function Desk() {
   const world = useGameStore((s) => s.worldState);
   const gameOver = useGameStore((s) => s.gameOver);
@@ -102,7 +181,11 @@ export function Desk() {
   const agendaKey = useGameStore((s) => s.agendaKey);
   const choices = useGameStore((s) => s.decisionChoices);
   // The Thing never scrolls: when its content is taller than the room, it drops detail in steps
-  const fit = useFitLevel(itemRef, `${agendaKey}|${review}|${focus.kind}|${Object.keys(choices).length}|${deskMode}`, 3);
+  // The scene sheet takes its content's height: its room is the desk screen (layout.css is-scene)
+  const fitted = useFitLevel(itemRef, `${agendaKey}|${review}|${focus.kind}|${Object.keys(choices).length}|${deskMode}`, 3, undefined, false, true);
+  // The short screen is in the page flow (nothing to overflow): the scene takes its tightest fit, the
+  // picture beside the title, so the answers are in the first view (layout.md 4.3)
+  const fit = L.low && !review ? 3 : fitted;
   // A country picked on the big map becomes the order target until the player picks another
   const target = picked || (selected && selected !== world?.playerCountryId ? selected : '');
   const turn = world?.turn;
@@ -117,19 +200,25 @@ export function Desk() {
     if (defaultDeskView(s.worldState, s.deskView) === 'focus' && s.deskView !== 'focus') useGameStore.setState({ deskView: 'focus' });
   }, [turn]);
   useDeskKeys((deskMode === 'desk' || deskMode === 'map') && !gameOver);
+  useFocusAfterPick();
+  useFocusHome();
   if (!world || !me || gameOver || deskMode !== 'desk') return null;
   if (L.cls === 'P') return <PhoneMonth target={target} setTarget={setTarget} />;
   const detail = focus.kind === 'catalog' || focus.kind === 'order' || focus.kind === 'suggestions';
-  const first = world.turn === 0;
-  const listColumn = L.listColumn || (L.planRail && deskView === 'full' && !first);
+  void deskView;
+  // An order view under 1280 wide takes the whole width, and the Plan is its bar below (the order
+  // cards keep their size: DR-MS-1); elsewhere the Plan is the slip's rail
+  const bar = detail && L.cls === 'T';
   return (
-    <section className={`desk-screen${listColumn ? ' has-list' : ''}${review ? ' is-review' : ''}`} aria-label="Your desk" data-cls={L.cls}>
-      {listColumn && <AgendaList form="column" />}
-      <main className="item" data-region="item" id="desk-stage" ref={itemRef} data-fit={fit}>
+    <section className={`desk-screen is-atlas${review ? ' is-review' : ''}${detail ? ' is-wide' : ''}${bar ? ' has-bar' : ''}${L.low ? ' is-low' : ''}`} aria-label="Your desk" data-cls={L.cls}>
+      <div className="desk-chart">
+        <StageChart />
+      </div>
+      <main className={`item desk-panel${!detail && !review && !listOpen ? ' is-scene' : ''}`} data-region="item" data-map-panel="left" id="desk-stage" ref={itemRef} data-fit={fit}>
         {review ? <ReviewPage /> : detail ? <Detail target={target} setTarget={setTarget} /> : <Thing />}
-        {!listColumn && listOpen && <AgendaList form="panel" />}
+        {listOpen && <AgendaList form="panel" />}
       </main>
-      {!review && (L.planRail ? <Plan form="rail" /> : <Plan form="bar" />)}
+      {!review && <Plan form={bar ? 'bar' : 'rail'} />}
     </section>
   );
 }

@@ -1,4 +1,4 @@
-# Layout audit (version 1.0)
+# Layout audit (version 1.1)
 
 A screenshot review at one or two sizes misses what a real player sees on their own screen: a fixed centre column with empty sides on a large monitor, the month's items continuing below the fold in a scroll nobody discovers, a panel of important state scrolling inside a small box. The layout audit measures these things at every viewport, so "uses the space, hides nothing" becomes a number a guard can check instead of a judgment made on the reviewer's laptop.
 
@@ -19,10 +19,13 @@ Kit: `kit/layout-audit.mjs` (generic). Config: one per instance (selectors and t
 | Used width | the union of the content boxes' horizontal extents divided by the viewport width (gaps between columns are not used), plus the empty left and right margins | at least 0.85 at 1920 and wider |
 | Cut off | a control whose centre is clipped by a non-scrolling ancestor or the viewport, or that is more than a quarter hidden | none |
 | Covered | another element sits on a control's centre (`elementFromPoint`) | none |
+| Pinned height | the union of the vertical extents of visible fixed or sticky bars (at least half the width) that touch the viewport's top or bottom edge, as a share of its height | at most 0.12 on a short screen (one pinned line) |
+| First focus | which listed region holds the focus when the state arrives | inside the current decision's answers |
+| Focus path | from the first focus, `steps` Tab presses; at each stop the focused control's centre is in the viewport, under nothing (`elementFromPoint`), and on a Tab stop it shows a ring (an outline of at least 2 px, or a box shadow ring with a spread and no blur) | every stop |
 | Region state | each listed region is `expanded` (on screen), `collapsed` (a visible summary whose text has a count), `below` (exists, out of view) or `missing` | at phone and tablet sizes every region expanded or collapsed (collapsed, not hidden); state and the main action always expanded |
 
 ## Config
-Regions are what the player must see or act on (state, the month's items, actions), each with an optional `summary` selector: the visible, counted stand-in a small screen may show instead ("Review 7 recommended", "3 left, 2 decided"). `content` lists the boxes whose union is the used width: the panels, not a full-width wrapper, and not a banner that stretches with its text. `ignore` removes subtrees (a marquee, a map canvas); `root` limits the measure to a dialog. Rules pick a check (`inner-scroll`, `below-fold`, `page-scroll`, `used-width`, `collapsed-not-hidden`, `occluded`, `cutoff`) and a `when` (`minWidth`, `maxWidth`, `minHeight`, `maxHeight`, `widths`), optionally limited to some `regions` and with an allowed `max` count. Viewports may carry a `label` (for example the owner's own screen) that the table and screenshots show.
+Regions are what the player must see or act on (state, the month's items, actions), each with an optional `summary` selector: the visible, counted stand-in a small screen may show instead ("Review 7 recommended", "3 left, 2 decided"). `content` lists the boxes whose union is the used width: the panels, not a full-width wrapper, and not a banner that stretches with its text. `ignore` removes subtrees (a marquee, a map canvas); `root` limits the measure to a dialog. Rules pick a check (`inner-scroll`, `below-fold`, `page-scroll`, `used-width`, `collapsed-not-hidden`, `occluded`, `cutoff`, `pinned-height` with `max` as a share of the height, `first-focus`, `focus-path` with its `steps`) and a `when` (`minWidth`, `maxWidth`, `minHeight`, `maxHeight`, `widths`), optionally limited to some `regions` and with an allowed `max` count. Viewports may carry a `label` (for example the owner's own screen) that the table and screenshots show.
 
 ## Rules of use
 1. Measure the first view: the audit scrolls the page and every scroller to the top, because that is what a player sees before deciding whether there is more.

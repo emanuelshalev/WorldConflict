@@ -5,10 +5,12 @@ import { useGameStore } from '../../store/gameStore';
 import { pcCost } from '../../lib/actions';
 import { type StaffPickItem, approveLabel, planSummary } from '../../lib/month';
 import { useStaffPicks } from '../../lib/useStaffPicks';
-import { type AgendaItem, agendaItems, chooseAllRecommended, executeNow, openCalls, openItem, undoSkip } from '../../lib/agenda';
+import { type AgendaItem, agendaItems, chooseAllRecommended, executeNow, openCalls, openItem, skipMeaning, undoSkip } from '../../lib/agenda';
+import { leaveText } from '../../lib/month';
 import { type PlanSection, useFitPlan } from '../../lib/layout';
 import { capitalLine } from '../../lib/budget';
 import { TERMS } from '../../lib/glossary';
+import { STATE_WORD, nowNeed, stateOf } from '../../lib/goals';
 import { CoachBubble } from './Coach';
 import { sound } from '../../lib/sound';
 import { pointTo } from '../../lib/pointer';
@@ -73,10 +75,13 @@ function ExecuteBlock({ form }: { form: PlanForm }) {
   useGameStore((s) => s.decisionChoices);
   useGameStore((s) => s.reviewed);
   useGameStore((s) => s.pendingActions);
-  const lines = executeNow();
+  // On the order slip the slips say what each step sends, an open call's included (If you leave it,
+  // with what leaving it does): the block keeps the capital line and Execute (the agreed prototype)
+  const all = executeNow();
+  const lines = form === 'rail' ? [] : all;
   return (
     <div className={`execb f-${form}`}>
-      <p className="execb-h">If you execute now:</p>
+      {lines.length > 0 && <p className="execb-h">If you execute now:</p>}
       <ul>
         {lines.map((l) => (
           <li key={l}>{l}</li>
@@ -250,6 +255,117 @@ function Decided({ items, folded, compact, onShow }: { items: AgendaItem[]; fold
   );
 }
 
+/** The answer a step sends at Execute and whether the player picked it (the order slip). */
+function slipOf(x: AgendaItem, choices: Record<string, string>, reviewed: Record<string, true>): { ans: string; mine: boolean; cost: number; how: string } {
+  if (x.state === 'skipped') return { ans: skipMeaning(x).short ?? skipMeaning(x).label, mine: false, cost: 0, how: 'Skipped: press to undo' };
+  if (x.kind === 'move') {
+    const done = x.state === 'decided';
+    // The move's default names itself (design review 8.3): nothing is ordered unless you order it
+    return { ans: done ? x.stateText.replace(/^Decided: /, '') : 'No order this month', mine: done, cost: 0, how: done ? 'Your pick' : 'If you leave it' };
+  }
+  const d = x.decision ?? x.meeting;
+  if (!d) return { ans: x.stateText, mine: x.state === 'decided', cost: 0, how: '' };
+  const chosen = d.options.find((o) => o.id === choices[d.id]);
+  const mine = !!chosen && !!reviewed[d.id];
+  if (chosen) return { ans: chosen.label, mine, cost: Math.max(0, -(chosen.effects.pc ?? 0)), how: mine ? 'Your pick' : 'If you leave it' };
+  const left = x.decision ? leaveText(x.decision).replace(/^If you leave it(: |, )/, '') : 'Your minister answers';
+  return { ans: left.charAt(0).toUpperCase() + left.slice(1), mine: false, cost: 0, how: 'If you leave it' };
+}
+
+/**
+ * The order slip (the agreed prototype's Plan, design review 8.3): one slip per step of the month
+ * with what Execute sends, solid when it is your pick and dashed if you leave it, then your own
+ * orders, then the row of what your ministers take. A slip opens its step.
+ */
+/**
+ * The mission's goals under the slips (the design review, K-10): each goal's name, now and need, its
+ * state in words and "+1 ◆" while it can still pay. Shown from 1920 wide, where the slip has the
+ * height to spare (layout.css), never when the rail is folded to fit.
+ */
+function SlipGoals() {
+  const status = useGameStore((s) => s.objectiveStatus);
+  const world = useGameStore((s) => s.worldState);
+  const goals = status.filter((g) => !g.bonus);
+  if (!goals.length) return null;
+  return (
+    <section className="slip-goals" aria-label="Your mission's goals" data-slip-goals="">
+      <h3 className="slip-goals-h">Your mission</h3>
+      <ul>
+        {goals.map((g, i) => {
+          const st = stateOf(g);
+          return (
+            <li key={i} className={`slip-goal is-${st}`}>
+              <span className="slip-goal-n">{g.short ?? g.label}</span>
+              <span className="slip-goal-f">{nowNeed(g, world) ?? STATE_WORD[st]}</span>
+              <span className="slip-goal-s">
+                {STATE_WORD[st]}
+                {g.pays ? ' · +1 ◆' : ''}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function Slips({ items, compact, openOnly = false }: { items: AgendaItem[]; compact: boolean; /** Folded rail: only the calls still open and the skipped steps (Undo where the player looks), under the Decided line */ openOnly?: boolean }) {
+  const choices = useGameStore((s) => s.decisionChoices);
+  const reviewed = useGameStore((s) => s.reviewed);
+  const actions = useGameStore((s) => s.pendingActions);
+  const setFocus = useGameStore((s) => s.setFocus);
+  const steps = items.filter((x) => x.needsYou && x.kind !== 'meetings' && x.kind !== 'orders' && (!openOnly || x.state === 'skipped' || (!!x.call && x.state !== 'decided')));
+  const mine = openOnly ? [] : actions.map((a, i) => ({ a, i })).filter((x) => !x.a.proposed && x.a.origin !== 'staff');
+  // What the ministers take: the meetings you do not attend, as If you execute now counts them (executeNow)
+  const agenda = useGameStore((s) => s.worldState?.agenda ?? []);
+  const more = agenda.filter((m) => !choices[m.id] || choices[m.id] === m.defaultOptionId).length;
+  const seal = (c: number) => <span className={`slip-c${c ? '' : ' free'}`}>{c ? `◆ ${c}` : 'Free'}</span>;
+  return (
+    <ol className={`slips${compact ? ' compact' : ''}`} aria-label="The month's steps">
+      {steps.map((x, i) => {
+        const sl = slipOf(x, choices, reviewed);
+        return (
+          <li key={x.key}>
+            <button type="button" className={`slip${sl.mine ? ' mine' : ''}`} onClick={() => (x.state === 'skipped' ? undoSkip(x) : openItem(x.key))} aria-label={x.state === 'skipped' ? `Undo: ${x.title}, skipped` : `Step ${i + 1}, ${x.title}: ${sl.ans}. ${sl.how}`}>
+              <span className="slip-n" aria-hidden>
+                {i + 1}
+              </span>
+              <span className="slip-lab">{x.title}</span>
+              <span className="slip-ans">{openOnly && x.state === 'skipped' ? sl.how : sl.ans}</span>
+              {/* Compact (a tight rail): the dashed or solid slip shows it; the words stay for a screen reader */}
+              {sl.how && !(openOnly && x.state === 'skipped') && <span className={compact ? 'slip-how sr-only' : 'slip-how'}>{sl.mine ? <b>{sl.how}</b> : sl.how}</span>}
+              {seal(sl.cost)}
+            </button>
+          </li>
+        );
+      })}
+      {mine.map(({ a, i }) => (
+        <li key={`${a.label}-${i}`}>
+          <button type="button" className="slip mine" onClick={() => setFocus({ kind: 'order', id: String(i) })} aria-label={`Change: ${a.label}`}>
+            <span className="slip-n" aria-hidden>
+              +
+            </span>
+            <span className="slip-lab">Your own order</span>
+            <span className="slip-ans">{a.label}</span>
+            {seal(pcCost(a.type))}
+          </button>
+        </li>
+      ))}
+      {more > 0 && !openOnly && (
+        <li className="slip slip-more" data-ministers="">
+          <span className="slip-n" aria-hidden>
+            +
+          </span>
+          <span className="slip-lab">Your ministers</span>
+          <span className="slip-ans">Your ministers take {more} more</span>
+          {!compact && <span className="slip-how">They never spend your capital without you</span>}
+          {seal(0)}
+        </li>
+      )}
+    </ol>
+  );
+}
+
 /** Skipped (n): plain text with Undo (D7). */
 function Skipped({ items, folded, onShow }: { items: AgendaItem[]; folded: boolean; onShow: (s: PlanSection | null) => void }) {
   const sk = items.filter((x) => x.state === 'skipped');
@@ -344,7 +460,7 @@ export function Plan({ form }: { form: PlanForm }) {
   const beside = fit.shown && fit.level >= 2 ? fit.shown : null;
   const folded = (s: PlanSection) => (beside ? true : fit.folded(s));
   return (
-    <aside className={`plan f-${form}`} data-region="plan" data-form={form} aria-label="What will happen" data-fit={fit.level}>
+    <aside className={`plan f-${form}`} data-region="plan" data-form={form} aria-label="What will happen" data-fit={fit.level} data-map-panel={form === 'rail' ? 'right' : undefined}>
       {beside && (
         <div className="plan-panel plan-beside" role="region" aria-label={beside === 'recommended' ? TERMS.recommended.name : beside === 'decided' ? 'Decided' : 'Skipped'}>
           <div className="plan-panel-h">
@@ -359,15 +475,26 @@ export function Plan({ form }: { form: PlanForm }) {
         </div>
       )}
       <div className={`plan-list${fit.compact ? ' compact' : ''}${(fit.tight && !beside) || fit.level >= 4 ? ' tight' : ''}`} ref={listRef}>
-        <h2 className="plan-h">What will happen</h2>
-        <Decided items={items} folded={folded('decided')} compact={fit.compact} onShow={fit.show} />
+        <h2 className="plan-h" id="plan-heading" tabIndex={-1}>
+          What will happen
+        </h2>
+        {/* Folded to fit, the slips become the counted Decided line with Show (a short laptop screen) */}
+        {form === 'rail' && !folded('decided') ? (
+          <Slips items={items} compact={fit.level >= 1} />
+        ) : (
+          <>
+            <Decided items={items} folded={folded('decided')} compact={fit.compact} onShow={fit.show} />
+            {form === 'rail' && <Slips items={items} compact openOnly />}
+               </>
+        )}
+        {form === 'rail' && fit.level === 0 && <SlipGoals />}
         <Recommended folded={folded('recommended')} compact={fit.compact} onShow={fit.show} button={beside !== 'recommended'} />
         {against.length > 0 && !fit.compact && (
           <p className="plan-against" role="note">
             <IconAlertTriangle size={14} aria-hidden /> {against.length} recommended {against.length === 1 ? 'answer works' : 'answers work'} against your mission: <b>{against[0].label}</b>.
           </p>
         )}
-        <Skipped items={items} folded={folded('skipped')} onShow={fit.show} />
+        {form !== 'rail' && <Skipped items={items} folded={folded('skipped')} onShow={fit.show} />}
         {fit.shown && (
           <button type="button" className="wc-btn small psec-all" onClick={() => fit.show(null)}>
             Show all sections

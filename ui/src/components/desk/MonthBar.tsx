@@ -4,7 +4,7 @@ import { useGameStore } from '../../store/gameStore';
 import { agendaItems, agendaProgress, currentItem, monthSteps, neighbours, openItem, stackLine, stackSentences } from '../../lib/agenda';
 import { useLayout } from '../../lib/layout';
 import { TERMS } from '../../lib/glossary';
-import { PhoneThingLine } from './PhoneMonth';
+import { budgetStatus } from '../../lib/budget';
 import '../../styles/v5.css';
 import '../game/strip.css';
 
@@ -42,8 +42,14 @@ function useTightStrip() {
       if (at.length && w > at[at.length - 1] + 80) setAt(at.slice(0, -1));
       else if (at.length < 2 && stripWraps(el)) setAt([...at, w]);
     };
+    // The strip's height reaches the page as --strip-h (the short screen's first view, layout.css)
+    const strip = () => document.documentElement.style.setProperty('--strip-h', `${Math.round(el.getBoundingClientRect().height)}px`);
     check();
-    const ro = new ResizeObserver(check);
+    strip();
+    const ro = new ResizeObserver(() => {
+      check();
+      strip();
+    });
     ro.observe(el);
     return () => ro.disconnect();
   });
@@ -66,8 +72,11 @@ export function MonthBar() {
   useGameStore((s) => s.skipped);
   useGameStore((s) => s.missionImpact);
   const L = useLayout();
+  const budget = budgetStatus();
   if (!world || gameOver) return null;
-  if (L.cls === 'P') return <PhoneThingLine />;
+  const pcLeft = budget ? budget.pc.left : world.politicalCapital;
+  // The phone has no strip: its pinned top holds the step button, its bottom bar Back and Next
+  if (L.cls === 'P') return null;
   const state = useGameStore.getState();
   const items = agendaItems(state);
   const cur = currentItem(items, agendaKey);
@@ -78,14 +87,18 @@ export function MonthBar() {
   const detail = deskMode === 'desk' && (focus.kind === 'catalog' || focus.kind === 'order' || focus.kind === 'suggestions');
   const first = world.turn === 0;
   const goReview = () => useGameStore.setState({ review: true, deskMode: 'desk', listOpen: false, focus: { kind: 'mission' } });
-  const title = review ? 'Check what will happen' : detail ? (focus.kind === 'catalog' ? 'All orders' : focus.kind === 'order' ? 'An order of this month' : 'Orders to consider') : cur ? `${at} of ${items.length}: ${cur.title}${cur.call ? ` · ${TERMS.yourCall.name}` : ''}` : 'A quiet month';
+  const title = review ? 'Check what will happen' : detail ? (focus.kind === 'catalog' ? 'All orders' : focus.kind === 'order' ? 'An order of this month' : 'Orders to consider') : cur ? `${at} of ${items.length}${L.cls === 'T' || L.low ? ' ·' : ':'} ${cur.title}${cur.call ? ` · ${TERMS.yourCall.name}` : ''}` : 'A quiet month';
+  // One line plus its count (the layout ruling 2.4): the sentence only from 1280 wide
   const sub =
     first && L.short && !review
-      ? `${done} of ${total} done. Choose or skip each, then check and execute.`
+      ? `${done} of ${total} done${L.cls !== 'T' && !L.low ? '. Choose or skip each, then check and execute.' : ''}`
       : total
         ? `${done} done, ${left} to go`
         : 'Nothing to decide this month';
   const narrow = L.short || !L.planRail || tight > 0;
+  // The short screen and 701 to 1279: Back and Next by their arrows and key caps, so the strip's
+  // title keeps one line (the layout ruling 2.4); their words stay their names
+  const arrows = L.low || L.cls === 'T';
   const stack = stackLine(rest);
   const said = stackSentences(rest, state);
   return (
@@ -119,8 +132,10 @@ export function MonthBar() {
             );
           })}
           <li>
-            <button type="button" className={`mb-step mb-exec${review ? ' now' : ''}`} onClick={goReview} data-step="execute" aria-current={review ? 'step' : undefined} aria-label={review ? 'Execute: checking what will happen' : 'Check and execute'}>
-              <span className="mb-step-t">Execute</span>
+            {/* The short screen: the Plan is below the scene, so this step stands in for it with its
+                count, the capital left (the layout ruling 2.7) */}
+            <button type="button" className={`mb-step mb-exec${review ? ' now' : ''}`} onClick={goReview} data-step="execute" aria-current={review ? 'step' : undefined} aria-label={review ? 'Execute: checking what will happen' : `Check and execute${L.low ? `, ◆ ${pcLeft} left` : ''}`}>
+              <span className="mb-step-t">Execute{L.low ? ` · ◆ ${pcLeft} left` : ''}</span>
             </button>
           </li>
         </ol>
@@ -131,7 +146,7 @@ export function MonthBar() {
             <span className="v5-sn is-more" aria-hidden>
               +{rest.length}
             </span>{' '}
-            {narrow ? `${rest.length} more · Free` : stack}
+            <span className="mb-see-t">{narrow ? `${rest.length} more · Free` : stack}</span>
           </>
         ) : (
           `See all ${items.length}`
@@ -144,12 +159,12 @@ export function MonthBar() {
           {said.length > 1 ? ` And ${said.length - 1} more in the list.` : ''}
         </p>
       )}
-      <button type="button" className="wc-btn mb-btn" disabled={!back && !review && !detail} onClick={() => (review || detail ? openItem(cur?.key ?? '') : back && openItem(back.key))}>
-        <IconChevronLeft size={16} aria-hidden /> Back <kbd className="v5-key">k</kbd>
+      <button type="button" className="wc-btn mb-btn mb-back" disabled={!back && !review && !detail} onClick={() => (review || detail ? openItem(cur?.key ?? '') : back && openItem(back.key))} aria-label={arrows ? 'Back' : undefined}>
+        <IconChevronLeft size={16} aria-hidden /> {!arrows && 'Back '}<kbd className="v5-key">k</kbd>
       </button>
       {next && !review && (
         <button type="button" className="wc-btn mb-btn mb-next" onClick={() => openItem(next.key)} aria-label={`Next: ${next.title}`}>
-          {L.planRail && !narrow ? (
+          {arrows ? null : L.planRail && !narrow ? (
             <>
               Next: <span className="mb-next-t">{next.title}</span>
             </>

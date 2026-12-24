@@ -10,7 +10,7 @@ import { StateBand } from './components/StateBand'
 import { Desk } from './components/Desk'
 import { MapMonth } from './components/desk/MapMonth'
 import { MonthBar } from './components/desk/MonthBar'
-import { useLayout } from './lib/layout'
+import { useKeyboardInUse, useLayout } from './lib/layout'
 import { Drawers } from './components/Drawers'
 import { Chronicle, DangerVignette, Stinger } from './components/Chronicle'
 import { useGameStore, usePlayerCountry } from './store/gameStore'
@@ -160,6 +160,7 @@ function useEscapeToClose() {
 function App() {
   useEscapeToClose()
   useModeKeys()
+  useKeyboardInUse()
   const screen = useGameStore((s) => s.screen)
   const deskMode = useGameStore((s) => s.deskMode)
   const gameOver = useGameStore((s) => s.gameOver)
@@ -178,10 +179,10 @@ function App() {
       {screen === 'title' ? (
         <TitleScreen />
       ) : (
-        <div className={`game mode-${gameOver ? 'map' : deskMode}`} data-cls={layout.cls}>
+        <div className={`game mode-${gameOver ? 'map' : deskMode}${layout.low ? ' is-low' : ''}`} data-cls={layout.cls}>
           <div className="game-top">
+            {/* The phone's pinned top is the state band's two lines (the layout ruling 2.1) */}
             <StateBand />
-            <MonthBar />
           </div>
           <div className="game-body">
             <div className="map-stage">
@@ -190,6 +191,12 @@ function App() {
             <MapMonth />
             <Desk />
           </div>
+          {/* The strip runs along the bottom of the stage (the agreed prototype); on the short screen it is first in the page's flow */}
+          {layout.cls !== 'P' && (
+            <div className="game-strip">
+              <MonthBar />
+            </div>
+          )}
           <Ticker />
         </div>
       )}

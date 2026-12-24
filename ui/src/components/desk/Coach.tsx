@@ -11,14 +11,21 @@ import { COACH_TEXT, type CoachStep, coachIndex, useCoach } from '../../lib/coac
  * keeps that place, invisible, once its step is done, so it still never moves anything when it goes;
  * the next thing opened starts without it.
  */
-export function CoachBubble({ step, place = 'top-right', onFine }: { step: Exclude<CoachStep, 'done' | 'result'>; place?: 'top-right' | 'above' | 'below' | 'inline'; onFine?: () => void }) {
+export function CoachBubble({ step, place = 'top-right', onFine }: { step: Exclude<CoachStep, 'done' | 'result'>; place?: 'top-right' | 'above' | 'below' | 'inline' | 'pill'; onFine?: () => void }) {
   const current = useCoach((s) => s.step);
   const advance = useCoach((s) => s.advance);
   // Whether this bubble has been shown since it mounted (state adjusted during render, React docs)
   const [shown, setShown] = useState(current === step);
   if (current === step && !shown) setShown(true);
   const gone = current !== step;
-  if (gone && !(place === 'inline' && shown)) return null;
+  if (gone && !((place === 'inline' || place === 'pill') && shown)) return null;
+  // The first tip as a one-line pill (the layout ruling 1): "Your move: pick one · 1 of 3"
+  if (place === 'pill')
+    return (
+      <span className={`coach-pill${gone ? ' is-gone' : ''}`} role={gone ? undefined : 'note'} aria-live={gone ? undefined : 'polite'} aria-hidden={gone || undefined} data-coach={gone ? undefined : step}>
+        {COACH_TEXT[step]} · {coachIndex(step)} of 3
+      </span>
+    );
   return (
     <div className={`coach-bubble place-${place}${gone ? ' is-gone' : ''}`} role={gone ? undefined : 'note'} aria-live={gone ? undefined : 'polite'} aria-hidden={gone || undefined} data-coach={gone ? undefined : step}>
       <p>

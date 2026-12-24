@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
-import { IconBook, IconDeviceFloppy, IconBroadcast, IconBroadcastOff, IconChevronDown, IconChevronUp, IconLayoutDashboard, IconMap2, IconMenu2, IconNews, IconSettings, IconUsers, IconWorld } from '@tabler/icons-react';
-import { budgetStatus } from '../lib/budget';
+import { type RefObject, useEffect, useRef, useState } from 'react';
+import { IconTarget, IconListDetails, IconBook, IconDeviceFloppy, IconBroadcast, IconBroadcastOff, IconChevronDown, IconChevronUp, IconLayoutDashboard, IconMap2, IconMenu2, IconNews, IconSettings, IconUsers, IconWorld } from '@tabler/icons-react';
+import { budgetStatus, capitalOutlook, goalsDue, goalsThatPay } from '../lib/budget';
+import { CapitalSeal } from './game/CapitalSeal';
 import { useGameStore, usePlayerCountry } from '../store/gameStore';
 import { flag, monthLabel } from '../lib/format';
 import { CAPITAL_LEFT, TERMS } from '../lib/glossary';
 import { pcIncome } from '../lib/month';
 import { goalsLine, missionSummary } from '../lib/goals';
 import { useLayout } from '../lib/layout';
-import { agendaItems, openCalls } from '../lib/agenda';
+import { agendaItems, currentItem, openCalls } from '../lib/agenda';
 import { SoundToggle } from './game/SoundToggle';
 import { useScoreWhy } from '../lib/scoreWhy';
 import { LearnChip } from './learn/LearnChip';
@@ -46,6 +47,167 @@ function Delta({ v }: { v?: number }) {
 }
 
 /**
+ * Political capital as a row of diamonds (iteration 5 layout.md 5.1): filled for what is left,
+ * imprinted for what this month's choices already placed, hollow up to the cap. The figure beside
+ * them carries the number; the diamonds never replace it. While a control with `data-leaves` has the
+ * focus or the pointer, the diamonds it would take turn dashed (they stay counted as yours: nothing
+ * is spent until you choose).
+ */
+function Diamonds({ left, bank, cap, preview }: { left: number; bank: number; cap: number; preview: number | null }) {
+  const full = Math.max(0, Math.min(cap, left));
+  const placed = Math.max(0, Math.min(cap, bank) - full);
+  const dashedFrom = preview !== null && preview < full ? Math.max(0, preview) : full;
+  return (
+    <span className="sb-dia" aria-hidden>
+      {Array.from({ length: cap }, (_, i) =>
+        i < full ? (
+          <CapitalSeal key={i} variant="full" size={16} className={i >= dashedFrom ? 'is-preview' : ''} />
+        ) : i < full + placed ? (
+          <CapitalSeal key={i} variant="imprint" size={16} />
+        ) : (
+          <CapitalSeal key={i} variant="next" size={16} />
+        ),
+      )}
+    </span>
+  );
+}
+
+/** The figure a focused or pointed control would leave (`data-leaves` on it or an ancestor), else null. */
+function useCapitalPreview(): number | null {
+  const [v, setV] = useState<number | null>(null);
+  useEffect(() => {
+    const read = (t: EventTarget | null) => {
+      const el = t instanceof Element ? t.closest('[data-leaves]') : null;
+      const n = el ? Number(el.getAttribute('data-leaves')) : Number.NaN;
+      return Number.isFinite(n) ? n : null;
+    };
+    const on = (e: Event) => setV(read(e.target));
+    const off = (e: Event) => {
+      const to = (e as FocusEvent).relatedTarget ?? null;
+      setV(read(to));
+    };
+    document.addEventListener('focusin', on);
+    document.addEventListener('focusout', off);
+    document.addEventListener('pointerover', on);
+    document.addEventListener('pointerout', off);
+    return () => {
+      document.removeEventListener('focusin', on);
+      document.removeEventListener('focusout', off);
+      document.removeEventListener('pointerover', on);
+      document.removeEventListener('pointerout', off);
+    };
+  }, []);
+  return v;
+}
+
+/** Escape closes an open panel and returns the focus to the control that opened it (layout guideline). */
+function useEscapeReturn(open: boolean, close: () => void, opener: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+      opener.current?.focus();
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, [open, close, opener]);
+}
+
+/**
+ * The capital panel (layout.md 5.4, the month's rules on earned capital): one glance, one row each,
+ * the figures from capitalOutlook, and how to get more: "Meet a goal: +1 (n goals still pay)", a goal
+ * paying once it is still met two months after it was met (the goals due at Execute by name), and last
+ * month's account from the engine's report (where the capital went, a goal's +1 by name).
+ */
+function CapitalPanel({ onClose }: { onClose: () => void }) {
+  const world = useGameStore((s) => s.worldState);
+  useGameStore((s) => s.objectiveStatus);
+  const o = capitalOutlook();
+  if (!world || !o) return null;
+  const pay = goalsThatPay();
+  const due = goalsDue();
+  const named = (gs: Array<{ label: string; short?: string }>) => gs.map((g) => g.short ?? g.label).join(', ');
+  // Last month's account from the engine's report: where the capital went, a goal's +1 by name
+  const last = world.turn > 0 ? world.turnReport?.capital : undefined;
+  return (
+    <div className="sb-cap-panel" role="region" aria-label={`${TERMS.capital.name}: what you have, and how to get more`} id="sb-capital">
+      <p className="sb-cap-def">
+        Orders and some answers cost {TERMS.capital.name.toLowerCase()}. What you get if you leave a card is always free. You get +{o.income} each month, up to ◆ {o.cap}. Unspent capital carries over.
+      </p>
+      <table className="sb-cap-tab">
+        <tbody>
+          <tr>
+            <td>You have</td>
+            <td className="num">◆ {o.now}</td>
+          </tr>
+          <tr>
+            <td>This month's choices spend</td>
+            <td className="num">{o.spent > 0 ? `−${o.spent}` : o.spent < 0 ? `+${-o.spent}` : '0'}</td>
+          </tr>
+          <tr className="tot">
+            <td>Left at Execute</td>
+            <td className="num">◆ {o.left}</td>
+          </tr>
+          <tr>
+            <td>Next month you get</td>
+            <td className="num">+{o.income}</td>
+          </tr>
+          {due.length > 0 && (
+            <tr data-capital-due="">
+              <td>A goal still met at Execute: {named(due)}</td>
+              <td className="num">+{due.length}</td>
+            </tr>
+          )}
+          <tr>
+            <td>The most you can hold (more is lost)</td>
+            <td className="num">◆ {o.cap}</td>
+          </tr>
+        </tbody>
+      </table>
+      <div className="sb-cap-earn" data-capital-earn="">
+        <b>
+          Meet a goal: +1 ({pay.length} {pay.length === 1 ? 'goal still pays' : 'goals still pay'}).
+        </b>{' '}
+        Each goal of your mission pays ◆ 1 once, when you meet it and still meet it two months later: it comes with that month's income, up to ◆ {o.cap}.
+        {pay.length > 0 && <span className="sb-cap-pays"> Goals that can still pay: {named(pay)}.</span>}
+      </div>
+      {last && (
+        <p className="sb-cap-last" data-capital-last="">
+          Last month: ◆ {last.start} at the start, {last.spent > 0 ? `◆ ${last.spent} spent` : 'nothing spent'}, +{last.income} income
+          {last.earned.length > 0 ? `, +${last.earned.reduce((n, e) => n + e.amount, 0)} for ${last.earned.map((e) => e.label).join(', ')} still met` : ''}
+          {last.lost > 0 ? `, ◆ ${last.lost} lost over ◆ ${o.cap}` : ''}: ◆ {last.end} now.
+        </p>
+      )}
+      <button type="button" className="wc-btn small" onClick={onClose}>
+        Close
+      </button>
+    </div>
+  );
+}
+
+/** The phone's step button: "1 of 3" with its count, it opens the steps sheet (the list's counted summary). */
+function StepButton() {
+  const agendaKey = useGameStore((s) => s.agendaKey);
+  const listOpen = useGameStore((s) => s.listOpen);
+  const review = useGameStore((s) => s.review);
+  useGameStore((s) => s.decisionChoices);
+  useGameStore((s) => s.skipped);
+  const items = agendaItems();
+  const cur = currentItem(items, agendaKey);
+  const at = cur ? items.findIndex((x) => x.key === cur.key) + 1 : 0;
+  const open = openCalls(items.filter((x) => x.call)).length;
+  return (
+    <button type="button" className="wc-btn small see-all sb-step" aria-expanded={listOpen} onClick={() => useGameStore.setState({ listOpen: !listOpen })}>
+      <IconListDetails size={16} aria-hidden /> {review ? `Review · ${items.length} steps` : `${at || 1} of ${items.length}`}
+      <span className="sr-only">, see all {items.length}{open ? `, ${open} of your calls open` : ''}</span>
+    </button>
+  );
+}
+
+/**
  * The menu (design-agenda 0.12 D3: no icon-only buttons in the band): the learning level and the
  * mute stay in sight; Menu opens Cabinet, World, Chronicle, Codex, the news ticker, Settings and
  * Save and load as labelled buttons.
@@ -59,18 +221,9 @@ function Menu({ phone = false }: { phone?: boolean }) {
   const showTicker = useGameStore((s) => s.showTicker);
   const setShowTicker = useGameStore((s) => s.setShowTicker);
   const [open, setOpen] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
   const llmOn = provider !== 'builtin' && tier !== 'ALGORITHMIC';
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      e.preventDefault();
-      e.stopPropagation();
-      setOpen(false);
-    };
-    document.addEventListener('keydown', onKey, true);
-    return () => document.removeEventListener('keydown', onKey, true);
-  }, [open]);
+  useEscapeReturn(open, () => setOpen(false), btn);
   const go = (f: () => void) => () => {
     setOpen(false);
     f();
@@ -111,7 +264,7 @@ function Menu({ phone = false }: { phone?: boolean }) {
     <div className="sb-menu">
       <LearnChip />
       <SoundToggle className="hud-sound" />
-      <button type="button" className="wc-btn small sb-menu-btn" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((v) => !v)}>
+      <button type="button" className="wc-btn small sb-menu-btn" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((v) => !v)} ref={btn}>
         <IconMenu2 size={16} aria-hidden /> Menu
       </button>
       {open && (
@@ -150,6 +303,13 @@ export function StateBand() {
   const [sheet, setSheet] = useState(false);
   const [countryOpen, setCountryOpen] = useState(false);
   const ref = useRef<HTMLElement>(null);
+  const capRef = useRef<HTMLButtonElement>(null);
+  const sheetRef = useRef<HTMLButtonElement>(null);
+  const countryRef = useRef<HTMLButtonElement>(null);
+  const preview = useCapitalPreview();
+  useEscapeReturn(explain, () => setExplain(false), capRef);
+  useEscapeReturn(sheet && !explain, () => setSheet(false), sheetRef);
+  useEscapeReturn(countryOpen, () => setCountryOpen(false), countryRef);
   // The result card, the details and the paper open under the band (AC-L2: the state stays in view)
   useEffect(() => {
     const el = ref.current;
@@ -162,7 +322,7 @@ export function StateBand() {
       ro.disconnect();
       document.documentElement.style.removeProperty('--band-h');
     };
-  }, [L.cls]);
+  }, [L.cls, L.low]);
   // The budgets follow the month's choices
   useGameStore((s) => s.pendingActions);
   useGameStore((s) => s.decisionChoices);
@@ -173,6 +333,8 @@ export function StateBand() {
   const b = budgetStatus();
   const cls = L.cls;
   const wide = cls === 'D' || cls === 'W' || cls === 'U';
+  // 701 to 1599 wide: Meetings and Defense go into Your country's This month, so line 2 never wraps
+  const narrowBand = cls === 'T' || cls === 'L';
   const month = Math.min(world.turn + 1, world.maxTurns);
   // The meeting and defense budgets join from month 2, or once the player asks for the whole month
   const from2 = world.turn >= 1 || deskShown;
@@ -192,16 +354,40 @@ export function StateBand() {
   const electionText = toElection !== null ? `election in ${toElection === 0 ? 'days' : `${toElection} month${toElection === 1 ? '' : 's'}`}` : '';
   const who = cls === 'T' ? '' : wide ? `${me.leader.title} of ${/^(United|Philippines|Netherlands|Democratic|Republic|Czech)/.test(me.name) ? 'the ' : ''}${me.name}` : me.name;
 
+  const income = pcIncome(world);
+  const bank = b?.pc.bank ?? world.politicalCapital;
+  const leaves = preview !== null && preview !== pcLeft ? preview : null;
+  // Iteration 5 (layout.md 5.1, 5.2): the resource you can see. One button: the label and the
+  // figure (F-04-4: what is left after this month's choices), the diamonds, the income; it opens
+  // the capital panel. On the one pinned line (phone, short screen) the label is read, not shown.
+  const compactPc = cls === 'P' || L.low;
   const pc = (
-    <span className={`sb-s sb-pc${pcLeft < 0 ? ' over' : ''}`} data-point="capital">
-      {/* F-04-4: the number is what is left after this month's choices (the plan's "◆ n left"),
-          so the label says left; the Explain button beside it says what capital is */}
-      {CAPITAL_LEFT} <V v={`◆ ${pcLeft} of ${pcCap}`} />
-    </span>
-  );
-  const explainBtn = (
-    <button type="button" className="wc-btn small sb-explain" onClick={() => setExplain((v) => !v)} aria-expanded={explain}>
-      Explain
+    <button
+      type="button"
+      className="sb-s sb-pc sb-cap"
+      // States as attributes, not classes: pointAt adds is-pointed to this element, and a className
+      // that changed while the pointer previews an order would wipe it (RS-001-2)
+      data-over={pcLeft < 0 ? '' : undefined}
+      data-preview={leaves !== null ? '' : undefined}
+      data-point="capital"
+      aria-expanded={explain}
+      aria-controls="sb-capital"
+      onClick={() => setExplain((v) => !v)}
+      ref={capRef}
+    >
+      {/* One inline run, so the page's text reads "Political capital left ◆ n of 6" on one line (F-00-1, F-04-4) */}
+      <span className="sb-cap-txt">
+        <span className={compactPc ? 'sr-only' : 'sb-cap-l'}>{CAPITAL_LEFT} </span>
+        <V v={`◆ ${pcLeft} of ${pcCap}`} />
+      </span>
+      {leaves !== null && (
+        <span className="sb-cap-to num" aria-label={`choosing this leaves ${leaves} of ${pcCap}`}>
+          {' '}
+          → {leaves}
+        </span>
+      )}
+      {!compactPc && <Diamonds left={pcLeft} bank={bank} cap={pcCap} preview={leaves} />}
+      {!compactPc && cls !== 'T' && <span className="sb-income">+{income} a month</span>}
     </button>
   );
   const orders = (
@@ -237,6 +423,13 @@ export function StateBand() {
   // shows the ones section 5 lists for its width
   const all = (
     <div className="sb-country-pop" role="note" aria-label="Your country">
+      {narrowBand && (meetings || defense) && (
+        <>
+          <span className="sb-pop-h">This month</span>
+          {meetings}
+          {defense}
+        </>
+      )}
       <span className="sb-s">
         {TERMS.approval.name} <V v={`${Math.round(me.approval)}%`} />
         <Delta v={delta('approval')} />
@@ -260,7 +453,7 @@ export function StateBand() {
   );
   const country = (
     <span className="sb-grp sb-country">
-      <button type="button" className="wc-btn small sb-country-btn" aria-expanded={countryOpen} onClick={() => setCountryOpen((v) => !v)}>
+      <button type="button" className="wc-btn small sb-country-btn" aria-expanded={countryOpen} onClick={() => setCountryOpen((v) => !v)} ref={countryRef}>
         Your country {countryOpen ? <IconChevronUp size={14} aria-hidden /> : <IconChevronDown size={14} aria-hidden />}
       </button>
       {countryOpen && all}
@@ -277,21 +470,13 @@ export function StateBand() {
         </span>
       )}
       <span className={`sb-s${tension >= 80 ? ' over' : ''}`}>
-        {cls === 'T' ? 'Tension' : TERMS.tension.name} <V v={tension} />
+        {narrowBand ? 'Tension' : TERMS.tension.name} <V v={tension} />
         <Delta v={tensionDelta} />
       </span>
       {wide && score}
     </span>
   );
-  const note = explain && (
-    <div className="sb-explain-note" role="note">
-      <b>{TERMS.capital.name}</b>: what your orders cost. You get +{pcIncome(world)} each month, up to ◆ {pcCap}. Unspent capital carries over. Left after this month's choices: ◆ {pcLeft} of {pcCap}
-      {b && b.pc.orders ? `, ◆ ${b.pc.orders} on orders` : ''}.
-      <button type="button" className="wc-btn small" onClick={() => setExplain(false)}>
-        Close
-      </button>
-    </div>
-  );
+  const note = explain && <CapitalPanel onClose={() => setExplain(false)} />;
 
   if (cls === 'P')
     return (
@@ -306,12 +491,24 @@ export function StateBand() {
             <span className="sb-s sb-pc" data-point="capital">
               <V v={`◆ ${pcLeft} of ${pcCap}`} />
             </span>
-            {orders}
-            {calls}
+            {/* Orders and Your calls are in the State sheet; a screen reader still hears them here */}
+            {!sheet && (
+              <span className="sr-only">
+                {orders} {calls}
+              </span>
+            )}
           </div>
-          <button type="button" className="wc-btn small sb-more" aria-expanded={sheet} onClick={() => setSheet((v) => !v)}>
+          <button type="button" className="wc-btn small sb-more" aria-expanded={sheet} onClick={() => setSheet((v) => !v)} ref={sheetRef}>
             State {sheet ? <IconChevronUp size={14} aria-hidden /> : <IconChevronDown size={14} aria-hidden />}
           </button>
+        </div>
+        {/* Line 2: the Mission button (the goal sentence's home on the phone) and the step button,
+            the list's counted summary that opens the steps sheet */}
+        <div className="sb-line2">
+          <button type="button" className="wc-btn small sb-mission sb-goal" onClick={() => setDrawer('objective')} aria-label={`Mission: ${title}. ${goals}. Open the mission sheet`} data-point="mission">
+            <IconTarget size={16} aria-hidden /> {goals} ›
+          </button>
+          <StepButton />
         </div>
         {sheet && (
           <div className="sb-sheet" role="region" aria-label="State">
@@ -327,7 +524,8 @@ export function StateBand() {
             </button>
             <div className="sb-sheet-grid">
               {pc}
-              {explainBtn}
+              {orders}
+              {calls}
               {meetings}
               {defense}
               {country}
@@ -337,6 +535,31 @@ export function StateBand() {
             <Menu phone />
           </div>
         )}
+      </header>
+    );
+
+  // The short screen (720x450, layout.md 4.3): one pinned line only, at most 12% of the height:
+  // the month, capital, approval, the mission's count, the mode and the menu; the rest one press away
+  if (L.low)
+    return (
+      <header className={`state-band is-low cls-${cls}`} data-region="state" ref={ref}>
+        <div className="sb-line">
+          <span className="sb-s sb-month">
+            <V v={monthLabel(world.date)} />
+          </span>
+          {pc}
+          <span className={`sb-s${me.approval < 30 ? ' over' : ''}`}>
+            {TERMS.approval.name} <V v={`${Math.round(me.approval)}%`} />
+          </span>
+          <button type="button" className="wc-btn small sb-mission" onClick={() => setDrawer('objective')} aria-label={`Mission: ${title}. ${goals}. Open the mission sheet`} data-point="mission">
+            <span>Mission · {goals}</span>
+          </button>
+          <span className="sb-right">
+            {!gameOver && <ModeSwitch />}
+            <Menu />
+          </span>
+        </div>
+        {note}
       </header>
     );
 
@@ -365,10 +588,9 @@ export function StateBand() {
         <span className="sb-grp sb-month-grp">
           {wide && cls !== 'U' && <span className="sb-lbl">This month</span>}
           {pc}
-          {explainBtn}
           {orders}
-          {meetings}
-          {defense}
+          {!narrowBand && meetings}
+          {!narrowBand && defense}
           {calls}
         </span>
         <span className="sb-div" aria-hidden />

@@ -45,7 +45,10 @@ await run('QA3R-5d', async (g, track) => {
   for (const device of ['laptop', 'phone']) {
     const s = track(await startGame({ variant: `qa3r5d-${device}`, device, out: path.join(out, device), base }));
     const p = s.page;
-    await p.locator('.mode-seg').getByRole('tab', { name: /Map/ }).first().click();
+    // The phone's switch is in the State sheet (the layout ruling 2.1): the m key opens Map on both
+    await p.keyboard.press('m');
+    await p.waitForTimeout(600);
+    if (!(await p.locator('.game.mode-map').first().isVisible().catch(() => false))) await p.locator('.mode-seg').getByRole('tab', { name: /Map/ }).first().click();
     await p.waitForFunction(() => !!window.__wcMap?.getLayer?.('country-fills'), null, { timeout: 20000 });
     await p.waitForTimeout(1500);
     for (const id of ['TWN', 'PHL']) {

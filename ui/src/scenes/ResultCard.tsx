@@ -122,6 +122,35 @@ export function ResultCard({ report, world, home, onNext, onEverything, onPaper,
   const homePage = pages.findIndex((p) => p.key === 'home');
   const also = pages.slice(1).flatMap((p, pi) => p.cards.slice(0, 2).map((c) => ({ c, page: pi + 1 })));
   useEffect(() => nextRef.current?.focus({ preventScroll: true }), []);
+  // The card's foot is pinned over its text: the element that actually scrolls the text keeps every
+  // Tab stop clear of it, by the foot's measured height plus 8 px (the layout ruling 2.4)
+  useLayoutEffect(() => {
+    const foot = nextRef.current?.closest('.rc-foot') as HTMLElement | null;
+    if (!foot || typeof ResizeObserver === 'undefined') return;
+    const scroller = () => {
+      for (let el = foot.parentElement; el; el = el.parentElement) {
+        const oy = getComputedStyle(el).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) return el;
+      }
+      return null;
+    };
+    let last: HTMLElement | null = null;
+    const set = () => {
+      const el = scroller();
+      if (last && last !== el) last.style.removeProperty('scroll-padding-bottom');
+      if (el) el.style.scrollPaddingBottom = `${Math.ceil(foot.getBoundingClientRect().height) + 8}px`;
+      last = el;
+    };
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(foot);
+    window.addEventListener('resize', set);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', set);
+      last?.style.removeProperty('scroll-padding-bottom');
+    };
+  }, []);
   // The picture: the player's own move by its kind, else the month's picture shared with the paper
   const saveId = useGameStore((s) => s.saveId);
   const scene = useMemo(() => resultArt(report, world, saveId) ?? card?.scene, [report, world, saveId, card?.scene]);

@@ -339,7 +339,7 @@ function DecisionThing({ item, compact }: { item: AgendaItem; compact: boolean }
   const flash = world?.flashpointId;
   return (
     <article className="thing v5 v5-scene v5-paper" data-thing={item.kind} aria-label={item.title}>
-      <div className="th-sit">
+      <div className="th-sit" data-chart-caption="">
         {turn === 0 && !compact && <MissionLine />}
         <Hero scene={scene} home={home} other={other} mood={crisisMood(d.templateId) ?? (d.urgency === 'ROUTINE' ? 'neutral' : 'bad')} kicker={kicker} title={meeting ? meetingTitle(meeting) : d.title} hot={d.urgency !== 'ROUTINE' && !meeting} />
       </div>
@@ -348,9 +348,9 @@ function DecisionThing({ item, compact }: { item: AgendaItem; compact: boolean }
           <ExplainText text={ask} card={card} block={0} info where={d.title} />
         </p>
         {/* Ask your staff is with the advisers' voices, after the answers (the reading budget, R-3) */}
-        <BackgroundButton id={bgId} open={bgOpen} onToggle={toggleBg} />
-        {/* Step 1 under the question, over the answers, in its own place (RS-008-2) */}
-        {!compact && <CoachBubble step="move" place="inline" />}
+        {/* Step 1 of the coach is a one-line pill at the end of Background's row: it costs the scene no
+            height, and keeps its place once done (the layout ruling 1) */}
+        <BackgroundButton id={bgId} open={bgOpen} onToggle={toggleBg} extra={!compact ? <CoachBubble step="move" place="pill" /> : undefined} />
         <div className="opts" data-region="answers" role="group" aria-labelledby={askId}>
           {options.map((o, i) => {
             const mt = missionTag(missionImpact[d.id]?.[o.id], status);
@@ -489,6 +489,36 @@ function DecisionThing({ item, compact }: { item: AgendaItem; compact: boolean }
             {!compact && <GoalsAtStake id={d.id} options={options} cls="in-bg" />}
             {!compact && <Story countries={d.affectedCountries} />}
             {!meeting && <SituationButton blocks={[d.situation, ...options.map((o) => o.description)]} cardTitle={d.title} />}
+            {/* Folded (fit 1 and up) the advisers' voices give way: Ask your staff is here then, one tap
+                from the same place on every scene */}
+            {!compact && (
+              <button type="button" className="wc-btn small sc-bg-ask" onClick={consult}>
+                <IconMessageCircle size={15} aria-hidden /> Ask your staff
+              </button>
+            )}
+            {/* Where the scene folds (the phone, 720x450, fit 2 and 3) the cards have no How much? link:
+                each answer's sizes are here, in the answers' order (the layout ruling 1) */}
+            {!compact && (
+              <section className="sc-bg-how" aria-label="How much?" data-how-much-bg="">
+                <h4>How much?</h4>
+                <p className="ans-fig-k">Before the month runs, each figure is a forecast.</p>
+                {options.map((o) => {
+                  const r = figures(o, home, flash, d.affectedCountries);
+                  return r.length ? (
+                    <div key={o.id} className="sc-bg-how-a">
+                      <b>{o.label}</b>
+                      <ul>
+                        {r.map((x) => (
+                          <li key={x.id} className={x.tone}>
+                            {x.text}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null;
+                })}
+              </section>
+            )}
           </section>
         )}
       </div>
@@ -505,7 +535,7 @@ function SmallMeetingsThing({ item }: { item: AgendaItem }) {
   const decided = item.state === 'decided';
   return (
     <article className="thing is-simple" data-thing="meetings" aria-label={item.title}>
-      <div className="th-sit">
+      <div className="th-sit" data-chart-caption="">
         <div className="th-hero is-text">
           <div className="txt">
             <span className="kick">Small meetings: they need no decision from you</span>
@@ -593,7 +623,7 @@ function MoveThing({ item }: { item: AgendaItem }) {
   const goalFig = goal && goal.now != null && goal.need != null ? `${Math.round(goal.now)}${goal.unit === '%' ? '%' : ''}, needs ${Math.round(goal.need)}${goal.unit === '%' ? '%' : ''}` : '';
   return (
     <article className="thing is-simple v5 v5-scene v5-paper" data-thing="move" aria-label={item.title}>
-      <div className="th-sit">
+      <div className="th-sit" data-chart-caption="">
         <Hero scene="war_room" home={me?.id} mood="neutral" kicker="Your move" title={item.title} navy />
       </div>
       <div className="th-ans">
@@ -707,7 +737,7 @@ function OrdersThing({ item }: { item: AgendaItem }) {
   const idx = (item.orders ?? []).filter((i) => actions[i]);
   return (
     <article className="thing is-simple" data-thing="orders" aria-label={item.title}>
-      <div className="th-sit">
+      <div className="th-sit" data-chart-caption="">
         <div className="th-hero is-text">
           <div className="txt">
             <span className="kick">Your advisers propose these orders</span>

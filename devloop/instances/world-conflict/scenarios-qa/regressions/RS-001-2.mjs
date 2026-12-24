@@ -92,11 +92,13 @@ await run('RS-001-2', async (g, track) => {
   g.check((await p.locator('[data-order-catalog] [data-order-state="queued"]').count()) === before, 'nothing was queued');
   g.check((await p.locator('.toast:visible').count()) === 0, 'no toast');
 
-  // Explain next to the figure explains it in the same words (D-72 D3: a labelled button, no "?")
-  await p.locator('[data-region="state"]').getByRole('button', { name: /^Explain$/ }).first().click();
+  // The figure explains itself in the same words (D-72 D3: a labelled button, no "?"). Iteration 5:
+  // the figure is the button, and it opens the capital panel (what you have, and how to get more)
+  const capBtn = p.locator('[data-region="state"]').getByRole('button', { name: /^Political capital left/ }).first();
+  if ((await capBtn.getAttribute('aria-expanded')) !== 'true') await capBtn.click();
   await p.waitForTimeout(300);
-  const note = await p.locator('.sb-explain-note').first().innerText().catch(() => '');
-  g.check(/Political capital/.test(note) && /up to ◆ 6/.test(note), `the meter explains itself ("${note.replace(/\s+/g, ' ').slice(0, 70)}")`);
+  const note = await p.locator('#sb-capital').first().innerText().catch(() => '');
+  g.check(/political capital/i.test(note) && /up to ◆ 6/.test(note), `the meter explains itself ("${note.replace(/\s+/g, ' ').slice(0, 70)}")`);
   await p.keyboard.press('Escape');
 
   // QA1 S3-3: at 1024 every indicator stays in full words: the state band shows political capital,

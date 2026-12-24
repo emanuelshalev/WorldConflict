@@ -97,7 +97,8 @@
 .result-card .rc-more .wc-btn { background: transparent; border: 1px solid var(--v5-p-line-2, #b3a37f); color: var(--v5-p-ink, #1f1b16); }
 @media (max-height: 820px) and (min-width: 761px) {
   .result-overlay { padding: 16px; }
-  .result-card { max-height: calc(100vh - 32px); }
+  /* The overlay opens under the state band: the card fits what is left (F-05-109) */
+  .result-card { max-height: calc(100vh - var(--band-h, 0px) - 32px); }
   .rc-body { gap: 10px; padding: 18px 22px 14px; }
   .rc-sentence { font-size: clamp(24px, 2.6vw, 32px); }
 }
@@ -224,4 +225,13 @@
 /* A phone on its side (720x450): the thumbnail gives its height to the sheet's first lines */
 @media (max-width: 760px) and (max-height: 560px) {
   .rc-visual { height: clamp(60px, 15vh, 120px); }
+}
+/* The short screen (720x450, the layout ruling 2.4): the foot is one row of at most 56 px, Read the
+   paper and Next month; the capital line has its own line under the mission's segments */
+@media (max-height: 560px) {
+  .result-card .rc-foot { padding-top: 6px; padding-bottom: 6px; }
+  .result-card .rc-foot .rc-read, .result-card .rc-foot .rc-next { min-height: 42px; }
+  .rc-capital { position: static; display: block; clear: both; margin-top: 2px; }
+  /* The body scrolls: its blocks keep their height (the mission button shrank under its segments) */
+  .result-card .rc-body > * { flex-shrink: 0; }
 }

@@ -37,7 +37,7 @@ function write(step: CoachStep) {
 }
 
 export const COACH_TEXT: Record<Exclude<CoachStep, 'done'>, string> = {
-  move: 'This is your move this month. Pick one.',
+  move: 'Your move: pick one',
   advisors: 'Your advisors added these. Keep them, or tap Add on another.',
   execute: 'When you are ready, run the month.',
   result: 'Your mission bar moved. Tap it any time to see what each goal needs.',

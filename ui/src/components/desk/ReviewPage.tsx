@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useGameStore } from '../../store/gameStore';
 import { type AgendaItem, agendaItems, costLabel, executeMeaning, openCalls, openItem, reviewRows, skipMeaning, undoSkip } from '../../lib/agenda';
 import { capitalLine } from '../../lib/budget';
@@ -38,6 +39,10 @@ export function ReviewPage({ phone = false }: { phone?: boolean }) {
   const setFocus = useGameStore((s) => s.setFocus);
   const items = agendaItems();
   const { n } = useStaffPicks();
+  // The phone: once the month had recommendations, the group stays after Choose all, its button
+  // disabled with the reason (W-3 lives here on the phone, in Desk and Map mode)
+  const [had, setHad] = useState(n > 0);
+  if (n > 0 && !had) setHad(true);
   const calls = openCalls(items);
   const left = items.filter((x) => x.state === 'todo' && !x.call);
   const skipped = items.filter((x) => x.state === 'skipped');
@@ -149,7 +154,7 @@ export function ReviewPage({ phone = false }: { phone?: boolean }) {
         )}
       </div>
       <div className="rv-exec">
-        {n > 0 && <Recommended compact />}
+        {(n > 0 || (phone && had)) && <Recommended compact />}
         <p className="execb-h">If you execute now:</p>
         <ul>
           {executeNow().map((l) => (

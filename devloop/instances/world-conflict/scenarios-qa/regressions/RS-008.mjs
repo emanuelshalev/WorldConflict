@@ -5,6 +5,13 @@
 // regions, controls and month items below the fold, page scroll, used width, cut-off and covered
 // controls, and whether every listed region is on screen or collapsed into a visible counted summary.
 // States: month 1 desk, the result card after Execute, month 2 Desk mode, month 2 Map mode.
+// Iteration 5, the layout ruling: 390x700 in the phone session, a wheel over the scene at 720x450
+// scrolls the page, and "How much?" opens from Background where the scene folds.
+// Iteration 5 (design review 4.4 and 8.3 B3, the advocate's third change): the decision scenes (the
+// crisis, the mission move, the one more card) each also with Background open and with "How much?"
+// open, at 720x450, 1024x768, 390x844 and 1440x900, measured with the same rules (the three
+// keyboard and pinned checks among them). An opened state drops only the first-focus rule, which is
+// about a scene arriving: the walk starts from the control that opened it.
 // Viewports: 3440x1440 (the CEO's screen, 100% zoom, reported first as "CEO"), 390x844 (phone),
 // 1024x768 (tablet), and one desktop session resized through 1366x768, 1440x900, 1920x1080,
 // 2560x1440, 3440x1440 and 3840x2160.
@@ -20,10 +27,12 @@ import { args, run, startGame, toPhoneReview } from './_lib.mjs';
 const { out, base } = args('RS-008');
 const SEAT = { flashpointId: 'caracas-after-maduro', countryId: 'USA', title: 'Caracas After Maduro', seedCode: 'CA-USA-OLIV1' };
 
+// The layout ruling 2.1: the small phone 390x700 is measured here too (it is not in the config)
 const SESSIONS = [
-  { device: 'phone', viewports: cfg.viewports.filter((v) => v.width === 390) },
+  { device: 'phone', viewports: [...cfg.viewports.filter((v) => v.width === 390), { width: 390, height: 700, label: 'small phone' }] },
   { device: 'tablet', viewports: cfg.viewports.filter((v) => v.width === 1024) },
-  { device: 'desktop', viewports: cfg.viewports.filter((v) => v.width >= 1366) },
+  // The short screen 720x450 is a keyboard player's laptop window (Victor): the desktop session
+  { device: 'desktop', viewports: cfg.viewports.filter((v) => v.width >= 1366 || v.label === 'short') },
 ];
 
 /** Close transient layers a player would dismiss (none expected; the coach bubble stays: it is part of the layout). */
@@ -70,28 +79,131 @@ async function toMap(page) {
   return page.locator('.map-month').isVisible().catch(() => false);
 }
 
+
+/** The sizes the decision states are measured at (design review 3, item 13). */
+const DECISION_SIZES = new Set(['720x450', '1024x768', '390x844', '390x700', '1440x900']);
+/** An opened state: the same rules but the arrival's first focus. */
+const OPENED = { ...cfg.game, rules: cfg.game.rules.filter((r) => r.check !== 'first-focus') };
+
+const visible = (loc) => loc.isVisible().catch(() => false);
+
+/** Background, in the same place on every scene; returns whether it opened. */
+async function openBackground(page) {
+  const b = page.getByRole('button', { name: /^Background\b/ }).first();
+  if (!(await visible(b))) return false;
+  if ((await b.getAttribute('aria-expanded')) !== 'true') await b.click().catch(() => {});
+  await page.waitForTimeout(350);
+  return (await b.getAttribute('aria-expanded').catch(() => null)) !== 'false';
+}
+
+async function closeBackground(page) {
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(250);
+  const b = page.getByRole('button', { name: /^Background\b/ }).first();
+  if ((await b.getAttribute('aria-expanded').catch(() => null)) === 'true') await b.click().catch(() => {});
+  await page.waitForTimeout(250);
+}
+
+/**
+ * "How much?" on the first answer that has it; where the scene folds (the phone, 720x450, the
+ * desk's fit 2 and 3) it is a section of Background (the layout ruling 1): Background opens with it.
+ * Returns whether it opened.
+ */
+async function openHowMuch(page) {
+  const h = page.locator('[data-region="answers"]').getByRole('button', { name: /How much\?/ }).first();
+  if (await visible(h)) {
+    await h.click().catch(() => {});
+    await page.waitForTimeout(350);
+    return true;
+  }
+  if (!(await openBackground(page))) return false;
+  return visible(page.locator('[data-how-much-bg]').first());
+}
+
+async function closeHowMuch(page) {
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+}
+
+/** The next scene of the month (Next, or the keyboard's j). */
+async function nextScene(page) {
+  const n = page.getByRole('button', { name: /^Next\b/ }).first();
+  if (await visible(n)) await n.click().catch(() => {});
+  else await page.keyboard.press('j');
+  await page.waitForTimeout(700);
+}
+
+/** The scene on screen, its Background and its "How much?", at the decision sizes of this session. */
+async function decisionStates(s, name, audit, viewports) {
+  const sizes = viewports.filter((v) => DECISION_SIZES.has(`${v.width}x${v.height}`));
+  if (!sizes.length) return [];
+  const seen = [];
+  await s.page.setViewportSize({ width: sizes[0].width, height: sizes[0].height });
+  await s.page.waitForTimeout(500);
+  if (await openBackground(s.page)) {
+    await audit(`${name}+bg`, OPENED, sizes);
+    seen.push('bg');
+    await closeBackground(s.page);
+  }
+  if (await openHowMuch(s.page)) {
+    await audit(`${name}+how`, OPENED, sizes);
+    seen.push('how');
+    await closeHowMuch(s.page);
+  }
+  return seen;
+}
+
 const rows = [];
 await run('RS-008', async (g, track) => {
-  // RS008_ONLY=desktop (or phone, tablet) runs one session while iterating; the registry runs all
-  for (const { device, viewports } of SESSIONS.filter((x) => !process.env.RS008_ONLY || x.device === process.env.RS008_ONLY)) {
+  // RS008_ONLY=desktop (or phone, tablet) runs one session while iterating; the registry runs all,
+  // the three sessions side by side (each its own browser context), so the guard ends in the time of
+  // its longest session
+  await Promise.all(SESSIONS.filter((x) => !process.env.RS008_ONLY || x.device === process.env.RS008_ONLY).map(async ({ device, viewports }) => {
     const s = track(await startGame({ variant: `rs008-${device}`, device, out: path.join(out, device), base, seat: SEAT }));
     const shots = path.join(out, 'shots');
-    const audit = async (name, config) => {
-      const r = await auditViewports(s.page, { config, viewports, out: shots, name, before: settle });
+    const audit = async (name, config, vps = viewports) => {
+      const r = await auditViewports(s.page, { config, viewports: vps, out: shots, name, before: settle });
       rows.push(...r);
       return r;
     };
+    const decisionSizes = viewports.filter((v) => DECISION_SIZES.has(`${v.width}x${v.height}`));
+    const answersShown = () => visible(s.page.locator('[data-region="answers"]').first());
+    // The scenes after the first: Next, then the scene and its opened states at the decision sizes
+    const laterScenes = async (month, from) => {
+      for (let step = from; step <= 3 && decisionSizes.length; step++) {
+        await nextScene(s.page);
+        if (!(await answersShown())) break;
+        await audit(`${month}-step${step}`, cfg.game, decisionSizes);
+        await decisionStates(s, `${month}-step${step}`, audit, viewports);
+      }
+    };
     await audit('month-1', cfg.game);
+    // The short screen's page scrolls by wheel (the layout ruling 2.7: body overflow hid it)
+    if (viewports.some((v) => v.label === 'short')) {
+      await s.page.setViewportSize({ width: 720, height: 450 });
+      await s.page.waitForTimeout(500);
+      await s.page.mouse.move(480, 300);
+      await s.page.mouse.wheel(0, 300);
+      await s.page.waitForTimeout(500);
+      const y = await s.page.evaluate(() => window.scrollY);
+      g.check(y > 0, `720x450: a wheel over the scene scrolls the page (scrollY ${y})`);
+      await s.page.evaluate(() => window.scrollTo(0, 0));
+      await s.page.waitForTimeout(300);
+    }
+    g.check(!decisionSizes.length || (await decisionStates(s, 'month-1', audit, viewports)).length === 2, `${device}: month 1's crisis opens Background and "How much?"`);
+    await laterScenes('month-1', 2);
     await toResult(s);
     await audit('result-card', cfg.result);
     await toDesk(s);
     await audit('month-2-desk', cfg.game);
+    await decisionStates(s, 'month-2-desk', audit, viewports);
+    await laterScenes('month-2', 2);
     g.check(await toMap(s.page), `${device}: Map mode opens`);
     await audit('month-2-map', cfg.game);
     g.check(s.errors.length === 0, `${device}: no page errors (${s.errors.slice(0, 2).join(' | ')})`);
-  }
+  }));
   // The CEO's screen first (every state), then by state and viewport width
-  const order = ['month-1', 'result-card', 'month-2-desk', 'month-2-map'];
+  const order = ['month-1', 'month-1+bg', 'month-1+how', 'month-1-step2', 'month-1-step2+bg', 'month-1-step2+how', 'result-card', 'month-2-desk', 'month-2-desk+bg', 'month-2-desk+how', 'month-2-step2', 'month-2-step2+bg', 'month-2-step2+how', 'month-2-step3', 'month-2-step3+bg', 'month-2-step3+how', 'month-2-map'];
   rows.sort((a, b) => (a.label === 'CEO' ? 0 : 1) - (b.label === 'CEO' ? 0 : 1) || order.indexOf(a.name) - order.indexOf(b.name) || Number.parseInt(a.viewport, 10) - Number.parseInt(b.viewport, 10));
   writeReport(rows, out);
   printAudit(rows);

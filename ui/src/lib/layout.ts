@@ -10,12 +10,18 @@ import { create } from 'zustand';
 
 export type LayoutClass = 'P' | 'T' | 'L' | 'D' | 'W' | 'U';
 
-export const BP = { P: 700, T: 1279, L: 1599, D: 2239, W: 3199, short: 820, tall: 900, tallPlus: 1200, tallMax: 1300 } as const;
+export const BP = { P: 700, T: 1279, L: 1599, D: 2239, W: 3199, low: 560, short: 820, tall: 900, tallPlus: 1200, tallMax: 1300 } as const;
 
 export interface Layout {
   cls: LayoutClass;
   width: number;
   height: number;
+  /**
+   * The short screen (layout guideline, iteration 5 layout.md 4.3): 560 px tall or less and wider
+   * than a phone. One pinned line only (the state); the strip, the scene and the Plan are in the
+   * page's flow, which may scroll; the answers never need it.
+   */
+  low: boolean;
   short: boolean;
   tall: boolean;
   tallPlus: boolean;
@@ -37,11 +43,13 @@ export function layoutFor(width: number, height: number): Layout {
     cls,
     width,
     height,
+    low: cls !== 'P' && height <= BP.low,
     short: height <= BP.short,
     tall: height >= BP.tall,
     tallPlus: height >= BP.tallPlus,
     tallMax: height >= BP.tallMax,
-    listColumn: at('D'),
+    // Iteration 5: the List is the step strip at every size (layout.md 4.4); no column beside the scene
+    listColumn: false,
     planRail: at('L'),
     mapFloat: at('D'),
     mapList: at('W') && height >= BP.tallPlus,
@@ -62,6 +70,32 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 
 export function useLayout(): Layout {
   return useLayoutStore();
+}
+
+/**
+ * Where a keyboard is in use (layout guideline, Keyboard and focus): a fine pointer, or after a key
+ * press. Shortcuts are shown on the controls they press only then, never on a touch screen (Ruth's
+ * tablet). The class `kbd` goes on the root on the first key press and leaves on a touch; CSS shows
+ * the key caps under `html.kbd` or `(hover: hover) and (pointer: fine)`.
+ */
+export function keyboardInUse(root: HTMLElement): () => void {
+  const onKey = (e: KeyboardEvent) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.key === 'Shift') return;
+    root.classList.add('kbd');
+  };
+  const onPointer = (e: PointerEvent) => {
+    if (e.pointerType === 'touch') root.classList.remove('kbd');
+  };
+  document.addEventListener('keydown', onKey, true);
+  document.addEventListener('pointerdown', onPointer, true);
+  return () => {
+    document.removeEventListener('keydown', onKey, true);
+    document.removeEventListener('pointerdown', onPointer, true);
+  };
+}
+
+export function useKeyboardInUse(): void {
+  useEffect(() => (typeof document === 'undefined' ? undefined : keyboardInUse(document.documentElement)), []);
 }
 
 export type PlanSection = 'decided' | 'recommended' | 'skipped';
@@ -92,7 +126,12 @@ export interface PlanFit {
  * overflow counts too (the map card inside the left column: the column is the room, the card and the
  * List under it share it), measured but not watched for size.
  */
-export function useFitLevel(ref: RefObject<HTMLElement | null>, key: string, max: number, also: Array<RefObject<HTMLElement | null>> = [], watchChildren = false): number {
+/**
+ * `roomFromParent`: the element takes its content's height up to a max (the desk's scene sheet, the
+ * layout ruling 2.6), so its own height changes with the level: the room is then its parent's size,
+ * or each step would read as a new room and start the level again from 0.
+ */
+export function useFitLevel(ref: RefObject<HTMLElement | null>, key: string, max: number, also: Array<RefObject<HTMLElement | null>> = [], watchChildren = false, roomFromParent = false): number {
   const [size, setSize] = useState('');
   // Web fonts change how the text wraps: measure again once they are in
   const [fonts, setFonts] = useState(0);
@@ -147,8 +186,9 @@ export function useFitLevel(ref: RefObject<HTMLElement | null>, key: string, max
     // month 4). The stepped elements themselves are left out: they change with the level.
     const stepped = also.map((r) => r.current);
     const others = stepped.length ? [...el.children].filter((c) => !stepped.includes(c as HTMLElement)) : [];
-    const ro = new ResizeObserver(() => setSize(`${el.clientHeight}x${el.clientWidth}|${others.map((c) => Math.round(c.getBoundingClientRect().height)).join(',')}`));
-    ro.observe(el);
+    const box = roomFromParent && el.parentElement ? el.parentElement : el;
+    const ro = new ResizeObserver(() => setSize(`${box.clientHeight}x${box.clientWidth}|${others.map((c) => Math.round(c.getBoundingClientRect().height)).join(',')}`));
+    ro.observe(box);
     for (const c of others) ro.observe(c);
     return () => ro.disconnect();
     // `key` re-attaches the observer when the content changes: the element can mount after the

@@ -29,6 +29,12 @@ body {
   overflow: hidden;
 }
 
+/* The short screen's page scrolls by wheel and touch (the layout ruling 2.7): the game flows there */
+body:has(.game.is-low) {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
 .app {
   display: flex;
   flex-direction: column;

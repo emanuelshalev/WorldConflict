@@ -322,7 +322,7 @@ html { font-size: clamp(16px, calc(0.42vmin + 11.5px), 22px); }
 .sp-item.is-off { opacity: .85; }
 .prow .wc-btn, .sp-item .wc-btn { flex: none; min-height: 2.25rem; white-space: nowrap; }
 .plan-list.compact .prow-t small { display: none; }
-.plan-list.tight .sp-by, .plan-list.tight .plan-h { display: none; }
+.plan-list.tight .plan-h { display: none; }
 .sp-main { display: grid !important; justify-items: center; align-content: center; gap: 2px; width: 100%; min-height: 2.75rem; padding: .4rem .75rem; margin-top: .3rem; text-align: center; }
 .sp-main-label { display: inline-flex; align-items: center; gap: .4rem; font-size: 1rem; font-weight: 700; }
 .sp-main-sub { font-size: .9375rem; font-weight: 500; color: var(--text-2); }
@@ -455,7 +455,7 @@ html { font-size: clamp(16px, calc(0.42vmin + 11.5px), 22px); }
   .game[data-cls='P'] { display: block; overflow-x: hidden; overflow-y: auto; font-size: 17px; }
   /* What lies over the page's list (PhoneMonth useCoverHeights): an order's confirmation brought
      into view ends below the sticky top and above the bottom bar (ConfirmFace, DR-OC-4) */
-  .game[data-cls='P'] { scroll-padding-top: var(--ph-top-h, 0px); --cover-bottom: var(--ph-bottom-h, 0px); }
+  .game[data-cls='P'] { scroll-padding-top: var(--ph-top-h, 0px); scroll-padding-bottom: calc(var(--ph-bottom-h, 0px) + 8px); --cover-bottom: var(--ph-bottom-h, 0px); }
   .game[data-cls='P'] .game-top { position: sticky; top: 0; z-index: 30; }
   .game[data-cls='P'] .game-body { display: block; position: static; }
   .game[data-cls='P'].mode-desk .game-body > .map-stage { position: absolute; inset: 0; height: 100vh; }
@@ -570,3 +570,213 @@ html { font-size: clamp(16px, calc(0.42vmin + 11.5px), 22px); }
 [data-fit='2'] .review-page .rv-left .prows, [data-fit='3'] .review-page .rv-left .prows { display: none; }
 [data-fit='2'] .review-page .rv-left .rv-sum, [data-fit='3'] .review-page .rv-left .rv-sum { display: block; }
 [data-fit='3'] .review-page .rv-exec .sp-list, [data-fit='3'] .review-page .rv-exec .sp-heading { display: none; }
+
+/* =========================================================================
+   Iteration 5: the Atlas frame (layout.md 4, the agreed prototype). The chart is the stage under
+   everything; the panel (the scene) floats on its left, the Plan's rail on its right, the strip
+   runs along the bottom (App puts the month bar below the body). Tokens from styles/v5.css.
+   ========================================================================= */
+.game { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+/* No z-index: a map popover (the order menu and its confirm face) may reach over the strip */
+.game-strip { position: relative; min-width: 0; }
+.game-strip .month-bar { border-bottom: 0; border-top: 1px solid var(--v5-line); background: rgba(3, 10, 16, 0.97); }
+
+.desk-screen.is-atlas { display: block; background: var(--v5-ocean); }
+.desk-screen.is-atlas > .desk-chart { position: absolute; inset: 0; z-index: 0; }
+.desk-screen.is-atlas > .desk-panel {
+  position: absolute; z-index: 5; left: var(--pad); top: var(--gap); bottom: var(--gap);
+  width: clamp(26rem, 32vw, 38rem); padding: var(--pad);
+  background: var(--v5-glass); border: 1px solid var(--v5-line); border-radius: var(--v5-r-lg); box-shadow: var(--v5-shadow-sheet);
+}
+.desk-screen.is-atlas.is-review > .desk-panel { right: var(--pad); width: auto; max-width: 76rem; }
+/* An order view (All orders, an order, the order ideas) takes the chart's width up to the rail: the order cards keep their size */
+.desk-screen.is-atlas.is-wide > .desk-panel { width: auto; right: calc(var(--pad) + clamp(17.5rem, 19vw, 24rem) + var(--gap)); }
+@media (max-width: 1100px) and (min-width: 701px) { .desk-screen.is-atlas.is-wide > .desk-panel { right: calc(.8rem + 17.5rem + var(--gap)); } }
+/* The Plan's rail is the order slip: paper on the chart, the same tokens as the sheet */
+.desk-screen.is-atlas > .plan.f-rail {
+  position: absolute; z-index: 5; right: var(--pad); top: var(--gap); bottom: var(--gap);
+  width: clamp(17.5rem, 19vw, 24rem); border: 1px solid var(--v5-p-line); border-radius: var(--v5-r-lg); overflow: visible; /* a section opened beside the rail hangs out of it */
+  background-color: var(--v5-paper); background-image: var(--v5-tex), linear-gradient(180deg, var(--v5-paper-2), var(--v5-paper) 40%);
+  box-shadow: var(--v5-shadow-sheet); color: var(--v5-p-ink);
+  --text-1: var(--v5-p-ink); --text-2: var(--v5-p-ink-2); --text-3: var(--v5-p-ink-3);
+  --line: var(--v5-p-line); --line-2: var(--v5-p-line-2); --surface-2: var(--v5-paper-3); --surface-3: var(--v5-paper-2);
+  --region-bg: transparent; --btn-line: var(--v5-p-line-2); --face-line: var(--v5-p-line-2); --ring: var(--v5-navy);
+}
+.desk-screen.is-atlas > .plan.f-rail .execb { background: transparent; border-top: 1px dashed var(--v5-p-line-2); }
+.desk-screen.is-atlas > .plan.f-rail .plan-h { font: 400 1.7rem/1.05 var(--v5-f-title); color: var(--v5-p-ink); }
+.desk-screen.is-atlas > .plan.f-rail .plan-h:focus-visible { outline: 3px solid var(--v5-navy); outline-offset: 2px; }
+.desk-screen.is-atlas > .plan.f-rail .wc-btn:not(.execute-btn) { color: var(--v5-p-ink); background: rgba(255, 253, 247, 0.6); border-color: var(--v5-p-line-2); }
+@media (max-width: 1100px) and (min-width: 701px) {
+  .desk-screen.is-atlas > .desk-panel { width: 26rem; left: .8rem; }
+  .desk-screen.is-atlas > .plan.f-rail { width: 17.5rem; right: .8rem; }
+}
+@media (min-width: 2400px) { .desk-screen.is-atlas > .desk-panel { width: clamp(38rem, 30vw, 52rem); } }
+
+/* The order slip: one slip per step, solid your pick, dashed if you leave it (the chart's pen) */
+.slips { list-style: none; margin: .35rem 0 .6rem; padding: 0; display: grid; gap: .4rem; }
+.slip {
+  display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto; gap: .05rem .5rem; width: 100%; text-align: left;
+  background: rgba(255, 253, 247, 0.6); border: 1px dashed var(--v5-p-line-2); border-radius: var(--v5-r-sm);
+  padding: .4rem .55rem; color: var(--v5-p-ink); font: inherit; min-height: 2.75rem;
+}
+button.slip { cursor: pointer; }
+button.slip:hover { background: rgba(255, 253, 247, 0.85); }
+.slip.mine { border-style: solid; border-color: rgba(179, 38, 30, 0.5); }
+.slip-n { grid-row: 1 / span 3; align-self: start; margin-top: .1rem; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--v5-navy); color: var(--v5-white); font: 700 max(.9375rem, 15px) var(--v5-f-mono); }
+.slip-more .slip-n { background: var(--v5-leave); }
+.slip-lab { grid-column: 2; font: 700 max(.9375rem, 15px) var(--v5-f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--v5-p-ink-3); overflow-wrap: anywhere; }
+.slip-ans { grid-column: 2; font-weight: 650; font-size: max(1rem, 15px); line-height: 1.25; }
+.slip-how { grid-column: 2; font-size: max(.9375rem, 15px); color: var(--v5-p-ink-3); }
+.slip-how b { color: var(--v5-stamp); font: 800 max(.9375rem, 15px) var(--v5-f-mono); letter-spacing: .1em; text-transform: uppercase; }
+.slip-c { grid-column: 3; grid-row: 1 / span 3; align-self: center; font: 700 max(.9375rem, 15px) var(--v5-f-mono); color: var(--v5-brass); white-space: nowrap; }
+.slip-c.free { font: 600 max(.9375rem, 15px) var(--v5-f-ui); color: var(--v5-help); }
+.slips.compact .slip { padding: .25rem .5rem; min-height: 2.5rem; }
+.slips.compact .slip-lab { display: none; }
+
+/* ---------- The short screen (560 px tall or less, 701 wide and up): one pinned line, the page flows ---------- */
+.game.is-low { position: static; display: flex; flex-direction: column; min-height: 100vh; }
+.game.is-low .game-strip { order: 1; }
+.game.is-low .game-body { order: 2; }
+.game.is-low .ticker { order: 3; }
+.game.is-low .game-top { display: contents; }
+.game.is-low .game-body { display: block; position: static; }
+.game.is-low.mode-desk .game-body > .map-stage { display: none; }
+.game.is-low .ticker { display: none; }
+/* The strip spans the screen above both columns (layout.md 4.3), so it stays one or two short rows */
+.game.is-low.mode-desk .game-strip { position: relative; z-index: 2; background: var(--v5-night, #0d1a26); }
+.game.is-low .game-strip .month-bar { padding: .3rem .6rem; border-top: 0; border-bottom: 1px solid var(--v5-line); }
+.game.is-low .mb-btn { min-height: 2.25rem; }
+.desk-screen.is-atlas.is-low { position: static; inset: auto; display: block; background: var(--v5-ocean); }
+.desk-screen.is-atlas.is-low > .desk-chart { position: fixed; left: 0; top: var(--band-h, 2.6rem); bottom: 0; width: 240px; z-index: 0; }
+.desk-screen.is-atlas.is-low > .desk-panel { position: static; margin-left: 240px; width: auto; border-radius: 0; box-shadow: none; border-width: 0 0 1px; overflow: visible; }
+.desk-screen.is-atlas.is-low > .plan.f-rail { position: static; margin-left: 240px; width: auto; border-radius: 0; box-shadow: none; }
+.desk-screen.is-atlas.is-low > .plan.f-rail .plan-list { overflow: visible; }
+
+/* ---------- The phone: the chart's band under the pinned line (the scene keeps its own picture until its rewrite) ---------- */
+@media (max-width: 700px) {
+  .phone-month .ph-chart { position: relative; height: 186px; overflow: hidden; border-bottom: 1px solid var(--v5-line); background: var(--v5-ocean); }
+}
+
+/* ---------- Map mode on the short screen (the layout ruling 2.3): the page flows as on the desk. The
+   first view is the pinned line, the strip as one row, then the scene card on the left (55%) beside
+   the map; the Plan bar follows below the first view, reached by scroll or Tab ---------- */
+.game.is-low.mode-map { position: static; display: flex; flex-direction: column; min-height: 100vh; }
+.game.is-low.mode-map .game-top { display: contents; }
+.game.is-low.mode-map .game-strip { order: 1; position: relative; z-index: 2; background: var(--v5-night, #0d1a26); }
+.game.is-low.mode-map .game-body { order: 2; display: grid; position: relative; grid-template-columns: minmax(0, 1fr); grid-template-rows: calc(100vh - var(--band-h, 47px) - var(--strip-h, 44px)) auto; min-height: 0; }
+.game.is-low.mode-map .game-body > .map-stage { grid-row: 1; grid-column: 1; position: relative; inset: auto; height: auto; }
+.game.is-low.mode-map .game-body > .map-month { grid-row: 1; grid-column: 1; position: relative; inset: auto; grid-template-columns: 55% minmax(0, 1fr); padding: .4rem; gap: .4rem; }
+.game.is-low.mode-map .game-body > .plan.f-bar { grid-row: 2; grid-column: 1; }
+.game.is-low.mode-map .game-strip .mb-where { display: none; }
+.game.is-low.mode-map .mapcard { padding: .6rem; border-radius: .6rem; }
+.game.is-low.mode-map .map-stage .layer-bar { left: calc(55% + 1rem) !important; right: .4rem !important; top: .4rem !important; bottom: auto !important; height: auto; flex-wrap: wrap; }
+.game.is-low.mode-map .plan.f-bar { padding: .3rem .6rem; gap: .5rem; }
+.game.is-low.mode-map .plan.f-bar .execute-btn { min-height: 2.5rem; padding: .3rem .9rem; }
+.game.is-low.mode-map .maplibregl-ctrl-bottom-left { left: calc(55% + 1rem); }
+/* An order view under 1280 wide: the panel takes the width, the Plan's bar runs below it */
+.desk-screen.is-atlas.has-bar { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.desk-screen.is-atlas.has-bar > .desk-panel { position: relative; inset: auto; width: auto; margin: .35rem .5rem 0; padding: .6rem .8rem; border-radius: var(--v5-r-md); min-height: 0; }
+.desk-screen.is-atlas.has-bar > .plan.f-bar { position: relative; z-index: 6; }
+/* A section opened beside the slip is paper too (it inherits the slip's inks) */
+.desk-screen.is-atlas > .plan.f-rail .plan-beside { background-color: var(--v5-paper-2); border: 1px solid var(--v5-p-line-2); box-shadow: var(--v5-shadow-sheet); color: var(--v5-p-ink); }
+/* The answers do not fit above the bottom bar: the picture band gives way first (layout.md 4.2, step 1) */
+@media (max-width: 700px) {
+  .phone-month.band-1 .ph-chart { height: 112px; }
+  .phone-month.band-2 .ph-chart { display: none; }
+}
+/* The mission's goals under the slips (K-10): only from 1920 wide, where the slip has height to spare */
+.slip-goals { display: none; }
+@media (min-width: 1920px) and (min-height: 1200px) {
+  .desk-screen.is-atlas > .plan.f-rail .slip-goals { display: block; margin: .2rem 0 .7rem; padding: .55rem .7rem; border: 1px solid var(--v5-p-line-2); border-radius: .4rem; }
+  .slip-goals-h { margin: 0 0 .35rem; font: 700 max(.9375rem, 15px) var(--v5-f-ui); color: var(--v5-p-ink); }
+  .slip-goals ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+  .slip-goal { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 .6rem; font-size: max(.9375rem, 15px); line-height: 1.3; }
+  .slip-goal-n { font-weight: 600; color: var(--v5-p-ink); }
+  .slip-goal-f { grid-column: 1; color: var(--v5-p-ink-2); }
+  .slip-goal-s { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-weight: 700; white-space: nowrap; color: var(--v5-p-ink-2); }
+  .slip-goal.is-on_track .slip-goal-s { color: var(--v5-help); }
+  .slip-goal.is-off_track .slip-goal-s, .slip-goal.is-failed .slip-goal-s { color: var(--v5-hurt); }
+}
+/* The result card on the short screen scrolls inside its layer: a focused control clears its foot */
+@media (max-height: 560px) and (min-width: 701px) {
+  .result-overlay { scroll-padding-bottom: 6rem; }
+}
+/* The layout ruling (1): where the scene folds (the phone, 720x450, fit 2 and 3) How much? is in
+   Background, and the cards take the panel's width */
+.game.is-low .thing .ans-flip, .game[data-cls='P'] .ans-flip, [data-fit='2'] .thing .ans-flip, [data-fit='3'] .thing .ans-flip { display: none !important; }
+.sc-bg-how { display: none; }
+.game.is-low .sc-bg-how, .game[data-cls='P'] .sc-bg-how, [data-fit='2'] .sc-bg-how, [data-fit='3'] .sc-bg-how { display: block; margin-top: .7rem; }
+.sc-bg-how h4 { margin: 0 0 .15rem; font: 700 max(.9375rem, 15px) var(--v5-f-ui); }
+.sc-bg-how .ans-fig-k { margin: 0 0 .3rem; }
+.sc-bg-how-a { margin: 0 0 .35rem; }
+.sc-bg-how-a ul { margin: .1rem 0 0; padding-left: 1.1rem; }
+/* The sentence badge says once what the stamp, the Skip card and the slip say: screen-reader only
+   at fit 3 and on the phone (and the short screen, which takes fit 3) */
+[data-fit='3'] .thing .sel-badge, .game[data-cls='P'] .thing .sel-badge, .game.is-low .thing .sel-badge {
+  position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0 0 0 0); white-space: nowrap; border: 0 !important;
+}
+/* Month 1's goal sentence on the desk: in full at fit 0, one line with See them from fit 1 */
+.mission-fold { display: none; }
+[data-fit='1'] .thing .mission-fold, [data-fit='2'] .thing .mission-fold, [data-fit='3'] .thing .mission-fold {
+  display: flex; align-items: center; gap: .35rem; width: 100%; margin: 0 0 .45rem; padding: .3rem .6rem; border: 1px solid var(--v5-p-line-2); border-radius: .4rem;
+  background: transparent; color: var(--v5-p-ink); font: 600 max(.9375rem, 15px) var(--v5-f-ui); text-align: left; white-space: nowrap; overflow: hidden; cursor: pointer;
+}
+.mission-fold-see { color: var(--v5-navy); text-decoration: underline; }
+[data-fit='1'] .thing .mission-line, [data-fit='2'] .thing .mission-line, [data-fit='3'] .thing .mission-line { display: none; }
+/* The coach's first tip: a one-line pill at the end of Background's row; once done it keeps its place */
+.v5-scene .sc-bgline { flex-wrap: wrap; row-gap: .25rem; }
+.coach-pill { margin-left: auto; padding: .12rem .65rem; border-radius: 999px; background: var(--v5-navy); color: #fff; font: 600 max(.9375rem, 15px) var(--v5-f-ui); white-space: nowrap; }
+.coach-pill.is-gone { visibility: hidden; }
+/* The phone's bars to their budget (the layout ruling 2.1, 2.2): the pinned top is two lines of at
+   most 64 px, the bottom one row; the band gives way in three steps; Map mode is the same tree */
+@media (max-width: 700px) {
+  .ph-bottom { gap: 4px; padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); }
+  .ph-row { display: flex; gap: 8px; align-items: stretch; }
+  .ph-row .ph-back { flex: 0 0 48px; min-height: 48px; padding: 0; justify-content: center; }
+  .ph-row .ph-next, .ph-row .execute-btn { flex: 1 1 auto; width: auto; min-width: 0; }
+  .ph-bottom .ph-conseq { font-size: 15px; line-height: 1.3; }
+  .phone-month.band-2 .ph-chart { display: block; height: 112px; }
+  .phone-month.band-3 .ph-chart { display: none; }
+  .game[data-cls='P'].mode-map .game-body > .map-stage { height: 186px; }
+  .game[data-cls='P'].mode-map:has(.map-month.band-1, .map-month.band-2) .game-body > .map-stage { height: 112px; }
+  .game[data-cls='P'].mode-map:has(.map-month.band-3) .game-body > .map-stage { display: none; }
+  .map-month.is-phone { min-height: 0; }
+}
+/* The short screen's strip is one row of at most 44 px (the layout ruling 1, 2.7): the title on one
+   line, its count said to a screen reader, Back and Next by their arrows and key caps */
+.game.is-low .game-strip .month-bar { flex-wrap: nowrap; min-height: 0; padding: .15rem .5rem; gap: .4rem; }
+.game.is-low .game-strip .mb-where { min-width: 0; flex: 0 1 14rem; }
+.game.is-low .game-strip .mb-where b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.game.is-low .game-strip .mb-where span, .game.is-low .game-strip .mb-stack-say, .game.is-low .game-strip .mb-see-t {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0;
+}
+.game.is-low .game-strip .mb-btn, .game.is-low .game-strip .mb-step { min-height: 2.1rem; padding-block: 0; }
+.game.is-low .game-strip .mb-steps { flex-wrap: nowrap; }
+/* The short screen (the layout ruling 1): the scene's kicker and title sit on the chart's foot as
+   the lead's caption, so the first view holds the ask, Background, the answers and the Skip card */
+.game.is-low.mode-desk .desk-screen.is-atlas.is-low > .desk-panel { padding: .35rem .6rem .6rem; }
+.game.is-low.mode-desk .thing.v5-scene { padding-top: .2rem; }
+.game.is-low.mode-desk .thing .th-sit {
+  position: fixed; left: 0; bottom: 0; width: 240px; z-index: 3; margin: 0; padding: .35rem .6rem .45rem;
+  background: rgba(6, 20, 32, .94); border-top: 1px solid var(--v5-line);
+  --v5-p-ink: #f4efe4; --v5-p-ink-2: #d8d1c2; color: #f4efe4;
+}
+.game.is-low.mode-desk .thing .th-sit .sc-thumb { display: none; }
+.game.is-low.mode-desk .thing .th-sit .txt { padding: 0; }
+/* The scene panel is a paper sheet over the chart: it takes its content's height, up to the room it
+   has, so no empty paper is left at its foot; the fit steps start only when the content passes the
+   room (the layout ruling 2.6) */
+.desk-screen.is-atlas:not(.is-low):not(.has-bar) > .desk-panel.is-scene { bottom: auto; max-height: calc(100% - 2 * var(--gap)); }
+@media (max-width: 700px) {
+  /* One row (the layout ruling 2.2): a long title takes two short lines inside the button, never a second row */
+  .ph-bottom { padding-top: 5px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+  .ph-row .ph-back { min-height: 52px; }
+  .ph-row .ph-next { min-height: 52px; max-height: 52px; padding: 0 12px; font-size: 16px; line-height: 1.2; overflow: hidden; }
+}
+/* At fit 3 on the desk the sheet's margins give their room to the cards (the cut cards at 1366x768
+   and 1024x768, the layout ruling 2.4): a wider card wraps its goal line less */
+.desk-screen.is-atlas:not(.is-low) > .desk-panel[data-fit='3'] { padding: .5rem; }
+.desk-screen.is-atlas:not(.is-low) > .desk-panel[data-fit='3'] .thing.v5-scene { padding: .45rem .6rem .55rem; }
+/* Ask your staff in Background once the advisers' voices fold away (fit 1 and up, the small sizes) */
+.sc-bg-ask { display: none; }
+[data-fit='1'] .sc-bg-ask, [data-fit='2'] .sc-bg-ask, [data-fit='3'] .sc-bg-ask, .game.is-low .sc-bg-ask, .game[data-cls='P'] .sc-bg-ask { display: inline-flex; margin-top: .5rem; }

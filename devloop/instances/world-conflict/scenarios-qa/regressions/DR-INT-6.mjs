@@ -22,7 +22,11 @@ await run('DR-INT-6', async (g) => {
   const { browser, page: p, errors } = await openSaved(base, SIZE, sv);
   try {
     // The month opens on its first item, a crisis call with "What your advisers say"
-    await p.getByRole('button', { name: /Ask your staff/ }).first().click();
+    // Ask your staff is with the advisers' voices; where the scene folds (fit 1 and up) they give way
+    // and it is in Background, one tap from the same place on every scene
+    const ask = p.getByRole('button', { name: /Ask your staff/ });
+    if (!(await ask.first().isVisible().catch(() => false))) await p.getByRole('button', { name: /^Background\b/ }).first().click().catch(() => {});
+    await p.locator('button:visible', { hasText: 'Ask your staff' }).first().click();
     const dlg = p.locator('.modal-overlay[role="dialog"]').first();
     await dlg.waitFor({ timeout: 8000 });
     await p.waitForTimeout(1200);

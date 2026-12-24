@@ -1343,6 +1343,50 @@ findings:
     guards:
       - vitest: tests/core/default-status-quo.spec.ts
         name: "F-05-105"
+  - id: F-05-98
+    title: "At 720x450 the state band is one pinned line, at most 12% of the height, on the desk and in Map mode, with the capital figure and its name on it (it wrapped to four rows, about 185 of 450 px)"
+    source: iteration 5 build, B4's walk at 720x450 (F-05-98, S3); layout.md 4.3, the audit's low-one-pinned-line
+    covers: [ui/src/components/StateBand.tsx, ui/src/styles/state-band.css, ui/src/lib/layout.ts, ui/src/styles/layout.css, ui/src/App.tsx]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-98.mjs
+  - id: F-05-106
+    title: "Month 1 at 390x844, 390x700 and 720x450: the crisis's answers and its Skip card are in the first view and under no bar, with Background and How much? open too (the goal sentence and the coach pushed them below)"
+    source: iteration 5 build, B3's layout gate (F-05-106, S2); the layout ruling 2.1 (the goal sentence's home is the pinned Mission button on the phone and the short screen, the coach's first tip a one-line pill, How much? in Background where the scene folds, the scene's caption on the chart at 720x450)
+    covers: [ui/src/components/desk/MissionLine.tsx, ui/src/components/desk/YourMove.tsx, ui/src/components/desk/Coach.tsx, ui/src/lib/coach.ts, ui/src/components/StateBand.tsx, ui/src/styles/state-band.css, ui/src/styles/layout.css, ui/src/components/chart/frame.ts, devloop/instances/world-conflict/layout-audit.config.mjs]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008.mjs
+  - id: F-05-107
+    title: "On the phone the Skip card is in the first view at 390x700 and up: the pinned top is two lines and the bottom bar one row (at most 0.2 of the height), the band gives way in three steps, the cue only under 390x700"
+    source: iteration 5 build, B3's layout gate (F-05-107, S3); the layout ruling 2.2
+    covers: [ui/src/components/desk/PhoneMonth.tsx, ui/src/components/StateBand.tsx, ui/src/styles/state-band.css, ui/src/styles/layout.css, ui/src/App.tsx, ui/src/components/desk/MonthBar.tsx]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008.mjs
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008-1.mjs
+  - id: F-05-108
+    title: "Map mode at 720x450 and on the phone keeps the size's own layout: at 720x450 the card at 55% in the page flow with the Plan bar below, on the phone Desk mode's tree with Execute on the review screen; the answers are in the first view"
+    source: iteration 5 build, B3's layout gate (F-05-108, S3); the layout ruling 2.3 (AC-21 no longer says "and in Map mode")
+    covers: [ui/src/components/desk/MapMonth.tsx, ui/src/components/desk/PhoneMonth.tsx, ui/src/styles/layout.css]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008.mjs
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-005.mjs
+  - id: F-05-109
+    title: "The result card at 720x450 keeps every Tab stop clear of its one-row foot (scroll padding on the element that scrolls) and its capital line off the mission's segments; at 1024x768 it does not scroll under a two-line band"
+    source: iteration 5 build, B3's layout gate (F-05-109, S3); the layout ruling 2.4 and 2.7 (the result's pin at most 0.25)
+    covers: [ui/src/scenes/ResultCard.tsx, ui/src/scenes/result.css, ui/src/components/StateBand.tsx, ui/src/styles/state-band.css, devloop/instances/world-conflict/layout-audit.config.mjs]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008.mjs
+  - id: F-05-110
+    title: "When the order slip folds to fit, a skipped step keeps its slip, Skipped: press to undo, and Undo works from it"
+    source: iteration 5 build, B3's layout gate (F-05-110, S3); the layout ruling 2.6
+    covers: [ui/src/components/desk/Plan.tsx]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008-1.mjs
+  - id: F-05-112
+    title: "Your own orders in the narrow scene panel: under 560 px the order idea card takes its stacked form, each title at least 160 px wide, at most two lines, each card at most 300 px tall"
+    source: iteration 5 build, B3's layout gate (F-05-112, S3); the layout ruling 2.5
+    covers: [ui/src/styles/month.css, ui/src/components/desk/AdvisorList.tsx]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/QA3-S2-1.mjs
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)

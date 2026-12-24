@@ -115,6 +115,25 @@ export function leavesIf(change: { decisionId: string; optionId: string } | { or
   return b ? b.pc.left : null;
 }
 
+/**
+ * The goals that still pay capital (iteration 5, the month's rules: +1 the first month each primary
+ * goal is met, bonus goals where the mission has none; the engine marks them `pays`).
+ */
+export function goalsThatPay(state: GameState = useGameStore.getState()): Array<{ label: string; short?: string }> {
+  return (state.objectiveStatus ?? []).filter((g) => g.pays === true);
+}
+
+/**
+ * The goals due at Execute (the month's rules, the lever as tuned): a goal pays its +1 once, when it
+ * is met and still met two month-ends after it was won. `director.goalsHeld` holds the goals won the
+ * month before last and still met at last month's end (objectiveStatus indexes); each pays at this
+ * Execute if it is still met then. None on an older save.
+ */
+export function goalsDue(state: GameState = useGameStore.getState()): Array<{ label: string; short?: string }> {
+  const held = new Set((state.worldState?.director as { goalsHeld?: number[] } | undefined)?.goalsHeld ?? []);
+  return (state.objectiveStatus ?? []).filter((g, i) => held.has(i) && g.pays === true && g.met);
+}
+
 /** " (◆ 2 lost: you can hold at most ◆ 6)" when next month's income overflows, else ''. */
 const lostWords = (o: CapitalOutlook) => (o.lost ? ` (◆ ${o.lost} lost: you can hold at most ◆ ${o.cap})` : '');
 

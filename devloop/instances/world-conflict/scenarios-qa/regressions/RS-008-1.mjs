@@ -169,7 +169,8 @@ function judge(a, label, { mode, month }) {
   g.check(!a.accept.length, `${at} AC-27: no "Accept" on a button (${a.accept.join('; ')})`);
   g.check(a.recStyled === 0, `${at} AF-14: the "Recommended by" line has no border, background, shadow or cursor of its own`);
   if (phone) {
-    g.check(desk ? a.execs === 0 : a.execs === 1, `${at} AC-21 / AC-L9: phone ${mode}: ${desk ? 'no Execute before the review screen' : 'one Execute'} (${a.execs})`);
+    // The phone's Map mode is Desk mode's tree (the layout ruling 2.3): Execute only on the review screen in both
+    g.check(a.execs === 0, `${at} AC-21 / AC-L9: phone ${mode}: no Execute before the review screen (${a.execs})`);
     if (a.cue && a.cue.below > 0) g.check(a.cue.visible && /\d+ more answers?|Skip below/.test(a.cue.text), `${at} AC-L5: answers below the fold are announced ("${a.cue.text}")`);
     return;
   }
@@ -177,9 +178,11 @@ function judge(a, label, { mode, month }) {
   g.check(!a.scrollers.length && !a.docScroll, `${at} AC-L1: no inner scroll, no page scroll (${a.scrollers.join(', ')}${a.docScroll ? ' page' : ''})`);
   g.check(!a.mustOut.length, `${at} AC-L6: every answer, Skip, Choose all / Review and Execute in view and not covered (${a.mustOut.join('; ')})`);
   g.check(!a.overlaps.length && !a.spill.length, `${at} AC-L11: no overlapping controls, no spill (${[...a.overlaps, ...a.spill].join('; ')})`);
-  const listWant = desk ? (a.W >= 1600 ? 'column' : null) : a.W >= 2240 && a.H >= 1200 ? 'float' : null;
-  const planWant = desk ? (a.W >= 1280 ? 'rail' : 'bar') : a.W >= 1600 ? 'float' : 'bar';
-  g.check(a.planForm === planWant && (listWant === null ? a.listForm === null || a.listForm === 'column' : a.listForm === listWant), `${at} AC-L13: forms Plan ${a.planForm} (${planWant}), List ${a.listForm} (${listWant ?? 'See all'})`);
+  // Iteration 5 (the Atlas frame, layout.md 4.4): on the desk the List is the strip at every size
+  // (its counted See all), and the Plan is the order slip's rail from 701 wide
+  const listWant = desk ? null : a.W >= 2240 && a.H >= 1200 ? 'float' : null;
+  const planWant = desk ? (a.W >= 701 ? 'rail' : 'sheet') : a.W >= 1600 ? 'float' : 'bar';
+  g.check(a.planForm === planWant && (listWant === null ? a.listForm === null || a.listForm === 'panel' : a.listForm === listWant), `${at} AC-L13: forms Plan ${a.planForm} (${planWant}), List ${a.listForm} (${listWant ?? 'See all'})`);
   if (a.W >= 1600 && a.H >= 900 && desk) for (const [k, v] of Object.entries(a.fill)) g.check(v >= 0.85, `${at} AC-L10: ${k} filled to ${v} of its height`);
   if (a.W >= 1920) g.check(a.coverage >= 0.85, `${at} AC-L3: coverage ${a.coverage}`);
   if (a.planForm === 'bar') g.check(a.barPrimaries?.length === 1 && /Execute month/.test(a.barPrimaries[0]) && a.barReview, `${at} AC-25 / D4: the bar's one primary is Execute and its list button reads "Review n recommended" (${a.barPrimaries?.join(', ')})`);
@@ -194,7 +197,8 @@ function judge(a, label, { mode, month }) {
   // band, and the Choose all line and If you execute now name what stays open
   if (month === 4 && desk) {
     g.check(/Your calls \d+ open/.test(a.stateText) && /Your call/.test(a.barText), `${at} D-84: the call is marked in the month bar and counted in the state band`);
-    if (a.planForm === 'rail') g.check(/(\d+ of your calls stay open|Your call stays open)\./.test(a.planText) && /Your call, .+, is open: /.test(a.planText), `${at} D-84 (g): the Choose all line and If you execute now name the open calls`);
+    // Iteration 5: on the order slip each open call is its step's slip, saying what leaving it does
+    if (a.planForm === 'rail') g.check(/(\d+ of your calls stay open|Your call stays open)\./.test(a.planText) && /If you leave it/.test(a.planText), `${at} D-84 (g): the Choose all line and the slips name the open calls`);
   }
 }
 
@@ -266,14 +270,15 @@ try {
         await p.waitForTimeout(600);
         const after = (await p.locator('.month-bar .mb-where b').innerText()).trim();
         g.check(after !== before, `${label}: Choose moves on to the next thing ("${before}" -> "${after}")`);
-        g.check(/Decided \([1-9]/.test(await p.locator('[data-region="plan"]').innerText()), `${label}: the Plan counts the decision`);
+        // The order slip says it on the step's slip (Your pick); the bar and float count Decided (n)
+        g.check(/Decided \([1-9]|Your pick/i.test(await p.locator('[data-region="plan"]').innerText()), `${label}: the Plan counts the decision`);
         // Skip, then Undo
         const skip = p.locator('[data-region="item"] .skipopt').first();
         if (await skip.isVisible().catch(() => false)) {
           await skip.click();
           await p.waitForTimeout(500);
           const planText = await p.locator('[data-region="plan"]').innerText();
-          g.check(/Skipped \(1\)/.test(planText), `${label}: Skip is listed under Skipped`);
+          g.check(/Skipped \(1\)|Skipped: press to undo/.test(planText), `${label}: Skip is listed under Skipped`);
           const undo = p.getByRole('button', { name: /^Undo/ }).first();
           if (await undo.isVisible().catch(() => false)) await undo.click();
           else {
@@ -281,7 +286,7 @@ try {
             await p.getByRole('button', { name: /^Undo/ }).first().click().catch(() => {});
           }
           await p.waitForTimeout(500);
-          g.check(!/Skipped \(1\)/.test(await p.locator('[data-region="plan"]').innerText()), `${label}: Undo takes the skip back`);
+          g.check(!/Skipped \(1\)|Skipped: press to undo/.test(await p.locator('[data-region="plan"]').innerText()), `${label}: Undo takes the skip back`);
         }
         const c = await p.evaluate(audit);
         g.check(!c.scrollers.length && !c.mustOut.length, `${label}: after Choose, Skip and Undo nothing scrolls and every must-act control is still in view`);

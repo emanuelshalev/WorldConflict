@@ -8,6 +8,7 @@ import { spendSeals } from '../game/SealFlight';
 import { FAMILY_WORD, type OrderDef, orderAction, orderBlurb, orderFor, orderLabel } from '../../lib/orders';
 import { TERMS, term } from '../../lib/glossary';
 import { pcCost } from '../../lib/actions';
+import { leavesIf } from '../../lib/budget';
 import { defenseShareOf, type MonthBlock } from '../../lib/availability';
 import { pointAt } from '../../lib/pointAt';
 import { shake } from '../../lib/motion';
@@ -135,6 +136,10 @@ export function OrderCard({
   const isProposal = !!proposal && !isQueued;
   const proposalFx = proposal ? proposalEffects(proposal) : '';
   const off = avail.state === 'unaffordable' || avail.state === 'invalid';
+  // The band's preview (layout.md 5.2): what adding this order would leave, while it has the focus or the pointer
+  // What adding it would leave, for the band's preview; an order you cannot afford leaves nothing to preview
+  const leftIf = !isQueued && pc > 0 && avail.state !== 'invalid' ? leavesIf({ orderType: def.type }) : null;
+  const leaves = leftIf !== null && leftIf >= 0 ? leftIf : undefined;
   const fam = def.family;
   const famWord = FAMILY_WORD[fam];
 
@@ -410,7 +415,7 @@ export function OrderCard({
     // and Add and the plate stay level with the title (orders.css `.is-open`)
     const opened = rowForecast && info;
     return (
-      <div ref={wrap} className={`ord-wrap ${stateCls}${opened ? ' is-open' : ''} ${className}`.trim()} data-order-id={def.id} data-order-state={avail.state} data-order-code={block?.code} data-family={fam}>
+      <div ref={wrap} className={`ord-wrap ${stateCls}${opened ? ' is-open' : ''} ${className}`.trim()} data-order-id={def.id} data-order-state={avail.state} data-order-code={block?.code} data-family={fam} data-leaves={leaves}>
         <CardShell
           layout="row"
           foot={opened ? expansion : undefined}
@@ -481,6 +486,7 @@ export function OrderCard({
       data-order-state={avail.state}
       data-order-code={block?.code}
       data-family={fam}
+      data-leaves={leaves}
     >
       <CardShell
         layout="tile"
