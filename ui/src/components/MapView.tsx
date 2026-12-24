@@ -200,6 +200,7 @@ export function MapView() {
   const [mapReady, setMapReady] = useState(false);
   const [fitTarget, setFitTarget] = useState<{ map: maplibregl.Map; el: HTMLElement } | null>(null);
   const [showGuide, setShowGuide] = useState(false);
+  const guideBtn = useRef<HTMLButtonElement>(null);
   // G toggles the legend in Map mode
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -1344,6 +1345,7 @@ export function MapView() {
           </button>
         ))}
         <button
+          ref={guideBtn}
           onClick={() => setShowGuide((v) => !v)}
           title="Map guide: what the colors, icons and lines mean"
           style={{
@@ -1368,7 +1370,7 @@ export function MapView() {
       {mapPick && <MapPickBanner />}
 
       {/* Map rubric: colors, icons, interactions */}
-      {showGuide && <MapGuide onClose={() => setShowGuide(false)} />}
+      {showGuide && <MapGuide onClose={() => setShowGuide(false)} opener={guideBtn} />}
 
       {/* Orders straight from the map */}
       {menuOpen && (

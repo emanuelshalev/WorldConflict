@@ -1,4 +1,5 @@
 import { type MouseEvent as ReactMouseEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useModalFocus } from '../../lib/useModalFocus';
 import { createPortal } from 'react-dom';
 import { type HowMuchBox, freeOfChart, howMuchBox } from './howMuch';
 
@@ -157,8 +158,10 @@ export interface FigureRow {
 export function HowMuch({ label, rows, extra }: { label: string; rows: FigureRow[]; extra?: string }) {
   const [box, setBox] = useState<HowMuchBox | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
-  const pop = useRef<HTMLDivElement>(null);
   const open = !!box;
+  // A layer over the scene (useModalFocus): Tab stays in it and the rest is inert while it is open
+  const pop = useRef<HTMLDivElement>(null);
+  useModalFocus(open, { ref: pop, opener: btn });
   const place = () => {
     const b = btn.current?.closest('.opts')?.querySelectorAll('.opt');
     const card = [...(b ?? [])].find((el) => el.nextElementSibling === btn.current) ?? btn.current;

@@ -1,4 +1,5 @@
 import { type Ref, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useModalFocus } from '../../lib/useModalFocus';
 import { createPortal } from 'react-dom';
 import { IconChevronDown, IconMapPin, IconSearch, IconX } from '@tabler/icons-react';
 import { useGameStore } from '../../store/gameStore';
@@ -145,8 +146,10 @@ export function CountryPicker({ value, onChange, placeholder = 'Choose a country
     close();
   };
 
+  // The backdrop and the list are one layer over the game (useModalFocus): the rest inert, Tab in the list
+  const layer = useModalFocus<HTMLDivElement>(open, { opener: trigger });
   const sheet = open && (
-    <>
+    <div ref={layer} className="cp-layer">
       <div className={`cp-backdrop${phone ? " dim" : ""}`} onPointerDown={() => close()} aria-hidden />
       <div
         className={`cp-pop${phone ? ' cp-sheet' : ''}`}
@@ -249,7 +252,7 @@ export function CountryPicker({ value, onChange, placeholder = 'Choose a country
           })}
         </div>
       </div>
-    </>
+    </div>
   );
 
   return (

@@ -14,7 +14,9 @@ import {
   IconWalk,
   type Icon,
 } from '@tabler/icons-react';
+import { type RefObject, useEffect } from 'react';
 import { useGameStore } from '../store/gameStore';
+import { useModalFocus } from '../lib/useModalFocus';
 import { LAYER_LEGENDS, PATTERN_CSS } from './mapColors';
 
 /**
@@ -53,7 +55,20 @@ const sectionTitle = {
   margin: '12px 0 6px 0',
 };
 
-export function MapGuide({ onClose }: { onClose: () => void }) {
+export function MapGuide({ onClose, opener }: { onClose: () => void; opener?: RefObject<HTMLElement | null> }) {
+  // A panel over the map (useModalFocus): the focus in it, the rest inert, a press outside closes it
+  const layer = useModalFocus<HTMLDivElement>(true, { opener, onDismiss: onClose });
+  // Escape closes it like every layer (the focus goes back to the Guide button)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || layer.current?.closest('[inert]')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      onClose();
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, [onClose, layer]);
   const mapLayer = useGameStore((s) => s.mapLayer);
   const guide = LAYER_LEGENDS[mapLayer] ?? LAYER_LEGENDS.relations;
   const marker = (I: Icon, color: string, text: string, cls = '') => (
@@ -67,6 +82,7 @@ export function MapGuide({ onClose }: { onClose: () => void }) {
 
   return (
     <div
+      ref={layer}
       className="map-guide"
       style={{
         position: 'absolute',

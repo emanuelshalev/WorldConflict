@@ -1,4 +1,5 @@
 import { type JSX, type ReactNode, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { inertOutside } from '../../lib/useModalFocus';
 import { createPortal } from 'react-dom';
 import { IconBook, IconCalendarEvent, IconChevronLeft, IconMapPin, IconUsersGroup, IconX } from '@tabler/icons-react';
 import type { CodexEntry } from '../../lib/codexMatch';
@@ -293,6 +294,9 @@ export function Explainer(): JSX.Element | null {
     setSheetY(0);
     const el = ref.current;
     el?.focus({ preventScroll: true });
+    // A layer over the game like the others (useModalFocus): everything but the card, its scrim and
+    // the control that opened it is inert while it is open
+    const release = inertOutside([el, phone ? document.querySelector('.lx-scrim') : null, anchor]);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -325,6 +329,7 @@ export function Explainer(): JSX.Element | null {
     return () => {
       window.removeEventListener('keydown', onKey, true);
       document.removeEventListener('pointerdown', onDown, true);
+      release();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);

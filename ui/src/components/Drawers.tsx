@@ -25,7 +25,8 @@ const CABINET = [
 export function Drawers() {
   const drawer = useGameStore((s) => s.drawer);
   const setDrawer = useGameStore((s) => s.setDrawer);
-  const ref = useModalFocus<HTMLElement>(!!drawer);
+  // Its backdrop is outside the layer and inert with the rest: a press outside closes it (useModalFocus)
+  const ref = useModalFocus<HTMLElement>(!!drawer, { onDismiss: () => setDrawer(null) });
   // The codex counter is silent: a number on its tab, never a toast (D-53)
   const met = useGameStore((s) => metCount(s.learn));
   const codexNonce = useExplain((s) => s.codexNonce);

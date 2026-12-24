@@ -64,7 +64,8 @@ export default function Briefing({ situation }: { situation: Situation }) {
   const close = useExplain((s) => s.closeBriefing);
   const playerId = useGameStore((s) => s.worldState?.playerCountryId ?? null);
   const large = useGameStore((s) => s.learn.prefs.largeText);
-  const ref = useModalFocus<HTMLElement>(true);
+  // Its scrim is outside the layer and inert with the rest: a press outside closes it (useModalFocus)
+  const ref = useModalFocus<HTMLElement>(true, { onDismiss: close });
   useEffect(() => {
     noteMet(
       situation.whoIsWho.map((w) => w.entryId),

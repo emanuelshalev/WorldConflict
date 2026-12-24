@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useModalFocus } from '../lib/useModalFocus';
 import { loginOrRegister } from '../store/gameStore';
 
 const field = {
@@ -15,6 +16,8 @@ const field = {
 
 export function LoginScreen({ onClose }: { onClose?: () => void } = {}) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
+  // A layer over the title or the game (useModalFocus): the focus in it, Tab inside, the rest inert
+  const layer = useModalFocus<HTMLDivElement>(true);
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +38,10 @@ export function LoginScreen({ onClose }: { onClose?: () => void } = {}) {
 
   return (
     <div
+      ref={layer}
+      role="dialog"
+      aria-modal="true"
+      aria-label={mode === 'login' ? 'Sign in' : 'Register'}
       style={{
         position: 'fixed',
         inset: 0,
