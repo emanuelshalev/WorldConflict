@@ -254,6 +254,10 @@
 .v5-scene .opt-fx .mt-risk {
   color: var(--v5-hurt);
 }
+/* The count of backers is the short line's ("Recommended: 2 ministers"); the long line names them */
+.v5-scene .opt-rec .rec-count {
+  display: none;
+}
 .v5-scene .opt-rec {
   font-size: 0.9375rem;
   color: var(--v5-navy);
@@ -704,6 +708,13 @@ body:has([aria-modal='true']) .v5-scene .sc-bg[data-sheet]:popover-open {
   .v5-scene .opt-rec .rec-lead::after {
     content: ':';
   }
+  /* Backed by two or more: "Recommended: 2 ministers" (the names in the accessible name and the tooltip) */
+  .v5-scene .opt-rec:has(.rec-count) .rec-names {
+    display: none;
+  }
+  .v5-scene .opt-rec .rec-count {
+    display: inline;
+  }
 }
 @media (max-width: 1100px) and (min-width: 701px) {
   .thing.v5-scene {
@@ -879,6 +890,12 @@ body:has([aria-modal='true']) .v5-scene .sc-bg[data-sheet]:popover-open {
   :is(.desk-panel, .mapcard):is([data-fit='2'], [data-fit='3']) .v5-scene .opt-rec .rec-lead::after {
     content: ':';
   }
+  :is(.desk-panel, .mapcard):is([data-fit='2'], [data-fit='3']) .v5-scene .opt-rec:has(.rec-count) .rec-names {
+    display: none;
+  }
+  :is(.desk-panel, .mapcard):is([data-fit='2'], [data-fit='3']) .v5-scene .opt-rec .rec-count {
+    display: inline;
+  }
   :is(.desk-panel, .mapcard):is([data-fit='2'], [data-fit='3']) .thing.v5-scene .opt:not(.skipopt) > .opt-body > .opt-off {
     display: block;
     clear: both;
@@ -889,10 +906,12 @@ body:has([aria-modal='true']) .v5-scene .sc-bg[data-sheet]:popover-open {
   }
 }
 /* The short screen: "If you leave it" on the default's label line, left of its seal, so it takes no
-   row of its own in the 450 px; a little smaller there, the label kept clear of it. The desk's panel
-   and the phone keep it on its line under the goals. */
+   row of its own in the 450 px; a little smaller there, the label kept clear of it. Map mode's card
+   there folds the same way (the ruling on its card). The desk's panel and the phone keep it on its
+   line under the goals. */
 @container sheet (min-width: 25rem) and (max-width: 30rem) {
-  .desk-screen.is-low .thing.v5-scene .opt:has(.ans-foot .v5-stamp.leave) > .ans-side {
+  .desk-screen.is-low .thing.v5-scene .opt:has(.ans-foot .v5-stamp.leave) > .ans-side,
+  .game.is-low.mode-map .mapcard .thing.v5-scene .opt:has(.ans-foot .v5-stamp.leave) > .ans-side {
     grid-column: 2;
     grid-row: 1;
     align-self: start;
@@ -903,16 +922,19 @@ body:has([aria-modal='true']) .v5-scene .sc-bg[data-sheet]:popover-open {
     position: relative;
     z-index: 1;
   }
-  .desk-screen.is-low .thing.v5-scene .opt:has(.ans-foot .v5-stamp.leave) > .ans-side > .ans-foot {
+  .desk-screen.is-low .thing.v5-scene .opt:has(.ans-foot .v5-stamp.leave) > .ans-side > .ans-foot,
+  .game.is-low.mode-map .mapcard .thing.v5-scene .opt:has(.ans-foot .v5-stamp.leave) > .ans-side > .ans-foot {
     flex-direction: row;
   }
-  .desk-screen.is-low .thing.v5-scene .opt > .ans-side .v5-stamp.leave {
+  .desk-screen.is-low .thing.v5-scene .opt > .ans-side .v5-stamp.leave,
+  .game.is-low.mode-map .mapcard .thing.v5-scene .opt > .ans-side .v5-stamp.leave {
     padding: 0.06rem 0.35rem;
     border-width: 1.5px;
     letter-spacing: 0;
     transform: rotate(-2deg);
   }
-  .desk-screen.is-low .thing.v5-scene .opt:has(.ans-foot .v5-stamp.leave) > .opt-body > .opt-name {
+  .desk-screen.is-low .thing.v5-scene .opt:has(.ans-foot .v5-stamp.leave) > .opt-body > .opt-name,
+  .game.is-low.mode-map .mapcard .thing.v5-scene .opt:has(.ans-foot .v5-stamp.leave) > .opt-body > .opt-name {
     padding-right: 12rem;
   }
 }

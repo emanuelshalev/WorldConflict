@@ -22,8 +22,10 @@ const SHORT = '(min-width: 701px) and (max-height: 560px)';
 const GAP = 16;
 const WIDTH = 416;
 
-const section = () => document.querySelector<HTMLElement>('.desk-screen .desk-panel .sc-bg');
-const toButton = () => document.querySelector<HTMLElement>('.desk-screen .desk-panel [data-background]')?.focus();
+// Desk mode's panel, or Map mode's card (MapMonth mounts this too: on the short screen its card is
+// in the page flow, Background at its foot below the first view; it is never lifted into the sheet)
+const section = () => document.querySelector<HTMLElement>('.desk-screen .desk-panel .sc-bg, .map-month:not(.is-phone) .mapcard .sc-bg');
+const toButton = () => document.querySelector<HTMLElement>('.desk-screen .desk-panel [data-background], .map-month:not(.is-phone) .mapcard [data-background]')?.focus();
 
 function close() {
   setBackground(false);
@@ -65,7 +67,7 @@ function reveal(el: HTMLElement) {
 function apply(focus: boolean) {
   const el = section();
   if (!el || typeof el.showPopover !== 'function') return;
-  const want = window.matchMedia(SIZES).matches;
+  const want = window.matchMedia(SIZES).matches && !el.closest('.mapcard');
   const lifted = el.hasAttribute('data-sheet');
   if (!want) {
     if (lifted) {
@@ -117,7 +119,7 @@ export function BackgroundSheet() {
   // The scene can rebuild its section without this rendering (and the window can change size)
   useEffect(() => {
     if (typeof MutationObserver === 'undefined') return;
-    const root = document.querySelector('.desk-screen .desk-panel');
+    const root = document.querySelector('.desk-screen .desk-panel, .map-month:not(.is-phone) .mapcard');
     const mo = root ? new MutationObserver(() => apply(false)) : null;
     if (root) mo?.observe(root, { childList: true, subtree: true });
     const onResize = () => apply(false);

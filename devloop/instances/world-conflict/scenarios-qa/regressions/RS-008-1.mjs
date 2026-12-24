@@ -13,7 +13,11 @@
 // Seat: Hormuz Convoy as the United States, seed 4242 (_lib SEAT); month 1, and month 4 (three
 // months resolved with no orders and the default answers: a call on the desk and 7 recommended).
 // Sizes: the CEO's 3440x1440 first, then 3840x2160, 2560x1440, 1920x1080, 1599x900, 1440x900,
-// 1366x820, 1366x768, 1024x768 and 390x844.
+// 1366x820, 1366x768, 1024x768 and 390x844. Then the short screen's Map mode (the ruling on its card,
+// F-05-172): at 720x450 month 1's call and month 3's call, every answer and the Skip card whole in the
+// first view, the card never clipped (its scrollHeight is its height), no picture in it, the kicker
+// and title on the map's foot as its caption, the card starting with the ask, and "If you leave it"
+// beside the cost seal (RS0081_SHORT=0 leaves it out).
 //   node devloop/instances/world-conflict/scenarios-qa/regressions/RS-008-1.mjs <outDir> <baseUrl> <apiUrl>
 import fs from 'node:fs';
 import path from 'node:path';
@@ -230,6 +234,42 @@ async function open(size, months, mode) {
   return { ctx, page, errors };
 }
 
+// The short screen's Map mode at 720x450 (F-05-172): what the card shows and where, on one scene
+function shortMap() {
+  const W = innerWidth, H = innerHeight;
+  const shown = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+  const card = document.querySelector('.map-month:not(.is-phone) .mapcard');
+  if (!card) return { none: true };
+  const cs = getComputedStyle(card);
+  const r = card.getBoundingClientRect();
+  const thing = card.querySelector('article.thing');
+  const opts = [...card.querySelectorAll('.thing [data-region="answers"] .opt, .thing .skipopt')].filter(shown);
+  const cut = opts.filter((e) => { const b = e.getBoundingClientRect(); return b.top < -0.5 || b.bottom > H + 0.5 || b.left < -0.5 || b.right > W + 0.5; }).map((e) => e.innerText.split('\n')[0]);
+  const map = document.querySelector('.map-stage')?.getBoundingClientRect();
+  const cap = card.querySelector('.th-sit');
+  const c = cap?.getBoundingClientRect();
+  const thumbs = [...card.querySelectorAll('.sc-thumb, .th-sit img, .th-sit figure')].filter(shown).length;
+  // the first thing in the card's own flow (the caption is the map's) is the ask
+  const big = (e) => { const b = e.getBoundingClientRect(); return b.width > 2 && b.height > 2; };
+  const leaves = [...card.querySelectorAll('.thing *')].filter((e) => shown(e) && big(e) && e.children.length === 0 && e.textContent.trim());
+  const flow = leaves.filter((e) => !e.closest('.th-sit'));
+  flow.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+  const leave = card.querySelector('.thing .opt:has(.v5-stamp.leave)');
+  const stamp = leave?.querySelector('.v5-stamp.leave')?.getBoundingClientRect();
+  const label = leave?.querySelector('.opt-name')?.getBoundingClientRect();
+  return {
+    thing: thing?.dataset.thing, title: thing?.getAttribute('aria-label') ?? '',
+    answers: opts.length, lastIsSkip: !!opts.at(-1)?.classList.contains('skipopt'), cut,
+    sh: card.scrollHeight, ch: card.clientHeight, maxH: cs.maxHeight, ov: cs.overflowY,
+    cardLeft: Math.round(r.left), cardW: Math.round(r.width), mapW: map ? Math.round(map.width) : 0, mapRight: map ? Math.round(map.right) : 0,
+    capText: cap ? cap.innerText.replace(/\s+/g, ' ').trim() : '',
+    capOnMap: !!(c && map && c.width > 0 && c.left >= map.left - 0.5 && c.right <= map.right + 0.5 && c.bottom <= H + 0.5 && c.bottom >= H - 2),
+    thumbs, firstIsAsk: !!flow[0]?.closest('.ask'), first: (flow[0]?.textContent ?? '').trim().slice(0, 40),
+    small: leaves.filter((e) => parseFloat(getComputedStyle(e).fontSize) < 15).map((e) => `${getComputedStyle(e).fontSize} "${e.textContent.trim().slice(0, 30)}"`).slice(0, 5),
+    stampBeside: !leave ? null : !!(stamp && label && stamp.top < label.bottom && stamp.bottom > label.top && stamp.left > label.left),
+  };
+}
+
 const shots = path.join(out, 'shots');
 fs.mkdirSync(shots, { recursive: true });
 try {
@@ -319,6 +359,34 @@ try {
       await s.ctx.close();
     }
   }
+  if (process.env.RS0081_SHORT !== '0')
+    for (const [months, kind, name] of [[0, 'crisis', 'month 1 call'], [2, 'meeting', 'month 3 call']]) {
+      const label = `720x450 map ${name}`;
+      const s = await open('720x450', months, 'map');
+      const p = s.page;
+      for (let i = 0; i < 6; i++) {
+        if ((await p.locator('[data-region="item"] article.thing').first().getAttribute('data-thing').catch(() => '')) === kind) break;
+        await p.keyboard.press('j');
+        await p.waitForTimeout(700);
+      }
+      await p.evaluate(() => window.scrollTo(0, 0));
+      await p.waitForTimeout(400);
+      const m = await p.evaluate(shortMap);
+      const a = await p.evaluate(audit);
+      await p.screenshot({ path: path.join(shots, `720x450-map-m${months + 1}-call.png`) });
+      const at = `${label} (${m.title})`;
+      g.check(m.thing === kind, `${at}: the call is on the card (${m.thing})`);
+      g.check(m.answers >= 3 && m.lastIsSkip, `${at}: the answers and the Skip card last (${m.answers}, Skip last ${m.lastIsSkip})`);
+      g.check(!m.cut.length, `${at}: every answer and the Skip card whole in the first view (cut: ${m.cut.join('; ')})`);
+      g.check(Math.abs(m.sh - m.ch) <= 1 && m.maxH === 'none' && m.ov !== 'hidden', `${at}: the card never clips (scrollHeight ${m.sh}, height ${m.ch}, max-height ${m.maxH}, overflow ${m.ov})`);
+      g.check(m.cardW >= 440 && m.cardW <= 500 && m.cardLeft >= m.mapRight - 1 && m.mapW >= 200, `${at}: the card is Desk mode's scene column, the map the rest (card ${m.cardW} px at ${m.cardLeft}, map ${m.mapW} px)`);
+      g.check(m.thumbs === 0 && m.capOnMap && m.capText.length > 0, `${at}: no picture in the card; its kicker and title are the map's caption at its foot ("${m.capText.slice(0, 60)}")`);
+      g.check(m.firstIsAsk, `${at}: the card starts with the ask ("${m.first}")`);
+      if (m.stampBeside !== null) g.check(m.stampBeside, `${at}: "If you leave it" sits beside the cost seal on the answer's label line`);
+      g.check(!m.small.length && !a.truncated.length, `${at}: no text on the card under 15 px and no cut button text (${[...m.small, ...a.truncated].join('; ')})`);
+      g.check(s.errors.length === 0, `${at}: no page errors (${s.errors.slice(0, 2).join(' | ')})`);
+      await s.ctx.close();
+    }
 } catch (e) {
   g.check(false, `threw: ${e.message.split('\n')[0]}`);
 } finally {

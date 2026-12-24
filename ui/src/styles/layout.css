@@ -438,15 +438,12 @@ html { font-size: clamp(16px, calc(0.42vmin + 11.5px), 22px); }
   .mapcard .th-ans .sel-badge { min-height: 0; padding: 2px 10px; margin-bottom: 6px; line-height: 1.25; }
   .mapcard[data-fit='3'] .th-hero .txt { padding: .3rem .75rem; }
   /* Its tightest fit makes the room "Recommended" takes (every answer and Skip still whole at
-     1024x768, months 1 to 4 measured): the small picture goes (the map is the picture here), the
-     cards a little tighter, and a line backed by two ministers says "Recommended" alone (the card's
-     accessible name keeps every word; one minister keeps the short line, "Recommended: Chief of Staff") */
+     1024x768, months 1 to 4 measured): the small picture goes (the map is the picture here) and the
+     cards are a little tighter; a line backed by two ministers is the short line's count,
+     "Recommended: 2 ministers" (scene.css) */
   .mapcard[data-fit='3'] { padding-block: .55rem; }
   .mapcard[data-fit='3'] .sc-thumb { display: none; }
   .mapcard[data-fit='3'] .thing.v5-scene .opt { padding-block: .22rem; }
-  .mapcard[data-fit='3'] .thing.v5-scene .opt:not(.skipopt) > .opt-body > .opt-rec:has(> span > .rec-by) { font-size: 0; }
-  .mapcard[data-fit='3'] .thing.v5-scene .opt-rec:has(> span > .rec-by) .rec-lead { font-size: .9375rem; }
-  .mapcard[data-fit='3'] .thing.v5-scene .opt-rec:has(> span > .rec-by) .rec-lead::after { content: none; }
 }
 @media (min-width: 1600px) { .map-month { grid-template-columns: clamp(26rem, 26vw, 42rem) minmax(0, 1fr) 25rem; } }
 @media (min-width: 2240px) { .map-month { grid-template-columns: clamp(26rem, 24vw, 44rem) minmax(0, 1fr) 27rem; } }
@@ -668,22 +665,42 @@ button.slip:hover { background: rgba(255, 253, 247, 0.85); }
   .phone-month .ph-chart { position: relative; height: 186px; overflow: hidden; border-bottom: 1px solid var(--v5-line); background: var(--v5-ocean); }
 }
 
-/* ---------- Map mode on the short screen (the layout ruling 2.3): the page flows as on the desk. The
-   first view is the pinned line, the strip as one row, then the scene card on the left (55%) beside
-   the map; the Plan bar follows below the first view, reached by scroll or Tab ---------- */
+/* ---------- Map mode on the short screen (701 wide and up, 560 tall or less; the layout ruling 2.3
+   and the ruling on its card): the page flows as on the desk, the Plan bar below the first view. Desk
+   mode's frame with the globe for the chart. The map is fixed on the left at the chart's 240 px, the
+   card takes Desk mode's scene column in the page flow and folds as Desk mode does (fit 3: the leave
+   stamp beside the cost seal, each goal line short, both sides of a mixed answer named). It never
+   clips: no top height, no hidden overflow, so a call that does not fit fails its guard instead of
+   being cut. It has no picture: the scene's kicker and title sit on the map's foot as its caption,
+   and the card starts with the ask. */
 .game.is-low.mode-map { position: static; display: flex; flex-direction: column; min-height: 100vh; }
 .game.is-low.mode-map .game-top { display: contents; }
 .game.is-low.mode-map .game-strip { order: 1; position: relative; z-index: 2; background: var(--v5-night, #0d1a26); }
-.game.is-low.mode-map .game-body { order: 2; display: grid; position: relative; grid-template-columns: minmax(0, 1fr); grid-template-rows: calc(100vh - var(--band-h, 47px) - var(--strip-h, 44px)) auto; min-height: 0; }
-.game.is-low.mode-map .game-body > .map-stage { grid-row: 1; grid-column: 1; position: relative; inset: auto; height: auto; }
-.game.is-low.mode-map .game-body > .map-month { grid-row: 1; grid-column: 1; position: relative; inset: auto; grid-template-columns: 55% minmax(0, 1fr); padding: .4rem; gap: .4rem; }
-.game.is-low.mode-map .game-body > .plan.f-bar { grid-row: 2; grid-column: 1; }
+.game.is-low.mode-map .game-body { order: 2; display: block; position: static; }
+.game.is-low.mode-map .game-body > .map-stage { position: fixed; inset: var(--band-h, 47px) auto 0 0; width: 240px; height: auto; z-index: 0; }
+.game.is-low.mode-map .game-body > .map-month { position: static; inset: auto; display: block; margin-left: 240px; padding: .35rem .6rem .6rem; }
+.game.is-low.mode-map .map-left { display: block; }
+.game.is-low.mode-map .map-left > * + * { margin-top: .4rem; }
+.game.is-low.mode-map .mapcard { max-height: none; overflow: visible; padding: .2rem .6rem .6rem; border-radius: .6rem; }
+.game.is-low.mode-map .game-body > .plan.f-bar { margin-left: 240px; }
+.game.is-low.mode-map .mapcard .thing .th-sit {
+  position: fixed; left: 0; bottom: 0; width: 240px; z-index: 3; margin: 0; padding: .35rem .6rem .45rem;
+  background: rgb(6, 20, 32); border-top: 1px solid var(--v5-line);
+  --v5-p-ink: #f4efe4; --v5-p-ink-2: #d8d1c2; color: #f4efe4;
+}
+.game.is-low.mode-map .mapcard .thing .th-sit .sc-thumb { display: none; }
+.game.is-low.mode-map .mapcard .thing .th-sit .txt { padding: 0; }
 .game.is-low.mode-map .game-strip .mb-where { display: none; }
-.game.is-low.mode-map .mapcard { padding: .6rem; border-radius: .6rem; }
-.game.is-low.mode-map .map-stage .layer-bar { left: calc(55% + 1rem) !important; right: .4rem !important; top: .4rem !important; bottom: auto !important; height: auto; flex-wrap: wrap; }
+.game.is-low.mode-map .map-stage .layer-bar { left: .4rem !important; right: .4rem !important; top: calc(var(--strip-h, 44px) + .4rem) !important; bottom: auto !important; height: auto; flex-wrap: wrap; }
+.game.is-low.mode-map .map-stage .layer-bar .lbl { display: none; }
 .game.is-low.mode-map .plan.f-bar { padding: .3rem .6rem; gap: .5rem; }
 .game.is-low.mode-map .plan.f-bar .execute-btn { min-height: 2.5rem; padding: .3rem .9rem; }
-.game.is-low.mode-map .maplibregl-ctrl-bottom-left { left: calc(55% + 1rem); }
+/* In the card's column the bar wraps: what executing now does across the top, then Review and Execute */
+.game.is-low.mode-map .plan.f-bar { flex-wrap: wrap; row-gap: .4rem; }
+.game.is-low.mode-map .plan.f-bar .pbar-line { order: -1; flex: 1 1 100%; }
+.game.is-low.mode-map .plan.f-bar .pbar-exec { margin-left: auto; padding-left: .6rem; }
+.game.is-low.mode-map .plan.f-bar .plan-panel { left: .6rem; right: .6rem; width: auto; }
+.game.is-low.mode-map .maplibregl-ctrl-bottom-left { left: 0; bottom: 6.5rem; }
 /* An order view under 1280 wide: the panel takes the width, the Plan's bar runs below it */
 .desk-screen.is-atlas.has-bar { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 .desk-screen.is-atlas.has-bar > .desk-panel { position: relative; inset: auto; width: auto; margin: .35rem .5rem 0; padding: .6rem .8rem; border-radius: var(--v5-r-md); min-height: 0; }
