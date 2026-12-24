@@ -1,10 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { IconMessageCircle, IconSearch } from '@tabler/icons-react';
-import { type CallCard, type DecisionOption, type Impact, type Meeting, MEETING_SLOTS, type MissionNote, type PendingDecision, approveProposal, countryName, crisisAnswer, leftAnswer, monthView, orderKey, removeQueuedSlot, useGameStore, usePlayerCountry } from '../../store/gameStore';
+import { type CallCard, type DecisionOption, type Impact, type Meeting, MEETING_SLOTS, type MissionNote, type PendingDecision, approveProposal, countryName, crisisAnswer, monthView, orderKey, removeQueuedSlot, useGameStore, usePlayerCountry } from '../../store/gameStore';
 import { type MonthBlock, type MonthView, answerBlock, capitalBlock } from '../../lib/availability';
 import { ADVISOR_NAMES, monthLabel } from '../../lib/format';
-import { cabinetPick, crisisSelection, effectWords, goalName, meetingAdviser, meetingPick, meetingSelection, missionPick, missionTag, mixedLine, proposalEffects, splitLede } from '../../lib/month';
-import { type AgendaItem, advisersLine, agendaItems, neighbours, openItem, callWhy, callSides, chooseAnswer, chooseMove, chooseSmall, costPhrase, currentItem, meetingTitle, ministerFor, skipItem, skipMeaning, undoSkip, unchooseMove } from '../../lib/agenda';
+import { PASS_TEXT, cabinetPick, crisisSelection, effectWords, goalName, isPassed, leaveAnswer, mayPass, meetingAdviser, meetingPick, meetingSelection, missionPick, missionTag, mixedLine, proposalEffects, splitLede } from '../../lib/month';
+import { type AgendaItem, advisersLine, agendaItems, neighbours, openItem, callWhy, callSides, chooseAnswer, chooseMove, chooseSmall, costPhrase, currentItem, letPass, meetingTitle, ministerFor, skipItem, skipMeaning, undoPass, undoSkip, unchooseMove } from '../../lib/agenda';
 import { leavesIf } from '../../lib/budget';
 import { TERMS } from '../../lib/glossary';
 import { SceneFrame } from '../../scenes/SceneFrame';
@@ -331,11 +331,15 @@ function DecisionThing({ item, compact }: { item: AgendaItem; compact: boolean }
   const recTag = rec ? missionTag(missionImpact[d.id]?.[rec.id], status) : null;
   const disagree = !call && !meeting && rec && best && best.id !== rec.id && !decided && (advice?.missionNotes ? note?.switchFrom?.cabinetId === rec.id : recTag?.tone === 'risk');
   const consult = () => useGameStore.getState().consult(lead, `${d.title}: what do you advise, and what are the risks of each option?`);
-  // "If you leave it" (design review 4.3): the answer the month gets when the player leaves the card,
-  // kept apart from "Recommended by": a routine crisis goes with the cabinet's, a call with none
-  // until its deadline (lib/month leaveText says so on the Skip card)
-  const world = useGameStore.getState().worldState;
-  const leaveOpt = meeting ? null : call ? leftAnswer(world, d as PendingDecision) : cabinetPick(d);
+  // "If you leave it" (design review 4.3, D-130): the answer the month gets when the player leaves
+  // the card, its default (on a call the Chief of Staff's pick when they make the calls), kept apart
+  // from "Recommended by"; none on a crisis let pass (Background's Let it pass)
+  const st = useGameStore.getState();
+  const world = st.worldState;
+  const passed = !meeting && isPassed(st, d as PendingDecision);
+  const leaveOpt = meeting || passed ? null : leaveAnswer(st, d as PendingDecision);
+  // The engine accepts no answer only before the crisis's deadline month (D-132): then Background offers Let it pass
+  const passable = !meeting && mayPass(world, d as PendingDecision);
   const flash = world?.flashpointId;
   return (
     <article className="thing v5 v5-scene v5-paper" data-thing={item.kind} aria-label={item.title}>
@@ -489,6 +493,21 @@ function DecisionThing({ item, compact }: { item: AgendaItem; compact: boolean }
             {!compact && <GoalsAtStake id={d.id} options={options} cls="in-bg" />}
             {!compact && <Story countries={d.affectedCountries} />}
             {!meeting && <SituationButton blocks={[d.situation, ...options.map((o) => o.description)]} cardTitle={d.title} />}
+            {/* Let it pass (D-132): no answer and no effect, a deliberate choice one tap away, offered
+                only where the engine accepts no answer (before the crisis's deadline month) */}
+            {passable &&
+              (passed ? (
+                <p className="sc-bg-pass" role="status" data-let-pass="on">
+                  You let it pass: no answer, no effect.{' '}
+                  <button type="button" className="v5-link" onClick={() => undoPass(item)}>
+                    Answer it after all
+                  </button>
+                </p>
+              ) : (
+                <button type="button" className="wc-btn small sc-bg-pass" onClick={() => letPass(item)} data-let-pass="">
+                  {PASS_TEXT}
+                </button>
+              ))}
             {/* Folded (fit 1 and up) the advisers' voices give way: Ask your staff is here then, one tap
                 from the same place on every scene */}
             {!compact && (

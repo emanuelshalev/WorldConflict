@@ -270,8 +270,8 @@ describe("D84-SETTING: Let the Chief of Staff make my calls restores the full on
 
 describe("D84-DESK-TRUTH: what the desk says happens to each crisis is what Execute sends (setupMonth)", () => {
   // design-review-your-call.md RC-1: a call crisis was sent without an answer while the desk said
-  // "Recommended: X". Now a call with the setting off has no answer and the desk says what leaving
-  // it does; with the setting on it starts on the Chief of Staff's pick. Three answers: default a
+  // "Recommended: X". Since D-130 every crisis left alone, a call included, is on its default and
+  // the desk says what leaving it sends; with the setting on a call starts on the Chief of Staff's pick. Three answers: default a
   // (costs 1), chief b (price 1), cabinet c
   let stored: string | null = null;
   beforeEach(() => {
@@ -326,35 +326,56 @@ describe("D84-DESK-TRUTH: what the desk says happens to each crisis is what Exec
     return { useGameStore, month, shown };
   };
 
-  it("setting off: the call has no answer, the desk names what leaving it does, and Accept all leaves it open", async () => {
+  it("setting off (D-130): every crisis starts on its default, the desk says what leaving it sends, Accept all leaves the call on it", async () => {
     const { useGameStore, month, shown } = await open(false);
     const s = useGameStore.getState();
-    expect(s.decisionChoices).toEqual({ routine: "c" });
+    expect(s.decisionChoices).toEqual({ routine: "a", call: "a" });
     expect(shown("call").kind).toBe("waiting");
-    expect(shown("call").option).toBeUndefined();
-    // The engine's default answer runs at the deadline (turn.ts resolveDecisions), with its cost
+    expect(shown("call").option?.id).toBe("a");
+    // The default runs whether the deadline has come or not (turn.ts resolveDecisions takes it as sent)
     expect(shown("call").text).toBe("No answer yet. If you leave it: answer a · ◆ 1");
+    expect(shown("routine").text).toBe("No answer yet. If you leave it: answer a · ◆ 1");
+    // A payload with no sequence keeps the old Choose all: the routine crisis on the cabinet's pick
     expect(month.pendingApprovals().crises).toEqual(["routine"]);
     month.approveAll();
     const after = useGameStore.getState();
+    expect(after.decisionChoices.routine).toBe("c");
     expect(after.reviewed.call).toBeUndefined();
-    expect(after.decisionChoices.call).toBeUndefined(); // Execute sends none: the engine default runs
+    expect(after.decisionChoices.call).toBe("a"); // Execute sends the default
     expect(shown("call").text).toBe("No answer yet. If you leave it: answer a · ◆ 1");
   });
 
-  it("setting off, before the crisis's deadline month: leaving it passes with no answer", async () => {
-    const { shown } = await open(false, 0);
-    expect(shown("call").text).toBe("No answer yet. If you leave it, the crisis passes with no effect"); // N-3 wording
+  it("before the crisis's deadline month (D-132): left alone it sends its default; Let it pass sends none", async () => {
+    const { useGameStore, month, shown } = await open(false, 0);
+    expect(useGameStore.getState().decisionChoices.call).toBe("a");
+    expect(shown("call").text).toBe("No answer yet. If you leave it: answer a · ◆ 1");
+    const d = useGameStore.getState().pendingDecisions.find((x) => x.id === "call")!;
+    expect(month.mayPass(useGameStore.getState().worldState, d)).toBe(true);
+    const agenda = await import("../../ui/src/lib/agenda.js");
+    const item = () => agenda.agendaItems().find((x) => x.key === "crisis:call")!;
+    agenda.letPass(item());
+    expect(useGameStore.getState().decisionChoices.call).toBeUndefined();
+    expect(shown("call").text).toBe("Let it pass: no answer, no effect.");
+    expect(item().state).toBe("skipped");
+    agenda.undoPass(item());
+    expect(useGameStore.getState().decisionChoices.call).toBe("a");
+    // From the deadline month the engine runs the default for an unanswered crisis: no Let it pass
+    const late = await open(false, 1);
+    const dl = late.useGameStore.getState().pendingDecisions.find((x) => x.id === "call")!;
+    expect(late.month.mayPass(late.useGameStore.getState().worldState, dl)).toBe(false);
   });
 
-  it("an open call holds no price; the meters count what leaving it does, and a picked priced answer pays its price", async () => {
+  it("the meters count what leaving each crisis sends, and a picked priced answer pays its price", async () => {
     const { useGameStore } = await open(false);
     const { capitalLeft } = await import("../../ui/src/store/gameStore.js");
-    expect(capitalLeft(useGameStore.getState())).toBe(3); // 4 minus the default answer's cost
+    expect(capitalLeft(useGameStore.getState())).toBe(2); // 4 minus the two defaults' cost
     useGameStore.getState().chooseDecision("call", "b");
-    expect(capitalLeft(useGameStore.getState())).toBe(3); // 4 minus the price of b
+    expect(capitalLeft(useGameStore.getState())).toBe(2); // 4 minus the routine default and the price of b
     const early = await open(false, 0);
-    expect(capitalLeft(early.useGameStore.getState())).toBe(4); // leaving it passes: nothing paid
+    expect(capitalLeft(early.useGameStore.getState())).toBe(2); // the defaults run before the deadline too
+    const agenda = await import("../../ui/src/lib/agenda.js");
+    agenda.letPass(agenda.agendaItems().find((x) => x.key === "crisis:call")!);
+    expect(capitalLeft(early.useGameStore.getState())).toBe(3); // let pass: nothing paid for it
   });
 
   it("setting on: the call starts on the Chief of Staff's pick and Accept all accepts it", async () => {
@@ -373,7 +394,7 @@ describe("D84-DESK-TRUTH: what the desk says happens to each crisis is what Exec
     expect(useGameStore.getState().decisionChoices.call).toBe("b");
     expect(shown("call").text).toBe("Recommended: answer b");
     useGameStore.setState({ chiefCalls: false });
-    expect(useGameStore.getState().decisionChoices.call).toBeUndefined();
+    expect(useGameStore.getState().decisionChoices.call).toBe("a"); // back on its default
     useGameStore.setState({ chiefCalls: true });
     month.approveAll();
     expect(useGameStore.getState().decisionChoices.call).toBe("b");
@@ -391,10 +412,10 @@ describe("D84-DESK-TRUTH: what the desk says happens to each crisis is what Exec
     }
   });
 
-  it("a saved desk follows the same rules: a missing staff pick is filled, an unreviewed call answer is dropped", async () => {
+  it("a saved desk follows the same rules: an unreviewed answer goes back to the default, a chosen one is kept", async () => {
     stored = JSON.stringify({ pendingActions: [], decisionChoices: { call: "c" }, reviewed: {}, dismissedStaff: [] });
     const first = await open(false);
-    expect(first.useGameStore.getState().decisionChoices).toEqual({ routine: "c" });
+    expect(first.useGameStore.getState().decisionChoices).toEqual({ routine: "a", call: "a" });
     stored = JSON.stringify({ pendingActions: [], decisionChoices: { routine: "b", call: "c" }, reviewed: { routine: true, call: true }, dismissedStaff: [] });
     vi.resetModules();
     const again = await open(false);

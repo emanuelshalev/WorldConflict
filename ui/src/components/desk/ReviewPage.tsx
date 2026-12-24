@@ -118,7 +118,7 @@ export function ReviewPage({ phone = false }: { phone?: boolean }) {
         {left.length > 0 && (
           <section aria-label="Not decided" className="rv-left" data-not-decided="">
             <h2>Not decided ({left.length})</h2>
-            <p className="rv-sum">{leftSummary(left)} Choose all recommended decides them.</p>
+            <p className="rv-sum">{leftSummary(left)} Choose all recommended decides the ones your ministers take.</p>
             <ul className="prows">
               {left.map((x) => (
                 <li key={x.key} className="prow" data-review-row={x.kind}>

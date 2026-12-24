@@ -1,6 +1,6 @@
 import { type CallCard, type DecisionOption, type GameState, type Meeting, type PendingDecision, type QueueResult, type YourCall, countryName, orderKey, queueOrder, useGameStore } from '../store/gameStore';
 import { ADVISOR_NAMES } from './format';
-import { type CallSet, approveAll, cabinetPick, callSet, crisisChoices, effectWords, goalName, leaveText, meetingAdviser, meetingPick, missionTag, primaryItem, proposalEffects, splitLede } from './month';
+import { type CallSet, PASS_TEXT, approveAll, cabinetPick, callSet, chiefPick, crisisChoices, defaultAnswer, effectWords, goalName, isPassed, leaveAnswer, leaveText, meetingAdviser, meetingPick, missionTag, passKey, primaryItem, proposalEffects, splitLede } from './month';
 import { pcCost } from './actions';
 import { goalInSentence } from './goals';
 import { keepLine } from './budget';
@@ -106,7 +106,9 @@ export function simpleAgenda(state: GameState = useGameStore.getState()): boolea
 export function smallMeetings(state: GameState = useGameStore.getState()): Meeting[] {
   const agenda = state.worldState?.agenda ?? [];
   const deputies = new Set(state.advice?.deputies ?? []);
-  const small = agenda.filter((m) => !hasImpact(state, m.id) && (deputies.has(m.id) || (!state.advice && (m.kind === 'STAFF' || m.kind === 'PRESS'))));
+  // The sequence's one more card is a step of its own, never folded into the group
+  const more = state.advice?.sequence?.more;
+  const small = agenda.filter((m) => m.id !== more && !hasImpact(state, m.id) && (deputies.has(m.id) || (!state.advice && (m.kind === 'STAFF' || m.kind === 'PRESS'))));
   return small.length >= 2 ? small : [];
 }
 
@@ -126,11 +128,16 @@ export function agendaItems(state: GameState = useGameStore.getState()): AgendaI
     const key = `crisis:${d.id}`;
     const cab = cabinetPick(d);
     const call = calls.crises.has(d.id);
-    // The answer in choices is what Execute sends: a call left open (D-85) has none, never the cabinet's
+    // The answer in choices is what Execute sends: left alone, the crisis's default (decision 4.2),
+    // never the cabinet's; on a call the Chief of Staff's pick when they make the calls; none when
+    // the player let it pass
     const chosen = d.options.find((o) => o.id === state.decisionChoices[d.id]);
     const decided = !!state.reviewed[d.id] && !!chosen;
-    const st: AgendaState = decided ? 'decided' : skipped[key] ? 'skipped' : 'todo';
-    const leave = chosen ? undefined : leaveText(d, world);
+    const passed = isPassed(state, d);
+    const chief = !state.reviewed[d.id] ? chiefPick(state, d) : undefined;
+    const st: AgendaState = decided ? 'decided' : skipped[key] || passed ? 'skipped' : 'todo';
+    // What leaving it does, while the player has not answered it (none when the Chief of Staff answers it)
+    const leave = decided || chief ? undefined : passed ? PASS_TEXT : leaveText(d);
     items.push({
       key,
       kind: 'crisis',
@@ -141,14 +148,15 @@ export function agendaItems(state: GameState = useGameStore.getState()): AgendaI
         st === 'decided'
           ? `Decided: ${chosen?.label ?? ''}`
           : st === 'skipped'
-            ? chosen
-              ? `Skipped: your cabinet goes with ${chosen.label}`
+            ? passed
+              ? PASS_TEXT
               : `Skipped. ${leave ?? ''}`.trim()
             : leave
               ? `To do. No answer yet. ${leave}`
               : 'To do',
-      // On a call the recommended answer is the Chief of Staff's, and only when they make the calls
-      rec: chosen?.label ?? (call ? undefined : cab.label),
+      // What the advisers recommend: the cabinet's pick; on a call the Chief of Staff's, and only
+      // when they make the calls; the player's own answer once chosen
+      rec: decided ? chosen?.label : call ? chief?.label : cab.label,
       decision: d,
       call,
       yourCall: calls.byId[d.id],
@@ -297,29 +305,32 @@ export function agendaProgress(items: readonly AgendaItem[]): { done: number; to
   return { done, total: need.length, left: need.length - done };
 }
 
-/** The thing on screen: the chosen one, else the first still to do, else the first. */
+/**
+ * The thing on screen: the chosen one, else the first step of the month's sequence still to do
+ * (its order, D-129), else the first thing still to do, else the first.
+ */
 export function currentItem(items: readonly AgendaItem[], key: string | null = useGameStore.getState().agendaKey): AgendaItem | undefined {
-  return (key ? items.find((x) => x.key === key) : undefined) ?? items.find((x) => x.state === 'todo') ?? items[0];
+  const chosen = key ? items.find((x) => x.key === key) : undefined;
+  if (chosen) return chosen;
+  const steps = monthSteps(items).steps.map((x) => x.item);
+  return steps.find((x) => x.state === 'todo') ?? items.find((x) => x.state === 'todo') ?? steps[0] ?? items[0];
 }
 
 /** What Skip means for a thing: who answers, what they say, what it costs (design-agenda 0.3, 0.12 D5). */
 export function skipMeaning(item: AgendaItem, state: GameState = useGameStore.getState()): SkipMeaning {
-  if (item.kind === 'crisis' && item.decision && item.call) {
-    // D-85 item 5: the one honest statement of what leaving a call does, from the engine's rule
-    // (lib/month leaveText): before the deadline month nothing happens and the crisis passes; from
-    // it the default answer applies with its cost. The same words as the badge and the plan
-    return { label: 'Leave it open', means: `${leaveText(item.decision, state.worldState)}.`, after: 'You can still make this call before you execute.' };
+  if (item.kind === 'crisis' && item.decision) {
+    // Decision 4.2, D-130, D-131: Skip leaves the crisis, and leaving it sends its default (on a
+    // call the Chief of Staff's pick when they make the calls), the answer "If you leave it" marks;
+    // the same words as the badge and the plan
+    const o = leaveAnswer(state, item.decision);
+    const by = chiefPick(state, item.decision) ? "the Chief of Staff's answer" : 'its default answer';
+    return { label: `If you leave it: ${o.label}`, means: `Execute sends ${by}. ${costPhrase(o)}.`, short: `Execute sends ${o.label}.`, after: `You can still ${item.call ? 'make this call' : 'choose'} before you execute.` };
   }
   if (item.kind === 'move') {
     const mv = item.yourCall;
     // The engine's words say no order is given; the numbers are the band's (lib/budget capitalOutlook, DR-INT-2)
     const text = mv?.skip.text ?? 'No move for your mission.';
     return { label: mv?.skip.label ?? 'Hold this month', means: `${text} ${keepLine(state)}`, short: text, after: 'You can still make your move before you execute.' };
-  }
-  if (item.kind === 'crisis' && item.decision) {
-    const d = item.decision;
-    const pick = d.options.find((o) => o.id === state.decisionChoices[d.id]) ?? cabinetPick(d);
-    return { label: 'Skip for now: your cabinet decides', means: `Your cabinet goes with its recommendation, ${pick.label}.`, after: 'You can come back before you execute.' };
   }
   if (item.kind === 'meeting' && item.meeting) {
     const m = item.meeting;
@@ -344,13 +355,13 @@ export function skipMeaning(item: AgendaItem, state: GameState = useGameStore.ge
  * recommendation the player did not choose.
  */
 export function executeMeaning(item: AgendaItem, state: GameState = useGameStore.getState()): string {
-  if (item.kind === 'crisis' && item.decision && item.call) return skipMeaning(item, state).means;
-  if (item.kind === 'move') return skipMeaning(item, state).means;
+  if (item.kind === 'crisis' && item.decision && isPassed(state, item.decision)) return `${PASS_TEXT}.`;
   if (item.kind === 'crisis' && item.decision) {
-    const d = item.decision;
-    const pick = d.options.find((o) => o.id === state.decisionChoices[d.id]) ?? cabinetPick(d);
-    return `Your cabinet's answer goes: ${pick.label}.`;
+    // Left alone it sends its default (D-130), or the Chief of Staff's pick on a call when they make the calls
+    const o = leaveAnswer(state, item.decision);
+    return `${chiefPick(state, item.decision) ? "The Chief of Staff's answer" : 'Its default answer'} goes: ${o.label}.`;
   }
+  if (item.kind === 'move') return skipMeaning(item, state).means;
   if (item.kind === 'meeting' && item.meeting) {
     const m = item.meeting;
     const o = m.options.find((x) => x.id === m.defaultOptionId);
@@ -475,17 +486,43 @@ export function skipItem(item: AgendaItem): void {
   const choices = { ...s.decisionChoices };
   const reviewed = { ...s.reviewed };
   if (item.decision) {
-    // A skipped call has no answer (the engine's default, D-84 R7); a routine crisis keeps the cabinet's
-    if (item.call) delete choices[item.decision.id];
-    else if (!choices[item.decision.id]) choices[item.decision.id] = cabinetPick(item.decision).id;
+    // Skip sends what leaving it sends (D-131): its default, or the Chief of Staff's pick on a call
+    choices[item.decision.id] = leaveAnswer(s, item.decision).id;
     delete reviewed[item.decision.id];
   }
   for (const m of item.meeting ? [item.meeting] : (item.meetings ?? [])) {
     if (m.defaultOptionId) choices[m.id] = m.defaultOptionId;
     delete reviewed[m.id];
   }
-  useGameStore.setState({ decisionChoices: choices, reviewed, skipped: { ...s.skipped, [item.key]: true } });
+  const skipped = { ...s.skipped, [item.key]: true as const };
+  if (item.decision) delete skipped[passKey(item.decision.id)];
+  useGameStore.setState({ decisionChoices: choices, reviewed, skipped });
   advance(item.key);
+}
+
+/**
+ * Background's "Let it pass" (D-132): the crisis goes with no answer and no effect, which the engine
+ * accepts only before its deadline month (lib/month mayPass); the card is then left, as Skip leaves it.
+ */
+export function letPass(item: AgendaItem): void {
+  const d = item.decision;
+  if (!d) return;
+  const s = useGameStore.getState();
+  const reviewed = { ...s.reviewed };
+  delete reviewed[d.id];
+  const skipped: Record<string, true> = { ...s.skipped, [passKey(d.id)]: true };
+  delete skipped[item.key];
+  useGameStore.setState({ reviewed, skipped, decisionChoices: crisisChoices({ ...s, reviewed, skipped }, s.decisionChoices, reviewed) });
+}
+
+/** Answer a crisis let pass after all: it is back on what leaving it sends, to do again. */
+export function undoPass(item: AgendaItem): void {
+  const d = item.decision;
+  if (!d) return;
+  const s = useGameStore.getState();
+  const skipped = { ...s.skipped };
+  delete skipped[passKey(d.id)];
+  useGameStore.setState({ skipped, decisionChoices: crisisChoices({ ...s, skipped }, s.decisionChoices) });
 }
 
 /** Undo a skip: the thing is to do again. */
@@ -509,22 +546,35 @@ export function openItem(key: string): void {
   useGameStore.setState({ agendaKey: key, review: false, listOpen: false, focus: { kind: 'mission' }, deskMode: s.deskMode });
 }
 
-/** After a choice: in "One at a time" the next thing still to do opens; when none is left, the review page. */
+/**
+ * After a choice: in "One at a time" the next step still to do opens (the month's sequence, never a
+ * thing of the stack, D-129); a thing of the stack chosen from its list opens the stack's next one
+ * still to do; when none is left, the review page.
+ */
 export function advance(from: string): void {
   const s = useGameStore.getState();
   if (s.deskView === 'full') return;
   const items = agendaItems(s);
-  const at = items.findIndex((x) => x.key === from);
-  const order = [...items.slice(at + 1), ...items.slice(0, Math.max(0, at))];
+  const { steps, rest } = monthSteps(items, s);
+  const walk = steps.some((x) => x.item.key === from) ? steps.map((x) => x.item) : rest.some((x) => x.key === from) ? rest : steps.map((x) => x.item);
+  const at = walk.findIndex((x) => x.key === from);
+  const order = [...walk.slice(at + 1), ...walk.slice(0, Math.max(0, at))];
   const next = order.find((x) => x.state === 'todo');
   if (next) useGameStore.setState({ agendaKey: next.key });
   else if (s.deskMode === 'desk') useGameStore.setState({ agendaKey: from, review: true });
 }
 
-/** The thing before and after the current one (Back and Next). */
-export function neighbours(items: readonly AgendaItem[], cur: AgendaItem | undefined): { back?: AgendaItem; next?: AgendaItem } {
-  const at = cur ? items.findIndex((x) => x.key === cur.key) : -1;
-  return { back: at > 0 ? items[at - 1] : undefined, next: at >= 0 ? items[at + 1] : items[0] };
+/**
+ * The step before and after the current one (Back and Next) in the month's sequence (D-129): Next
+ * from the last step is undefined, which means Check and execute (the review); from a thing of the
+ * stack or your own orders, Back is the last step and Next the review. No thing of the stack opens
+ * by Next: the stack opens only from its count.
+ */
+export function neighbours(items: readonly AgendaItem[], cur: AgendaItem | undefined, state: GameState = useGameStore.getState()): { back?: AgendaItem; next?: AgendaItem } {
+  const walk = monthSteps(items, state).steps.map((x) => x.item);
+  const at = cur ? walk.findIndex((x) => x.key === cur.key) : -1;
+  if (at < 0) return { back: cur ? walk[walk.length - 1] : undefined, next: cur ? undefined : walk[0] };
+  return { back: at > 0 ? walk[at - 1] : undefined, next: walk[at + 1] };
 }
 
 /** "If you execute now:" in 1 to 3 plain bullets (design-agenda 0.6): yours, the ministers' with costs, what does not run. */
@@ -535,16 +585,19 @@ export function executeNow(state: GameState = useGameStore.getState()): string[]
   // D-84 R8: each open call first, with what skipping it means
   const items = agendaItems(state);
   // A call with an answer the player did not press is on the Chief of Staff's pick (setting on): it runs
-  const callItems = items.filter((x) => x.call && x.state !== 'decided' && (x.kind === 'move' ? !x.rec || x.state === 'skipped' : !!x.leave));
+  const passed = items.filter((x) => x.kind === 'crisis' && x.decision && isPassed(state, x.decision));
+  const callItems = items.filter((x) => x.call && x.state !== 'decided' && !passed.includes(x) && (x.kind === 'move' ? !x.rec || x.state === 'skipped' : !!x.leave));
   for (const c of callItems) out.push(`${c.state === 'skipped' ? `You skipped your call, ${c.title}:` : `Your call, ${c.title}, is open:`} ${(({ short, means }) => short ?? means)(skipMeaning(c, state))}`);
   const chief = items.filter((x) => x.call && x.kind === 'crisis' && x.state !== 'decided' && !x.leave);
   for (const c of chief) out.push(`The Chief of Staff's answer to ${c.title} applies: ${c.rec}.`);
-  const callIds = new Set([...callItems, ...chief].map((c) => c.decision?.id).filter(Boolean));
+  for (const c of passed) out.push(`${c.title} passes with no answer and no effect.`);
+  const callIds = new Set([...callItems, ...chief, ...passed].map((c) => c.decision?.id).filter(Boolean));
   const decided = state.pendingDecisions.filter((d) => state.reviewed[d.id]);
+  // Left alone a crisis sends its default (decision 4.2), never the cabinet's recommendation
   const open = state.pendingDecisions.filter((d) => !state.reviewed[d.id] && !callIds.has(d.id));
   if (decided.length === 1) out.push(`Your answer to ${decided[0].title} happens.`);
   else if (decided.length > 1) out.push(`Your answers to ${decided.length} crises happen.`);
-  if (open.length) out.push(open.length === 1 ? `Your cabinet's recommended answer to ${open[0].title} applies.` : `Your cabinet's recommended answers to ${open.length} crises apply.`);
+  if (open.length) out.push(open.length === 1 ? `${open[0].title} gets its default answer: ${defaultAnswer(open[0]).label}.` : `${open.length} crises get their default answers.`);
   const agenda = world.agenda ?? [];
   const attend = agenda.filter((m) => state.decisionChoices[m.id] && state.decisionChoices[m.id] !== m.defaultOptionId);
   const ministers = agenda.filter((m) => !state.decisionChoices[m.id] || state.decisionChoices[m.id] === m.defaultOptionId);
@@ -655,25 +708,49 @@ function stepName(item: AgendaItem, first: boolean): [string, string] {
  * The month's sequence (design review 4.6, month rules S1): the big crisis, the mission move, and
  * at most one more card that is new (a second crisis, else the first meeting that matters); month 1
  * is the crisis and "Your first move" only. Everything else that needs the player is the folded
- * stack ("Your ministers take n more"). Rendered from advice.sequence once the engine sends it.
+ * stack ("Your ministers take n more"). Read from the engine's sequence (advice.sequence, D-129),
+ * in its order at every size; derived here only for a payload that has none (saved before it).
  */
 export function monthSteps(items: readonly AgendaItem[], state: GameState = useGameStore.getState()): { steps: MonthStep[]; rest: AgendaItem[] } {
   const turn = state.worldState?.turn ?? 0;
-  const crises = items.filter((x) => x.kind === 'crisis');
-  const move = items.find((x) => x.kind === 'move');
-  const picked: AgendaItem[] = [];
-  if (crises[0]) picked.push(crises[0]);
-  if (move) picked.push(move);
-  if (turn > 0) {
-    const more = crises[1] ?? items.find((x) => x.kind === 'meeting');
-    if (more) picked.push(more);
+  const seq = state.advice?.sequence;
+  let picked: AgendaItem[] = [];
+  let rest: AgendaItem[];
+  if (seq) {
+    const moveId = state.advice?.calls?.find((c) => c.kind === 'move')?.id ?? 'mission-move';
+    const byId = (id: string | null) => (!id ? undefined : id === moveId ? items.find((x) => x.kind === 'move') : items.find((x) => x.decision?.id === id || x.meeting?.id === id));
+    picked = [seq.lead, seq.move, seq.more].map(byId).filter((x): x is AgendaItem => !!x);
+    // The stack: the things whose crisis, meetings or orders the engine folds (its ids; an order by its label)
+    const stack = new Set(seq.stack);
+    const inStack = (x: AgendaItem) =>
+      x.decision ? stack.has(x.decision.id) : x.meeting ? stack.has(x.meeting.id) : x.kind === 'meetings' ? (x.meetings ?? []).some((m) => stack.has(m.id)) : x.kind === 'orders' ? (x.orders ?? []).some((i) => stack.has(state.pendingActions[i]?.label ?? '')) : false;
+    rest = items.filter((x) => !picked.includes(x) && x.needsYou && inStack(x));
+  } else {
+    const crises = items.filter((x) => x.kind === 'crisis');
+    const move = items.find((x) => x.kind === 'move');
+    if (crises[0]) picked.push(crises[0]);
+    if (move) picked.push(move);
+    if (turn > 0) {
+      const more = crises[1] ?? items.find((x) => x.kind === 'meeting');
+      if (more) picked.push(more);
+    }
+    const keys = new Set(picked.map((x) => x.key));
+    rest = items.filter((x) => !keys.has(x.key) && x.kind !== 'own' && x.needsYou);
   }
-  const keys = new Set(picked.map((x) => x.key));
   const steps = picked.map((item, i) => {
     const [name, short] = stepName(item, turn === 0);
     return { n: i + 1, item, name, short };
   });
-  return { steps, rest: items.filter((x) => !keys.has(x.key) && x.kind !== 'own' && x.needsYou) };
+  return { steps, rest };
+}
+
+/**
+ * Where a thing is in the month's walk: its step's place ("2 of 3"), or 0 when it is not a step
+ * (a thing of the stack, your own orders), with the count of steps.
+ */
+export function stepAt(items: readonly AgendaItem[], cur: AgendaItem | undefined, state: GameState = useGameStore.getState()): { at: number; of: number } {
+  const { steps } = monthSteps(items, state);
+  return { at: cur ? steps.findIndex((s) => s.item.key === cur.key) + 1 : 0, of: steps.length };
 }
 
 /**
@@ -685,9 +762,9 @@ export function stackLine(rest: readonly AgendaItem[]): string {
   return rest.length ? `Your ministers take ${rest.length} more · Free` : '';
 }
 
-/** The answer the ministers give a thing of the stack: the cabinet's on a crisis, the default on a meeting. */
+/** The answer a thing of the stack gets left alone: the one it is on (its default) on a crisis, the default on a meeting. */
 function ministersAnswer(item: AgendaItem, state: GameState): DecisionOption | undefined {
-  if (item.decision) return item.decision.options.find((o) => o.id === state.decisionChoices[item.decision?.id ?? '']) ?? cabinetPick(item.decision);
+  if (item.decision) return item.decision.options.find((o) => o.id === state.decisionChoices[item.decision?.id ?? '']) ?? defaultAnswer(item.decision);
   if (item.meeting) return item.meeting.options.find((o) => o.id === item.meeting?.defaultOptionId);
   return undefined;
 }
