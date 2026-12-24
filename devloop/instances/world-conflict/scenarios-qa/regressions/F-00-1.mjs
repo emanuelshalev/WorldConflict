@@ -145,6 +145,9 @@ await run('F-00-1', async (g, track) => {
   const pricedOf = async () => (await answerCards(q)).filter((c) => /costs ◆ \d+/.test(c.text) && !/less than|as much as/.test(c.text) && !/Your choice/.test(c.text));
   let crisis = null;
   let priced = [];
+  // Iteration 5: the List is the strip at every size; its rows are one press away (See all)
+  if (!(await q.locator('.lrow .lrow-t').first().isVisible().catch(() => false))) await q.locator('.see-all').first().click().catch(() => {});
+  await q.waitForTimeout(300);
   for (const t of await q.locator('.lrow .lrow-t > b').allTextContents()) {
     if (/mission|Phone call|Staff meeting|State visit|Interview/i.test(t) || !(await openThing(q, t.trim()))) continue;
     priced = await pricedOf();

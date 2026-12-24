@@ -309,13 +309,13 @@ function SlipGoals() {
   );
 }
 
-function Slips({ items, compact }: { items: AgendaItem[]; compact: boolean }) {
+function Slips({ items, compact, openOnly = false }: { items: AgendaItem[]; compact: boolean; /** Folded rail: only the calls still open, under the Decided line */ openOnly?: boolean }) {
   const choices = useGameStore((s) => s.decisionChoices);
   const reviewed = useGameStore((s) => s.reviewed);
   const actions = useGameStore((s) => s.pendingActions);
   const setFocus = useGameStore((s) => s.setFocus);
-  const steps = items.filter((x) => x.needsYou && x.kind !== 'meetings' && x.kind !== 'orders');
-  const mine = actions.map((a, i) => ({ a, i })).filter((x) => !x.a.proposed && x.a.origin !== 'staff');
+  const steps = items.filter((x) => x.needsYou && x.kind !== 'meetings' && x.kind !== 'orders' && (!openOnly || (!!x.call && x.state !== 'decided' && x.state !== 'skipped')));
+  const mine = openOnly ? [] : actions.map((a, i) => ({ a, i })).filter((x) => !x.a.proposed && x.a.origin !== 'staff');
   // What the ministers take: the meetings you do not attend, as If you execute now counts them (executeNow)
   const agenda = useGameStore((s) => s.worldState?.agenda ?? []);
   const more = agenda.filter((m) => !choices[m.id] || choices[m.id] === m.defaultOptionId).length;
@@ -332,7 +332,8 @@ function Slips({ items, compact }: { items: AgendaItem[]; compact: boolean }) {
               </span>
               <span className="slip-lab">{x.title}</span>
               <span className="slip-ans">{sl.ans}</span>
-              {!compact && sl.how && <span className="slip-how">{sl.mine ? <b>{sl.how}</b> : sl.how}</span>}
+              {/* Compact (a tight rail): the dashed or solid slip shows it; the words stay for a screen reader */}
+              {sl.how && <span className={compact ? 'slip-how sr-only' : 'slip-how'}>{sl.mine ? <b>{sl.how}</b> : sl.how}</span>}
               {seal(sl.cost)}
             </button>
           </li>
@@ -350,7 +351,7 @@ function Slips({ items, compact }: { items: AgendaItem[]; compact: boolean }) {
           </button>
         </li>
       ))}
-      {more > 0 && (
+      {more > 0 && !openOnly && (
         <li className="slip slip-more" data-ministers="">
           <span className="slip-n" aria-hidden>
             +
@@ -477,7 +478,16 @@ export function Plan({ form }: { form: PlanForm }) {
         <h2 className="plan-h" id="plan-heading" tabIndex={-1}>
           What will happen
         </h2>
-        {form === 'rail' ? <Slips items={items} compact={fit.level >= 1 || folded('decided')} /> : <Decided items={items} folded={folded('decided')} compact={fit.compact} onShow={fit.show} />}
+        {/* Folded to fit, the slips become the counted Decided line with Show (a short laptop screen) */}
+        {form === 'rail' && !folded('decided') ? (
+          <Slips items={items} compact={fit.level >= 1} />
+        ) : (
+          <>
+            <Decided items={items} folded={folded('decided')} compact={fit.compact} onShow={fit.show} />
+            {form === 'rail' && <Slips items={items} compact openOnly />}
+            {form === 'rail' && <Skipped items={items} folded onShow={fit.show} />}
+          </>
+        )}
         {form === 'rail' && fit.level === 0 && <SlipGoals />}
         <Recommended folded={folded('recommended')} compact={fit.compact} onShow={fit.show} button={beside !== 'recommended'} />
         {against.length > 0 && !fit.compact && (

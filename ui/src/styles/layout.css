@@ -684,7 +684,7 @@ button.slip:hover { background: rgba(255, 253, 247, 0.85); }
 }
 /* The mission's goals under the slips (K-10): only from 1920 wide, where the slip has height to spare */
 .slip-goals { display: none; }
-@media (min-width: 1920px) and (min-height: 900px) {
+@media (min-width: 1920px) and (min-height: 1200px) {
   .desk-screen.is-atlas > .plan.f-rail .slip-goals { display: block; margin: .2rem 0 .7rem; padding: .55rem .7rem; border: 1px solid var(--v5-p-line-2); border-radius: .4rem; }
   .slip-goals-h { margin: 0 0 .35rem; font: 700 max(.9375rem, 15px) var(--v5-f-ui); color: var(--v5-p-ink); }
   .slip-goals ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
