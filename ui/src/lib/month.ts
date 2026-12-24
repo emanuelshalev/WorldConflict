@@ -433,12 +433,6 @@ useGameStore.subscribe((st, prev) => {
 // The month's hierarchy (design-month.md 3): one move, one goal, one result
 // ============================================================================
 
-/** Next month's political capital refill (src/core/costs.ts politicalCapitalIncome). */
-export function pcIncome(world: WorldState | null | undefined): number {
-  if (!world) return 2;
-  return 2 + (world.mode === 'FLASHPOINT' ? 1 : 0) + (world.difficulty === 'ANALYST' ? 1 : 0);
-}
-
 /** The cabinet's pick for a crisis (the engine's consensus when the payload has it). */
 export function cabinetPick(d: PendingDecision): DecisionOption {
   return crisisStaffPick(d, useGameStore.getState().worldState?.objective);
