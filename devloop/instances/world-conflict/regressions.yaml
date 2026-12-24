@@ -1406,6 +1406,24 @@ findings:
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/worldmap.mjs
         serial: true # AC16/AC17 time the era switch, as QA2-AC3
+  - id: F-05-130
+    title: "On the phone and at 720x450 a recommended answer keeps its line, one short \"Recommended: Chief of Staff\" (every word in the card's name), sharing the goal line where it fits, every answer still in the first view"
+    source: iteration 5 integrated design review, item M4 (F-05-130, S3); build rule B3-a
+    covers: [ui/src/components/game/Answer.tsx, ui/src/components/game/scene.css]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008.mjs
+  - id: F-05-131
+    title: "At 1024 to 1599 wide Background opens as a sheet over the chart beside the panel (the focus moves to it, Escape or Close gives it back), its first paragraph whole in view and no answer under it"
+    source: iteration 5 integrated design review, item M5 (F-05-131, S3); layout 4.4
+    covers: [ui/src/components/game/BackgroundSheet.tsx, ui/src/components/game/sceneState.ts, ui/src/components/game/scene.css, ui/src/components/Desk.tsx]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008.mjs
+  - id: F-05-132
+    title: "The seal flight lands within 300 ms of the press for any number of seals, and flies nothing under reduced motion"
+    source: iteration 5 integrated design review, item M6 (F-05-132, S3); every motion at or under 300 ms
+    covers: [ui/src/components/game/SealFlight.tsx, ui/src/lib/motion.ts]
+    guards:
+      - vitest: tests/ui/seal-flight.spec.ts
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)

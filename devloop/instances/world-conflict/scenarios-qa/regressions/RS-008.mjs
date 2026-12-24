@@ -12,6 +12,9 @@
 // open, at 720x450, 1024x768, 390x844 and 1440x900, measured with the same rules (the three
 // keyboard and pinned checks among them). An opened state drops only the first-focus rule, which is
 // about a scene arriving: the walk starts from the control that opened it.
+// Iteration 5 (the integrated design review): "Recommended" in view at 720x450 and on the phone, one
+// Next on the phone (the bar's), and Background at 1024x768 and 1440x900 a sheet over the chart beside
+// the panel, its first paragraph whole in view, no answer under it.
 // Viewports: 3440x1440 (the CEO's screen, 100% zoom, reported first as "CEO"), 390x844 (phone),
 // 1024x768 (tablet), and one desktop session resized through 1366x768, 1440x900, 1920x1080,
 // 2560x1440, 3440x1440 and 3840x2160.
@@ -153,14 +156,75 @@ async function nextScene(page) {
   await page.waitForTimeout(700);
 }
 
+/** How many recommended cards the small sizes showed their line on (the guard must have seen some). */
+let recsSeen = 0;
+
+/**
+ * The small sizes (the integrated review): "Recommended" stays in view on every recommended card
+ * (B3-a, its short line), the answers still in the first view (the audit's rule), and on the phone
+ * one Next in view, the bottom bar's.
+ */
+async function smallSceneChecks(g, page, name, sizes) {
+  for (const v of sizes.filter((x) => x.width <= 700 || x.height <= 560)) {
+    await page.setViewportSize({ width: v.width, height: v.height });
+    await page.waitForTimeout(450);
+    // the first view, as the audit measures it: the page (the phone's scroller) at its top
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+      document.querySelector('.game')?.scrollTo({ top: 0 });
+    });
+    await page.waitForTimeout(250);
+    const r = await page.evaluate(() => {
+      const recs = [...document.querySelectorAll('[data-region="answers"] [data-rec]')];
+      const inView = (q) => q.width > 0 && q.height > 0 && q.top >= 0 && q.bottom <= innerHeight;
+      const shown = recs.filter((e) => inView(e.getBoundingClientRect()));
+      const nexts = [...document.querySelectorAll('button')].filter((b) => /^Next\b/.test(b.textContent.trim()) && inView(b.getBoundingClientRect()));
+      return { recs: recs.length, shown: shown.length, nexts: nexts.map((b) => b.className.split(' ').slice(-1)[0]) };
+    });
+    if (r.recs) {
+      recsSeen += r.shown;
+      g.check(r.shown === r.recs, `${name} ${v.width}x${v.height}: "Recommended" in view on every recommended card (${r.shown} of ${r.recs})`);
+    }
+    if (v.width <= 700) g.check(r.nexts.length === 1, `${name} ${v.width}x${v.height}: one Next in view on the phone, the bar's (${r.nexts.join(', ') || 'none'})`);
+  }
+}
+
+/**
+ * Background at 1024 to 1599 wide (the integrated review): a sheet over the chart beside the panel,
+ * its first paragraph whole in view and no answer under it.
+ */
+async function sheetChecks(g, page, name, sizes) {
+  for (const v of sizes.filter((x) => x.width > 700 && x.width < 1600 && x.height > 560)) {
+    await page.setViewportSize({ width: v.width, height: v.height });
+    await page.waitForTimeout(500);
+    const r = await page.evaluate(() => {
+      const bg = document.querySelector('.desk-panel .sc-bg');
+      const p0 = bg?.querySelector('p');
+      const panel = document.querySelector('.desk-panel')?.getBoundingClientRect();
+      if (!bg || !p0 || !panel) return { why: 'no Background text' };
+      const a = p0.getBoundingClientRect();
+      const b = bg.getBoundingClientRect();
+      const whole = a.height > 0 && a.top >= Math.max(0, b.top - 1) && a.bottom <= Math.min(innerHeight, b.bottom + 1) && a.left >= 0 && a.right <= innerWidth;
+      const under = [...document.querySelectorAll('[data-region="answers"] .opt, [data-region="answers"] [data-skip]')].filter((o) => {
+        const q = o.getBoundingClientRect();
+        return q.width > 0 && !(b.right <= q.left || b.left >= q.right || b.bottom <= q.top || b.top >= q.bottom);
+      });
+      return { whole, under: under.length, beside: b.left >= panel.right - 1, at: `${Math.round(b.left)},${Math.round(b.top)} ${Math.round(b.width)}x${Math.round(b.height)}` };
+    });
+    g.check(!r.why && r.whole && r.under === 0 && r.beside, `${name}+bg ${v.width}x${v.height}: Background opens over the chart beside the panel, its first paragraph whole in view, no answer under it (${r.why ?? `${r.at}, ${r.whole ? 'text whole' : 'text cut'}, ${r.under} answers under it`})`);
+  }
+}
+
 /** The scene on screen, its Background and its "How much?", at the decision sizes of this session. */
-async function decisionStates(s, name, audit, viewports) {
+async function decisionStates(g, s, name, audit, viewports) {
   const sizes = viewports.filter((v) => DECISION_SIZES.has(`${v.width}x${v.height}`));
   if (!sizes.length) return [];
   const seen = [];
+  await smallSceneChecks(g, s.page, name, sizes);
   await s.page.setViewportSize({ width: sizes[0].width, height: sizes[0].height });
   await s.page.waitForTimeout(500);
   if (await openBackground(s.page)) {
+    await sheetChecks(g, s.page, name, sizes);
     await audit(`${name}+bg`, OPENED, sizes);
     seen.push('bg');
     await closeBackground(s.page);
@@ -194,7 +258,7 @@ await run('RS-008', async (g, track) => {
         await nextScene(s.page);
         if (!(await answersShown())) break;
         await audit(`${month}-step${step}`, cfg.game, decisionSizes);
-        await decisionStates(s, `${month}-step${step}`, audit, viewports);
+        await decisionStates(g, s, `${month}-step${step}`, audit, viewports);
       }
     };
     await audit('month-1', cfg.game);
@@ -215,7 +279,7 @@ await run('RS-008', async (g, track) => {
       await s.page.evaluate(() => window.scrollTo(0, 0));
       await s.page.waitForTimeout(300);
     }
-    g.check(!decisionSizes.length || (await decisionStates(s, 'month-1', audit, viewports)).length === 2, `${device}: month 1's crisis opens Background and "How much?"`);
+    g.check(!decisionSizes.length || (await decisionStates(g, s, 'month-1', audit, viewports)).length === 2, `${device}: month 1's crisis opens Background and "How much?"`);
     await laterScenes('month-1', 2);
     await toResult(s);
     await audit('result-card', cfg.result);
@@ -228,7 +292,7 @@ await run('RS-008', async (g, track) => {
       g.check(!line.why, `720x450 month 2: the strip holds its count and every button on its line (${line.why || line.title.slice(0, 40)})`);
     }
     await audit('month-2-desk', cfg.game);
-    await decisionStates(s, 'month-2-desk', audit, viewports);
+    await decisionStates(g, s, 'month-2-desk', audit, viewports);
     await laterScenes('month-2', 2);
     g.check(await toMap(s.page), `${device}: Map mode opens`);
     await audit('month-2-map', cfg.game);
@@ -237,6 +301,7 @@ await run('RS-008', async (g, track) => {
   // The CEO's screen first (every state), then by state and viewport width
   const order = ['month-1', 'month-1+bg', 'month-1+how', 'month-1-step2', 'month-1-step2+bg', 'month-1-step2+how', 'result-card', 'month-2-desk', 'month-2-desk+bg', 'month-2-desk+how', 'month-2-step2', 'month-2-step2+bg', 'month-2-step2+how', 'month-2-step3', 'month-2-step3+bg', 'month-2-step3+how', 'month-2-map'];
   rows.sort((a, b) => (a.label === 'CEO' ? 0 : 1) - (b.label === 'CEO' ? 0 : 1) || order.indexOf(a.name) - order.indexOf(b.name) || Number.parseInt(a.viewport, 10) - Number.parseInt(b.viewport, 10));
+  g.check(!!process.env.RS008_ONLY || recsSeen > 0, `the small sizes showed "Recommended" on ${recsSeen} cards in all (some must be seen)`);
   writeReport(rows, out);
   printAudit(rows);
   for (const r of rows) g.check(r.violations.length === 0, `${r.name} ${r.viewport}${r.label ? ` ${r.label}` : ''}: ${r.violations.map((v) => v.rule).join(', ') || 'layout rules hold'}`);
