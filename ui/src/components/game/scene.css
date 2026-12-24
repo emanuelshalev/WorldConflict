@@ -372,12 +372,20 @@
 .v5-scene .opt.skipopt .opt-name {
   font-size: 0.95rem;
 }
+/* On the paper, not the desk's dark surface (layout.css), so its words read */
 .v5-scene .skip-status {
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px dashed var(--v5-p-line-2);
+  border-radius: 10px;
+  background: var(--v5-paper-2);
   font-size: 0.9375rem;
   color: var(--v5-p-ink-2);
+}
+.v5-scene .skip-status b {
+  color: var(--v5-p-ink);
 }
 .v5-scene .th-ans .sel-badge,
 .v5-scene .skipline {
@@ -500,6 +508,22 @@ body:has([aria-modal='true']) .v5-scene .sc-bg[data-sheet]:popover-open {
   position: absolute;
   top: 0.6rem;
   right: 0.7rem;
+}
+/* Let it pass (offered before a crisis's deadline month): a control of Background like Ask your
+   staff, at every size and every fit; once let pass, its status line in the paper's ink with the
+   way back as the scene's other links */
+.v5-scene .sc-bg .sc-bg-pass {
+  display: inline-flex;
+  margin-top: 0.5rem;
+}
+.v5-scene .sc-bg p.sc-bg-pass {
+  display: block;
+  margin: 0.5rem 0 0;
+  font: 600 0.9375rem/1.4 var(--v5-f-ui);
+  color: var(--v5-p-ink);
+}
+.v5-scene .sc-bg p.sc-bg-pass .v5-link {
+  font-size: 0.9375rem;
 }
 .v5-scene .sc-bg[data-sheet] > h3 {
   padding-right: 5rem;
