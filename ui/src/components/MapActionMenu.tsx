@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useModalFocus } from '../lib/useModalFocus';
 import { IconChevronDown, IconChevronUp, IconFileText, IconX } from '@tabler/icons-react';
 import { useGameStore } from '../store/gameStore';
 import { flag } from '../lib/format';
@@ -38,7 +39,9 @@ export function MapActionMenu({ countryId, x, y, bounds, onClose, onChangeCountr
   const selectCountry = useGameStore((s) => s.selectCountry);
   const setFocus = useGameStore((s) => s.setFocus);
   const month = useMonthView();
+  // The floating menu is a layer over the map (useModalFocus): the rest inert, a press outside closes it
   const ref = useRef<HTMLDivElement>(null);
+  useModalFocus(!inline, { ref, onDismiss: onClose });
   const [expanded, setExpanded] = useState(false);
   const [rows] = useState(narrow);
 

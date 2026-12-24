@@ -1,4 +1,5 @@
 import { type RefObject, useEffect, useRef, useState } from 'react';
+import { useModalFocus } from '../lib/useModalFocus';
 import { IconTarget, IconListDetails, IconBook, IconDeviceFloppy, IconBroadcast, IconBroadcastOff, IconChevronDown, IconChevronUp, IconLayoutDashboard, IconMap2, IconMenu2, IconNews, IconSettings, IconUsers, IconWorld } from '@tabler/icons-react';
 import { budgetStatus, capitalOutlook, goalsDue, goalsThatPay } from '../lib/budget';
 import { CapitalSeal } from './game/CapitalSeal';
@@ -105,7 +106,8 @@ function useEscapeReturn(open: boolean, close: () => void, opener: RefObject<HTM
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
+      // A layer opened over the panel (the score's explanation from Your country) takes Escape first
+      if (e.key !== 'Escape' || opener.current?.closest('[inert]')) return;
       e.preventDefault();
       e.stopPropagation();
       close();
@@ -122,7 +124,9 @@ function useEscapeReturn(open: boolean, close: () => void, opener: RefObject<HTM
  * paying once it is still met two months after it was met (the goals due at Execute by name), and last
  * month's account from the engine's report (where the capital went, a goal's +1 by name).
  */
-function CapitalPanel({ onClose }: { onClose: () => void }) {
+function CapitalPanel({ onClose, opener }: { onClose: () => void; opener: RefObject<HTMLElement | null> }) {
+  // A panel over the game (useModalFocus): the focus in it, the rest inert, a press outside closes it
+  const layer = useModalFocus<HTMLDivElement>(true, { opener, onDismiss: onClose });
   const world = useGameStore((s) => s.worldState);
   useGameStore((s) => s.objectiveStatus);
   const o = capitalOutlook();
@@ -133,7 +137,7 @@ function CapitalPanel({ onClose }: { onClose: () => void }) {
   // Last month's account from the engine's report: where the capital went, a goal's +1 by name
   const last = world.turn > 0 ? world.turnReport?.capital : undefined;
   return (
-    <div className="sb-cap-panel" role="region" aria-label={`${TERMS.capital.name}: what you have, and how to get more`} id="sb-capital">
+    <div ref={layer} className="sb-cap-panel" role="region" aria-label={`${TERMS.capital.name}: what you have, and how to get more`} id="sb-capital">
       <p className="sb-cap-def">
         Orders and some answers cost {TERMS.capital.name.toLowerCase()}. What you get if you leave a card is always free. You get +{o.income} each month, up to ◆ {o.cap}. Unspent capital carries over.
       </p>
@@ -225,6 +229,7 @@ function Menu({ phone = false }: { phone?: boolean }) {
   const btn = useRef<HTMLButtonElement>(null);
   const llmOn = provider !== 'builtin' && tier !== 'ALGORITHMIC';
   useEscapeReturn(open, () => setOpen(false), btn);
+  const pop = useModalFocus<HTMLDivElement>(open && !phone, { opener: btn, onDismiss: () => setOpen(false) });
   const go = (f: () => void) => () => {
     setOpen(false);
     f();
@@ -269,7 +274,7 @@ function Menu({ phone = false }: { phone?: boolean }) {
         <IconMenu2 size={16} aria-hidden /> Menu
       </button>
       {open && (
-        <div className="sb-menu-pop" role="menu" aria-label="Menu">
+        <div ref={pop} className="sb-menu-pop" role="menu" aria-label="Menu">
           {items}
         </div>
       )}
@@ -311,6 +316,9 @@ export function StateBand() {
   useEscapeReturn(explain, () => setExplain(false), capRef);
   useEscapeReturn(sheet && !explain, () => setSheet(false), sheetRef);
   useEscapeReturn(countryOpen, () => setCountryOpen(false), countryRef);
+  // The band's panels are layers over the game (useModalFocus); the capital panel holds its own
+  const countryPop = useModalFocus<HTMLDivElement>(countryOpen, { opener: countryRef, onDismiss: () => setCountryOpen(false) });
+  const stateSheet = useModalFocus<HTMLDivElement>(sheet && !explain, { opener: sheetRef, onDismiss: () => setSheet(false) });
   // The result card, the details and the paper open under the band (AC-L2: the state stays in view)
   useEffect(() => {
     const el = ref.current;
@@ -423,7 +431,7 @@ export function StateBand() {
   // Every indicator stays one press away (QA1 S3-3): "Your country" opens the full set, the band
   // shows the ones section 5 lists for its width
   const all = (
-    <div className="sb-country-pop" role="note" aria-label="Your country">
+    <div ref={countryPop} className="sb-country-pop" role="note" aria-label="Your country">
       {narrowBand && (meetings || defense) && (
         <>
           <span className="sb-pop-h">This month</span>
@@ -477,7 +485,7 @@ export function StateBand() {
       {wide && score}
     </span>
   );
-  const note = explain && <CapitalPanel onClose={() => setExplain(false)} />;
+  const note = explain && <CapitalPanel onClose={() => setExplain(false)} opener={capRef} />;
 
   if (cls === 'P')
     return (
@@ -512,7 +520,7 @@ export function StateBand() {
           <StepButton />
         </div>
         {sheet && (
-          <div className="sb-sheet" role="region" aria-label="State">
+          <div ref={stateSheet} className="sb-sheet" role="region" aria-label="State">
             <p className="sb-sheet-who">
               {flag(me.id)} {me.leader.name}, {me.name} · {monthText} of {world.maxTurns} · {monthLabel(world.date)}
               {electionText ? ` · ${electionText}` : ''}

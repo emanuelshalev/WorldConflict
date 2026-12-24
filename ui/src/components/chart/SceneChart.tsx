@@ -1,4 +1,5 @@
 import { type JSX, useEffect, useRef, useState } from 'react';
+import { useModalFocus } from '../../lib/useModalFocus';
 import { countryName, useGameStore } from '../../store/gameStore';
 import { type MonthStep, agendaItems, currentItem, monthSteps } from '../../lib/agenda';
 import { Chart } from './Chart';
@@ -30,6 +31,8 @@ function useSmall(): boolean {
 
 /** All the figures before Execute: every chip of the month's answers, the ones folded included. */
 function FiguresSheet({ chips, steps, onClose }: { chips: ChartChip[]; steps: MonthStep[]; onClose: () => void }) {
+  // A layer over the scene (useModalFocus): Tab stays in it and the rest is inert while it is open
+  const layer = useModalFocus<HTMLDivElement>(true);
   const close = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null;
@@ -47,7 +50,7 @@ function FiguresSheet({ chips, steps, onClose }: { chips: ChartChip[]; steps: Mo
     };
   }, [onClose]);
   return (
-    <div className="v5 chart-figs v5-paper" role="dialog" aria-modal="false" aria-labelledby="chart-figs-h">
+    <div ref={layer} className="v5 chart-figs v5-paper" role="dialog" aria-modal="false" aria-labelledby="chart-figs-h">
       <button ref={close} type="button" className="v5-btn chart-figs-x" onClick={onClose}>
         Close
       </button>

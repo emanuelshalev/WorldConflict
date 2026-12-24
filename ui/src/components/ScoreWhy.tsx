@@ -19,8 +19,8 @@ export function ScoreWhySheet() {
   const s = world.turnReport?.score;
   const close = () => show(false);
   return (
-    <div className="sheet-overlay" onClick={close} role="presentation">
-      <div ref={ref} className="sheet score-why" role="dialog" aria-modal="true" aria-label="Why your score moved" onClick={(e) => e.stopPropagation()}>
+    <div ref={ref} className="sheet-overlay" onClick={close} role="presentation">
+      <div className="sheet score-why" role="dialog" aria-modal="true" aria-label="Why your score moved" onClick={(e) => e.stopPropagation()}>
         <header className="sheet-head">
           <h3>Why your score moved</h3>
           <button type="button" className="icon-btn" onClick={close} aria-label="Close">

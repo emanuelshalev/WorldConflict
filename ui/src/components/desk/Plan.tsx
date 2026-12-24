@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useModalFocus } from '../../lib/useModalFocus';
 import { IconAlertTriangle, IconChecks, IconChevronRight, IconListDetails, IconSend, IconX } from '@tabler/icons-react';
 import { useExecute } from '../../lib/useExecute';
 import { type PendingAction, useGameStore } from '../../store/gameStore';
@@ -406,6 +407,9 @@ function Skipped({ items, folded, onShow }: { items: AgendaItem[]; folded: boole
 /** The bar form (L-11): "Review n recommended" opens the list over the Thing (D4), the consequence line, Execute. */
 function PlanBar({ map }: { map: boolean }) {
   const [open, setOpen] = useState(false);
+  // The list over the Thing is a layer (useModalFocus): the focus in it, the rest inert, a press outside closes it
+  const opener = useRef<HTMLButtonElement>(null);
+  const panel = useModalFocus<HTMLDivElement>(open, { opener, onDismiss: () => setOpen(false) });
   const { n } = useStaffPicks();
   useGameStore((s) => s.decisionChoices);
   useGameStore((s) => s.pendingActions);
@@ -425,7 +429,7 @@ function PlanBar({ map }: { map: boolean }) {
   return (
     <div className={`plan f-bar${map ? ' cmd-strip' : ''}`} data-region="plan" data-form="bar">
       {open && (
-        <div className="plan-panel" role="dialog" aria-label={TERMS.recommended.name}>
+        <div ref={panel} className="plan-panel" role="dialog" aria-label={TERMS.recommended.name}>
           <div className="plan-panel-h">
             <h2>What will happen</h2>
             <button type="button" className="wc-btn small" onClick={() => setOpen(false)} aria-label="Close the list">
@@ -437,7 +441,7 @@ function PlanBar({ map }: { map: boolean }) {
       )}
       <div className="pbar-grp">
         <span className="pbar-l">This month</span>
-        <button type="button" className="wc-btn pbar-review" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <button ref={opener} type="button" className="wc-btn pbar-review" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
           <IconListDetails size={16} aria-hidden /> {TERMS.reviewRecommended.name.replace('{n}', String(n))}
         </button>
       </div>

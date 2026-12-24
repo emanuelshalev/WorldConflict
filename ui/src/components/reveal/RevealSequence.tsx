@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useModalFocus } from '../../lib/useModalFocus';
 import { IconArrowsDiff, IconHome, IconPlayerPlay, IconRefresh, IconWorld } from '@tabler/icons-react';
 import type { RevealPayload } from '../../store/gameStore';
 import { useReducedMotion } from '../../lib/motion';
@@ -137,6 +138,8 @@ export function RevealSequence({ r, saveId, actions, daily = null, extras, recor
     setMode('report');
   }, [saveId]);
 
+  // A layer over the game like the month's result (useModalFocus): the game behind is inert, Tab stays in
+  const layer = useModalFocus<HTMLDivElement>(true);
   // New stage: back to the top, focus the stage for screen readers
   useEffect(() => {
     const el = mainRef.current;
@@ -226,7 +229,7 @@ export function RevealSequence({ r, saveId, actions, daily = null, extras, recor
   const share = async () => setShared(await shareImage(drawRevealCard(card), shareText, fileStem));
 
   return (
-    <div className={`rv-root mode-${mode}`} role="dialog" aria-modal="true" aria-label="The reveal">
+    <div ref={layer} className={`rv-root mode-${mode}`} role="dialog" aria-modal="true" aria-label="The reveal">
       {mode === 'reveal' ? (
         <StageRail stages={STAGES} current={stage} seen={seen} onJump={(i) => go(i)} onSkip={toReport} />
       ) : (

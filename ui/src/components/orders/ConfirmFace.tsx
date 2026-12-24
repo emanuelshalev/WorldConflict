@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { useModalFocus } from '../../lib/useModalFocus';
 import { sound } from '../../lib/sound';
 import type { OrderFamily } from '../../lib/orders';
 import { TERMS } from '../../lib/glossary';
@@ -29,6 +30,8 @@ export interface ConfirmFaceProps {
    * so a player who picked the wrong card by its icon sees which order this is before giving it.
    */
   order?: { id: string; family: OrderFamily; title: string };
+  /** A layer over the game (the default): the rest inert while it asks. The orders gallery shows three at once. */
+  layer?: boolean;
 }
 
 /**
@@ -38,8 +41,10 @@ export interface ConfirmFaceProps {
  * 1.2 s press-and-hold (pointer, or Space/Enter held), with a fill bar; releasing early cancels
  * the hold. Esc or a press outside the face cancels. Never a native dialog.
  */
-export function ConfirmFace({ kind, question, missionWarning, lines, confirmText, cancelText, onConfirm, onCancel, order }: ConfirmFaceProps) {
+export function ConfirmFace({ kind, question, missionWarning, lines, confirmText, cancelText, onConfirm, onCancel, order, layer = true }: ConfirmFaceProps) {
+  // Tab stays on the face and nothing behind it acts while it asks (useModalFocus); the safe answer takes the focus below
   const root = useRef<HTMLDivElement>(null);
+  useModalFocus(layer, { ref: root });
   const safe = useRef<HTMLButtonElement>(null);
   const [progress, setProgress] = useState(0);
   const hold = useRef<{ start: number; raf: number } | null>(null);

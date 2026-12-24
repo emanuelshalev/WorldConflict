@@ -29,9 +29,8 @@ export function ActionPreviewModal() {
   };
 
   return (
-    <div className="modal-overlay" onClick={preview?.blocked ? handleCancel : handleConfirm}>
+    <div ref={ref} className="modal-overlay" onClick={preview?.blocked ? handleCancel : handleConfirm}>
       <div
-        ref={ref}
         className="modal-content preview-card"
         role="dialog"
         aria-modal="true"

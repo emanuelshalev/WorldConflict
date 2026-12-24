@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useModalFocus } from '../lib/useModalFocus';
 import type { BigMoment as Moment } from '../lib/moments';
 import { sound } from '../lib/sound';
 import { prefersReducedMotion } from '../lib/motion';
@@ -24,6 +25,8 @@ export function BigMoment({ moment, onDone }: { moment: Moment; onDone: () => vo
   const done = useRef(false);
   const total = moment.kind === 'nuclear' ? 2800 : 2400;
   const reduced = prefersReducedMotion();
+  // A layer over the game (useModalFocus): the focus on it, the rest inert, while it plays
+  const layer = useModalFocus<HTMLDivElement>(true);
   useEffect(() => {
     const finish = () => {
       if (done.current) return;
@@ -51,6 +54,7 @@ export function BigMoment({ moment, onDone }: { moment: Moment; onDone: () => vo
   const shake = !reduced && (moment.kind === 'war' || moment.kind === 'nuclear' || moment.kind === 'coup' || moment.kind === 'deposed');
   return (
     <div
+      ref={layer}
       className={`bigmoment bm-${moment.kind}${settling ? ' is-settling' : ''}${shake ? ' has-shake' : ''}${reduced ? ' is-reduced' : ''}`}
       role="alert"
       aria-label={`${moment.title}. ${moment.line}`}

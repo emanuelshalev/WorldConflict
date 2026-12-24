@@ -1599,7 +1599,7 @@ findings:
   - id: F-05-187
     title: "The month's result card, debrief and paper hold the focus: the desk behind them is inert, the open layer takes the focus and keeps Tab inside, and the new month's first answer takes the focus only once they close"
     source: the UX designer's keyboard walk (F-05-187, S3): See everything left the focus on the new month's first answer under the debrief, and its first 19 Tab stops were desk controls, Execute among them; the key-by-screen matrix of the month's layers at 720x450 in Desk and Map mode and at 1440x900
-    covers: [ui/src/App.tsx, ui/src/scenes/MonthDebrief.tsx, ui/src/components/Desk.tsx]
+    covers: [ui/src/App.tsx, ui/src/scenes/MonthDebrief.tsx, ui/src/components/Desk.tsx, ui/src/lib/useModalFocus.ts]
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-187.mjs
   - id: F-05-179
@@ -1614,6 +1614,12 @@ findings:
     covers: [ui/src/components/Desk.tsx]
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-186.mjs
+  - id: F-05-190
+    title: "Every layer over the game holds the focus: the end-of-game reveal, Menu and its pages, the band's panels, the map guide, the Plan's list and How much? take the focus, keep Tab inside, leave the game behind inert and give the focus back when Escape closes them"
+    source: the UX designer's keyboard walk of the reveal (F-05-190, S3, also on main): 15 of 21 Tab stops were hidden game controls and Enter on the hidden Menu opened it unseen; the layer matrix of the game's overlays at 720x450 in Desk and Map mode and at 1440x900, the reveal at both sizes
+    covers: [ui/src/lib/useModalFocus.ts, ui/src/components/reveal/RevealSequence.tsx, ui/src/components/StateBand.tsx, ui/src/components/MapGuide.tsx, ui/src/components/desk/Plan.tsx, ui/src/components/game/Answer.tsx]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-190.mjs
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)
