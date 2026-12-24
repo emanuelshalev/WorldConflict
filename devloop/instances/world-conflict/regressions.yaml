@@ -1590,6 +1590,30 @@ findings:
     covers: [ui/src/components/Desk.tsx]
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-147.mjs
+  - id: F-05-186
+    title: "From the review, k opens the last step, as the strip's Back does, not the step before it; every key on the desk's own screens lands the step, the scroll and the focus where the strip and the cards would"
+    source: the UX designer's keyboard walk after the keys fix (F-05-186, S3): from the review k went back two steps, past the last step; the key-by-screen matrix of the desk's screens (a step, Background, the review) at 720x450 in Desk and Map mode and at 1440x900
+    covers: [ui/src/components/Desk.tsx, ui/src/lib/agenda.ts, ui/src/components/desk/MonthBar.tsx]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-186.mjs
+  - id: F-05-187
+    title: "The month's result card, debrief and paper hold the focus: the desk behind them is inert, the open layer takes the focus and keeps Tab inside, and the new month's first answer takes the focus only once they close"
+    source: the UX designer's keyboard walk (F-05-187, S3): See everything left the focus on the new month's first answer under the debrief, and its first 19 Tab stops were desk controls, Execute among them; the key-by-screen matrix of the month's layers at 720x450 in Desk and Map mode and at 1440x900
+    covers: [ui/src/App.tsx, ui/src/scenes/MonthDebrief.tsx, ui/src/components/Desk.tsx]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-187.mjs
+  - id: F-05-179
+    title: "Executing by keyboard in the month before the paper leaves the focus in the result card: nothing on the desk behind it can keep or take the focus"
+    source: the UX designer's keyboard walk (F-05-179, S4): the focus stayed on the new month's Next behind the result card; closed with F-05-187 (the desk inert under the month's layers), checked by keys in month 3
+    covers: [ui/src/App.tsx, ui/src/components/Desk.tsx]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-187.mjs
+  - id: F-05-189
+    title: "B, when it closes Background, gives the focus back to the Background button, as Escape does"
+    source: the key-by-screen matrix for F-05-186 (F-05-189, S4): B closed Background and the focus fell to the page
+    covers: [ui/src/components/Desk.tsx]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-186.mjs
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)
