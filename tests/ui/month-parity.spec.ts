@@ -7,9 +7,9 @@ vi.hoisted(() => {
 import { CONTROL_SEEDS, playControl } from "../fixtures/control";
 import { capitalAfter, staffMonth, withDefaults } from "../../scripts/policies";
 import type { WorldState } from "../../src/core/types";
-import { capitalLeft, useGameStore, type GameState } from "../../ui/src/store/gameStore";
+import { capitalLeft, turnDecisions, useGameStore, type GameState } from "../../ui/src/store/gameStore";
 import { PASSED_TEXT, approveAll, crisisChoices, crisisSelection, defaultAnswer, leaveAnswer, mayPass, passKey, pendingApprovals } from "../../ui/src/lib/month";
-import { advance, agendaItems, executeMeaning, executeNow, letPass, monthSteps, neighbours, setAside, undoSetAside } from "../../ui/src/lib/agenda";
+import { agendaItems, chooseAnswer, chooseSmall, currentItem, executeMeaning, executeNow, letPass, monthSteps, neighbours, openItem, setAside, skipItem, undoSetAside } from "../../ui/src/lib/agenda";
 
 /**
  * The screen means what the harness measured (D-130, the month's rules D3, design review 2.1 item
@@ -24,13 +24,16 @@ import { advance, agendaItems, executeMeaning, executeNow, letPass, monthSteps, 
 const SEEDS = [...CONTROL_SEEDS.slice(0, 5), "T2026-RUS-DAN01", "L2026-IND-RAVI1", "L1990-USA-MARC2"];
 const months = SEEDS.flatMap((code) => playControl(code, "staff", 8).months.map((m) => ({ code, m })));
 
-type Sent = { decisionId: string; optionId: string };
+type Sent = { decisionId: string; optionId: string; left?: boolean };
 const sorted = (xs: Sent[]) => [...xs].sort((a, b) => a.decisionId.localeCompare(b.decisionId));
 
-/** What Execute sends (gameStore executeTurn: decisionChoices), as the engine reads it: a meeting not sent goes to its deputy (turn.ts resolveDecisions). */
+/**
+ * What Execute sends (gameStore turnDecisions: each answer, `left` on a card the player did not
+ * choose), as the engine reads it: a meeting not sent goes to its deputy, left (turn.ts resolveDecisions).
+ */
 function sent(world: WorldState, choices: Record<string, string>): Sent[] {
-  const out = Object.entries(choices).map(([decisionId, optionId]) => ({ decisionId, optionId }));
-  for (const m of world.agenda ?? []) if (!(m.id in choices) && m.defaultOptionId) out.push({ decisionId: m.id, optionId: m.defaultOptionId });
+  const out: Sent[] = turnDecisions({ ...useGameStore.getState(), decisionChoices: choices });
+  for (const m of world.agenda ?? []) if (!(m.id in choices) && m.defaultOptionId) out.push({ decisionId: m.id, optionId: m.defaultOptionId, left: true });
   return sorted(out);
 }
 
@@ -147,7 +150,7 @@ describe("D-129: the month walks the engine's sequence", () => {
     expect(more).toBeGreaterThan(0);
   });
 
-  it("Next walks the steps only; from the last step it is Check and execute, and a step chosen last opens the review", () => {
+  it("Next walks the steps only; from the last step it is Check and execute", () => {
     for (const { code, m } of months) {
       const s = open(m);
       const items = agendaItems(s);
@@ -165,13 +168,43 @@ describe("D-129: the month walks the engine's sequence", () => {
       expect(walked, where).toEqual(steps.map((x) => x.item.key));
       expect(neighbours(items, steps[steps.length - 1].item, s).next, where).toBeUndefined();
       for (const x of rest) expect(neighbours(items, x, s).next, `${where} ${x.key} opens no stack thing by Next`).toBeUndefined();
-      // Every step decided: a choice on the last one lands on the review
-      const reviewed = Object.fromEntries(steps.flatMap((x) => (x.item.decision ? [[x.item.decision.id, true]] : [])));
-      const skipped = Object.fromEntries(steps.filter((x) => !x.item.decision).map((x) => [x.item.key, true]));
-      useGameStore.setState({ reviewed, skipped, agendaKey: null, review: false });
-      advance(steps[steps.length - 1].item.key);
-      expect(useGameStore.getState().review, where).toBe(true);
     }
+  });
+});
+
+describe("a pick only selects: the scene changes only on Next", () => {
+  it("an answer, Skip or the small meetings' pick on any step leaves the step and the review where they are, also on the scene a month opens on; Next from there is the following step, from the last the review", () => {
+    let picks = 0;
+    for (const { code, m } of months) {
+      const s = open(m);
+      const { steps } = monthSteps(agendaItems(s), s);
+      for (const [i, st] of steps.entries()) {
+        const where = `${code} m${m.before.turn + 1} step ${i + 1} ${st.item.key}`;
+        for (const pick of [
+          (x: (typeof steps)[number]["item"]) => (x.decision ?? x.meeting ? chooseAnswer(x, (x.decision ?? x.meeting)!.options[0].id) : undefined),
+          (x: (typeof steps)[number]["item"]) => (x.kind === "meetings" ? chooseSmall(x) : undefined),
+          (x: (typeof steps)[number]["item"]) => (x.kind !== "own" ? skipItem(x) : undefined),
+        ]) {
+          open(m);
+          // The month opens with no scene chosen (the first step still to do is on screen): the first step is picked there
+          if (i > 0) openItem(st.item.key);
+          expect(currentItem(agendaItems(), useGameStore.getState().agendaKey)?.key, where).toBe(st.item.key);
+          const item = agendaItems().find((x) => x.key === st.item.key);
+          if (!item) continue;
+          const before = useGameStore.getState();
+          pick(item);
+          const after = useGameStore.getState();
+          if (after.decisionChoices === before.decisionChoices && after.skipped === before.skipped) continue;
+          picks++;
+          expect(currentItem(agendaItems(after), after.agendaKey)?.key, `${where}: the scene stays`).toBe(st.item.key);
+          expect(after.review, `${where}: no review by a pick`).toBe(false);
+          // Next: one step on, or Check and execute from the last
+          const { next } = neighbours(agendaItems(after), item, after);
+          expect(next?.key, where).toBe(steps[i + 1]?.item.key);
+        }
+      }
+    }
+    expect(picks).toBeGreaterThan(40);
   });
 });
 

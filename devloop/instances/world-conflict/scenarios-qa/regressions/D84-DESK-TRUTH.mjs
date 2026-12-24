@@ -17,8 +17,10 @@
 // recommended", and the leave sentence before the deadline month (N-3).
 // Since D-130 (the month's rules D1, decision 4.2) every crisis left alone, a call included, is on
 // its default and sends it: the desk says "No answer yet. If you leave it: Y", Y is the crisis's
-// default, Execute sends Y and the report shows Y as chosen. Background's "Let it pass" (D-132)
-// sends none: the desk says "Let pass: no answer, no effect." and the report has no entry.
+// default, Execute sends Y marked left and the report shows "Y (no decision taken)", the Left-open
+// words (F-05-159: only the words change; a pressed or Chief of Staff's answer is sent unmarked and
+// reported as chosen). Background's "Let it pass" (D-132) sends none: the desk says "Let pass: no
+// answer, no effect." and the report has no entry.
 //   node devloop/instances/world-conflict/scenarios-qa/regressions/D84-DESK-TRUTH.mjs <outDir> <baseUrl> <apiUrl>
 import path from 'node:path';
 import { args, openThing, run, startGame } from './_lib.mjs';
@@ -108,7 +110,7 @@ await run('D84-DESK-TRUTH', async (g, track) => {
             const o = passes ? null : d.options.find((x) => x.label === said.left);
             g.check(passes || !!o, `${where}: the desk names what leaving "${d.title}" does ("${text}")`);
             // Left alone it sends its default (D-130); let pass it sends none
-            desk[d.id] = passes ? { send: undefined, runs: null } : { send: o?.id, runs: o?.id };
+            desk[d.id] = passes ? { send: undefined, runs: null } : { send: o?.id, runs: o?.id, left: true };
             const price = load?.advice?.prices?.[d.id]?.[o?.id] ?? 0;
             if (o) g.check(said.cost === Math.max(0, -(o.effects?.pc ?? 0) + price), `${where} "${d.title}": the cost shown for leaving it (◆ ${said.cost}) is what the engine charges (${o.effects?.pc ?? 0}, price ${price})`);
             if (o) g.check(o.id === (d.defaultOptionId ?? d.options[0]?.id), `${where} "${d.title}": leaving it names the crisis's default (${d.defaultOptionId}, desk ${o.id})`);
@@ -124,6 +126,7 @@ await run('D84-DESK-TRUTH', async (g, track) => {
         while (!res && Date.now() - t0 < 30000) await p.waitForTimeout(300);
         g.check(!!req && !!res, `${where}: the month was sent and resolved`);
         const sent = Object.fromEntries((req?.decisions ?? []).map((d) => [d.decisionId, d.optionId]));
+        const sentLeft = Object.fromEntries((req?.decisions ?? []).map((d) => [d.decisionId, d.left === true]));
         const world = res?.worldState;
         const report = (world?.turnReport?.decisions ?? []).filter((r) => !r.kind || r.kind === 'CRISIS');
         const input = world?.inputs?.[world.inputs.length - 1];
@@ -134,7 +137,8 @@ await run('D84-DESK-TRUTH', async (g, track) => {
           g.check(sent[d.id] === want.send, `${where} "${d.title}": the answer sent (${sent[d.id] ?? 'none'}) is what the desk says (${want.send ?? 'none'})`);
           const r = report.find((x) => x.id === d.id || x.decisionId === d.id || x.title === d.title);
           const label = (id) => d.options.find((o) => o.id === id)?.label;
-          const expected = want.runs == null ? null : want.send ? label(want.runs) : `${label(want.runs)} (no decision taken)`;
+          if (want.send) g.check(sentLeft[d.id] === !!want.left, `${where} "${d.title}": the answer is sent marked left exactly when the desk says it is left (${sentLeft[d.id] ? 'left' : 'chosen'})`);
+          const expected = want.runs == null ? null : want.send && !want.left ? label(want.runs) : `${label(want.runs)} (no decision taken)`;
           g.check((r?.choice ?? null) === expected, `${where} "${d.title}": the turn report (${r?.choice ?? 'no entry'}) shows what the desk said would happen (${expected ?? 'no entry: it passes'})`);
           g.check(recorded[d.id] === want.send, `${where} "${d.title}": the replay record carries the answer sent (${recorded[d.id] ?? 'none'})`);
         }

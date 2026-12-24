@@ -7,7 +7,8 @@
 //  - a meeting row names its minister's (default) answer X: nothing is sent for it and the report
 //    has "X (you did not attend)";
 //  - the recommended orders row says they are not given: the body carries no order;
-//  - a crisis left alone, a call included, names its default answer X (D-130): X is sent and reported;
+//  - a crisis left alone, a call included, names its default answer X (D-130): X is sent marked left
+//    and the report has "X (no decision taken)", the Left-open words (F-05-159);
 //  - no row says "Recommended: ..." or "Left to your advisers", and no line doubles "If you
 //    execute now: If you leave it".
 // Scenes: Hormuz Convoy as the United States (seed 4242), months 2 and 4 (meetings, recommended
@@ -82,6 +83,7 @@ await run('DR-MS-3', async (g) => {
         while (!res && Date.now() - t0 < 30000) await p.waitForTimeout(300);
         g.check(!!req && !!res, `${where}: the month was sent and resolved`);
         const sent = Object.fromEntries((req?.decisions ?? []).map((d) => [d.decisionId, d.optionId]));
+        const left = Object.fromEntries((req?.decisions ?? []).map((d) => [d.decisionId, d.left === true]));
         const report = res?.worldState?.turnReport?.decisions ?? [];
         for (const r of rows) {
           if (r.kind === 'meeting') {
@@ -105,8 +107,9 @@ await run('DR-MS-3', async (g) => {
             const o = d?.options.find((oo) => oo.label === x);
             g.check(!!o, `${where} "${r.title}": the row names the answer Execute sends ("${r.small}")`);
             if (o) {
-              g.check(sent[d.id] === o.id, `${where} "${r.title}": that answer is sent (${sent[d.id] ?? 'none'})`);
-              g.check(report.find((e) => e.title === d.title)?.choice === o.label, `${where} "${r.title}": the report has it`);
+              g.check(sent[d.id] === o.id && left[d.id], `${where} "${r.title}": that answer is sent, marked left (${sent[d.id] ?? 'none'}${left[d.id] ? ', left' : ''})`);
+              const e = report.find((ee) => ee.title === d.title);
+              g.check(e?.choice === `${o.label} (no decision taken)`, `${where} "${r.title}": the report has it, left open (${e?.choice ?? 'no entry'})`);
             }
           } else if (r.kind === 'call') {
             const d = pending.find((x) => x.title === r.title);
@@ -116,9 +119,9 @@ await run('DR-MS-3', async (g) => {
             const y = r.small.match(/Execute sends (.+?)\.$/)?.[1];
             const o = d.options.find((oo) => oo.label === y);
             g.check(passes || !!o, `${where} "${r.title}": the row says what leaving it sends ("${r.small}")`);
-            g.check(passes ? !sent[d.id] : sent[d.id] === o?.id && o?.id === (d.defaultOptionId ?? d.options[0]?.id), `${where} "${r.title}": the open call sends its default (${sent[d.id] ?? 'none'})`);
+            g.check(passes ? !sent[d.id] : sent[d.id] === o?.id && o?.id === (d.defaultOptionId ?? d.options[0]?.id) && left[d.id], `${where} "${r.title}": the open call sends its default, marked left (${sent[d.id] ?? 'none'}${left[d.id] ? ', left' : ''})`);
             const e = report.find((rr) => rr.title === d.title);
-            g.check(passes ? !e : e?.choice === y, `${where} "${r.title}": the report shows what the row said (${e?.choice ?? 'no entry'})`);
+            g.check(passes ? !e : e?.choice === `${y} (no decision taken)`, `${where} "${r.title}": the report shows what the row said, left open (${e?.choice ?? 'no entry'})`);
           }
         }
         g.check(!errors.length, `${where}: no page errors (${errors.slice(0, 2).join(' | ')})`);

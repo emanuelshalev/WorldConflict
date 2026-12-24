@@ -136,3 +136,59 @@ describe("a crisis let pass reads as let pass on every surface", () => {
     expect(review).not.toMatch(/You skipped|Skipped/);
   });
 });
+
+describe("the mission move's slip shows its order's price", () => {
+  it("Fire on the Nile, month 1: a priced move (National address) reads its ◆ on the Plan's slip, as the capital line spends it; a free one (Soft policing) reads Free", async () => {
+    const world = loader.newGame({ scenarioId: "2026", flashpointId: "fire-on-the-nile", playerCountryId: "SDN", seed: 7 }) as WorldState;
+    await sceneOf(world, (k) => k.find((x) => x === "move"));
+    const store = await import("../../ui/src/store/gameStore.js");
+    const { agendaItems } = await import("../../ui/src/lib/agenda.js");
+    const { pcCost } = await import("../../ui/src/lib/actions.js");
+    const { Plan } = await import("../../ui/src/components/desk/Plan.js");
+    const move = agendaItems().find((x) => x.key === "move");
+    expect(move?.yourCall).toBeDefined();
+    let priced = 0;
+    let free = 0;
+    for (const card of move?.yourCall?.cards ?? []) {
+      if (!card.action) continue;
+      const cost = pcCost(card.action.type);
+      store.useGameStore.setState({ pendingActions: [{ ...card.action, label: card.label, origin: "staff", why: "" }] as never });
+      const rail = textOf(renderToStaticMarkup(createElement(Plan, { form: "rail" })));
+      const slip = `${move?.title} ${card.label} Your pick ${cost ? `◆ ${cost}` : "Free"}`;
+      expect(rail, `${card.label}: ${rail.slice(0, 400)}`).toContain(slip);
+      if (cost) {
+        priced++;
+        expect(rail).toContain(`◆ ${cost} spent`);
+      } else free++;
+    }
+    expect(priced).toBeGreaterThan(0);
+    expect(free).toBeGreaterThan(0);
+  });
+
+  it("Hormuz Convoy, month 1: an answer with a mission price (Hit the IRGC navy now) reads its ◆ on its slip, as the capital line spends it; a free one reads Free", async () => {
+    const world = loader.newGame({ scenarioId: "2026", flashpointId: "hormuz-convoy", playerCountryId: "USA", seed: 4242 }) as WorldState;
+    await sceneOf(world);
+    const store = await import("../../ui/src/store/gameStore.js");
+    const { agendaItems, chooseAnswer } = await import("../../ui/src/lib/agenda.js");
+    const { Plan } = await import("../../ui/src/components/desk/Plan.js");
+    const crisis = world.pendingDecisions[0];
+    const item = agendaItems().find((x) => x.decision?.id === crisis?.id);
+    expect(item).toBeDefined();
+    if (!crisis || !item) return;
+    const prices = store.useGameStore.getState().advice?.prices?.[crisis.id] ?? {};
+    let priced = 0;
+    let free = 0;
+    for (const o of crisis.options) {
+      chooseAnswer(item, o.id);
+      const cost = Math.max(0, -(o.effects.pc ?? 0)) + (prices[o.id] ?? 0);
+      const rail = textOf(renderToStaticMarkup(createElement(Plan, { form: "rail" })));
+      expect(rail, `${o.label}: ${rail.slice(0, 300)}`).toContain(`${item.title} ${o.label} Your pick ${cost ? `◆ ${cost}` : "Free"}`);
+      if (cost) {
+        priced++;
+        expect(rail).toContain(`◆ ${cost} spent`);
+      } else free++;
+    }
+    expect(priced).toBeGreaterThan(0);
+    expect(free).toBeGreaterThan(0);
+  });
+});
