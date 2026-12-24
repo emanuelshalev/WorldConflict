@@ -4,7 +4,7 @@ import { type CallCard, type DecisionOption, type Impact, type Meeting, MEETING_
 import { type MonthBlock, type MonthView, answerBlock, capitalBlock } from '../../lib/availability';
 import { ADVISOR_NAMES, monthLabel } from '../../lib/format';
 import { PASS_TEXT, cabinetPick, crisisSelection, effectWords, goalName, isPassed, leaveAnswer, mayPass, meetingAdviser, meetingPick, meetingSelection, missionPick, missionTag, mixedLine, proposalEffects, splitLede } from '../../lib/month';
-import { type AgendaItem, advisersLine, agendaItems, neighbours, openItem, callWhy, callSides, chooseAnswer, chooseMove, chooseSmall, costPhrase, currentItem, letPass, meetingTitle, ministerFor, skipItem, skipMeaning, undoPass, undoSkip, unchooseMove } from '../../lib/agenda';
+import { type AgendaItem, advisersLine, agendaItems, neighbours, openItem, callWhy, callSides, chooseAnswer, chooseMove, chooseSmall, costPhrase, currentItem, letPass, meetingTitle, ministerFor, setAside, skipItem, skipMeaning, undoPass, undoSetAside, unchooseMove } from '../../lib/agenda';
 import { leavesIf } from '../../lib/budget';
 import { TERMS } from '../../lib/glossary';
 import { SceneFrame } from '../../scenes/SceneFrame';
@@ -67,13 +67,15 @@ function CapitalFix({ block, m }: { block: MonthBlock | null; m: MonthView }) {
 /** Skip: the last card of every answer list, same size and shape, with what it means (D5). */
 function SkipCard({ item }: { item: AgendaItem }) {
   const sk = skipMeaning(item);
-  if (item.state === 'skipped')
+  // Set aside: skipped (Execute sends what leaving it sends) or let pass (no answer, no effect)
+  const aside = item.state === 'skipped' ? setAside(item) : null;
+  if (aside)
     return (
       <div className="skip-status" role="status">
         <p>
-          <b>Skipped.</b> {sk.short ?? sk.means}
+          <b>{aside.lead}</b> {aside.status}
         </p>
-        <button type="button" className="wc-btn small" onClick={() => undoSkip(item)}>
+        <button type="button" className="wc-btn small" onClick={() => undoSetAside(item)}>
           Undo
         </button>
       </div>

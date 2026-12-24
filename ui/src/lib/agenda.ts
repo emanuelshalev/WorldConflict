@@ -1,6 +1,6 @@
 import { type CallCard, type DecisionOption, type GameState, type Meeting, type PendingDecision, type QueueResult, type YourCall, countryName, orderKey, queueOrder, useGameStore } from '../store/gameStore';
 import { ADVISOR_NAMES } from './format';
-import { type CallSet, PASS_TEXT, approveAll, cabinetPick, callSet, chiefPick, crisisChoices, defaultAnswer, effectWords, goalName, isPassed, leaveAnswer, leaveText, meetingAdviser, meetingPick, missionTag, passKey, primaryItem, proposalEffects, splitLede } from './month';
+import { type CallSet, PASSED_TEXT, approveAll, cabinetPick, callSet, chiefPick, crisisChoices, defaultAnswer, effectWords, goalName, isPassed, leaveAnswer, leaveText, meetingAdviser, meetingPick, missionTag, passKey, primaryItem, proposalEffects, splitLede } from './month';
 import { pcCost } from './actions';
 import { goalInSentence } from './goals';
 import { keepLine } from './budget';
@@ -42,6 +42,11 @@ export interface AgendaItem {
   yourCall?: YourCall;
   /** A crisis with no answer: what leaving it does (lib/month leaveText, D-85 item 5). */
   leave?: string;
+  /**
+   * A crisis the player let pass (Background's Let it pass, D-132): set aside like a skip, so it is
+   * done, but in its own words wherever it is named: no answer, no effect (setAside).
+   */
+  passed?: boolean;
 }
 
 export interface SkipMeaning {
@@ -137,7 +142,7 @@ export function agendaItems(state: GameState = useGameStore.getState()): AgendaI
     const chief = !state.reviewed[d.id] ? chiefPick(state, d) : undefined;
     const st: AgendaState = decided ? 'decided' : skipped[key] || passed ? 'skipped' : 'todo';
     // What leaving it does, while the player has not answered it (none when the Chief of Staff answers it)
-    const leave = decided || chief ? undefined : passed ? PASS_TEXT : leaveText(d);
+    const leave = decided || chief ? undefined : passed ? PASSED_TEXT : leaveText(d);
     items.push({
       key,
       kind: 'crisis',
@@ -149,7 +154,7 @@ export function agendaItems(state: GameState = useGameStore.getState()): AgendaI
           ? `Decided: ${chosen?.label ?? ''}`
           : st === 'skipped'
             ? passed
-              ? PASS_TEXT
+              ? PASSED_TEXT
               : `Skipped. ${leave ?? ''}`.trim()
             : leave
               ? `To do. No answer yet. ${leave}`
@@ -161,6 +166,7 @@ export function agendaItems(state: GameState = useGameStore.getState()): AgendaI
       call,
       yourCall: calls.byId[d.id],
       leave,
+      ...(passed ? { passed: true } : {}),
     });
   }
   pushMove(state, items, calls);
@@ -356,7 +362,7 @@ export function skipMeaning(item: AgendaItem, state: GameState = useGameStore.ge
  * recommendation the player did not choose.
  */
 export function executeMeaning(item: AgendaItem, state: GameState = useGameStore.getState()): string {
-  if (item.kind === 'crisis' && item.decision && isPassed(state, item.decision)) return `${PASS_TEXT}.`;
+  if (item.kind === 'crisis' && item.decision && isPassed(state, item.decision)) return `${PASSED_TEXT}.`;
   if (item.kind === 'crisis' && item.decision) {
     // Left alone it sends its default (D-130), or the Chief of Staff's pick on a call when they make the calls
     const o = leaveAnswer(state, item.decision);
@@ -523,7 +529,41 @@ export function undoPass(item: AgendaItem): void {
   const s = useGameStore.getState();
   const skipped = { ...s.skipped };
   delete skipped[passKey(d.id)];
-  useGameStore.setState({ skipped, decisionChoices: crisisChoices({ ...s, skipped }, s.decisionChoices) });
+  // As Undo of a skip: the crisis is open again, where the player answers it
+  useGameStore.setState({ skipped, decisionChoices: crisisChoices({ ...s, skipped }, s.decisionChoices), agendaKey: item.key, review: false });
+}
+
+/**
+ * A thing set aside, in its own words wherever it is named (the Skip card's status, the Plan's
+ * slips and its list, the review): skipped, Execute sends what leaving it sends (skipMeaning); let
+ * pass, no answer and no effect (D-132), never "Skipped" nor an answer it does not send.
+ */
+export interface SetAside {
+  /** "Skipped" or "Let pass": the state's name (the slip's "press to undo", the list's rows). */
+  word: 'Skipped' | 'Let pass';
+  /** The status line's lead and the rest: "Skipped." "Execute sends X." / "Let pass:" "no answer, no effect." */
+  lead: string;
+  status: string;
+  /** The slip's answer line. */
+  ans: string;
+}
+
+export function setAside(item: AgendaItem, state: GameState = useGameStore.getState()): SetAside {
+  if (item.passed) return { word: 'Let pass', lead: 'Let pass:', status: 'no answer, no effect.', ans: 'No answer, no effect' };
+  const sk = skipMeaning(item, state);
+  return { word: 'Skipped', lead: 'Skipped.', status: sk.short ?? sk.means, ans: sk.short ?? sk.label };
+}
+
+/** Undo a thing set aside: a skip with Undo, a crisis let pass back to what leaving it sends. */
+export function undoSetAside(item: AgendaItem): void {
+  if (item.passed) undoPass(item);
+  else undoSkip(item);
+}
+
+/** The name of a group of things set aside: "Skipped", "Let pass", or "Skipped or let pass". */
+export function asideLabel(items: readonly AgendaItem[]): string {
+  const p = items.filter((x) => x.passed).length;
+  return p === 0 ? 'Skipped' : p === items.length ? 'Let pass' : 'Skipped or let pass';
 }
 
 /** Undo a skip: the thing is to do again. */
@@ -773,7 +813,8 @@ function ministersAnswer(item: AgendaItem, state: GameState): DecisionOption | u
 export function stackSentences(rest: readonly AgendaItem[], state: GameState = useGameStore.getState()): string[] {
   const out: string[] = [];
   for (const it of rest) {
-    if (it.state !== 'todo' && it.state !== 'skipped') continue;
+    // A crisis let pass sends nothing, so no minister's answer hurts a goal
+    if ((it.state !== 'todo' && it.state !== 'skipped') || it.passed) continue;
     const id = it.decision?.id ?? it.meeting?.id;
     const o = ministersAnswer(it, state);
     if (!id || !o) continue;

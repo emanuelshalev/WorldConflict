@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useGameStore } from '../../store/gameStore';
-import { type AgendaItem, agendaItems, costLabel, executeMeaning, openCalls, openItem, reviewRows, skipMeaning, undoSkip } from '../../lib/agenda';
+import { type AgendaItem, agendaItems, asideLabel, costLabel, executeMeaning, openCalls, openItem, reviewRows, skipMeaning, undoSetAside } from '../../lib/agenda';
 import { capitalLine } from '../../lib/budget';
 import { TERMS } from '../../lib/glossary';
 import { ExecuteButton, Recommended } from './Plan';
@@ -135,8 +135,10 @@ export function ReviewPage({ phone = false }: { phone?: boolean }) {
           </section>
         )}
         {skipped.length > 0 && (
-          <section aria-label="You skipped">
-            <h2>You skipped ({skipped.length})</h2>
+          <section aria-label={`You ${asideLabel(skipped).toLowerCase()}`}>
+            <h2>
+              You {asideLabel(skipped).toLowerCase()} ({skipped.length})
+            </h2>
             <ul className="prows">
               {skipped.map((x) => (
                 <li key={x.key} className="prow">
@@ -144,7 +146,7 @@ export function ReviewPage({ phone = false }: { phone?: boolean }) {
                     {x.title}
                     <small>{x.stateText.replace(/^Skipped: /, '')}</small>
                   </span>
-                  <button type="button" className="wc-btn small" onClick={() => undoSkip(x)} aria-label={`Undo: ${x.title}`}>
+                  <button type="button" className="wc-btn small" onClick={() => undoSetAside(x)} aria-label={`Undo: ${x.title}`}>
                     Undo
                   </button>
                 </li>

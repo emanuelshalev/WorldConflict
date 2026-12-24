@@ -103,3 +103,36 @@ describe("the scene's reading budget", () => {
     });
   }
 });
+
+describe("a crisis let pass reads as let pass on every surface", () => {
+  it("Hormuz Convoy, month 1: after Let it pass the Skip card, the Plan's slip and list and the review say 'Let pass: no answer, no effect', never Skipped nor an answer Execute sends", async () => {
+    const world = loader.newGame(SEATS[0].setup) as WorldState;
+    const { key } = await sceneOf(world, (k) => k.find((x) => x.startsWith("crisis:")));
+    const store = await import("../../ui/src/store/gameStore.js");
+    const { agendaItems, letPass } = await import("../../ui/src/lib/agenda.js");
+    const { mayPass } = await import("../../ui/src/lib/month.js");
+    const item = agendaItems().find((x) => x.key === key);
+    expect(item?.decision && mayPass(world as never, item.decision)).toBe(true);
+    if (!item) return;
+    letPass(item);
+    store.useGameStore.setState({ agendaKey: key ?? null });
+    expect(store.useGameStore.getState().decisionChoices[item.decision?.id ?? ""]).toBeUndefined();
+    const { Thing } = await import("../../ui/src/components/desk/YourMove.js");
+    const { Plan } = await import("../../ui/src/components/desk/Plan.js");
+    const { ReviewPage } = await import("../../ui/src/components/desk/ReviewPage.js");
+    const scene = textOf(renderToStaticMarkup(createElement(Thing)));
+    expect(scene).toContain("Let pass: no answer, no effect.");
+    expect(scene).not.toMatch(/Skipped\.|Execute sends/);
+    const rail = textOf(renderToStaticMarkup(createElement(Plan, { form: "rail" })));
+    expect(rail).toContain("No answer, no effect Let pass: press to undo");
+    expect(rail).not.toMatch(/Skipped/);
+    const sheet = textOf(renderToStaticMarkup(createElement(Plan, { form: "sheet" })));
+    expect(sheet).toContain(`Let pass (1)`);
+    expect(sheet).toContain(`Let pass: ${item.title}`);
+    expect(sheet).not.toMatch(/Skipped/);
+    store.useGameStore.setState({ review: true });
+    const review = textOf(renderToStaticMarkup(createElement(ReviewPage)));
+    expect(review).toContain("You let pass (1)");
+    expect(review).not.toMatch(/You skipped|Skipped/);
+  });
+});

@@ -80,7 +80,7 @@ describe("QA repro #7: a crisis is never labelled 'Your call'", () => {
       "No answer yet. If you leave it: Abstain",
       "You chose: Abstain",
       "Your pick: Join the sanctions",
-      "Let it pass: no answer, no effect.",
+      "Let pass: no answer, no effect.",
     ]);
     for (const c of cases) expect(`${c.text} ${c.word}`).not.toMatch(/your call/i);
   });

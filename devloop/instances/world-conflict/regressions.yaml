@@ -1455,6 +1455,15 @@ findings:
     covers: [ui/src/components/game/scene.css, ui/src/styles/layout.css]
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008.mjs
+  - id: F-05-139
+    title: "A crisis let pass is sent with no answer and reads 'Let pass: no answer, no effect' wherever it is named (the Skip card, the Plan's slip and list, the review, the badge, Execute), never Skipped nor the default; Undo from the rail brings back its default"
+    source: found after P5-22 and P5-23 merged (F-05-139, S3); sweep the control seeds and Legacy seats, months 1 to 8, every crisis the engine lets pass
+    covers: [ui/src/lib/agenda.ts, ui/src/lib/month.ts, ui/src/components/desk/YourMove.tsx, ui/src/components/desk/Plan.tsx, ui/src/components/desk/ReviewPage.tsx]
+    guards:
+      - vitest: tests/ui/month-parity.spec.ts
+        name: "a crisis let pass is sent with no answer, and every surface says so"
+      - vitest: tests/ui/scene-text.spec.ts
+        name: "a crisis let pass reads as let pass on every surface"
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)

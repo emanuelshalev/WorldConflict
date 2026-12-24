@@ -5,7 +5,7 @@ import { useGameStore } from '../../store/gameStore';
 import { pcCost } from '../../lib/actions';
 import { type StaffPickItem, approveLabel, planSummary } from '../../lib/month';
 import { useStaffPicks } from '../../lib/useStaffPicks';
-import { type AgendaItem, agendaItems, chooseAllRecommended, executeNow, monthSteps, openCalls, openItem, skipMeaning, undoSkip } from '../../lib/agenda';
+import { type AgendaItem, agendaItems, asideLabel, chooseAllRecommended, executeNow, monthSteps, openCalls, openItem, setAside, undoSetAside } from '../../lib/agenda';
 import { leaveText } from '../../lib/month';
 import { type PlanSection, useFitPlan } from '../../lib/layout';
 import { capitalLine } from '../../lib/budget';
@@ -259,7 +259,11 @@ function Decided({ items, folded, compact, onShow }: { items: AgendaItem[]; fold
 
 /** The answer a step sends at Execute and whether the player picked it (the order slip). */
 function slipOf(x: AgendaItem, choices: Record<string, string>, reviewed: Record<string, true>): { ans: string; mine: boolean; cost: number; how: string } {
-  if (x.state === 'skipped') return { ans: skipMeaning(x).short ?? skipMeaning(x).label, mine: false, cost: 0, how: 'Skipped: press to undo' };
+  // Set aside in its own words: skipped, or let pass with no answer and no effect
+  if (x.state === 'skipped') {
+    const a = setAside(x);
+    return { ans: a.ans, mine: false, cost: 0, how: `${a.word}: press to undo` };
+  }
   if (x.kind === 'move') {
     const done = x.state === 'decided';
     // The move's default names itself (design review 8.3): nothing is ordered unless you order it
@@ -329,7 +333,7 @@ function Slips({ items, compact, openOnly = false }: { items: AgendaItem[]; comp
         const sl = slipOf(x, choices, reviewed);
         return (
           <li key={x.key}>
-            <button type="button" className={`slip${sl.mine ? ' mine' : ''}`} onClick={() => (x.state === 'skipped' ? undoSkip(x) : openItem(x.key))} aria-label={x.state === 'skipped' ? `Undo: ${x.title}, skipped` : `Step ${i + 1}, ${x.title}: ${sl.ans}. ${sl.how}`}>
+            <button type="button" className={`slip${sl.mine ? ' mine' : ''}`} onClick={() => (x.state === 'skipped' ? undoSetAside(x) : openItem(x.key))} aria-label={x.state === 'skipped' ? `Undo: ${x.title}, ${setAside(x).word.toLowerCase()}` : `Step ${i + 1}, ${x.title}: ${sl.ans}. ${sl.how}`}>
               <span className="slip-n" aria-hidden>
                 {i + 1}
               </span>
@@ -369,19 +373,21 @@ function Slips({ items, compact, openOnly = false }: { items: AgendaItem[]; comp
   );
 }
 
-/** Skipped (n): plain text with Undo (D7). */
+/** Skipped (n): plain text with Undo (D7); a crisis let pass is named so ("Let pass (n)"). */
 function Skipped({ items, folded, onShow }: { items: AgendaItem[]; folded: boolean; onShow: (s: PlanSection | null) => void }) {
   const sk = items.filter((x) => x.state === 'skipped');
   if (!sk.length) return null;
   return (
     <section className={`psec${folded ? ' folded' : ''}`} aria-labelledby="plan-skipped">
-      <Head id="skipped" label="Skipped" n={sk.length} folded={folded} summary={sk.map((x) => x.title).join(', ')} onShow={onShow} />
+      <Head id="skipped" label={asideLabel(sk)} n={sk.length} folded={folded} summary={sk.map((x) => x.title).join(', ')} onShow={onShow} />
       {!folded && (
         <ul className="prows">
           {sk.map((x) => (
             <li key={x.key} className="prow">
-              <span className="prow-t">Skipped: {x.title}</span>
-              <button type="button" className="wc-btn small" onClick={() => undoSkip(x)} aria-label={`Undo: ${x.title}`}>
+              <span className="prow-t">
+                {setAside(x).word}: {x.title}
+              </span>
+              <button type="button" className="wc-btn small" onClick={() => undoSetAside(x)} aria-label={`Undo: ${x.title}`}>
                 Undo
               </button>
             </li>
@@ -465,7 +471,7 @@ export function Plan({ form }: { form: PlanForm }) {
   return (
     <aside className={`plan f-${form}`} data-region="plan" data-form={form} aria-label="What will happen" data-fit={fit.level} data-map-panel={form === 'rail' ? 'right' : undefined}>
       {beside && (
-        <div className="plan-panel plan-beside" role="region" aria-label={beside === 'recommended' ? TERMS.recommended.name : beside === 'decided' ? 'Decided' : 'Skipped'}>
+        <div className="plan-panel plan-beside" role="region" aria-label={beside === 'recommended' ? TERMS.recommended.name : beside === 'decided' ? 'Decided' : asideLabel(items.filter((x) => x.state === 'skipped'))}>
           <div className="plan-panel-h">
             <h2>What will happen</h2>
             <button type="button" className="wc-btn small" onClick={() => fit.show(null)} aria-label="Close the list">
