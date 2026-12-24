@@ -302,7 +302,7 @@ test.describe('layout', () => {
           await page.keyboard.press('j');
           await page.locator('article.thing[aria-label$=" calls"]').first().waitFor({ timeout: 10_000 });
           await settle(page, 2500);
-          await expect(page).toHaveScreenshot('layout-call-m4-720x450.png', { mask: liveMasks(page), timeout: 60_000 });
+          await expect(page).toHaveScreenshot('layout-call-m4-720x450.png', { mask: liveMasks(page), stylePath: fileURLToPath(new URL('./hide-chart.css', import.meta.url)), timeout: 60_000 });
         }
       });
     }
