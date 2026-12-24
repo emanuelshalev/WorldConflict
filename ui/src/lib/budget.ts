@@ -123,6 +123,15 @@ export function goalsThatPay(state: GameState = useGameStore.getState()): Array<
   return (state.objectiveStatus ?? []).filter((g) => g.pays === true);
 }
 
+/**
+ * The goals won last month and still met now (the month's rules, the lever): each pays its +1 at
+ * Execute if it is still met then. `director.goalsWon` indexes objectiveStatus.
+ */
+export function goalsDue(state: GameState = useGameStore.getState()): Array<{ label: string; short?: string }> {
+  const won = new Set(state.worldState?.director?.goalsWon ?? []);
+  return (state.objectiveStatus ?? []).filter((g, i) => won.has(i) && g.pays === true && g.met);
+}
+
 /** " (◆ 2 lost: you can hold at most ◆ 6)" when next month's income overflows, else ''. */
 const lostWords = (o: CapitalOutlook) => (o.lost ? ` (◆ ${o.lost} lost: you can hold at most ◆ ${o.cap})` : '');
 

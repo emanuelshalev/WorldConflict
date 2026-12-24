@@ -98,6 +98,7 @@
 .sb-cap-tab tr.tot td { color: var(--accent); }
 .sb-cap-earn { padding: .5rem .7rem; border: 1.5px solid rgba(242, 169, 59, .55); border-radius: .4rem; background: rgba(242, 169, 59, .06); line-height: 1.4; }
 .sb-cap-earn b { color: var(--text-1); }
+.sb-cap-last { margin: 0; color: var(--text-2); line-height: 1.4; }
 .sb-cap-panel > .wc-btn { justify-self: start; }
 
 /* The short screen (720x450): one pinned line, at most 12% of the height (layout.md 4.3) */

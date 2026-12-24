@@ -1,6 +1,6 @@
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { IconBook, IconDeviceFloppy, IconBroadcast, IconBroadcastOff, IconChevronDown, IconChevronUp, IconLayoutDashboard, IconMap2, IconMenu2, IconNews, IconSettings, IconUsers, IconWorld } from '@tabler/icons-react';
-import { budgetStatus, capitalOutlook, goalsThatPay } from '../lib/budget';
+import { budgetStatus, capitalOutlook, goalsDue, goalsThatPay } from '../lib/budget';
 import { CapitalSeal } from './game/CapitalSeal';
 import { useGameStore, usePlayerCountry } from '../store/gameStore';
 import { flag, monthLabel } from '../lib/format';
@@ -118,7 +118,9 @@ function useEscapeReturn(open: boolean, close: () => void, opener: RefObject<HTM
 
 /**
  * The capital panel (layout.md 5.4, the month's rules on earned capital): one glance, one row each,
- * the figures from capitalOutlook, and how to get more: "Meet a goal: +1 (n goals still pay)".
+ * the figures from capitalOutlook, and how to get more: "Meet a goal: +1 (n goals still pay)", a goal
+ * paying once it is still met a month after it was met (the goals due at Execute by name), and last
+ * month's account from the engine's report (where the capital went, a goal's +1 by name).
  */
 function CapitalPanel({ onClose }: { onClose: () => void }) {
   const world = useGameStore((s) => s.worldState);
@@ -126,6 +128,10 @@ function CapitalPanel({ onClose }: { onClose: () => void }) {
   const o = capitalOutlook();
   if (!world || !o) return null;
   const pay = goalsThatPay();
+  const due = goalsDue();
+  const named = (gs: Array<{ label: string; short?: string }>) => gs.map((g) => g.short ?? g.label).join(', ');
+  // Last month's account from the engine's report: where the capital went, a goal's +1 by name
+  const last = world.turn > 0 ? world.turnReport?.capital : undefined;
   return (
     <div className="sb-cap-panel" role="region" aria-label={`${TERMS.capital.name}: what you have, and how to get more`} id="sb-capital">
       <p className="sb-cap-def">
@@ -149,6 +155,12 @@ function CapitalPanel({ onClose }: { onClose: () => void }) {
             <td>Next month you get</td>
             <td className="num">+{o.income}</td>
           </tr>
+          {due.length > 0 && (
+            <tr data-capital-due="">
+              <td>A goal still met at Execute: {named(due)}</td>
+              <td className="num">+{due.length}</td>
+            </tr>
+          )}
           <tr>
             <td>The most you can hold (more is lost)</td>
             <td className="num">◆ {o.cap}</td>
@@ -159,9 +171,16 @@ function CapitalPanel({ onClose }: { onClose: () => void }) {
         <b>
           Meet a goal: +1 ({pay.length} {pay.length === 1 ? 'goal still pays' : 'goals still pay'}).
         </b>{' '}
-        The first month each of your mission's goals is met, you get ◆ 1 more with next month's income, once for each goal, up to ◆ {o.cap}.
-        {pay.length > 0 && <span className="sb-cap-pays"> Goals that can still pay: {pay.map((g) => g.short ?? g.label).join(', ')}.</span>}
+        Each goal of your mission pays ◆ 1 once: met at the end of a month and still met at the end of the next, it comes with that month's income, up to ◆ {o.cap}.
+        {pay.length > 0 && <span className="sb-cap-pays"> Goals that can still pay: {named(pay)}.</span>}
       </div>
+      {last && (
+        <p className="sb-cap-last" data-capital-last="">
+          Last month: ◆ {last.start} at the start, {last.spent > 0 ? `◆ ${last.spent} spent` : 'nothing spent'}, +{last.income} income
+          {last.earned.length > 0 ? `, +${last.earned.reduce((n, e) => n + e.amount, 0)} for ${last.earned.map((e) => e.label).join(', ')} still met` : ''}
+          {last.lost > 0 ? `, ◆ ${last.lost} lost over ◆ ${o.cap}` : ''}: ◆ {last.end} now.
+        </p>
+      )}
       <button type="button" className="wc-btn small" onClick={onClose}>
         Close
       </button>
