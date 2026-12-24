@@ -745,7 +745,7 @@ button.slip:hover { background: rgba(255, 253, 247, 0.85); }
 /* The short screen's strip is one row of at most 44 px (the layout ruling 1, 2.7): the title on one
    line, its count said to a screen reader, Back and Next by their arrows and key caps */
 .game.is-low .game-strip .month-bar { flex-wrap: nowrap; min-height: 0; padding: .15rem .5rem; gap: .4rem; }
-.game.is-low .game-strip .mb-where { min-width: 0; flex: 0 1 14rem; }
+.game.is-low .game-strip .mb-where { min-width: 0; flex: 0 1 auto; }
 .game.is-low .game-strip .mb-where b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .game.is-low .game-strip .mb-where span, .game.is-low .game-strip .mb-stack-say, .game.is-low .game-strip .mb-see-t {
   position: absolute !important; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0;
@@ -758,7 +758,7 @@ button.slip:hover { background: rgba(255, 253, 247, 0.85); }
 .game.is-low.mode-desk .thing.v5-scene { padding-top: .2rem; }
 .game.is-low.mode-desk .thing .th-sit {
   position: fixed; left: 0; bottom: 0; width: 240px; z-index: 3; margin: 0; padding: .35rem .6rem .45rem;
-  background: rgba(6, 20, 32, .94); border-top: 1px solid var(--v5-line);
+  background: rgb(6, 20, 32); border-top: 1px solid var(--v5-line);
   --v5-p-ink: #f4efe4; --v5-p-ink-2: #d8d1c2; color: #f4efe4;
 }
 .game.is-low.mode-desk .thing .th-sit .sc-thumb { display: none; }
@@ -780,3 +780,9 @@ button.slip:hover { background: rgba(255, 253, 247, 0.85); }
 /* Ask your staff in Background once the advisers' voices fold away (fit 1 and up, the small sizes) */
 .sc-bg-ask { display: none; }
 [data-fit='1'] .sc-bg-ask, [data-fit='2'] .sc-bg-ask, [data-fit='3'] .sc-bg-ask, .game.is-low .sc-bg-ask, .game[data-cls='P'] .sc-bg-ask { display: inline-flex; margin-top: .5rem; }
+/* The short screen's strip with three steps (a call month): the count keeps its place and Back and
+   Next keep their arrows without key caps (j and k still work), so the one line holds every step
+   and Next is not cut at the edge */
+.game.is-low .game-strip .mb-where { flex: 0 0 auto; }
+.game.is-low .game-strip .mb-back .v5-key, .game.is-low .game-strip .mb-next .v5-key { display: none; }
+.game.is-low .game-strip .mb-back, .game.is-low .game-strip .mb-next { padding-inline: .7rem; min-width: 44px; }

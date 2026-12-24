@@ -81,6 +81,26 @@ async function toMap(page) {
 
 
 /** The sizes the decision states are measured at (design review 3, item 13). */
+/** The strip's one line (720x450, integration review): the count's title whole, nothing past the
+ *  strip's edge, every button inside the window; and the scene's caption on the chart opaque. */
+const stripLine = (page) =>
+  page.evaluate(() => {
+    const bar = document.querySelector('.month-bar');
+    const b = bar?.querySelector('.mb-where b');
+    const cap = document.querySelector('.game.is-low .thing .th-sit');
+    const bg = cap ? getComputedStyle(cap).backgroundColor : '';
+    const a = /rgba\([^)]*,\s*([\d.]+)\)/.exec(bg);
+    const why = [];
+    if (!bar) why.push('no strip');
+    else {
+      if (!b || b.clientWidth < 8 || b.scrollWidth > b.clientWidth + 1) why.push(`the title is cut (${b ? `${b.scrollWidth} of ${b.clientWidth} px` : 'none'})`);
+      if (bar.scrollWidth > bar.clientWidth + 1) why.push(`the strip overflows (${bar.scrollWidth} of ${bar.clientWidth} px)`);
+      const out = [...bar.querySelectorAll('button')].filter((x) => x.getBoundingClientRect().width > 0 && x.getBoundingClientRect().right > Math.min(innerWidth, bar.getBoundingClientRect().right) + 1);
+      if (out.length) why.push(`${out.map((x) => x.getAttribute('aria-label') || x.textContent.trim()).join(', ')} past the edge`);
+    }
+    return { title: (b?.textContent ?? '').trim(), why: why.join('; '), alpha: cap ? (a ? Number(a[1]) : 1) : -1 };
+  });
+
 const DECISION_SIZES = new Set(['720x450', '1024x768', '390x844', '390x700', '1440x900']);
 /** An opened state: the same rules but the arrival's first focus. */
 const OPENED = { ...cfg.game, rules: cfg.game.rules.filter((r) => r.check !== 'first-focus') };
@@ -182,6 +202,11 @@ await run('RS-008', async (g, track) => {
     if (viewports.some((v) => v.label === 'short')) {
       await s.page.setViewportSize({ width: 720, height: 450 });
       await s.page.waitForTimeout(500);
+      // The strip's one line keeps its title whole ("1 of 3"), and the scene's caption on the chart's
+      // foot hides the chart under it, so no place label reads through its text (integration review)
+      const foot = await stripLine(s.page);
+      g.check(!foot.why, `720x450 month 1: the strip holds its count and every button on its line (${foot.why || foot.title.slice(0, 40)})`);
+      g.check(foot.alpha === 1, `720x450: the scene's caption on the chart is opaque (background alpha ${foot.alpha})`);
       await s.page.mouse.move(480, 300);
       await s.page.mouse.wheel(0, 300);
       await s.page.waitForTimeout(500);
@@ -195,6 +220,13 @@ await run('RS-008', async (g, track) => {
     await toResult(s);
     await audit('result-card', cfg.result);
     await toDesk(s);
+    // Month 2 has three steps (a call month): the short screen's strip still holds them all
+    if (viewports.some((v) => v.label === 'short')) {
+      await s.page.setViewportSize({ width: 720, height: 450 });
+      await s.page.waitForTimeout(500);
+      const line = await stripLine(s.page);
+      g.check(!line.why, `720x450 month 2: the strip holds its count and every button on its line (${line.why || line.title.slice(0, 40)})`);
+    }
     await audit('month-2-desk', cfg.game);
     await decisionStates(s, 'month-2-desk', audit, viewports);
     await laterScenes('month-2', 2);

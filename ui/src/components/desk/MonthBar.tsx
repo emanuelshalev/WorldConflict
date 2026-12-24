@@ -104,7 +104,9 @@ export function MonthBar() {
   return (
     <nav ref={ref} className={`month-bar v5 v5-strip${narrow ? ' is-tight' : ''}${tight > 1 && steps.length > 0 ? ' is-tighter' : ''}`} data-region="bar" data-strip="" aria-label="This month">
       <p className="mb-where">
-        <b>{title}</b>
+        {/* The short screen keeps "1 of 3" on its one line: the steps beside it name each card, and
+            the rest of the title stays for screen readers (layout.css hides the spans here) */}
+        <b>{L.low && cur && !review && !detail ? <>{`${at} of ${items.length}`}<span>{title.slice(`${at} of ${items.length}`.length)}</span></> : title}</b>
         <span>{sub}</span>
       </p>
       {steps.length > 0 && (
