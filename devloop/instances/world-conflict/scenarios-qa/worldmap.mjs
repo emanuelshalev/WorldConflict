@@ -10,7 +10,7 @@
 //         boxes from MapLibre's collision index against pins, chips, rim markers and panels),
 //         anachronism guard, era switch fills/pins/key, setData count, transition time and fps,
 //         fronts and pins, no em dash (AC7-12, 16, 20)
-//  game   the in-game globe at 1920 and 390: fit, capital, Whole world, in-game label overlap (AC3, 7)
+//  game   the in-game globe at 1920 and 390: fit, capital, Whole world in sight, in-game label overlap (AC3, 7)
 //  motion reduced motion era switch (AC17)
 //  idle   20 s without input, then 10 s of repaint counting (AC18)
 //  api    era map payload and B-17 refusals (AC19)
@@ -489,6 +489,14 @@ async function game(size) {
     else await p.evaluate(() => window.__wcStore?.getState().setDeskMode?.('map'));
     await p.waitForFunction(() => !!window.__wcMap, null, { timeout: 15000 });
     await sleep(p, 2500);
+    // The phone's map takes the band's place above the scene and gives way like it (the layout
+    // ruling 2.3: 186 px, 112, gone); where no scene is open, the review screen, it has its full
+    // band. A scene that needs the whole screen is checked there, as the phone's Review your month
+    // opens it (in Map mode)
+    if (size.phone && !(await p.evaluate(() => (document.querySelector('.map-container')?.getBoundingClientRect().height ?? 0) > 0))) {
+      await p.evaluate(() => window.__wcStore.setState({ review: true }));
+      await sleep(p, 2500);
+    }
     const g = await p.evaluate(() => {
       const m = window.__wcMap;
       const c = m.getCenter();
@@ -525,7 +533,13 @@ async function game(size) {
     }
     await sleep(p, 800);
     const zoomed = await p.evaluate(() => window.__wcMap.getZoom());
-    await p.getByRole('button', { name: /Whole world/ }).click({ timeout: 5000 });
+    // in sight where it stands, before the click: a click scrolls the map's clipped stage to reach
+    // a button placed off the screen (the desk's offset on the phone put it at x 427 of 390)
+    const ww = p.getByRole('button', { name: /Whole world/ });
+    const wb = await ww.boundingBox();
+    const vw = p.viewportSize();
+    mark(3, !!wb && wb.x >= 0 && wb.y >= 0 && wb.x + wb.width <= vw.width && wb.y + wb.height <= vw.height, `${size.w}: Whole world in sight before the click (${wb ? `${Math.round(wb.x)},${Math.round(wb.y)} ${Math.round(wb.width)}x${Math.round(wb.height)}` : 'no box'} in ${vw.width}x${vw.height})`);
+    await ww.click({ timeout: 5000 });
     await sleep(p, 1000);
     const back = await p.evaluate(() => {
       const m = window.__wcMap;
