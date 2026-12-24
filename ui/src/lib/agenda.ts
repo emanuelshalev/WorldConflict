@@ -625,6 +625,24 @@ export function goStep(key: string | undefined): void {
 }
 
 /**
+ * Back, one handler for the strip's button and k: from the review or the desk's order view, the step
+ * it was opened from (the review keeps the last step's key, so its step before was two steps back);
+ * from a step, the step before; from the first step, nothing.
+ */
+export function goBack(): void {
+  const s = useGameStore.getState();
+  const items = agendaItems(s);
+  const cur = currentItem(items, s.agendaKey);
+  const detail = s.deskMode === 'desk' && (s.focus.kind === 'catalog' || s.focus.kind === 'order' || s.focus.kind === 'suggestions');
+  if (s.review || detail) {
+    if (cur) goStep(cur.key);
+    return;
+  }
+  const { back } = neighbours(items, cur, s);
+  if (back) goStep(back.key);
+}
+
+/**
  * The step before and after the current one (Back and Next) in the month's sequence (D-129): Next
  * from the last step is undefined, which means Check and execute (the review); from a thing of the
  * stack or your own orders, Back is the last step and Next the review. No thing of the stack opens

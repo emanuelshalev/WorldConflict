@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { IconCheck, IconChevronDown, IconChevronLeft, IconChevronRight, IconChevronUp } from '@tabler/icons-react';
 import { useGameStore } from '../../store/gameStore';
-import { agendaItems, agendaProgress, currentItem, goStep, monthSteps, neighbours, openItem, stackLine, stackSentences, stepAt } from '../../lib/agenda';
+import { agendaItems, agendaProgress, currentItem, goBack, goStep, monthSteps, neighbours, stackLine, stackSentences, stepAt } from '../../lib/agenda';
 import { useLayout } from '../../lib/layout';
 import { TERMS } from '../../lib/glossary';
 import { budgetStatus } from '../../lib/budget';
@@ -176,7 +176,7 @@ export function MonthBar() {
           {said.length > 1 ? ` And ${said.length - 1} more in the list.` : ''}
         </p>
       )}
-      <button type="button" className="wc-btn mb-btn mb-back" disabled={!back && !review && !detail} onClick={() => (review || detail ? openItem(cur?.key ?? '') : back && goStep(back.key))} aria-label={arrows ? 'Back' : undefined}>
+      <button type="button" className="wc-btn mb-btn mb-back" disabled={!back && !review && !detail} onClick={goBack} aria-label={arrows ? 'Back' : undefined}>
         <IconChevronLeft size={16} aria-hidden /> {!arrows && 'Back '}<kbd className="v5-key">k</kbd>
       </button>
       {/* Next walks the steps; from the last step (or a thing of the stack) it is Check and execute (D-129) */}

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { useGameStore, usePlayerCountry } from '../store/gameStore';
 import { defaultDeskView, meetingPick, setupMonth } from '../lib/month';
-import { agendaItems, chooseAllRecommended, chooseAnswer, chooseSmall, currentItem, goStep, neighbours, sceneToTop, skipItem } from '../lib/agenda';
+import { agendaItems, chooseAllRecommended, chooseAnswer, chooseSmall, currentItem, goBack, goStep, neighbours, sceneToTop, skipItem } from '../lib/agenda';
 import { StageChart } from './desk/StageChart';
 import { cabinetPick } from '../lib/month';
 import { useFitLevel, useLayout } from '../lib/layout';
@@ -55,14 +55,19 @@ function useDeskKeys(enabled: boolean) {
         // B opens and closes the background, in the same place on every scene (layout.md 3.3)
         const bg = document.querySelector<HTMLElement>('[data-region="item"] [data-background], .ph-body [data-background]');
         if (!bg) return;
+        const closing = bg.getAttribute('aria-expanded') === 'true';
         bg.click();
-      } else if (e.key === 'j' || e.key === 'k') {
-        // The strip's own Next and Back (the page to its top, the first answer focused); Next from the
-        // last step is Check and execute (D-129)
-        const { back, next } = neighbours(items, cur);
-        const to = e.key === 'j' ? next : back;
-        if (to) goStep(to.key);
-        else if (e.key === 'j' && cur && !s.review) goStep(undefined);
+        // Closed, its section goes and the focus with it: back to its button, as Escape does
+        if (closing) requestAnimationFrame(() => bg.focus());
+      } else if (e.key === 'k') {
+        // The strip's own Back: from the review, the last step (it went two steps back)
+        goBack();
+      } else if (e.key === 'j') {
+        // The strip's own Next (the page to its top, the first answer focused); Next from the last step
+        // is Check and execute (D-129)
+        const { next } = neighbours(items, cur);
+        if (next) goStep(next.key);
+        else if (cur && !s.review) goStep(undefined);
       } else if (e.key === 'A' && e.shiftKey) {
         // Only where the Recommended list is on screen (RS-005): the rail, a float or an open panel
         const list = document.querySelector('[data-staff-picks] [data-choose-all]');
@@ -206,13 +211,30 @@ function useFocusHome() {
  * on the phone, which has no strip.
  */
 function useNewMonthAtTop(turn: number | undefined) {
+  // The month whose first focus is given: a month's result, paper and debrief open over the new month
+  // (the desk inert under them, App), so its first answer takes the focus only once they close; a
+  // paper read in the middle of a month gives the focus back where it was (useModalFocus)
+  const given = useRef(turn);
   useEffect(() => {
-    if (turn !== undefined && !useGameStore.getState().showChronicle) sceneToTop();
+    if (turn !== undefined && !useGameStore.getState().showChronicle) {
+      given.current = turn;
+      sceneToTop();
+    }
   }, [turn]);
   useEffect(
     () =>
       useGameStore.subscribe((s, prev) => {
-        if (prev.showChronicle && !s.showChronicle) requestAnimationFrame(sceneToTop);
+        if (!prev.showChronicle || s.showChronicle) return;
+        const t = s.worldState?.turn;
+        requestAnimationFrame(() => {
+          sceneToTop();
+          if (t === undefined || t === given.current) return;
+          given.current = t;
+          requestAnimationFrame(() => {
+            if (document.querySelector('[aria-modal="true"]')) return;
+            firstAnswer()?.focus({ preventScroll: true });
+          });
+        });
       }),
     [],
   );

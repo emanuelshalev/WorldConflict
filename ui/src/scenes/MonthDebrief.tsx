@@ -9,6 +9,7 @@ import { StatCount } from './debriefParts';
 import { fmtForecast, fmtPair } from '../lib/numbers';
 import './reel.css';
 import { STATUS_WORD } from '../lib/outcome';
+import { useModalFocus } from '../lib/useModalFocus';
 import './debrief.css';
 import './result.css';
 
@@ -75,6 +76,8 @@ export function MonthDebrief({ report, world, home, onDone, onNext, onBack, init
   // shows only its own move's share (lib/numbers.ts), never the month total under one order (F-01-3)
   const pages = useMemo(() => buildPages(report, world), [report, world]);
   const [at, setAt] = useState(() => Math.max(0, Math.min(initialPage, pages.length - 1)));
+  // A layer over the month: it takes the focus and keeps Tab inside (the desk under it is inert, App)
+  const ref = useModalFocus<HTMLDivElement>(true);
   const [dense, setDense] = useState(readDense);
   const touched = useRef(dense);
   const page = pages[at];
@@ -85,6 +88,8 @@ export function MonthDebrief({ report, world, home, onDone, onNext, onBack, init
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Tab goes on to the layer's own trap (useModalFocus)
+      if (e.key === 'Tab') return;
       // Captured first, so the app's own Escape does not also close the paper behind us
       e.stopPropagation();
       if (e.key === 'Escape') (onBack ?? onDone)();
@@ -114,7 +119,7 @@ export function MonthDebrief({ report, world, home, onDone, onNext, onBack, init
     deltas[k] ? <StatCount key={k} label={label} before={deltas[k].before} after={deltas[k].after} i={i} suffix={suffix} /> : null;
   const [first, ...rest] = page?.cards ?? [];
   return (
-    <div className="debrief" role="dialog" aria-modal="true" aria-label={`${monthLabel(world.date)}: what happened`}>
+    <div ref={ref} className="debrief" role="dialog" aria-modal="true" aria-label={`${monthLabel(world.date)}: what happened`}>
       <header className="db-head">
         <div className="db-date">
           <span className="num">{monthLabel(world.date)}</span>

@@ -164,6 +164,9 @@ function App() {
   const screen = useGameStore((s) => s.screen)
   const deskMode = useGameStore((s) => s.deskMode)
   const gameOver = useGameStore((s) => s.gameOver)
+  // The month's result, debrief and paper are layers over the game: nothing under them takes the
+  // focus or a Tab stop while one is open (it acted behind the debrief: Execute among them)
+  const chronicle = useGameStore((s) => s.showChronicle)
   const showLogin = useGameStore((s) => s.showLogin)
   const isLoading = useGameStore((s) => s.isLoading)
   const activeModal = useGameStore((s) => s.activeModal)
@@ -179,7 +182,7 @@ function App() {
       {screen === 'title' ? (
         <TitleScreen />
       ) : (
-        <div className={`game mode-${gameOver ? 'map' : deskMode}${layout.low ? ' is-low' : ''}`} data-cls={layout.cls}>
+        <div className={`game mode-${gameOver ? 'map' : deskMode}${layout.low ? ' is-low' : ''}`} data-cls={layout.cls} inert={chronicle}>
           <div className="game-top">
             {/* The phone's pinned top is the state band's two lines (the layout ruling 2.1) */}
             <StateBand />
