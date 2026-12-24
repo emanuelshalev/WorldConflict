@@ -14,9 +14,12 @@ export function measureInsets(el: HTMLElement): ChartInsets {
   const over = (r: DOMRect) => r.width > 0 && r.height > 0 && r.left < c.right && r.right > c.left && r.top < c.bottom && r.bottom > c.top;
   const at = (sel: string) => Array.from(document.querySelectorAll(sel)).map((n) => n.getBoundingClientRect()).filter(over);
   for (const r of at('[data-region="state"]')) if (r.top < c.top + c.height / 2) out.top = Math.max(out.top, r.bottom - c.top);
-  for (const r of at('[data-map-panel="left"]')) if (r.height > c.height / 3) out.left = Math.max(out.left, r.right - c.left);
+  // The scene's sheet takes its content's height (the layout ruling 2.6): a short sheet pinned at the
+  // top still frames the area to its right at full height, so its own height never moves the camera
+  for (const r of at('[data-map-panel="left"]')) if (r.height > c.height / 3 || r.top - c.top < c.height / 3) out.left = Math.max(out.left, r.right - c.left);
   for (const r of at('[data-map-panel="right"]')) if (r.height > c.height / 3) out.right = Math.max(out.right, c.right - r.left);
-  for (const r of at('[data-region="list"], [data-region="bar"]')) if (r.top > c.top + c.height / 2) out.bottom = Math.max(out.bottom, c.bottom - r.top);
+  // The short screen's scene caption sits on the chart's foot (the layout ruling 1): a bottom inset too
+  for (const r of at('[data-region="list"], [data-region="bar"], .game.is-low [data-chart-caption]')) if (r.top > c.top + c.height / 2) out.bottom = Math.max(out.bottom, c.bottom - r.top);
   return out;
 }
 

@@ -32,8 +32,9 @@ function coachCover(p) {
       return r.width > 0 && r.height > 0;
     };
     const name = (el) => (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 40);
-    const bubbles = [...document.querySelectorAll('.coach-bubble')].filter(vis);
-    const targets = [...document.querySelectorAll('h1, h2, h3, .ask, button, a[href], [role=button], [role=tab], input, select')].filter((el) => vis(el) && !el.closest('.coach-bubble'));
+    // Step 1 is a one-line pill in Background's row (the layout ruling 1); the later steps are bubbles
+    const bubbles = [...document.querySelectorAll('.coach-bubble, .coach-pill')].filter(vis);
+    const targets = [...document.querySelectorAll('h1, h2, h3, .ask, button, a[href], [role=button], [role=tab], input, select')].filter((el) => vis(el) && !el.closest('.coach-bubble, .coach-pill'));
     const res = bubbles.map((b) => {
       const br = b.getBoundingClientRect();
       // Overlap that the player would see: with the bubble hidden, the element is on top somewhere in

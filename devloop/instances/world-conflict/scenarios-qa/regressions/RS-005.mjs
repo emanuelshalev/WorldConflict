@@ -41,6 +41,9 @@ async function checkGroup(g, page, where) {
   const name = ((await main.getAttribute('aria-label').catch(() => null)) ?? (await main.innerText().catch(() => ''))).replace(/\s+/g, ' ').trim();
   const n = Number(CHOOSE.exec(name)?.[1] ?? 0);
   g.check(n > 0, `${where}: the Choose all button names a count ("${name.slice(0, 60)}")`);
+  // The phone's review screen is a page that scrolls (layout L-15, no inner scroll): in Map mode the
+  // map's band heads it (the layout ruling 2.3), so the group is brought into view as a player scrolls
+  if (/^phone/.test(where)) await main.scrollIntoViewIfNeeded().catch(() => {});
   g.check(await onScreen(page, main), `${where}: the Choose all button is on screen`);
   const group = page.locator('[data-staff-picks]').filter({ has: main }).first();
   const title = group.getByRole('heading', { name: /^Recommended\b/ }).first();
@@ -137,7 +140,9 @@ await run('RS-005', async (g, track) => {
     }
     // Map mode
     g.check(await toMap(p), `${device}: Map mode opens`);
-    await checkFolded(g, p, `${device} map`);
+    // The phone's Map mode is the same tree as Desk mode (the layout ruling 2.3): "Review n
+    // recommended" lives on the review screen, whose group with Choose all is open there
+    if (device !== 'phone') await checkFolded(g, p, `${device} map`);
     const map = await checkGroup(g, p, `${device} map`);
     g.check(map.n === desk.n, `${device}: Desk and Map count the same recommendations (${desk.n} / ${map.n})`);
     await s.look(`${device}-map`);

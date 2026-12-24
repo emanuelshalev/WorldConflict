@@ -75,6 +75,9 @@ function wordsBefore(html: string): string[] {
     .replace(/<p[^>]*data-mission-sentence[\s\S]*?<\/p>/g, " ")
     .replace(/<div[^>]*class="[^"]*mission-line[\s\S]*?<\/div>/g, " ")
     .replace(/<[^>]*class="[^"]*coach-bubble[\s\S]*?<\/(div|aside|section)>/g, " ")
+    // the folded goal line (one line with See them, shown from fit 1) and the coach's one-line pill
+    .replace(/<button[^>]*data-mission-fold[\s\S]*?<\/button>/g, " ")
+    .replace(/<span[^>]*class="coach-pill[^"]*"[^>]*>[\s\S]*?<\/span>/g, " ")
     .replace(/<span class="sr-only">[\s\S]*?<\/span>/g, " ")
     // the picture is art, not text to read (its words are drawn, and hidden from readers)
     .replace(/<div class="sc-thumb"[^>]*>[\s\S]*?<\/div><div class="txt">/g, '<div class="txt">');

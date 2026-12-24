@@ -297,7 +297,7 @@ export function measureLayout(cfg = {}) {
   });
 
   // (f) pinned bars: fixed or sticky, at least half the width, touching the top or the bottom edge (a
-  //     dialog is a layer, not a bar; a bar inside it counts)
+  //     modal layer, aria-modal, is not a bar; a bar inside it counts)
   const bars = [];
   for (const el of document.querySelectorAll('body *')) {
     if ((ignore && el.closest(ignore)) || !visible(el)) continue;
@@ -310,8 +310,9 @@ export function measureLayout(cfg = {}) {
     const atTop = b.top <= 1;
     const atBottom = b.bottom >= vh - 1;
     if (atTop === atBottom) continue; // neither edge, or both (a layer or a full-height column)
-    // A dialog is a layer over the page even when it starts under a bar; its own pinned foot counts
-    if (el.matches('[role="dialog"], [aria-modal="true"]')) continue;
+    // A modal layer is where the player is, not a bar over the page, even when it starts under a
+    // bar; its own pinned foot counts. A non-modal sheet (role=dialog alone) still counts.
+    if (el.matches('[aria-modal="true"]')) continue;
     bars.push({ label: label(el), position: pos, edge: atTop ? 'top' : 'bottom', top: Math.round(top), bottom: Math.round(bottom) });
   }
   const spans = bars.map((x) => [x.top, x.bottom]).sort((p, q) => p[0] - q[0]);

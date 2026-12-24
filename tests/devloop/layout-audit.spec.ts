@@ -113,7 +113,7 @@ describe("layout audit: measurements in the browser", () => {
       <main style="height:1200px"><div class="toast" style="position:fixed;bottom:0;right:0;width:200px;height:50px"></div>
       <div class="layer" style="position:fixed;inset:0;pointer-events:none"></div>
       <nav class="side" style="position:fixed;top:0;bottom:0;left:0;width:400px"></nav>
-      <div class="sheet" role="dialog" style="position:fixed;top:40px;bottom:0;left:0;right:0;pointer-events:none"></div></main>
+      <div class="sheet" role="dialog" aria-modal="true" style="position:fixed;top:40px;bottom:0;left:0;right:0;pointer-events:none"></div></main>
       <footer class="bottom" style="position:fixed;bottom:0;left:0;right:0;height:64px;background:#000"></footer>`;
     const m = await measure(html, {}, short);
     expect(m.pinned.bars.map((b: Any) => [b.label, b.edge])).toEqual([
@@ -132,6 +132,10 @@ describe("layout audit: measurements in the browser", () => {
     expect(la.evaluateRules(one, [rule])).toEqual([]);
     expect(la.evaluateRules({ ...m, viewport: { width: 1440, height: 900 } }, [rule])).toEqual([]);
     expect(la.summarize(m).pinned).toBe(0.23);
+    // A non-modal sheet with the dialog role is a bar over the page, not a layer: it counts
+    const sheet = await measure(`<main style="height:1200px"></main><div class="list" role="dialog" style="position:fixed;left:0;right:0;bottom:0;height:120px"></div>`, {}, short);
+    expect(sheet.pinned.bars.map((b: Any) => [b.label, b.edge])).toEqual([["div.list", "bottom"]]);
+    expect(sheet.pinned.px).toBe(120);
   });
 
   it("first-focus: the focus is inside a listed region when the state arrives", async () => {

@@ -4,7 +4,8 @@ import { useFitLevel, useLayout } from '../../lib/layout';
 import { Thing } from './YourMove';
 import { AgendaList } from './AgendaList';
 import { MapPlanBar, Plan } from './Plan';
-import { PhoneBottom } from './PhoneMonth';
+import { PhoneBottom, useBandLevel } from './PhoneMonth';
+import { ReviewPage } from './ReviewPage';
 import { Detail } from './Detail';
 
 /**
@@ -13,7 +14,8 @@ import { Detail } from './Detail';
  * 1600 wide the Plan floats on the right with the desk's Execute place, below that the Plan is the
  * bar along the bottom; from 2240 wide and 1200 tall the List sits under the card. The camera
  * centres the subject in the gap between the panels (lib/globeFit gameInsets reads
- * [data-map-panel]). Phones: a map band on top, the card below, Execute in the sticky bottom.
+ * [data-map-panel]). Phones: the map band on top, the card below, the bar of Desk mode (Back, Next;
+ * Execute on the review screen).
  */
 export function MapMonth() {
   const L = useLayout();
@@ -28,6 +30,9 @@ export function MapMonth() {
   const leftRef = useRef<HTMLDivElement>(null);
   const agendaKey = useGameStore((s) => s.agendaKey);
   const choices = useGameStore((s) => s.decisionChoices);
+  const review = useGameStore((s) => s.review);
+  // The phone: the map gives way like the desk's band (186, then 112 px, the cards fold, then it goes)
+  const band = useBandLevel(on && L.cls === 'P' && !review);
   // The room is the left column: from 2240 wide the List floats under the card, and a card that
   // fits on its own could still push the List's last rows off the screen (visual review, 3440 Map
   // month 4); the card compacts until both fit. The column keeps a fixed size while the card steps.
@@ -48,9 +53,11 @@ export function MapMonth() {
   const detail = focus.kind === 'catalog' || focus.kind === 'order' || focus.kind === 'suggestions';
   if (L.cls === 'P')
     return (
-      <section className="map-month is-phone" aria-label="This month on the map">
-        <div className="mapcard ph-body" data-region="item">
-          <Thing compact />
+      <section className={`map-month is-phone${band ? ` band-${band}` : ''}`} aria-label="This month on the map">
+        {/* The phone's one tree (the layout ruling 2.3): the map in the band's place, the same bar
+            as in Desk mode, Execute on the review screen */}
+        <div className="mapcard ph-body" data-region="item" data-fit={band >= 2 ? 2 : undefined}>
+          {review ? <ReviewPage phone /> : <Thing compact />}
         </div>
         <PhoneBottom map />
         {listOpen && (

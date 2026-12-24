@@ -1,62 +1,23 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { IconArrowDown, IconChevronLeft, IconChevronRight, IconListDetails } from '@tabler/icons-react';
+import { IconArrowDown, IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 import { useGameStore } from '../../store/gameStore';
-import { agendaItems, agendaProgress, currentItem, neighbours, openItem } from '../../lib/agenda';
+import { agendaItems, currentItem, neighbours, openItem } from '../../lib/agenda';
 import { Thing } from './YourMove';
 import { ReviewPage } from './ReviewPage';
 import { AgendaList } from './AgendaList';
 import { Detail } from './Detail';
-import { ExecuteButton, Recommended } from './Plan';
+import { ExecuteButton } from './Plan';
 import { executeNow } from '../../lib/agenda';
-import { ModeSwitch } from '../StateBand';
-import { useStaffPicks } from '../../lib/useStaffPicks';
-import { TERMS } from '../../lib/glossary';
 import { StageChart } from './StageChart';
 import { CoachBubble } from './Coach';
 
 /**
- * Phones (design-layout L-15, design-agenda 0.1): their own tree, one thing per screen. The sticky
- * top holds the state line (StateBand) and the thing line (Back, "2 of 6 · Xi Jinping calls / 1
- * done, 5 to go", See all); the thing scrolls with the page; the sticky bottom holds the cue for
- * answers below the fold (with its count, it scrolls to the first) and one button: Next, or on the
- * review screen and in Map mode Execute with its consequence line. No inner scroll regions.
+ * Phones (design-layout L-15, design-agenda 0.1, the layout ruling 2.1 and 2.2): their own tree, one
+ * thing per screen, in Desk and Map mode. The pinned top is the state band's two lines (the month,
+ * capital, State; the Mission button and the step button); the thing scrolls with the page; the
+ * pinned bottom is one row, Back and Next, and on the review screen the consequence line and
+ * Execute. Under 390x700 a cue counts the answers below the fold. No inner scroll regions.
  */
-
-/** The thing line under the state line (MonthBar's phone form). */
-export function PhoneThingLine() {
-  const agendaKey = useGameStore((s) => s.agendaKey);
-  const review = useGameStore((s) => s.review);
-  const listOpen = useGameStore((s) => s.listOpen);
-  useGameStore((s) => s.decisionChoices);
-  useGameStore((s) => s.reviewed);
-  useGameStore((s) => s.skipped);
-  useGameStore((s) => s.pendingActions);
-  const items = agendaItems();
-  const cur = currentItem(items, agendaKey);
-  const { back } = neighbours(items, cur);
-  const { done, total } = agendaProgress(items);
-  const at = cur ? items.findIndex((x) => x.key === cur.key) + 1 : 0;
-  return (
-    <nav className="ph-thingline month-bar" data-region="bar" aria-label="This month">
-      {/* Back is its arrow on the phone (the word stays its name): the title gets the width (C4) */}
-      <button type="button" className="wc-btn small ph-back" disabled={!back && !review} onClick={() => (review ? useGameStore.setState({ review: false }) : back && openItem(back.key))} aria-label="Back" title="Back">
-        <IconChevronLeft size={18} aria-hidden /> <span className="ph-back-word">Back</span>
-      </button>
-      <p className="mb-where">
-        <b>{review ? 'Review your month' : cur ? `${at} of ${items.length} · ${cur.title}${cur.call ? ' · Your call' : ''}` : 'A quiet month'}</b>
-        <span>
-          {done} of {total} done
-        </span>
-      </p>
-      <button type="button" className="wc-btn small see-all" aria-expanded={listOpen} onClick={() => useGameStore.setState({ listOpen: !listOpen })}>
-        <IconListDetails size={16} aria-hidden /> See all {items.length}
-      </button>
-      {/* design-layout section 5: on phones the Desk / Map switch lives in the thing line, under
-          See all in the right column (C4: the line is one block, not a row for the switch) */}
-      <ModeSwitch />
-    </nav>
-  );
-}
 
 /** How many answer cards are below the fold or under the bottom bar (the cue's count, AC-L5). */
 function useBelow(dep: unknown): { n: number; skip: boolean; first: HTMLElement | null; badgeBelow: boolean } {
@@ -69,15 +30,21 @@ function useBelow(dep: unknown): { n: number; skip: boolean; first: HTMLElement 
       const cards = [...document.querySelectorAll<HTMLElement>('.ph-body .thing .opt')];
       const hidden = cards.filter((c) => c.getBoundingClientRect().bottom > limit + 1);
       // The crisis sentence (what Execute does with it) still below the fold: the bar says it (D-85)
-      const badge = document.querySelector<HTMLElement>('.ph-body .thing .sel-badge');
-      const badgeBelow = !!badge && badge.getBoundingClientRect().top > limit - 1;
+      // The leave line keys on the Skip card, which carries the same words (the layout ruling 2.2)
+      const skipCard = document.querySelector<HTMLElement>('.ph-body .thing .skipopt');
+      const badgeBelow = !!skipCard && skipCard.getBoundingClientRect().bottom > limit + 1;
       set({ n: hidden.length, skip: hidden.some((c) => c.classList.contains('skipopt')), first: hidden[0] ?? null, badgeBelow });
     };
     measure();
     const t = window.setTimeout(measure, 400);
     scroller?.addEventListener('scroll', measure, { passive: true });
     window.addEventListener('resize', measure);
+    // The band giving way moves the cards up without a scroll or a resize of the window
+    const section = document.querySelector('.phone-month, .map-month.is-phone');
+    const ro = typeof ResizeObserver !== 'undefined' && section ? new ResizeObserver(measure) : null;
+    if (ro && section) ro.observe(section);
     return () => {
+      ro?.disconnect();
       window.clearTimeout(t);
       scroller?.removeEventListener('scroll', measure);
       window.removeEventListener('resize', measure);
@@ -126,12 +93,12 @@ export function PhoneBottom({ map = false }: { map?: boolean }) {
   useGameStore((s) => s.pendingActions);
   const items = agendaItems();
   const cur = currentItem(items, agendaKey);
-  const { next } = neighbours(items, cur);
+  const { next, back } = neighbours(items, cur);
   const below = useBelow(`${agendaKey}|${review}|${map}`);
-  const { n } = useStaffPicks();
-  const [recOpen, setRecOpen] = useState(false);
   const answers = below.n - (below.skip ? 1 : 0);
-  const cue = below.n > 0 && !review ? `${answers > 0 ? `${answers} more answer${answers === 1 ? '' : 's'}${below.skip ? ' and Skip' : ''}` : 'Skip'} below` : '';
+  // The cue only on phones smaller than 390x700: from there the budget leaves it nothing to cue
+  const small = typeof window !== 'undefined' && (window.innerWidth < 390 || window.innerHeight < 700);
+  const cue = below.n > 0 && !review && small ? `${answers > 0 ? `${answers} more answer${answers === 1 ? '' : 's'}${below.skip ? ' and Skip' : ''}` : 'Skip'} below` : '';
   const go = (key: string) => {
     openItem(key);
     document.querySelector('.game')?.scrollTo({ top: 0 });
@@ -140,7 +107,7 @@ export function PhoneBottom({ map = false }: { map?: boolean }) {
     <div className="ph-bottom" ref={barRef} data-region="plan" data-form="sheet">
       {/* Month 1 on a phone: the open call's leave sentence is below the first screen, so the bar
           carries it until the badge itself is in view (D-85 item 5, the same words: leaveText) */}
-      {!review && !map && below.badgeBelow && cur?.leave && (
+      {!review && below.badgeBelow && cur?.leave && (
         <p className="ph-leave" data-leave="">
           No answer yet. {cur.leave}.
         </p>
@@ -150,45 +117,38 @@ export function PhoneBottom({ map = false }: { map?: boolean }) {
           {cue} <IconArrowDown size={15} aria-hidden />
         </button>
       )}
-      {map && recOpen && (
-        <div className="ph-sheet ph-rec" role="dialog" aria-label={TERMS.recommended.name}>
-          <button type="button" className="wc-btn small al-close" onClick={() => setRecOpen(false)}>
-            Close
-          </button>
-          <Recommended compact onOpen={() => setRecOpen(false)} />
-        </div>
+      {/* Step 3 on the phone: Execute is the next action only on the review screen, in both
+          modes, so the tip stands in the bar above it (CA, DR-OC-5; RS-008-2) */}
+      {review && <CoachBubble step="execute" place="inline" />}
+      {review && (
+        <p className="ph-conseq">
+          <b>If you execute now:</b> {executeNow()[0]}
+        </p>
       )}
-      {map && (
-        <button type="button" className="wc-btn small pbar-review" aria-expanded={recOpen} onClick={() => setRecOpen((v) => !v)}>
-          <IconListDetails size={15} aria-hidden /> {TERMS.reviewRecommended.name.replace('{n}', String(n))}
+      {/* One row: Back (its arrow, the word its name) and Next, or Execute on the review screen */}
+      <div className="ph-row">
+        <button type="button" className="wc-btn ph-back" disabled={!back && !review} onClick={() => (review ? useGameStore.setState({ review: false }) : back && go(back.key))} aria-label="Back" title="Back">
+          <IconChevronLeft size={20} aria-hidden />
         </button>
-      )}
-      {review || map ? (
-        <>
-          {/* Step 3 on the phone: Execute is the next action only here (the review screen), so the
-              tip stands in the bar above it; never over the order list (CA, DR-OC-5; RS-008-2) */}
-          {review && !map && <CoachBubble step="execute" place="inline" />}
-          <p className="ph-conseq">
-            <b>If you execute now:</b> {executeNow()[0]}
-          </p>
+        {review ? (
           <ExecuteButton />
-        </>
-      ) : next ? (
-        <button type="button" className="wc-btn big ph-next" onClick={() => go(next.key)}>
-          Next: {next.title} <IconChevronRight size={18} aria-hidden />
-        </button>
-      ) : (
-        <button
-          type="button"
-          className="wc-btn big ph-next"
-          onClick={() => {
-            useGameStore.setState({ review: true });
-            document.querySelector('.game')?.scrollTo({ top: 0 });
-          }}
-        >
-          Review your month <IconChevronRight size={18} aria-hidden />
-        </button>
-      )}
+        ) : next ? (
+          <button type="button" className="wc-btn big ph-next" onClick={() => go(next.key)}>
+            Next: {next.title} <IconChevronRight size={18} aria-hidden />
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="wc-btn big ph-next"
+            onClick={() => {
+              useGameStore.setState({ review: true });
+              document.querySelector('.game')?.scrollTo({ top: 0 });
+            }}
+          >
+            Review your month <IconChevronRight size={18} aria-hidden />
+          </button>
+        )}
+      </div>
     </div>
   );
 }
@@ -198,18 +158,35 @@ export function PhoneBottom({ map = false }: { map?: boolean }) {
  * step 1, 186 px to 112 px; step 3, the band goes and the scene's own picture heads it). A level
  * holds for its scene until the next one, so the band never flickers between heights.
  */
-function useBandLevel(on: boolean): number {
+export function useBandLevel(on: boolean): number {
   const agendaKey = useGameStore((s) => s.agendaKey);
   const [st, setSt] = useState<{ key: string | null; level: number }>({ key: null, level: 0 });
   const level = on && st.key === agendaKey ? st.level : 0;
-  // Measured after layout, once the scene and the bar are in place
+  // A smaller window measures again (a phone turned, a window made shorter): the level only steps up
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const again = () => setTick((t) => t + 1);
+    window.addEventListener('resize', again);
+    return () => window.removeEventListener('resize', again);
+  }, []);
+  // Measured after layout, before paint (each step renders again and measures again, so the band
+  // settles in one frame), and once more when late content (the chart, the pictures) has come in.
+  // The first view is the page at scroll 0: the answers' bottom there against the bar's top.
   useLayoutEffect(() => {
-    if (!on || level >= 2) return;
-    const t = window.setTimeout(() => {
+    if (!on || level >= 3) return;
+    const over = () => {
       const ans = document.querySelector('.ph-body [data-region="answers"]');
       const bar = document.querySelector('.ph-bottom');
-      if (ans && bar && ans.getBoundingClientRect().bottom > bar.getBoundingClientRect().top + 1) setSt({ key: agendaKey, level: level + 1 });
-    }, 120);
+      const sc = document.querySelector('.game')?.scrollTop ?? 0;
+      return !!ans && !!bar && ans.getBoundingClientRect().bottom + sc > bar.getBoundingClientRect().top + 1;
+    };
+    if (over()) {
+      setSt({ key: agendaKey, level: level + 1 });
+      return;
+    }
+    const t = window.setTimeout(() => {
+      if (over()) setSt({ key: agendaKey, level: level + 1 });
+    }, 150);
     return () => window.clearTimeout(t);
   });
   return level;
@@ -229,7 +206,8 @@ export function PhoneMonth({ target, setTarget }: { target: string; setTarget: (
           <StageChart />
         </div>
       )}
-      <main className="ph-body" data-region="item">
+      {/* Give-way step 2: the cards fold as the desk's fit 2 (one goal line, no effects line) */}
+      <main className="ph-body" data-region="item" data-fit={band >= 2 ? 2 : undefined}>
         {review ? <ReviewPage phone /> : detail ? <Detail target={target} setTarget={setTarget} /> : <Thing />}
       </main>
       <PhoneBottom />

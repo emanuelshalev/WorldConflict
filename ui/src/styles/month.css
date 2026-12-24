@@ -355,3 +355,15 @@ body:has(.ord-confirm) .coach-bubble { visibility: hidden; pointer-events: none;
 [data-point].is-pointed { animation: wc-point 0.8s var(--ease-out) 2; box-shadow: 0 0 0 2px var(--accent); border-radius: 10px; }
 @keyframes wc-point { 50% { box-shadow: 0 0 0 10px rgba(242, 169, 59, 0.18); transform: scale(1.03); } }
 @media (prefers-reduced-motion: reduce) { [data-point].is-pointed { animation: none; } }
+/* "Your own orders" in a narrow panel (the layout ruling 2.5): under 560 px of the panel's inline
+   size the order idea card takes the phone's stacked form, so the title keeps its width: no avatar
+   column (the card names who proposes it), the art at 56 px, the action on its own row under the
+   title, the tag and the why line */
+@container item (max-width: 559px) {
+  .adv-row.adv-card:not(.compact) { grid-template-columns: minmax(0, 1fr); padding: 8px; gap: 8px; }
+  .adv-row.adv-card:not(.compact) > .adv-avatar { display: none; }
+  .adv-row.adv-card:not(.compact) .ord-row > .wc-card.wc-card-row { grid-template-columns: 56px minmax(0, 1fr); }
+  .adv-row.adv-card:not(.compact) .ord-row > .wc-card .wc-card-art { min-height: 56px; }
+  .adv-row.adv-card:not(.compact) .ord-row > .wc-card .wc-card-body { padding: 8px 10px 8px 8px; }
+  .adv-row.adv-card:not(.compact) .ord-row .ord-act { position: static; justify-self: start; margin: 4px 0 0; }
+}

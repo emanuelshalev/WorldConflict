@@ -309,12 +309,12 @@ function SlipGoals() {
   );
 }
 
-function Slips({ items, compact, openOnly = false }: { items: AgendaItem[]; compact: boolean; /** Folded rail: only the calls still open, under the Decided line */ openOnly?: boolean }) {
+function Slips({ items, compact, openOnly = false }: { items: AgendaItem[]; compact: boolean; /** Folded rail: only the calls still open and the skipped steps (Undo where the player looks), under the Decided line */ openOnly?: boolean }) {
   const choices = useGameStore((s) => s.decisionChoices);
   const reviewed = useGameStore((s) => s.reviewed);
   const actions = useGameStore((s) => s.pendingActions);
   const setFocus = useGameStore((s) => s.setFocus);
-  const steps = items.filter((x) => x.needsYou && x.kind !== 'meetings' && x.kind !== 'orders' && (!openOnly || (!!x.call && x.state !== 'decided' && x.state !== 'skipped')));
+  const steps = items.filter((x) => x.needsYou && x.kind !== 'meetings' && x.kind !== 'orders' && (!openOnly || x.state === 'skipped' || (!!x.call && x.state !== 'decided')));
   const mine = openOnly ? [] : actions.map((a, i) => ({ a, i })).filter((x) => !x.a.proposed && x.a.origin !== 'staff');
   // What the ministers take: the meetings you do not attend, as If you execute now counts them (executeNow)
   const agenda = useGameStore((s) => s.worldState?.agenda ?? []);
@@ -331,9 +331,9 @@ function Slips({ items, compact, openOnly = false }: { items: AgendaItem[]; comp
                 {i + 1}
               </span>
               <span className="slip-lab">{x.title}</span>
-              <span className="slip-ans">{sl.ans}</span>
+              <span className="slip-ans">{openOnly && x.state === 'skipped' ? sl.how : sl.ans}</span>
               {/* Compact (a tight rail): the dashed or solid slip shows it; the words stay for a screen reader */}
-              {sl.how && <span className={compact ? 'slip-how sr-only' : 'slip-how'}>{sl.mine ? <b>{sl.how}</b> : sl.how}</span>}
+              {sl.how && !(openOnly && x.state === 'skipped') && <span className={compact ? 'slip-how sr-only' : 'slip-how'}>{sl.mine ? <b>{sl.how}</b> : sl.how}</span>}
               {seal(sl.cost)}
             </button>
           </li>
@@ -485,8 +485,7 @@ export function Plan({ form }: { form: PlanForm }) {
           <>
             <Decided items={items} folded={folded('decided')} compact={fit.compact} onShow={fit.show} />
             {form === 'rail' && <Slips items={items} compact openOnly />}
-            {form === 'rail' && <Skipped items={items} folded onShow={fit.show} />}
-          </>
+               </>
         )}
         {form === 'rail' && fit.level === 0 && <SlipGoals />}
         <Recommended folded={folded('recommended')} compact={fit.compact} onShow={fit.show} button={beside !== 'recommended'} />

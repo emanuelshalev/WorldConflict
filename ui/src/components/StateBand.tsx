@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useRef, useState } from 'react';
-import { IconBook, IconDeviceFloppy, IconBroadcast, IconBroadcastOff, IconChevronDown, IconChevronUp, IconLayoutDashboard, IconMap2, IconMenu2, IconNews, IconSettings, IconUsers, IconWorld } from '@tabler/icons-react';
+import { IconTarget, IconListDetails, IconBook, IconDeviceFloppy, IconBroadcast, IconBroadcastOff, IconChevronDown, IconChevronUp, IconLayoutDashboard, IconMap2, IconMenu2, IconNews, IconSettings, IconUsers, IconWorld } from '@tabler/icons-react';
 import { budgetStatus, capitalOutlook, goalsDue, goalsThatPay } from '../lib/budget';
 import { CapitalSeal } from './game/CapitalSeal';
 import { useGameStore, usePlayerCountry } from '../store/gameStore';
@@ -8,7 +8,7 @@ import { CAPITAL_LEFT, TERMS } from '../lib/glossary';
 import { pcIncome } from '../lib/month';
 import { goalsLine, missionSummary } from '../lib/goals';
 import { useLayout } from '../lib/layout';
-import { agendaItems, openCalls } from '../lib/agenda';
+import { agendaItems, currentItem, openCalls } from '../lib/agenda';
 import { SoundToggle } from './game/SoundToggle';
 import { useScoreWhy } from '../lib/scoreWhy';
 import { LearnChip } from './learn/LearnChip';
@@ -188,6 +188,25 @@ function CapitalPanel({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** The phone's step button: "1 of 3" with its count, it opens the steps sheet (the list's counted summary). */
+function StepButton() {
+  const agendaKey = useGameStore((s) => s.agendaKey);
+  const listOpen = useGameStore((s) => s.listOpen);
+  const review = useGameStore((s) => s.review);
+  useGameStore((s) => s.decisionChoices);
+  useGameStore((s) => s.skipped);
+  const items = agendaItems();
+  const cur = currentItem(items, agendaKey);
+  const at = cur ? items.findIndex((x) => x.key === cur.key) + 1 : 0;
+  const open = openCalls(items.filter((x) => x.call)).length;
+  return (
+    <button type="button" className="wc-btn small see-all sb-step" aria-expanded={listOpen} onClick={() => useGameStore.setState({ listOpen: !listOpen })}>
+      <IconListDetails size={16} aria-hidden /> {review ? `Review · ${items.length} steps` : `${at || 1} of ${items.length}`}
+      <span className="sr-only">, see all {items.length}{open ? `, ${open} of your calls open` : ''}</span>
+    </button>
+  );
+}
+
 /**
  * The menu (design-agenda 0.12 D3: no icon-only buttons in the band): the learning level and the
  * mute stay in sight; Menu opens Cabinet, World, Chronicle, Codex, the news ticker, Settings and
@@ -314,6 +333,8 @@ export function StateBand() {
   const b = budgetStatus();
   const cls = L.cls;
   const wide = cls === 'D' || cls === 'W' || cls === 'U';
+  // 701 to 1599 wide: Meetings and Defense go into Your country's This month, so line 2 never wraps
+  const narrowBand = cls === 'T' || cls === 'L';
   const month = Math.min(world.turn + 1, world.maxTurns);
   // The meeting and defense budgets join from month 2, or once the player asks for the whole month
   const from2 = world.turn >= 1 || deskShown;
@@ -366,7 +387,7 @@ export function StateBand() {
         </span>
       )}
       {!compactPc && <Diamonds left={pcLeft} bank={bank} cap={pcCap} preview={leaves} />}
-      {!compactPc && <span className="sb-income">+{income} a month</span>}
+      {!compactPc && cls !== 'T' && <span className="sb-income">+{income} a month</span>}
     </button>
   );
   const orders = (
@@ -402,6 +423,13 @@ export function StateBand() {
   // shows the ones section 5 lists for its width
   const all = (
     <div className="sb-country-pop" role="note" aria-label="Your country">
+      {narrowBand && (meetings || defense) && (
+        <>
+          <span className="sb-pop-h">This month</span>
+          {meetings}
+          {defense}
+        </>
+      )}
       <span className="sb-s">
         {TERMS.approval.name} <V v={`${Math.round(me.approval)}%`} />
         <Delta v={delta('approval')} />
@@ -442,7 +470,7 @@ export function StateBand() {
         </span>
       )}
       <span className={`sb-s${tension >= 80 ? ' over' : ''}`}>
-        {cls === 'T' ? 'Tension' : TERMS.tension.name} <V v={tension} />
+        {narrowBand ? 'Tension' : TERMS.tension.name} <V v={tension} />
         <Delta v={tensionDelta} />
       </span>
       {wide && score}
@@ -463,12 +491,24 @@ export function StateBand() {
             <span className="sb-s sb-pc" data-point="capital">
               <V v={`◆ ${pcLeft} of ${pcCap}`} />
             </span>
-            {orders}
-            {calls}
+            {/* Orders and Your calls are in the State sheet; a screen reader still hears them here */}
+            {!sheet && (
+              <span className="sr-only">
+                {orders} {calls}
+              </span>
+            )}
           </div>
           <button type="button" className="wc-btn small sb-more" aria-expanded={sheet} onClick={() => setSheet((v) => !v)} ref={sheetRef}>
             State {sheet ? <IconChevronUp size={14} aria-hidden /> : <IconChevronDown size={14} aria-hidden />}
           </button>
+        </div>
+        {/* Line 2: the Mission button (the goal sentence's home on the phone) and the step button,
+            the list's counted summary that opens the steps sheet */}
+        <div className="sb-line2">
+          <button type="button" className="wc-btn small sb-mission sb-goal" onClick={() => setDrawer('objective')} aria-label={`Mission: ${title}. ${goals}. Open the mission sheet`} data-point="mission">
+            <IconTarget size={16} aria-hidden /> {goals} ›
+          </button>
+          <StepButton />
         </div>
         {sheet && (
           <div className="sb-sheet" role="region" aria-label="State">
@@ -484,6 +524,8 @@ export function StateBand() {
             </button>
             <div className="sb-sheet-grid">
               {pc}
+              {orders}
+              {calls}
               {meetings}
               {defense}
               {country}
@@ -547,8 +589,8 @@ export function StateBand() {
           {wide && cls !== 'U' && <span className="sb-lbl">This month</span>}
           {pc}
           {orders}
-          {meetings}
-          {defense}
+          {!narrowBand && meetings}
+          {!narrowBand && defense}
           {calls}
         </span>
         <span className="sb-div" aria-hidden />

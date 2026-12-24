@@ -169,7 +169,8 @@ function judge(a, label, { mode, month }) {
   g.check(!a.accept.length, `${at} AC-27: no "Accept" on a button (${a.accept.join('; ')})`);
   g.check(a.recStyled === 0, `${at} AF-14: the "Recommended by" line has no border, background, shadow or cursor of its own`);
   if (phone) {
-    g.check(desk ? a.execs === 0 : a.execs === 1, `${at} AC-21 / AC-L9: phone ${mode}: ${desk ? 'no Execute before the review screen' : 'one Execute'} (${a.execs})`);
+    // The phone's Map mode is Desk mode's tree (the layout ruling 2.3): Execute only on the review screen in both
+    g.check(a.execs === 0, `${at} AC-21 / AC-L9: phone ${mode}: no Execute before the review screen (${a.execs})`);
     if (a.cue && a.cue.below > 0) g.check(a.cue.visible && /\d+ more answers?|Skip below/.test(a.cue.text), `${at} AC-L5: answers below the fold are announced ("${a.cue.text}")`);
     return;
   }

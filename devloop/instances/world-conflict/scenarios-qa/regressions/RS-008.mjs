@@ -5,6 +5,8 @@
 // regions, controls and month items below the fold, page scroll, used width, cut-off and covered
 // controls, and whether every listed region is on screen or collapsed into a visible counted summary.
 // States: month 1 desk, the result card after Execute, month 2 Desk mode, month 2 Map mode.
+// Iteration 5, the layout ruling: 390x700 in the phone session, a wheel over the scene at 720x450
+// scrolls the page, and "How much?" opens from Background where the scene folds.
 // Iteration 5 (design review 4.4 and 8.3 B3, the advocate's third change): the decision scenes (the
 // crisis, the mission move, the one more card) each also with Background open and with "How much?"
 // open, at 720x450, 1024x768, 390x844 and 1440x900, measured with the same rules (the three
@@ -25,8 +27,9 @@ import { args, run, startGame, toPhoneReview } from './_lib.mjs';
 const { out, base } = args('RS-008');
 const SEAT = { flashpointId: 'caracas-after-maduro', countryId: 'USA', title: 'Caracas After Maduro', seedCode: 'CA-USA-OLIV1' };
 
+// The layout ruling 2.1: the small phone 390x700 is measured here too (it is not in the config)
 const SESSIONS = [
-  { device: 'phone', viewports: cfg.viewports.filter((v) => v.width === 390) },
+  { device: 'phone', viewports: [...cfg.viewports.filter((v) => v.width === 390), { width: 390, height: 700, label: 'small phone' }] },
   { device: 'tablet', viewports: cfg.viewports.filter((v) => v.width === 1024) },
   // The short screen 720x450 is a keyboard player's laptop window (Victor): the desktop session
   { device: 'desktop', viewports: cfg.viewports.filter((v) => v.width >= 1366 || v.label === 'short') },
@@ -78,7 +81,7 @@ async function toMap(page) {
 
 
 /** The sizes the decision states are measured at (design review 3, item 13). */
-const DECISION_SIZES = new Set(['720x450', '1024x768', '390x844', '1440x900']);
+const DECISION_SIZES = new Set(['720x450', '1024x768', '390x844', '390x700', '1440x900']);
 /** An opened state: the same rules but the arrival's first focus. */
 const OPENED = { ...cfg.game, rules: cfg.game.rules.filter((r) => r.check !== 'first-focus') };
 
@@ -101,13 +104,20 @@ async function closeBackground(page) {
   await page.waitForTimeout(250);
 }
 
-/** "How much?" on the first answer that has it; returns whether it opened. */
+/**
+ * "How much?" on the first answer that has it; where the scene folds (the phone, 720x450, the
+ * desk's fit 2 and 3) it is a section of Background (the layout ruling 1): Background opens with it.
+ * Returns whether it opened.
+ */
 async function openHowMuch(page) {
   const h = page.locator('[data-region="answers"]').getByRole('button', { name: /How much\?/ }).first();
-  if (!(await visible(h))) return false;
-  await h.click().catch(() => {});
-  await page.waitForTimeout(350);
-  return true;
+  if (await visible(h)) {
+    await h.click().catch(() => {});
+    await page.waitForTimeout(350);
+    return true;
+  }
+  if (!(await openBackground(page))) return false;
+  return visible(page.locator('[data-how-much-bg]').first());
 }
 
 async function closeHowMuch(page) {
@@ -166,6 +176,18 @@ await run('RS-008', async (g, track) => {
       }
     };
     await audit('month-1', cfg.game);
+    // The short screen's page scrolls by wheel (the layout ruling 2.7: body overflow hid it)
+    if (viewports.some((v) => v.label === 'short')) {
+      await s.page.setViewportSize({ width: 720, height: 450 });
+      await s.page.waitForTimeout(500);
+      await s.page.mouse.move(480, 300);
+      await s.page.mouse.wheel(0, 300);
+      await s.page.waitForTimeout(500);
+      const y = await s.page.evaluate(() => window.scrollY);
+      g.check(y > 0, `720x450: a wheel over the scene scrolls the page (scrollY ${y})`);
+      await s.page.evaluate(() => window.scrollTo(0, 0));
+      await s.page.waitForTimeout(300);
+    }
     g.check(!decisionSizes.length || (await decisionStates(s, 'month-1', audit, viewports)).length === 2, `${device}: month 1's crisis opens Background and "How much?"`);
     await laterScenes('month-1', 2);
     await toResult(s);

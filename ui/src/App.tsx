@@ -181,9 +181,8 @@ function App() {
       ) : (
         <div className={`game mode-${gameOver ? 'map' : deskMode}${layout.low ? ' is-low' : ''}`} data-cls={layout.cls}>
           <div className="game-top">
+            {/* The phone's pinned top is the state band's two lines (the layout ruling 2.1) */}
             <StateBand />
-            {/* The phone's thing line stays in its sticky top (PhoneMonth) */}
-            {layout.cls === 'P' && <MonthBar />}
           </div>
           <div className="game-body">
             <div className="map-stage">

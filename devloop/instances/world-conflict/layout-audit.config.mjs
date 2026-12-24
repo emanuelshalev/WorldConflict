@@ -36,8 +36,8 @@ export const game = {
     // below the scene in the page flow and the strip's Execute step with its count stands in for it
     { id: 'plan', selector: '[data-region="plan"]', summary: '[data-step="execute"]' },
     // The month's things: the step strip, its stack behind "Your ministers take n more"
-    { id: 'list', selector: '[data-region="list"]', summary: '.month-bar .see-all, .ph-thingline .see-all' },
-    // Execute (phones: only on the review screen and in Map mode, so it is not listed there)
+    { id: 'list', selector: '[data-region="list"]', summary: '.month-bar .see-all, .state-band .see-all' },
+    // Execute (phones: only on the review screen, in Desk and Map mode, so it is not listed there)
     { id: 'execute', selector: '.execute-btn' },
   ],
   // Every region box counts as content; in Map mode the map fills the area (design-layout AC-L3)
@@ -60,10 +60,14 @@ export const game = {
     { id: 'answers-in-first-view', check: 'below-fold', regions: ['answers'] },
     { id: 'answers-not-covered', check: 'occluded', regions: ['answers'] },
     // The short screen: one pinned line (the state, at most 12% of the height); the state, the
-    // scene and its answers on screen, the strip on screen or in its counted step. The Plan is
-    // below the scene in the page flow (layout.md 4.3, the design review 8.3 B3-a): not checked here
+    // scene and its answers on screen, the strip on screen or in its counted step, and the Plan:
+    // it sits below the scene in the page flow and the strip's Execute step stands in for it with
+    // its count, "Execute · ◆ n left" (layout.md 8.2, the layout ruling 2.7)
     { id: 'low-one-pinned-line', check: 'pinned-height', max: 0.12, when: SHORT },
-    { id: 'low-state-and-scene', check: 'collapsed-not-hidden', regions: ['state', 'item', 'answers', 'list'], when: SHORT },
+    { id: 'low-state-and-scene', check: 'collapsed-not-hidden', regions: ['state', 'item', 'answers', 'plan', 'list'], when: SHORT },
+    // The phone: the pinned top (two lines) and the bottom bar (one row) take at most 0.2 of the
+    // height (the layout ruling 1 and 2.2)
+    { id: 'phone-pinned', check: 'pinned-height', max: 0.2, when: { maxWidth: 700 } },
     // The keyboard, every size: the focus starts on the first answer, and Tab from there never
     // lands under a bar, out of view or without a ring
     { id: 'focus-starts-on-answers', check: 'first-focus', regions: ['answers'] },
@@ -89,9 +93,10 @@ export const result = {
     // The sentence and Next month at every size, the short screen and the phone included
     { id: 'result-visible-everywhere', check: 'collapsed-not-hidden' },
     { id: 'use-the-width', check: 'used-width', when: { minWidth: 1920 }, min: 0.85 },
-    // The short screen: the state line and the card's own foot with Next month, which stays in view
-    // while the card scrolls in its layer (the card is taller than 450 px)
-    { id: 'low-pinned-lines', check: 'pinned-height', max: 0.3, when: SHORT },
+    // The short screen: the state line and the card's own foot as one row with Next month, which
+    // stays in view while the card scrolls in its layer (the card is taller than 450 px): 47 and at
+    // most 56 px are 0.23 of 450 (the layout ruling 2.7)
+    { id: 'low-pinned-lines', check: 'pinned-height', max: 0.25, when: SHORT },
     // Next month holds the focus when the card arrives (Victor praised it), and Tab stays visible
     { id: 'focus-starts-on-next', check: 'first-focus', regions: ['next'] },
     { id: 'focus-never-covered', check: 'focus-path', steps: 12 },

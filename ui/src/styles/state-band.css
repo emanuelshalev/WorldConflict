@@ -88,7 +88,8 @@
 .sb-cap-to { position: absolute; left: calc(100% + .3rem); top: 50%; transform: translateY(-50%); z-index: 3; padding: .1rem .45rem; border-radius: .4rem; background: var(--bg-0); border: 1px solid var(--accent); color: var(--accent); font-weight: 700; pointer-events: none; white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) { .sb-cap-to { animation: sb-flash 200ms ease-out; } }
 /* With the income in the button, the preview sits over it (inside), never over the next count */
-.state-band .sb-cap:has(.sb-income) .sb-cap-to { left: auto; right: .3rem; }
+/* The preview sits inside the capital button, over its right end, never over Orders beside it */
+.state-band:not(.is-phone):not(.is-low) .sb-cap .sb-cap-to { left: auto; right: .3rem; }
 .state-band .sb-cap[data-preview] .sb-income { visibility: hidden; }
 .sb-cap-panel {
   grid-column: 1 / -1; display: grid; gap: .55rem; max-width: 34rem; padding: .7rem .9rem;
@@ -113,3 +114,16 @@
 .state-band.is-low .mode-seg span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .state-band.is-low .sb-menu .lx-chip, .state-band.is-low .sb-menu .hud-sound { display: none; }
 .state-band.is-low .sb-cap-panel { position: absolute; left: .6rem; top: calc(100% + 4px); z-index: 40; box-shadow: var(--shadow); }
+/* The phone's pinned top: two lines of at most 64 px, nothing wrapping at 390 (the layout ruling 2.1).
+   Line 1 the month, capital and State; line 2 the Mission button and the step button. */
+.state-band.is-phone { padding: 2px 10px; }
+.state-band.is-phone .sb-line { gap: 8px; }
+.state-band.is-phone .sb-chips { flex-wrap: nowrap; overflow: hidden; }
+.state-band.is-phone .sb-more { min-height: 28px; padding-block: 0; }
+.state-band.is-phone .sb-line2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 1px; }
+.state-band.is-phone .sb-line2 .wc-btn { min-height: 28px; padding: 0 8px; font-size: 15px; white-space: nowrap; }
+.state-band.is-phone .sb-goal { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: clip; justify-content: flex-start; }
+.state-band.is-phone .sb-step { flex: 0 0 auto; }
+.state-band.is-phone .sb-sheet .sb-mission { min-height: 44px; }
+/* The phone's Desk / Map switch is in the State sheet: a full tap target there (QA3R-5) */
+.state-band.is-phone .sb-sheet .mode-seg button { min-height: 44px; min-width: 44px; }
