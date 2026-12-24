@@ -60,6 +60,8 @@ function useDeskKeys(enabled: boolean) {
         const { back, next } = neighbours(items, cur);
         const to = e.key === 'j' ? next : back;
         if (to) openItem(to.key);
+        // Next from the last step is Check and execute (D-129), as the strip's Next
+        else if (e.key === 'j' && cur && !s.review) useGameStore.setState({ review: true, deskMode: 'desk', listOpen: false, focus: { kind: 'mission' } });
       } else if (e.key === 'A' && e.shiftKey) {
         // Only where the Recommended list is on screen (RS-005): the rail, a float or an open panel
         const list = document.querySelector('[data-staff-picks] [data-choose-all]');

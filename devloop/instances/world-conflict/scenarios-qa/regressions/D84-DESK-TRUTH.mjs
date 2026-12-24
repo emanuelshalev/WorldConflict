@@ -15,6 +15,10 @@
 // List (_lib.mjs openThing) and its sentence is the badge under the question (`article.thing
 // .sel-badge`). Wording: "You chose" for a recommended answer chosen (D-73), "Choose all
 // recommended", and the leave sentence before the deadline month (N-3).
+// Since D-130 (the month's rules D1, decision 4.2) every crisis left alone, a call included, is on
+// its default and sends it: the desk says "No answer yet. If you leave it: Y", Y is the crisis's
+// default, Execute sends Y and the report shows Y as chosen. Background's "Let it pass" (D-132)
+// sends none: the desk says "Let it pass: no answer, no effect." and the report has no entry.
 //   node devloop/instances/world-conflict/scenarios-qa/regressions/D84-DESK-TRUTH.mjs <outDir> <baseUrl> <apiUrl>
 import path from 'node:path';
 import { args, openThing, run, startGame } from './_lib.mjs';
@@ -30,7 +34,7 @@ const VARIANTS = [
   { key: '-chief', accept: true, chief: true },
 ];
 const MONTHS = 2;
-const PASSES = 'No answer yet. If you leave it, the crisis passes with no effect';
+const PASSES = 'Let it pass: no answer, no effect.';
 
 /** The selection text the desk shows for a crisis: the badge under the question on its Thing. */
 async function deskText(p, title) {
@@ -103,9 +107,12 @@ await run('D84-DESK-TRUTH', async (g, track) => {
             const passes = !!said.passes;
             const o = passes ? null : d.options.find((x) => x.label === said.left);
             g.check(passes || !!o, `${where}: the desk names what leaving "${d.title}" does ("${text}")`);
-            desk[d.id] = { send: undefined, runs: o?.id ?? null };
-            if (o) g.check(said.cost === Math.max(0, -(o.effects?.pc ?? 0)), `${where} "${d.title}": the cost shown for leaving it (◆ ${said.cost}) is the answer's (${o.effects?.pc ?? 0})`);
-            g.check(call && !(v.chief && chiefPicks[d.id]), `${where} "${d.title}": only a call left to the player has no answer${v.chief ? ' (setting on)' : ''}`);
+            // Left alone it sends its default (D-130); let pass it sends none
+            desk[d.id] = passes ? { send: undefined, runs: null } : { send: o?.id, runs: o?.id };
+            const price = load?.advice?.prices?.[d.id]?.[o?.id] ?? 0;
+            if (o) g.check(said.cost === Math.max(0, -(o.effects?.pc ?? 0) + price), `${where} "${d.title}": the cost shown for leaving it (◆ ${said.cost}) is what the engine charges (${o.effects?.pc ?? 0}, price ${price})`);
+            if (o) g.check(o.id === (d.defaultOptionId ?? d.options[0]?.id), `${where} "${d.title}": leaving it names the crisis's default (${d.defaultOptionId}, desk ${o.id})`);
+            g.check(!(call && v.chief && chiefPicks[d.id]), `${where} "${d.title}": with the setting on a call goes with the Chief of Staff's pick, never left`);
           } else {
             g.check(false, `${where}: the desk says what happens to "${d.title}" ("${text}")`);
           }

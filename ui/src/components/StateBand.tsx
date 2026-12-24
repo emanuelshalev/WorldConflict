@@ -8,7 +8,7 @@ import { CAPITAL_LEFT, TERMS } from '../lib/glossary';
 import { pcIncome } from '../lib/month';
 import { goalsLine, missionSummary } from '../lib/goals';
 import { useLayout } from '../lib/layout';
-import { agendaItems, currentItem, openCalls } from '../lib/agenda';
+import { agendaItems, currentItem, openCalls, stepAt } from '../lib/agenda';
 import { SoundToggle } from './game/SoundToggle';
 import { useScoreWhy } from '../lib/scoreWhy';
 import { LearnChip } from './learn/LearnChip';
@@ -197,11 +197,12 @@ function StepButton() {
   useGameStore((s) => s.skipped);
   const items = agendaItems();
   const cur = currentItem(items, agendaKey);
-  const at = cur ? items.findIndex((x) => x.key === cur.key) + 1 : 0;
+  // One counter (D-129): the step's place in the engine's sequence, "1 of 3"
+  const { at, of } = stepAt(items, cur);
   const open = openCalls(items.filter((x) => x.call)).length;
   return (
     <button type="button" className="wc-btn small see-all sb-step" aria-expanded={listOpen} onClick={() => useGameStore.setState({ listOpen: !listOpen })}>
-      <IconListDetails size={16} aria-hidden /> {review ? `Review · ${items.length} steps` : `${at || 1} of ${items.length}`}
+      <IconListDetails size={16} aria-hidden /> {review ? `Review · ${of} steps` : at ? `${at} of ${of}` : `${of} steps`}
       <span className="sr-only">, see all {items.length}{open ? `, ${open} of your calls open` : ''}</span>
     </button>
   );

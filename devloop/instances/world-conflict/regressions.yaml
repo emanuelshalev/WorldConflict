@@ -1406,6 +1406,31 @@ findings:
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/worldmap.mjs
         serial: true # AC16/AC17 time the era switch, as QA2-AC3
+  - id: F-05-127
+    title: "The month walks the engine's sequence: the strip, Next and the step count read advice.sequence in its order at every size; Next from the last step is Check and execute; the stack opens only from its count; month 1 has no stack and no staff order proposals"
+    source: iteration 5 integrated design review M1 (F-05-127, S2); sweep the month-rules worlds, three modes, months 1 to 8
+    covers: [ui/src/lib/agenda.ts, ui/src/components/desk/MonthBar.tsx, ui/src/components/StateBand.tsx, ui/src/components/desk/Plan.tsx]
+    guards:
+      - vitest: tests/ui/month-parity.spec.ts
+        name: "D-129: the month walks the engine's sequence"
+  - id: F-05-128
+    title: "Leaving a card sends its default, as the harness plays it: an untouched month equals the none play (withDefaults) and Choose all recommended the staff play (staffMonth, the stack's picks only); If you leave it marks the default; the band counts only what the engine charges; Let it pass in Background only where the engine accepts no answer"
+    source: iteration 5 integrated design review M2 (F-05-128, S2); sweep the control seeds and Legacy seats, months 1 to 8
+    covers: [ui/src/lib/month.ts, ui/src/lib/agenda.ts, ui/src/components/desk/YourMove.tsx, ui/src/components/chart/scene.ts]
+    guards:
+      - vitest: tests/ui/month-parity.spec.ts
+        name: "D-130: the screen sends what the harness plays"
+      - vitest: tests/core/your-call.spec.ts
+        name: "D84-DESK-TRUTH"
+      - vitest: tests/ui/scene.spec.ts
+        name: "a crisis left alone draws what Execute sends"
+  - id: F-05-129
+    title: "Proposed orders print whole numbers through the one formatter (about +6, growth one decimal), never the engine's decimals"
+    source: iteration 5 integrated design review M3 (F-05-129, S3); sweep every place a preview string prints (the Plan rail, the stack's order cards, the review)
+    covers: [ui/src/lib/month.ts]
+    guards:
+      - vitest: tests/ui-numbers.spec.ts
+        name: "a proposed order's effects are whole"
   - id: F-05-130
     title: "On the phone and at 720x450 a recommended answer keeps its line, one short \"Recommended: Chief of Staff\" (every word in the card's name), sharing the goal line where it fits, every answer still in the first view"
     source: iteration 5 integrated design review, item M4 (F-05-130, S3); build rule B3-a
@@ -1413,7 +1438,7 @@ findings:
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008.mjs
   - id: F-05-131
-    title: "At 1024 to 1599 wide Background opens as a sheet over the chart beside the panel (the focus moves to it, Escape or Close gives it back), its first paragraph whole in view and no answer under it"
+    title: "From 701 to 1599 wide (561 tall and up) Background opens as a sheet over the chart beside the panel (the focus moves to it, Escape or Close gives it back), its first paragraph whole in view and no answer under it"
     source: iteration 5 integrated design review, item M5 (F-05-131, S3); layout 4.4
     covers: [ui/src/components/game/BackgroundSheet.tsx, ui/src/components/game/sceneState.ts, ui/src/components/game/scene.css, ui/src/components/Desk.tsx]
     guards:

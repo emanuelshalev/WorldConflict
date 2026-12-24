@@ -10,7 +10,7 @@
 // Iteration 4 month screen (build-agenda-layout): one thing at a time, so each crisis is opened from
 // the List (_lib.mjs openThing) and its badge sits under the question on the Thing (`article.thing
 // .sel-badge`); the old desk's `article.stage` is gone. Wording: "You chose" (D-73, no "Accepted"),
-// and before the deadline month "If you leave it, the crisis passes with no effect" (N-3).
+// and, let pass from Background (D-132), "Let it pass: no answer, no effect."
 // Iteration 5 (the layout ruling 1): on the phone the badge is said to a screen reader only, since
 // the default card's stamp, the Skip card and the order slip say the same words on screen; such a
 // badge is not drawn, so only its sentence is checked (whole, and one per crisis).
@@ -28,7 +28,7 @@ const SIZES = [
   [360, 740],
 ];
 /** A badge says one whole thing: an answer named, or what leaving the crisis does. */
-const WHOLE = /^(Recommended|You chose|Your pick): \S.*\S$|^No answer yet\. If you leave it: \S.*\S$|^No answer yet\. If you leave it, the crisis passes with no effect$/;
+const WHOLE = /^(Recommended|You chose|Your pick): \S.*\S$|^No answer yet\. If you leave it: \S.*\S$|^Let it pass: no answer, no effect\.$/;
 
 /** The selection badge of the Thing on screen, measured against the viewport and its clipping ancestors. */
 const measure = (p) =>

@@ -1,0 +1,176 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+// The UI store reads window.location at import; the month's desk is saved to localStorage
+vi.hoisted(() => {
+  (globalThis as unknown as { window: unknown }).window ??= { location: { search: "" }, innerWidth: 1440 };
+});
+import { CONTROL_SEEDS, playControl } from "../fixtures/control";
+import { capitalAfter, staffMonth, withDefaults } from "../../scripts/policies";
+import type { WorldState } from "../../src/core/types";
+import { capitalLeft, useGameStore, type GameState } from "../../ui/src/store/gameStore";
+import { approveAll, crisisChoices, defaultAnswer, leaveAnswer, pendingApprovals } from "../../ui/src/lib/month";
+import { advance, agendaItems, monthSteps, neighbours } from "../../ui/src/lib/agenda";
+
+/**
+ * The screen means what the harness measured (D-130, the month's rules D3, design review 2.1 item
+ * 6): a month the player leaves untouched sends what the harness's `none` play sends (every card's
+ * default, scripts/policies.ts withDefaults), and Choose all recommended sends what its `staff`
+ * play sends (the stack's picks only, staffMonth). And the screen's month walks the engine's
+ * sequence (D-129): the steps are advice.sequence's lead, move and more, in its order; Next from
+ * the last step is Check and execute; the stack is the sequence's stack. Over the control seeds
+ * (Term and Flashpoint) and Legacy seats, months 1 to 8.
+ */
+
+const SEEDS = [...CONTROL_SEEDS.slice(0, 5), "T2026-RUS-DAN01", "L2026-IND-RAVI1", "L1990-USA-MARC2"];
+const months = SEEDS.flatMap((code) => playControl(code, "staff", 8).months.map((m) => ({ code, m })));
+
+type Sent = { decisionId: string; optionId: string };
+const sorted = (xs: Sent[]) => [...xs].sort((a, b) => a.decisionId.localeCompare(b.decisionId));
+
+/** What Execute sends (gameStore executeTurn: decisionChoices), as the engine reads it: a meeting not sent goes to its deputy (turn.ts resolveDecisions). */
+function sent(world: WorldState, choices: Record<string, string>): Sent[] {
+  const out = Object.entries(choices).map(([decisionId, optionId]) => ({ decisionId, optionId }));
+  for (const m of world.agenda ?? []) if (!(m.id in choices) && m.defaultOptionId) out.push({ decisionId: m.id, optionId: m.defaultOptionId });
+  return sorted(out);
+}
+
+/** The screen's state at the start of a month, as setupMonth opens it (the stack's staff orders proposed). */
+function open(m: (typeof months)[number]["m"]): GameState {
+  const w = m.before;
+  const stack = new Set(m.advice.sequence?.stack ?? []);
+  const proposals = m.advice.staffOrders
+    .filter((o) => stack.has(o.label))
+    .map((o) => ({ ...o.action, origin: "staff" as const, why: `${o.who}: ${o.why}`, proposed: true }));
+  useGameStore.setState({
+    worldState: w as never,
+    pendingDecisions: w.pendingDecisions as never,
+    advice: m.advice as never,
+    decisionChoices: {},
+    reviewed: {},
+    skipped: {},
+    chiefCalls: false,
+    deskShown: false,
+    deskView: "focus",
+    deskMode: "desk",
+    agendaKey: null,
+    review: false,
+    pendingActions: proposals as never,
+    missionImpact: {},
+    orderImpact: {},
+    objectiveStatus: [],
+  } as Partial<GameState>);
+  const s = useGameStore.getState();
+  useGameStore.setState({ decisionChoices: crisisChoices(s, {}, {}) });
+  return useGameStore.getState();
+}
+
+let saved: unknown;
+beforeAll(() => {
+  saved = (globalThis as { localStorage?: unknown }).localStorage;
+  (globalThis as { localStorage?: unknown }).localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {}, key: () => null, length: 0 };
+});
+afterAll(() => {
+  (globalThis as { localStorage?: unknown }).localStorage = saved;
+});
+
+describe("D-130: the screen sends what the harness plays", () => {
+  it("an untouched month sends every card's default, the harness's none play (withDefaults)", () => {
+    let crises = 0;
+    for (const { code, m } of months) {
+      const s = open(m);
+      const where = `${code} m${m.before.turn + 1}`;
+      expect(sent(m.before, s.decisionChoices), where).toEqual(sorted(withDefaults(m.before, [])));
+      crises += m.before.pendingDecisions.length;
+    }
+    expect(crises).toBeGreaterThan(20);
+  });
+
+  it("'If you leave it' marks each crisis's default, and the band counts only what the engine will charge", () => {
+    for (const { code, m } of months) {
+      const s = open(m);
+      const where = `${code} m${m.before.turn + 1}`;
+      for (const d of s.pendingDecisions) expect(leaveAnswer(s, d).id, `${where} ${d.title}`).toBe(defaultAnswer(d).id);
+      expect(capitalLeft(s), where).toBe(Math.max(0, capitalAfter(m.before, m.advice.prices, withDefaults(m.before, []), [])));
+    }
+  });
+
+  it("Choose all recommended sends the harness's staff play (staffMonth): the stack's picks only", () => {
+    let stacked = 0;
+    for (const { code, m } of months) {
+      open(m);
+      const where = `${code} m${m.before.turn + 1}`;
+      const staff = staffMonth(m.before, "staff");
+      // The orders it approves are the stack's staff orders, each by its label
+      const s0 = useGameStore.getState();
+      const orders = pendingApprovals().orders.map((i) => s0.pendingActions[i].label).sort();
+      const stack = new Set(m.advice.sequence?.stack ?? []);
+      expect(orders, `${where} orders`).toEqual(m.advice.staffOrders.filter((o) => stack.has(o.label)).map((o) => o.label).sort());
+      approveAll();
+      expect(sent(m.before, useGameStore.getState().decisionChoices), where).toEqual(sorted(staff.decisions));
+      stacked += m.advice.sequence?.stack.length ?? 0;
+    }
+    expect(stacked).toBeGreaterThan(10);
+  });
+
+  it("month 1 has no stack: Choose all recommended has nothing to choose", () => {
+    for (const { code, m } of months.filter((x) => x.m.before.turn === 0)) {
+      const s = open(m);
+      expect(s.pendingActions, code).toEqual([]);
+      const p = pendingApprovals();
+      expect(p.crises.length + p.orders.length + p.meetings.length + p.deputies.length, code).toBe(0);
+    }
+  });
+});
+
+describe("D-129: the month walks the engine's sequence", () => {
+  it("the steps are the sequence's lead, move and more in its order; the stack is its stack", () => {
+    let more = 0;
+    for (const { code, m } of months) {
+      const s = open(m);
+      const seq = m.advice.sequence;
+      const where = `${code} m${m.before.turn + 1}`;
+      expect(seq, where).toBeDefined();
+      if (!seq) continue;
+      const { steps, rest } = monthSteps(agendaItems(s), s);
+      const idOf = (x: (typeof steps)[number]["item"]) => (x.kind === "move" ? "mission-move" : (x.decision?.id ?? x.meeting?.id));
+      expect(steps.map((x) => idOf(x.item)), where).toEqual([seq.lead, seq.move, seq.more].filter(Boolean));
+      expect(steps.map((x) => x.n), where).toEqual(steps.map((_, i) => i + 1));
+      if (seq.more) more++;
+      // Every thing of the stack is one of the sequence's stack, and the sequence's crises and meetings are all reachable
+      const stack = new Set(seq.stack);
+      for (const x of rest) {
+        const ids = x.decision ? [x.decision.id] : x.meeting ? [x.meeting.id] : x.meetings ? x.meetings.map((y) => y.id) : (x.orders ?? []).map((i) => s.pendingActions[i].label);
+        expect(ids.some((id) => stack.has(id)), `${where} ${x.key}`).toBe(true);
+      }
+      if (m.before.turn === 0) expect(rest, where).toEqual([]);
+    }
+    expect(more).toBeGreaterThan(0);
+  });
+
+  it("Next walks the steps only; from the last step it is Check and execute, and a step chosen last opens the review", () => {
+    for (const { code, m } of months) {
+      const s = open(m);
+      const items = agendaItems(s);
+      const { steps, rest } = monthSteps(items, s);
+      if (!steps.length) continue;
+      const where = `${code} m${m.before.turn + 1}`;
+      let cur = steps[0].item;
+      const walked = [cur.key];
+      for (let i = 0; i < 5; i++) {
+        const { next } = neighbours(items, cur, s);
+        if (!next) break;
+        walked.push(next.key);
+        cur = next;
+      }
+      expect(walked, where).toEqual(steps.map((x) => x.item.key));
+      expect(neighbours(items, steps[steps.length - 1].item, s).next, where).toBeUndefined();
+      for (const x of rest) expect(neighbours(items, x, s).next, `${where} ${x.key} opens no stack thing by Next`).toBeUndefined();
+      // Every step decided: a choice on the last one lands on the review
+      const reviewed = Object.fromEntries(steps.flatMap((x) => (x.item.decision ? [[x.item.decision.id, true]] : [])));
+      const skipped = Object.fromEntries(steps.filter((x) => !x.item.decision).map((x) => [x.item.key, true]));
+      useGameStore.setState({ reviewed, skipped, agendaKey: null, review: false });
+      advance(steps[steps.length - 1].item.key);
+      expect(useGameStore.getState().review, where).toBe(true);
+    }
+  });
+});

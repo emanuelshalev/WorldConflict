@@ -24,6 +24,7 @@ import { pcCost } from './actions';
 import { MAX_ORDERS } from './budget';
 import { ADVISOR_NAMES, effectArrows } from './format';
 import { TERMS } from './glossary';
+import { fmtForecast, isRate, shownValue } from './numbers';
 
 /** One honest line for both sides of a mixed answer, for a card folded to fit (QA4-S2-4). */
 export function mixedLine(mt: MissionTag): string | null {
@@ -77,31 +78,58 @@ function chiefPickFor(s: GameState, d: PendingDecision): DecisionOption | undefi
   return id ? d.options.find((o) => o.id === id) : undefined;
 }
 
+/** A crisis's default: the answer the engine sends for it when nobody answers (defaultOptionId). */
+export function defaultAnswer(d: Pick<PendingDecision, 'options' | 'defaultOptionId'>): DecisionOption {
+  return d.options.find((o) => o.id === d.defaultOptionId) ?? d.options[0];
+}
+
+/** The Chief of Staff's pick on a call, when the player lets them make the calls (else undefined). */
+export function chiefPick(s: GameState, d: PendingDecision): DecisionOption | undefined {
+  return chiefPickFor(s, d);
+}
+
 /**
- * The crisis answers the desk starts on, paid for in order, so what the desk shows is what Execute
- * sends (design-review-your-call.md RC-1). A crisis takes the staff pick. A call (D-84) stays the
- * player's: it gets no answer (the desk says what leaving it does, crisisSelection) unless the
- * Chief of Staff makes the calls, then it starts on their pick. An answer the player chose
- * (reviewed) is always kept; an unreviewed call answer follows the setting.
+ * The answer a crisis left alone sends this month (the month's rules D1, decision 4.2): its
+ * default, or on a call the Chief of Staff's pick when the player lets them make the calls. This
+ * is what the harness's `none` play sends (scripts/policies.ts withDefaults) and what "If you
+ * leave it" marks on its card.
+ */
+export function leaveAnswer(s: GameState, d: PendingDecision): DecisionOption {
+  return chiefPickFor(s, d) ?? defaultAnswer(d);
+}
+
+/** The skipped key of a crisis let pass with no answer (Background's "Let it pass"). */
+export const passKey = (id: string) => `pass:${id}`;
+
+/**
+ * Whether the engine accepts no answer for a crisis this month (src/core/turn.ts resolveDecisions):
+ * before its deadline month an unanswered crisis passes with no effect; from it the default runs.
+ */
+export function mayPass(world: Pick<WorldState, 'turn'> | null | undefined, d: PendingDecision): boolean {
+  return !!world && leftAnswer(world, d) === null;
+}
+
+/** A crisis the player let pass on purpose, while the engine still accepts no answer for it. */
+export function isPassed(s: GameState, d: PendingDecision): boolean {
+  return !!s.skipped?.[passKey(d.id)] && mayPass(s.worldState, d);
+}
+
+/**
+ * The crisis answers the desk starts on, so what the desk shows is what Execute sends (decision
+ * 4.2, the month's rules D1): every crisis the player has not answered, calls included, on what
+ * leaving it sends (leaveAnswer: its default, or the Chief of Staff's pick on a call when they make
+ * the calls); a crisis let pass on purpose with none; an answer the player chose (reviewed) is
+ * always kept. The cabinet's pick goes only by a press, or by Choose all recommended on the stack.
  */
 export function crisisChoices(s: GameState, current: Record<string, string>, reviewed: Record<string, true> = s.reviewed): Record<string, string> {
   const world = s.worldState;
   const choices: Record<string, string> = { ...current };
   if (!world) return choices;
-  const calls = callCrisisIds(s);
-  let pc = world.politicalCapital;
   for (const d of s.pendingDecisions) {
     const held = d.options.find((o) => o.id === choices[d.id]);
-    let pick: DecisionOption | undefined;
-    // A call the player skipped on purpose stays without an answer (lib/agenda skipItem)
-    if (calls.has(d.id) && !reviewed[d.id]) pick = s.skipped?.[`crisis:${d.id}`] ? undefined : chiefPickFor(s, d);
-    else pick = held ?? crisisStaffPick(d, world.objective, pc);
-    if (!pick) {
-      delete choices[d.id];
-      continue;
-    }
-    choices[d.id] = pick.id;
-    pc += (pick.effects.pc ?? 0) - (s.advice?.prices?.[d.id]?.[pick.id] ?? 0);
+    const pick = reviewed[d.id] && held ? held : isPassed(s, d) ? undefined : leaveAnswer(s, d);
+    if (pick) choices[d.id] = pick.id;
+    else delete choices[d.id];
   }
   return choices;
 }
@@ -201,8 +229,8 @@ export async function setupMonth(): Promise<void> {
       useGameStore.setState({ focus: firstFocus() });
       return;
     }
-    // 1. Crises: the staff pick, paid for in order; a call is left open, or takes the Chief of
-    //    Staff's pick when the player lets them make the calls (crisisChoices)
+    // 1. Crises: every one on what leaving it sends, its default (or the Chief of Staff's pick on a
+    //    call when they make the calls), crisisChoices
     const choices = crisisChoices({ ...s, skipped: {} }, s.decisionChoices, {});
     useGameStore.setState({ decisionChoices: choices, reviewed: {}, dismissedStaff: [], skipped: {}, agendaKey: null, review: false, listOpen: false, monthKey: key, deskMode: monthDeskMode(world.turn, s.deskMode) });
     useGameStore.setState({ focus: firstFocus() });
@@ -212,8 +240,11 @@ export async function setupMonth(): Promise<void> {
     if (!useGameStore.getState().staffOrders) return;
     const me = world.countries.find((c) => c.id === world.playerCountryId);
     // The engine's staff queue first (variety rules: no order type two months running, at most
-    // twice in four months; safe and affordable), else the top suggestions
-    const suggestions = s.advice?.staffOrders ?? computeSuggestions(world, s.playerView, me);
+    // twice in four months; safe and affordable), else the top suggestions. With the month's
+    // sequence only the stack's orders are proposed (Choose all recommended's), so month 1, whose
+    // sequence has no stack, proposes none (the month's rules S1)
+    const stack = s.advice?.sequence ? new Set(s.advice.sequence.stack) : null;
+    const suggestions = (s.advice?.staffOrders ?? computeSuggestions(world, s.playerView, me)).filter((x) => !stack || stack.has(x.action.label));
     // Last month's orders: the staff do not repeat one on their own
     const lastMonth = new Set((world.turnReport?.orders ?? []).map((o) => o.label));
     let queued = 0;
@@ -256,17 +287,50 @@ export async function setupMonth(): Promise<void> {
  * picks to confirm, then staff proposals that fit the capital and order slots, then meetings to
  * attend with what is left.
  */
-export function pendingApprovals(): { crises: string[]; orders: number[]; meetings: Array<{ id: string; optionId: string }>; deputies: string[] } {
+export interface Approvals {
+  /** Crisis ids Choose all answers, each on its pick in `picks`. */
+  crises: string[];
+  /** The answer Choose all gives each crisis of `crises`. */
+  picks: Record<string, string>;
+  orders: number[];
+  meetings: Array<{ id: string; optionId: string }>;
+  deputies: string[];
+}
+
+export function pendingApprovals(): Approvals {
   const s = useGameStore.getState();
   const world = s.worldState;
-  if (!world) return { crises: [], orders: [], meetings: [], deputies: [] };
+  if (!world) return { crises: [], picks: {}, orders: [], meetings: [], deputies: [] };
   // A thing the player skipped on purpose is not "still to do" (design-agenda 0.12): Choose all leaves it
   const skipped = s.skipped ?? {};
-  // A call stays open unless the Chief of Staff makes the calls and has a pick for it (D-84)
-  const calls = callCrisisIds(s);
-  const crises = s.pendingDecisions
-    .filter((d) => !s.reviewed[d.id] && !skipped[`crisis:${d.id}`] && (!calls.has(d.id) || (s.chiefCalls && !!s.advice?.chief?.decisions[d.id])))
-    .map((d) => d.id);
+  const seq = s.advice?.sequence;
+  // The month's sequence (the month's rules S1, the harness's staff play): Choose all recommended
+  // acts on the folded stack only, on the staff's picks (advice.routine); the steps keep one press
+  // each and stay on their default until pressed. Month 1's sequence has no stack: nothing to choose
+  const stack = seq ? new Set(seq.stack) : null;
+  const routine = (s.advice?.routine ?? []).filter((r) => !stack || stack.has(r.id));
+  const picks: Record<string, string> = {};
+  let crises: string[];
+  if (stack) {
+    crises = routine
+      .filter((r) => r.kind === 'crisis' && r.optionId)
+      .map((r) => s.pendingDecisions.find((d) => d.id === r.id && !s.reviewed[d.id] && !skipped[`crisis:${d.id}`] && !isPassed(s, d)))
+      .filter((d): d is PendingDecision => !!d)
+      .map((d) => {
+        picks[d.id] = routine.find((r) => r.id === d.id)?.optionId as string;
+        return d.id;
+      });
+  } else {
+    // A payload with no sequence (saved before iteration 5): every crisis still to do, on the
+    // cabinet's pick; a call stays open unless the Chief of Staff makes the calls (D-84)
+    const calls = callCrisisIds(s);
+    crises = s.pendingDecisions
+      .filter((d) => !s.reviewed[d.id] && !skipped[`crisis:${d.id}`] && !isPassed(s, d) && (!calls.has(d.id) || (s.chiefCalls && !!s.advice?.chief?.decisions[d.id])))
+      .map((d) => {
+        picks[d.id] = (chiefPickFor(s, d) ?? cabinetPick(d)).id;
+        return d.id;
+      });
+  }
   const moves = callSet(s).moves;
   let pc = Math.max(0, capitalLeft(s));
   let slots = MAX_ORDERS - committedActions(s.pendingActions).length;
@@ -274,6 +338,8 @@ export function pendingApprovals(): { crises: string[]; orders: number[]; meetin
   s.pendingActions.forEach((a, i) => {
     // A skipped group leaves its orders out: the mission move (Hold) or the recommended orders
     if (!a.proposed || (moves.has(orderKey(a)) ? skipped.move : skipped.orders)) return;
+    // With the sequence, the stack's orders only: the mission move is a step, chosen by its own press
+    if (stack && !stack.has(a.label)) return;
     const cost = pcCost(a.type);
     if (cost > pc || slots <= 0) return;
     pc -= cost;
@@ -286,11 +352,20 @@ export function pendingApprovals(): { crises: string[]; orders: number[]; meetin
   const attending = agenda.filter((m) => s.decisionChoices[m.id] && s.decisionChoices[m.id] !== m.defaultOptionId).length;
   let free = MEETING_SLOTS - attending;
   const meetings: Array<{ id: string; optionId: string }> = [];
-  for (const m of meetingPriority(agenda, world.objective)) {
+  // The stack's meetings the staff attend (advice.routine), else every meeting by its priority
+  const candidates = stack
+    ? routine.flatMap((r) => {
+        const m = r.kind === 'meeting' ? agenda.find((x) => x.id === r.id) : undefined;
+        const o = m?.options.find((x) => x.id === r.optionId);
+        return m && o ? [{ m, o }] : [];
+      })
+    : meetingPriority(agenda, world.objective).flatMap((m) => {
+        const o = meetingSuggestion(m);
+        return o ? [{ m, o }] : [];
+      });
+  for (const { m, o } of candidates) {
     if (free <= 0) break;
     if (s.decisionChoices[m.id]) continue;
-    const o = meetingSuggestion(m);
-    if (!o) continue;
     // Its D-84 price too (the engine charges it, the meters count it, lib/budget.ts)
     const cost = -(o.effects.pc ?? 0) + answerPrice(s, m.id, o.id);
     if (cost > 0 && cost > pc) continue;
@@ -298,31 +373,28 @@ export function pendingApprovals(): { crises: string[]; orders: number[]; meetin
     meetings.push({ id: m.id, optionId: o.id });
     free--;
   }
-  // Every other open meeting goes to a deputy, so the calendar is settled
+  // Every other open meeting goes to a deputy, so the calendar is settled (with the sequence, the
+  // stack's; a step's meeting keeps its own press)
   const taken = new Set(meetings.map((m) => m.id));
-  const deputies = agenda.filter((m) => !s.decisionChoices[m.id] && !taken.has(m.id) && m.defaultOptionId).map((m) => m.id);
-  return { crises, orders, meetings, deputies };
+  const deputies = agenda.filter((m) => !s.decisionChoices[m.id] && !taken.has(m.id) && m.defaultOptionId && (!stack || stack.has(m.id))).map((m) => m.id);
+  return { crises, picks, orders, meetings, deputies };
 }
 
 /**
- * Approve all: confirm the crisis picks, approve the staff proposals that fit and attend the
- * suggested meetings (the rest go to deputies). This is what the balance harness's staff policy
- * plays (scripts/simulate.ts).
+ * Choose all recommended: answer the stack's crises on the staff's picks, approve the stack's staff
+ * proposals that fit and attend the stack's meetings the staff attend (the rest go to deputies).
+ * This is what the balance harness's staff play sends (scripts/policies.ts staffMonth), held by
+ * tests/ui/month-parity.spec.ts.
  */
 export function approveAll(): void {
-  const { crises, orders, meetings, deputies } = pendingApprovals();
+  const { crises, picks, orders, meetings, deputies } = pendingApprovals();
   for (const i of orders) approveProposal(i);
   const s = useGameStore.getState();
   const reviewed = { ...s.reviewed };
   const choices = { ...s.decisionChoices };
   for (const id of crises) {
     reviewed[id] = true;
-    // A call the player has not touched (not reviewed) takes the Chief of Staff's pick when the
-    // setting is on, also when it was turned on after the month opened; a player's own choice is
-    // reviewed already and never in this list
-    const d = s.pendingDecisions.find((x) => x.id === id);
-    const chief = d ? chiefPickFor(s, d) : undefined;
-    if (chief) choices[id] = chief.id;
+    if (picks[id]) choices[id] = picks[id];
   }
   for (const m of meetings) {
     choices[m.id] = m.optionId;
@@ -395,29 +467,35 @@ export interface Selection {
   word: string;
 }
 
+/** A crisis let pass on purpose, in the content consultant's words (Background's control). */
+export const PASS_TEXT = 'Let it pass: no answer, no effect';
+
 /**
- * What leaving a crisis without an answer does, in the desk's words (leftAnswer mirrors the engine):
- * "If you leave it: Break the strike", with the answer's political capital cost when it has one;
- * before its deadline month "If you leave it, the crisis passes with no effect" (design-rereview
- * N-3: the sentence says "no answer" once, in "No answer yet"). The one source for the badge, the
- * Skip card and the plan (D-85 item 5).
+ * What leaving a crisis does, in the desk's words: Execute sends its default (the month's rules D1,
+ * decision 4.2), "If you leave it: Politely decline", with the political capital the engine charges
+ * for it when it has any. The one source for the badge, the Skip card and the plan (D-85 item 5).
+ * A crisis left alone sends its default in any month, so no month is read.
  */
-export function leaveText(d: PendingDecision, world: Pick<WorldState, 'turn'> | null | undefined = useGameStore.getState().worldState): string {
-  const o = leftAnswer(world, d);
-  if (!o) return 'If you leave it, the crisis passes with no effect';
-  const cost = Math.max(0, -(o.effects.pc ?? 0));
+export function leaveText(d: PendingDecision): string {
+  const o = defaultAnswer(d);
+  if (!o) return '';
+  const cost = Math.max(0, -(o.effects.pc ?? 0) + answerPrice(useGameStore.getState(), d.id, o.id));
   return `If you leave it: ${o.label}${cost ? ` · ◆ ${cost}` : ''}`;
 }
 
 /** The named selection state of a crisis (never "Your call"). */
 export function crisisSelection(d: PendingDecision, choices: Record<string, string>, reviewed: Record<string, true>): Selection {
   // The recommended answer: the Chief of Staff's on a call when they make the calls, else the
-  // cabinet's. The answer shown is the one in choices, which is what Execute sends; a crisis with
-  // no answer (a call left open, D-84) shows none and says what leaving it does
-  const cab = chiefPickFor(useGameStore.getState(), d) ?? cabinetPick(d);
+  // cabinet's. The answer shown is the one in choices, which is what Execute sends: left alone a
+  // crisis is on its default and says so ("If you leave it"), never "Recommended"; a crisis let
+  // pass has none
+  const s = useGameStore.getState();
+  const chief = chiefPickFor(s, d);
+  const cab = chief ?? cabinetPick(d);
   const chosen = d.options.find((o) => o.id === choices[d.id]);
-  if (!chosen) return { kind: 'waiting', text: `No answer yet. ${leaveText(d)}`, word: 'No answer yet' };
-  if (!reviewed[d.id]) return { kind: 'cabinet', option: chosen, text: `Recommended: ${chosen.label}`, word: 'Recommended' };
+  if (!chosen) return { kind: 'waiting', text: `${PASS_TEXT}.`, word: 'Let pass' };
+  if (!reviewed[d.id] && chief?.id === chosen.id) return { kind: 'cabinet', option: chosen, text: `Recommended: ${chosen.label}`, word: 'Recommended' };
+  if (!reviewed[d.id]) return { kind: 'waiting', option: chosen, text: `No answer yet. ${leaveText(d)}`, word: 'No answer yet' };
   if (chosen.id === cab.id) return { kind: 'approved', option: chosen, text: `You chose: ${chosen.label}`, word: 'You chose' };
   return { kind: 'yours', option: chosen, text: `Your pick: ${chosen.label}`, word: 'Your pick' };
 }
@@ -622,8 +700,27 @@ export function guideLede(text: string, max = GUIDE_LEDE_WORDS): { short: string
 export function proposalEffects(a: Pick<PendingAction, 'preview'>, max = 2): string {
   return (a.preview?.effects ?? [])
     .slice(0, max)
-    .map((e) => `${e.target && e.target !== 'Global' ? `${e.target}: ` : ''}${e.metric} ${/^[+-]?\d+(\.\d+)?%?$/.test(e.delta.trim()) ? `about ${e.delta}` : e.delta}`)
+    .map((e) => `${e.target && e.target !== 'Global' ? `${e.target}: ` : ''}${e.metric} ${previewDelta(e.delta, e.metric)}`)
     .join(' · ');
+}
+
+/**
+ * One preview delta through the one formatter (lib/numbers.ts, decision 4.1): a single figure is a
+ * forecast, "+5.9" reads "about +6" (growth keeps one decimal, "-0.3%" reads "about −0.3%"); a
+ * figure inside words ("+5 to +7", "+0.15 pts") is rounded the same way; words stay words.
+ */
+export function previewDelta(delta: string, metric = ''): string {
+  const unit = /growth/i.test(metric) ? '%/yr' : undefined;
+  const t = delta.trim();
+  const one = /^([+\-−]?\d+(?:\.\d+)?)(%?)$/.exec(t);
+  if (one) {
+    const f = fmtForecast(Number(one[1].replace('−', '-')), unit);
+    return f.startsWith('about') ? `${f}${one[2]}` : f;
+  }
+  return t.replace(/([+-]?)(\d+\.\d+)/g, (_x, sign: string, n: string) => {
+    const v = shownValue(Number(`${sign === '-' ? '-' : ''}${n}`), unit);
+    return `${sign === '+' && v > 0 ? '+' : ''}${isRate(unit) ? v.toFixed(1) : String(v)}`;
+  });
 }
 
 export const MISSION_SENTENCE_ID = 'mission-sentence';
@@ -686,13 +783,13 @@ const changeLine = (words: string[]) => (words.length ? `Will change: ${words.jo
 export function staffPickItems(state: GameState = useGameStore.getState()): StaffPickItem[] {
   const world = state.worldState;
   if (!world) return [];
-  const { crises, orders, meetings, deputies } = pendingApprovals();
+  const { crises, picks, orders, meetings, deputies } = pendingApprovals();
   const calls = callSet(state);
   const items: StaffPickItem[] = [];
   for (const id of crises) {
     const d = state.pendingDecisions.find((x) => x.id === id);
     if (!d) continue;
-    const o = crisisSelection(d, state.decisionChoices, state.reviewed).option;
+    const o = d.options.find((x) => x.id === picks[id]);
     if (!o) continue;
     items.push({
       key: `crisis:${id}`,
@@ -811,7 +908,9 @@ export function approveStaffPick(item: Pick<StaffPickItem, 'kind' | 'id' | 'opti
   if (item.kind === 'order') return approveProposal(Number(item.id));
   const s = useGameStore.getState();
   if (item.kind === 'crisis') {
-    useGameStore.setState({ reviewed: { ...s.reviewed, [item.id]: true } });
+    // The staff's pick, not the default the crisis sits on while left alone
+    const decisionChoices = item.optionId ? { ...s.decisionChoices, [item.id]: item.optionId } : s.decisionChoices;
+    useGameStore.setState({ decisionChoices, reviewed: { ...s.reviewed, [item.id]: true } });
     return { ok: true };
   }
   if (!item.optionId) return { ok: false };

@@ -195,7 +195,7 @@ describe("RS-005: staff picks are listed next to their Approve button", () => {
     expect(after.decisionChoices[d.id]).toBe(d.options[1].id);
   });
 
-  it("D-84, D-85: the agenda marks the calls, skipping one leaves it open with the engine's rule, the review lists it", async () => {
+  it("D-84, D-85, D-130: the agenda marks the calls, skipping one sends its default, the review lists it", async () => {
     const { store, d } = await setup();
     const agenda = await import("../ui/src/lib/agenda.js");
     const month = await import("../ui/src/lib/month.js");
@@ -209,29 +209,27 @@ describe("RS-005: staff picks are listed next to their Approve button", () => {
     expect(crisis?.leave).toBe(month.leaveText(d as never));
     expect(crisis?.stateText).toBe(`To do. No answer yet. ${month.leaveText(d as never)}`);
     expect(agenda.openCalls(items).map((x) => x.key)).toEqual([`crisis:${d.id}`, "move"]);
-    expect(agenda.executeNow()[0]).toMatch(/^Your call, .+, is open: If you leave it/);
+    // D-130: leaving a call sends its default, in any month
+    const def = d.options.find((o) => o.id === d.defaultOptionId) ?? d.options[0];
+    expect(agenda.executeNow()[0]).toBe(`Your call, ${d.title}, is open: Execute sends ${def.label}.`);
     // The engine's cards: each answer names its advisers (C-2), the Guide me sentence names both aims
     const sides = agenda.callSides(crisis!);
     expect(Object.keys(sides.cards)).toEqual(d.options.slice(0, 2).map((o) => o.id));
     expect(agenda.advisersLine(sides.cards[d.options[1].id])).toBe("Recommended by your Foreign Minister");
     expect(sides.guide).toMatch(/^For your mission: .+\. To keep things calm: .+\.$/);
-    // The Skip card is the one honest statement: the leave sentence, before and after the deadline month
+    // The Skip card says what it sends (D-131): the default, before and after the deadline month alike
     const sk = agenda.skipMeaning(crisis!);
-    expect(sk.label).toBe("Leave it open");
-    expect(sk.means).toBe(`${month.leaveText(d as never)}.`);
+    expect(sk.label).toBe(`If you leave it: ${def.label}`);
+    expect(sk.means).toMatch(/^(Free|Costs ◆ \d)/);
     const w = store.useGameStore.getState().worldState as { turn: number };
-    for (const turn of [d.deadlineTurn - 1, d.deadlineTurn]) {
-      const left = store.leftAnswer({ turn }, d as never);
-      expect(agenda.skipMeaning(crisis!, { ...store.useGameStore.getState(), worldState: { ...w, turn } as never }).means).toBe(
-        left ? `If you leave it: ${left.label}${(left.effects.pc ?? 0) < 0 ? ` · ◆ ${-(left.effects.pc ?? 0)}` : ""}.` : "If you leave it, the crisis passes with no effect.",
-      );
-    }
+    for (const turn of [d.deadlineTurn - 1, d.deadlineTurn])
+      expect(agenda.skipMeaning(crisis!, { ...store.useGameStore.getState(), worldState: { ...w, turn } as never }).label).toBe(sk.label);
     agenda.skipItem(crisis!);
-    expect(store.useGameStore.getState().decisionChoices[d.id]).toBeUndefined();
-    expect(agenda.executeNow()[0]).toMatch(/^You skipped your call, .+: /);
-    // A skipped call stays open under the Chief of Staff setting too; Undo restores their pick
+    expect(store.useGameStore.getState().decisionChoices[d.id]).toBe(def.id);
+    expect(agenda.executeNow()[0]).toMatch(/^You skipped your call, .+: Execute sends /);
+    // Under the Chief of Staff setting a call left alone (skipped too) goes with their pick; Undo keeps it
     store.useGameStore.setState({ chiefCalls: true });
-    expect(store.useGameStore.getState().decisionChoices[d.id]).toBeUndefined();
+    expect(store.useGameStore.getState().decisionChoices[d.id]).toBe(d.options[1].id);
     agenda.undoSkip(agenda.agendaItems().find((x) => x.key === `crisis:${d.id}`)!);
     expect(store.useGameStore.getState().decisionChoices[d.id]).toBe(d.options[1].id);
     // The mission move is its own call: the engine's cards, Skip is Hold this month

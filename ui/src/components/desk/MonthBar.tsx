@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { IconCheck, IconChevronDown, IconChevronLeft, IconChevronRight, IconChevronUp } from '@tabler/icons-react';
 import { useGameStore } from '../../store/gameStore';
-import { agendaItems, agendaProgress, currentItem, monthSteps, neighbours, openItem, stackLine, stackSentences } from '../../lib/agenda';
+import { agendaItems, agendaProgress, currentItem, monthSteps, neighbours, openItem, stackLine, stackSentences, stepAt } from '../../lib/agenda';
 import { useLayout } from '../../lib/layout';
 import { TERMS } from '../../lib/glossary';
 import { budgetStatus } from '../../lib/budget';
@@ -81,13 +81,15 @@ export function MonthBar() {
   const items = agendaItems(state);
   const cur = currentItem(items, agendaKey);
   const { done, total, left } = agendaProgress(items);
-  const { back, next } = neighbours(items, cur);
+  const { back, next } = neighbours(items, cur, state);
   const { steps, rest } = monthSteps(items, state);
-  const at = cur ? items.findIndex((x) => x.key === cur.key) + 1 : 0;
+  // One counter (D-129): the step's place in the engine's sequence, "1 of 3"; a thing of the stack has none
+  const { at, of } = stepAt(items, cur, state);
+  const count = at ? `${at} of ${of}` : '';
   const detail = deskMode === 'desk' && (focus.kind === 'catalog' || focus.kind === 'order' || focus.kind === 'suggestions');
   const first = world.turn === 0;
   const goReview = () => useGameStore.setState({ review: true, deskMode: 'desk', listOpen: false, focus: { kind: 'mission' } });
-  const title = review ? 'Check what will happen' : detail ? (focus.kind === 'catalog' ? 'All orders' : focus.kind === 'order' ? 'An order of this month' : 'Orders to consider') : cur ? `${at} of ${items.length}${L.cls === 'T' || L.low ? ' ·' : ':'} ${cur.title}${cur.call ? ` · ${TERMS.yourCall.name}` : ''}` : 'A quiet month';
+  const title = review ? 'Check what will happen' : detail ? (focus.kind === 'catalog' ? 'All orders' : focus.kind === 'order' ? 'An order of this month' : 'Orders to consider') : cur ? `${count ? `${count}${L.cls === 'T' || L.low ? ' ·' : ':'} ` : ''}${cur.title}${cur.call ? ` · ${TERMS.yourCall.name}` : ''}` : 'A quiet month';
   // One line plus its count (the layout ruling 2.4): the sentence only from 1280 wide
   const sub =
     first && L.short && !review
@@ -106,7 +108,7 @@ export function MonthBar() {
       <p className="mb-where">
         {/* The short screen keeps "1 of 3" on its one line: the steps beside it name each card, and
             the rest of the title stays for screen readers (layout.css hides the spans here) */}
-        <b>{L.low && cur && !review && !detail ? <>{`${at} of ${items.length}`}<span>{title.slice(`${at} of ${items.length}`.length)}</span></> : title}</b>
+        <b>{L.low && cur && count && !review && !detail ? <>{count}<span>{title.slice(count.length)}</span></> : title}</b>
         <span>{sub}</span>
       </p>
       {steps.length > 0 && (
@@ -164,11 +166,12 @@ export function MonthBar() {
       <button type="button" className="wc-btn mb-btn mb-back" disabled={!back && !review && !detail} onClick={() => (review || detail ? openItem(cur?.key ?? '') : back && openItem(back.key))} aria-label={arrows ? 'Back' : undefined}>
         <IconChevronLeft size={16} aria-hidden /> {!arrows && 'Back '}<kbd className="v5-key">k</kbd>
       </button>
-      {next && !review && (
-        <button type="button" className="wc-btn mb-btn mb-next" onClick={() => openItem(next.key)} aria-label={`Next: ${next.title}`}>
+      {/* Next walks the steps; from the last step (or a thing of the stack) it is Check and execute (D-129) */}
+      {!review && !detail && steps.length > 0 && (
+        <button type="button" className="wc-btn mb-btn mb-next" onClick={() => (next ? openItem(next.key) : goReview())} aria-label={`Next: ${next ? next.title : 'Check and execute'}`} data-next-to={next ? next.key : 'review'}>
           {arrows ? null : L.planRail && !narrow ? (
             <>
-              Next: <span className="mb-next-t">{next.title}</span>
+              Next: <span className="mb-next-t">{next ? next.title : 'Check and execute'}</span>
             </>
           ) : (
             'Next'

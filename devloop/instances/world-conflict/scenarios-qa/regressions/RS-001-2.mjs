@@ -38,17 +38,28 @@ await run('RS-001-2', async (g, track) => {
   // Staff picks are proposals that spend nothing until approved (F-02-4, D-58), so month 1 opens
   // with every seal free and no order out of reach. Spend the way a player does: approve the staff
   // picks, then a 2-seal order is out of reach and the meters must still agree.
-  // The recommended orders are one thing of the month (D-72: Choose on each)
-  await p.locator('[data-agenda-item="orders"]').first().click().catch(async () => {
-    await p.locator('.see-all').first().click().catch(() => {});
-    await p.locator('[data-agenda-item="orders"]').first().click().catch(() => {});
-  });
-  await p.waitForTimeout(600);
-  for (let k = 0; k < 4; k++) {
-    const approve = p.locator('[data-thing="orders"] .opt[aria-pressed="false"]').first();
-    if (!(await approve.isVisible().catch(() => false))) break;
-    await approve.click();
-    await p.waitForTimeout(700);
+  // The recommended orders are one thing of the month (D-72: Choose on each). Month 1's sequence has
+  // no stack, so the staff propose no orders there (D-129): the player spends on the first move instead
+  const staffOrders = await p.evaluate(() => (window.__wcStore?.getState().pendingActions ?? []).filter((a) => a.proposed).length);
+  if (staffOrders) {
+    await p.locator('[data-agenda-item="orders"]').first().click().catch(async () => {
+      await p.locator('.see-all').first().click().catch(() => {});
+      await p.locator('[data-agenda-item="orders"]').first().click().catch(() => {});
+    });
+    await p.waitForTimeout(600);
+    for (let k = 0; k < 4; k++) {
+      const approve = p.locator('[data-thing="orders"] .opt[aria-pressed="false"]').first();
+      if (!(await approve.isVisible().catch(() => false))) break;
+      await approve.click();
+      await p.waitForTimeout(700);
+    }
+  } else {
+    await p.locator('[data-step-key="move"]').first().click().catch(() => {});
+    await p.waitForTimeout(600);
+    const card = p.locator('article.thing[data-thing="move"] .opts button.opt.ans').first();
+    g.check(await card.isVisible().catch(() => false), 'month 1: the first move offers an order to spend on');
+    await card.click().catch(() => {});
+    await p.waitForTimeout(900);
   }
   const spent = await fullSeals(p);
   const pc1 = await pcNow();

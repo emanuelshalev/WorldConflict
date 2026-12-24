@@ -42,8 +42,13 @@ async function checkGroup(g, page, where) {
   const n = Number(CHOOSE.exec(name)?.[1] ?? 0);
   g.check(n > 0, `${where}: the Choose all button names a count ("${name.slice(0, 60)}")`);
   // The phone's review screen is a page that scrolls (layout L-15, no inner scroll): in Map mode the
-  // map's band heads it (the layout ruling 2.3), so the group is brought into view as a player scrolls
-  if (/^phone/.test(where)) await main.scrollIntoViewIfNeeded().catch(() => {});
+  // map's band heads it (the layout ruling 2.3), so the group is brought into view as a player scrolls:
+  // the whole group, title to button, centred, so a month with a longer list still shows them together
+  if (/^phone/.test(where)) {
+    await main.scrollIntoViewIfNeeded().catch(() => {});
+    await main.evaluate((el) => el.closest('[data-staff-picks]')?.scrollIntoView({ block: 'center', behavior: 'instant' })).catch(() => {});
+    await page.waitForTimeout(300);
+  }
   g.check(await onScreen(page, main), `${where}: the Choose all button is on screen`);
   const group = page.locator('[data-staff-picks]').filter({ has: main }).first();
   const title = group.getByRole('heading', { name: /^Recommended\b/ }).first();
@@ -120,10 +125,28 @@ async function checkFolded(g, page, where) {
   await page.waitForTimeout(600);
 }
 
+/**
+ * Month 2: month 1's sequence has no stack, so nothing is recommended there (D-129); the checks read
+ * month 2's stack, Choose all's scope. Month 1 is executed as left (every card on its default).
+ */
+async function toMonth2(s, p, device) {
+  if (device === 'phone') await toPhoneReview(p);
+  if (!(await s.click(/Execute month/i, { timeout: 12000 }))) throw new Error('Execute month not clickable in month 1');
+  const next = p.getByRole('button', { name: /^Next month/i }).first();
+  await next.waitFor({ timeout: 30000 });
+  for (let i = 0; i < 3 && (await next.isVisible().catch(() => false)); i++) {
+    await next.click().catch(() => {});
+    await p.waitForTimeout(1500);
+  }
+  await p.locator('[data-region="item"], .ph-body').first().waitFor({ timeout: 30000 }).catch(() => {});
+  await p.waitForTimeout(1200);
+}
+
 await run('RS-005', async (g, track) => {
   for (const device of ['laptop', 'phone']) {
     const s = track(await startGame({ variant: `rs005-${device}`, device, out: path.join(out, device), base }));
     const p = s.page;
+    await toMonth2(s, p, device);
     // Desk mode: the laptop's Plan rail; the phone's review screen (its Plan, the only Execute)
     if (device === 'phone') await toPhoneReview(p);
     await p.waitForTimeout(600);
