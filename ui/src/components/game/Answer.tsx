@@ -55,7 +55,10 @@ export interface AnswerProps {
 /**
  * "Recommended by your Chief of Staff" with its words marked, so a small screen can say it as one
  * short line, "Recommended: Chief of Staff" (scene.css: "by your" hidden, the colon drawn), while the
- * text and the card's accessible name keep every word. Any other wording is kept as it is.
+ * text and the card's accessible name keep every word. Backed by two or more, the short line counts
+ * them, "Recommended: 2 ministers" (shorter than one name, so it fits wherever those do), the names
+ * kept in the accessible name and the tooltip (the ruling on the short line). Any other wording is
+ * kept as it is.
  */
 function RecLine({ rec }: { rec: string }) {
   const m = /^Recommended by (?:your )?(.+)$/.exec(rec);
@@ -65,17 +68,20 @@ function RecLine({ rec }: { rec: string }) {
     <>
       <span className="rec-lead">Recommended</span>
       <span className="rec-by">{rec.startsWith('Recommended by your ') ? ' by your' : ' by'}</span>{' '}
-      {who.map((w, i) => (
-        <span key={w}>
-          {i > 0 && (
-            <>
-              {' and'}
-              <span className="rec-by"> your</span>{' '}
-            </>
-          )}
-          {w}
-        </span>
-      ))}
+      <span className="rec-names">
+        {who.map((w, i) => (
+          <span key={w}>
+            {i > 0 && (
+              <>
+                {' and'}
+                <span className="rec-by"> your</span>{' '}
+              </>
+            )}
+            {w}
+          </span>
+        ))}
+      </span>
+      {who.length > 1 && <span className="rec-count">{who.length} ministers</span>}
     </>
   );
 }
@@ -111,7 +117,7 @@ export function AnswerCard(p: AnswerProps) {
         </span>
         <span className="opt-fx">{p.fx}</span>
         {rec && (
-          <span className="opt-rec" data-rec="">
+          <span className="opt-rec" data-rec="" title={/ and (your )?/.test(rec) ? rec : undefined}>
             <RecLine rec={rec} />
             {why && <span className="rec-why">: {why}</span>}
           </span>

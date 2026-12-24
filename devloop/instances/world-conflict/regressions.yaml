@@ -1516,7 +1516,7 @@ findings:
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-147.mjs
   - id: F-05-161
-    title: "Map mode's card shows Recommended on every recommended answer at every width (its short line where the card folds, as the desk's panel), checked on the desk and in Map mode from 720x450 to 3840x2160 and on the phone; its tightest fit at 820 px tall or less makes the room (no small picture, tighter cards, a line backed by two ministers says Recommended alone), so every answer and the Skip card stay whole in Map mode at 1024x768 (RS-008-1, month 4)"
+    title: "Map mode's card shows Recommended on every recommended answer at every width (its short line where the card folds, as the desk's panel), checked on the desk and in Map mode from 720x450 to 3840x2160 and on the phone; its tightest fit at 820 px tall or less makes the room (no small picture, tighter cards; a line backed by two ministers reads \"Recommended: 2 ministers\", as F-05-172 rules), so every answer and the Skip card stay whole in Map mode at 1024x768 (RS-008-1, month 4)"
     source: QA on dev (F-05-161, S3): Map mode hid Recommended at 1024 and 1440 wide (also 1280 and 1600); sweep every card surface (desk, Map mode, phone, the narrow sheet) at every width
     covers: [ui/src/components/game/scene.css, ui/src/styles/layout.css]
     guards:
@@ -1534,6 +1534,13 @@ findings:
     covers: [ui/src/styles/state-band.css]
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-147.mjs
+  - id: F-05-172
+    title: "Map mode at 701 px wide or more and 560 px tall or less is Desk mode's frame (D-135): the map on the left at the chart's width, the card in Desk mode's scene column with no picture (the kicker and title as the map's caption, the card starting with the ask), folded as Desk mode (the leave stamp beside the seal), never clipped (no top height, no hidden overflow); at 720x450 month 1's call and month 3's call have every answer and the Skip card whole in the first view and the card's scrollHeight equals its height (RS-008-1). A line backed by two or more ministers reads \"Recommended: 2 ministers\" wherever the short line prints, never a bare Recommended, the names in the card's accessible name and the tooltip; one minister keeps the name (F-05-172.mjs, desk and Map mode from 720x450 to 3840x2160 and the phone)"
+    source: the Recommended sweep at 720x450 (F-05-172, S3), ruled by the UX designer (D-135): Map mode's card cut a call's third answer, its Recommended line and the Skip card (its height capped, the rest hidden), and its tightest fit said a bare Recommended
+    covers: [ui/src/styles/layout.css, ui/src/components/game/scene.css, ui/src/components/game/Answer.tsx, ui/src/components/desk/MapMonth.tsx, ui/src/components/game/BackgroundSheet.tsx]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008-1.mjs
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-172.mjs
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)

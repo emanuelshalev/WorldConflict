@@ -8,6 +8,7 @@ import { PhoneBottom } from './PhoneMonth';
 import { useBandLevel } from './useBandLevel';
 import { ReviewPage } from './ReviewPage';
 import { Detail } from './Detail';
+import { BackgroundSheet } from '../game/BackgroundSheet';
 
 /**
  * Map mode keeps the desk's places (design-layout L-14): the State band and the Bar stay; the
@@ -38,7 +39,11 @@ export function MapMonth() {
   // fits on its own could still push the List's last rows off the screen (visual review, 3440 Map
   // month 4); the card compacts until both fit. The column keeps a fixed size while the card steps.
   const fitAlso = useMemo(() => [cardRef], []);
-  const fit = useFitLevel(leftRef, `${agendaKey}|${focus.kind}|${Object.keys(choices).length}|${on}|${L.mapList}|${listOpen}`, 3, fitAlso);
+  const fitted = useFitLevel(leftRef, `${agendaKey}|${focus.kind}|${Object.keys(choices).length}|${on}|${L.mapList}|${listOpen}`, 3, fitAlso);
+  // The short screen (701 wide and up, 560 tall or less; the ruling on its card): the card is Desk
+  // mode's scene in Desk mode's column, at its tightest fit, in the page flow (it never clips)
+  const low = L.low && L.cls !== 'P';
+  const fit = low ? 3 : fitted;
   // The globe re-fits to the new free box when the panels come and go
   useEffect(() => {
     const t = window.setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
@@ -73,7 +78,7 @@ export function MapMonth() {
       <section className="map-month" aria-label="This month on the map">
         <div className="map-left" data-map-panel="left" ref={leftRef}>
           <div className="mapcard" data-region="item" ref={cardRef} data-fit={fit}>
-            {detail ? <Detail target={target} setTarget={setTarget} /> : <Thing compact />}
+            {detail ? <Detail target={target} setTarget={setTarget} /> : <Thing compact={!low} />}
           </div>
           {L.mapList && <AgendaList form="float" />}
           {!L.mapList && listOpen && <AgendaList form="panel" />}
@@ -86,6 +91,8 @@ export function MapMonth() {
         )}
       </section>
       {!L.mapFloat && <MapPlanBar />}
+      {/* Background opened on the short screen comes into view with the focus (as in Desk mode) */}
+      <BackgroundSheet />
     </>
   );
 }
