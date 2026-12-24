@@ -112,7 +112,8 @@ describe("layout audit: measurements in the browser", () => {
     const html = `<header class="top" style="position:sticky;top:0;height:40px;background:#000"></header>
       <main style="height:1200px"><div class="toast" style="position:fixed;bottom:0;right:0;width:200px;height:50px"></div>
       <div class="layer" style="position:fixed;inset:0;pointer-events:none"></div>
-      <nav class="side" style="position:fixed;top:0;bottom:0;left:0;width:400px"></nav></main>
+      <nav class="side" style="position:fixed;top:0;bottom:0;left:0;width:400px"></nav>
+      <div class="sheet" role="dialog" style="position:fixed;top:40px;bottom:0;left:0;right:0;pointer-events:none"></div></main>
       <footer class="bottom" style="position:fixed;bottom:0;left:0;right:0;height:64px;background:#000"></footer>`;
     const m = await measure(html, {}, short);
     expect(m.pinned.bars.map((b: Any) => [b.label, b.edge])).toEqual([

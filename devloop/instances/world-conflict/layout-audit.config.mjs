@@ -60,9 +60,10 @@ export const game = {
     { id: 'answers-in-first-view', check: 'below-fold', regions: ['answers'] },
     { id: 'answers-not-covered', check: 'occluded', regions: ['answers'] },
     // The short screen: one pinned line (the state, at most 12% of the height); the state, the
-    // scene and its answers on screen, the strip and the Plan on screen or in their counted step
+    // scene and its answers on screen, the strip on screen or in its counted step. The Plan is
+    // below the scene in the page flow (layout.md 4.3, the design review 8.3 B3-a): not checked here
     { id: 'low-one-pinned-line', check: 'pinned-height', max: 0.12, when: SHORT },
-    { id: 'low-state-and-scene', check: 'collapsed-not-hidden', regions: ['state', 'item', 'answers', 'list', 'plan'], when: SHORT },
+    { id: 'low-state-and-scene', check: 'collapsed-not-hidden', regions: ['state', 'item', 'answers', 'list'], when: SHORT },
     // The keyboard, every size: the focus starts on the first answer, and Tab from there never
     // lands under a bar, out of view or without a ring
     { id: 'focus-starts-on-answers', check: 'first-focus', regions: ['answers'] },
@@ -88,7 +89,9 @@ export const result = {
     // The sentence and Next month at every size, the short screen and the phone included
     { id: 'result-visible-everywhere', check: 'collapsed-not-hidden' },
     { id: 'use-the-width', check: 'used-width', when: { minWidth: 1920 }, min: 0.85 },
-    { id: 'low-one-pinned-line', check: 'pinned-height', max: 0.12, when: SHORT },
+    // The short screen: the state line and the card's own foot with Next month, which stays in view
+    // while the card scrolls in its layer (the card is taller than 450 px)
+    { id: 'low-pinned-lines', check: 'pinned-height', max: 0.3, when: SHORT },
     // Next month holds the focus when the card arrives (Victor praised it), and Tab stays visible
     { id: 'focus-starts-on-next', check: 'first-focus', regions: ['next'] },
     { id: 'focus-never-covered', check: 'focus-path', steps: 12 },
