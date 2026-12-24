@@ -1506,6 +1506,13 @@ findings:
     guards:
       - vitest: tests/ui/kinds.spec.ts
         name: "a refusal never shows the peace picture"
+  - id: F-05-160
+    title: "The Plan's slip for the mission move shows its chosen order's price (◆ n, Free only for a free order), and every answer slip counts its price as the capital line does"
+    source: iteration 5 QA round (F-05-160, S3); sweep every slip of the Plan rail against the capital line
+    covers: [ui/src/components/desk/Plan.tsx]
+    guards:
+      - vitest: tests/ui/scene-text.spec.ts
+        name: "the mission move's slip shows its order's price"
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)

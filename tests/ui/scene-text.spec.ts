@@ -136,3 +136,32 @@ describe("a crisis let pass reads as let pass on every surface", () => {
     expect(review).not.toMatch(/You skipped|Skipped/);
   });
 });
+
+describe("the mission move's slip shows its order's price", () => {
+  it("Fire on the Nile, month 1: a priced move (National address) reads its ◆ on the Plan's slip, as the capital line spends it; a free one (Soft policing) reads Free", async () => {
+    const world = loader.newGame({ scenarioId: "2026", flashpointId: "fire-on-the-nile", playerCountryId: "SDN", seed: 7 }) as WorldState;
+    await sceneOf(world, (k) => k.find((x) => x === "move"));
+    const store = await import("../../ui/src/store/gameStore.js");
+    const { agendaItems } = await import("../../ui/src/lib/agenda.js");
+    const { pcCost } = await import("../../ui/src/lib/actions.js");
+    const { Plan } = await import("../../ui/src/components/desk/Plan.js");
+    const move = agendaItems().find((x) => x.key === "move");
+    expect(move?.yourCall).toBeDefined();
+    let priced = 0;
+    let free = 0;
+    for (const card of move?.yourCall?.cards ?? []) {
+      if (!card.action) continue;
+      const cost = pcCost(card.action.type);
+      store.useGameStore.setState({ pendingActions: [{ ...card.action, label: card.label, origin: "staff", why: "" }] as never });
+      const rail = textOf(renderToStaticMarkup(createElement(Plan, { form: "rail" })));
+      const slip = `${move?.title} ${card.label} Your pick ${cost ? `◆ ${cost}` : "Free"}`;
+      expect(rail, `${card.label}: ${rail.slice(0, 400)}`).toContain(slip);
+      if (cost) {
+        priced++;
+        expect(rail).toContain(`◆ ${cost} spent`);
+      } else free++;
+    }
+    expect(priced).toBeGreaterThan(0);
+    expect(free).toBeGreaterThan(0);
+  });
+});
