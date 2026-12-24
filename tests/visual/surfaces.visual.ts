@@ -311,7 +311,10 @@ test.describe('layout', () => {
     for (const state of ['result', 'paper'] as const) {
       test(`${state} ${size}`, async ({ page, request }) => {
         await openMonth(page, request, size, 0, state);
-        await page.getByRole('button', { name: /^Choose all recommended/ }).first().click();
+        // Choose all recommended counts the stack's picks only: month 1 has none (the press is off), and
+        // the cards left alone send their defaults
+        const chooseAll = page.getByRole('button', { name: /^Choose all recommended/ }).first();
+        if (await chooseAll.isEnabled()) await chooseAll.click();
         // A fresh month ignores Execute for 900 ms of page time (useExecute's double-press guard).
         // Under software GL with four workers the fake clock runs slower than the wall clock, and a
         // press after a fixed 1.5 s wall wait was dropped now and then (the result and paper tests
