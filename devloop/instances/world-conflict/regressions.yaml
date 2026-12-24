@@ -1387,6 +1387,18 @@ findings:
     covers: [ui/src/styles/month.css, ui/src/components/desk/AdvisorList.tsx]
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/QA3-S2-1.mjs
+  - id: F-05-113
+    title: "At 720x450 the strip's title stays whole on its one line: the step count, with the card's title for screen readers"
+    source: iteration 5 integration, the new 720x450 baseline (F-05-113, S4)
+    covers: [ui/src/components/desk/MonthBar.tsx, ui/src/styles/layout.css]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008.mjs
+  - id: F-05-114
+    title: "At 720x450 the scene's caption on the chart's foot is opaque, so no place label reads through its text"
+    source: iteration 5 integration, the new 720x450 call month baseline (F-05-114, S4)
+    covers: [ui/src/styles/layout.css]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008.mjs
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)
