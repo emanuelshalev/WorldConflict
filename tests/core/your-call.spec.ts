@@ -355,8 +355,11 @@ describe("D84-DESK-TRUTH: what the desk says happens to each crisis is what Exec
     const item = () => agenda.agendaItems().find((x) => x.key === "crisis:call")!;
     agenda.letPass(item());
     expect(useGameStore.getState().decisionChoices.call).toBeUndefined();
-    expect(shown("call").text).toBe("Let it pass: no answer, no effect.");
+    // Let pass is its own state wherever it is named, never "Skipped"
+    expect(shown("call").text).toBe("Let pass: no answer, no effect.");
     expect(item().state).toBe("skipped");
+    expect(item().passed).toBe(true);
+    expect(item().stateText).toBe("Let pass: no answer, no effect");
     agenda.undoPass(item());
     expect(useGameStore.getState().decisionChoices.call).toBe("a");
     // From the deadline month the engine runs the default for an unanswered crisis: no Let it pass

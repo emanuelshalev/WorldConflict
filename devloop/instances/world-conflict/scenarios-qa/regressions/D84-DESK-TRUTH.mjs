@@ -18,7 +18,7 @@
 // Since D-130 (the month's rules D1, decision 4.2) every crisis left alone, a call included, is on
 // its default and sends it: the desk says "No answer yet. If you leave it: Y", Y is the crisis's
 // default, Execute sends Y and the report shows Y as chosen. Background's "Let it pass" (D-132)
-// sends none: the desk says "Let it pass: no answer, no effect." and the report has no entry.
+// sends none: the desk says "Let pass: no answer, no effect." and the report has no entry.
 //   node devloop/instances/world-conflict/scenarios-qa/regressions/D84-DESK-TRUTH.mjs <outDir> <baseUrl> <apiUrl>
 import path from 'node:path';
 import { args, openThing, run, startGame } from './_lib.mjs';
@@ -34,7 +34,7 @@ const VARIANTS = [
   { key: '-chief', accept: true, chief: true },
 ];
 const MONTHS = 2;
-const PASSES = 'Let it pass: no answer, no effect.';
+const PASSES = 'Let pass: no answer, no effect.';
 
 /** The selection text the desk shows for a crisis: the badge under the question on its Thing. */
 async function deskText(p, title) {

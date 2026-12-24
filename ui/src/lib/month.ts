@@ -470,6 +470,9 @@ export interface Selection {
 /** A crisis let pass on purpose, in the content consultant's words (Background's control). */
 export const PASS_TEXT = 'Let it pass: no answer, no effect';
 
+/** A crisis once let pass, wherever its state is named: never "Skipped", never an answer Execute sends. */
+export const PASSED_TEXT = 'Let pass: no answer, no effect';
+
 /**
  * What leaving a crisis does, in the desk's words: Execute sends its default (the month's rules D1,
  * decision 4.2), "If you leave it: Politely decline", with the political capital the engine charges
@@ -493,7 +496,7 @@ export function crisisSelection(d: PendingDecision, choices: Record<string, stri
   const chief = chiefPickFor(s, d);
   const cab = chief ?? cabinetPick(d);
   const chosen = d.options.find((o) => o.id === choices[d.id]);
-  if (!chosen) return { kind: 'waiting', text: `${PASS_TEXT}.`, word: 'Let pass' };
+  if (!chosen) return { kind: 'waiting', text: `${PASSED_TEXT}.`, word: 'Let pass' };
   if (!reviewed[d.id] && chief?.id === chosen.id) return { kind: 'cabinet', option: chosen, text: `Recommended: ${chosen.label}`, word: 'Recommended' };
   if (!reviewed[d.id]) return { kind: 'waiting', option: chosen, text: `No answer yet. ${leaveText(d)}`, word: 'No answer yet' };
   if (chosen.id === cab.id) return { kind: 'approved', option: chosen, text: `You chose: ${chosen.label}`, word: 'You chose' };

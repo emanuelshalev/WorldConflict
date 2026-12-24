@@ -8,8 +8,8 @@ import { CONTROL_SEEDS, playControl } from "../fixtures/control";
 import { capitalAfter, staffMonth, withDefaults } from "../../scripts/policies";
 import type { WorldState } from "../../src/core/types";
 import { capitalLeft, useGameStore, type GameState } from "../../ui/src/store/gameStore";
-import { approveAll, crisisChoices, defaultAnswer, leaveAnswer, pendingApprovals } from "../../ui/src/lib/month";
-import { advance, agendaItems, monthSteps, neighbours } from "../../ui/src/lib/agenda";
+import { PASSED_TEXT, approveAll, crisisChoices, crisisSelection, defaultAnswer, leaveAnswer, mayPass, passKey, pendingApprovals } from "../../ui/src/lib/month";
+import { advance, agendaItems, executeMeaning, executeNow, letPass, monthSteps, neighbours, setAside, undoSetAside } from "../../ui/src/lib/agenda";
 
 /**
  * The screen means what the harness measured (D-130, the month's rules D3, design review 2.1 item
@@ -172,5 +172,46 @@ describe("D-129: the month walks the engine's sequence", () => {
       advance(steps[steps.length - 1].item.key);
       expect(useGameStore.getState().review, where).toBe(true);
     }
+  });
+});
+
+describe("a crisis let pass is sent with no answer, and every surface says so", () => {
+  it("Let it pass sends no answer for it, the rest as the none play; it reads 'Let pass: no answer, no effect' everywhere it is named, never Skipped nor an answer; Undo brings back its default", () => {
+    let passed = 0;
+    for (const { code, m } of months) {
+      for (const d of m.before.pendingDecisions) {
+        if (!mayPass(m.before, d as never)) continue;
+        open(m);
+        const where = `${code} m${m.before.turn + 1} ${d.id}`;
+        const item = agendaItems().find((x) => x.key === `crisis:${d.id}`);
+        expect(item, where).toBeDefined();
+        if (!item) continue;
+        letPass(item);
+        const s = useGameStore.getState();
+        // Sent: no answer for it (the engine lets it pass before its deadline month), every other card on its default
+        expect(sent(m.before, s.decisionChoices), where).toEqual(sorted(withDefaults(m.before, []).filter((x) => x.decisionId !== d.id)));
+        const it = agendaItems(s).find((x) => x.key === item.key);
+        expect(it?.passed, where).toBe(true);
+        if (!it) continue;
+        // Every surface that names its state: the agenda's state, the Skip card's status, the slip, the Plan's list, Execute, the badge, If you execute now
+        const a = setAside(it, s);
+        const texts = [it.stateText, `${a.lead} ${a.status}`, a.ans, `${a.word}: press to undo`, `${a.word}: ${it.title}`, executeMeaning(it, s), crisisSelection(d as never, s.decisionChoices, s.reviewed).text];
+        expect(it.stateText, where).toBe(PASSED_TEXT);
+        expect(`${a.lead} ${a.status}`, where).toBe(`${PASSED_TEXT}.`);
+        expect(`${a.word}: press to undo`, where).toBe("Let pass: press to undo");
+        for (const t of texts) expect(t, `${where}: "${t}"`).not.toMatch(/Skipped|Execute sends|default|If you leave it/i);
+        const now = executeNow(s);
+        expect(now, where).toContain(`${d.title} passes with no answer and no effect.`);
+        expect(now.some((l) => l.startsWith(`${d.title} gets its default`)), where).toBe(false);
+        // Undo: back on what leaving it sends, to do again
+        undoSetAside(it);
+        const u = useGameStore.getState();
+        expect(u.skipped[passKey(d.id)], where).toBeUndefined();
+        expect(u.decisionChoices[d.id], where).toBe(leaveAnswer(u, d as never).id);
+        expect(agendaItems(u).find((x) => x.key === item.key)?.state, where).toBe("todo");
+        passed++;
+      }
+    }
+    expect(passed).toBeGreaterThan(5);
   });
 });
