@@ -166,13 +166,22 @@ test.describe('desk', () => {
       await page.locator('[data-region="item"]').first().waitFor({ timeout: 30_000 });
       await settle(page, 2500);
       await expect(page).toHaveScreenshot(`desk-m1-${width}.png`, { mask: liveMasks(page) });
+      // The short screen (720x450, the layout ruling) rides the 1024 visit: the same month 1, the
+      // window made short, so the gate gains a picture and no page visit
+      if (width === 1024) {
+        test.setTimeout(180_000);
+        await page.clock.resume();
+        await page.setViewportSize({ width: 720, height: 450 });
+        await settle(page, 2500);
+        await expect(page).toHaveScreenshot('desk-m1-720x450.png', { mask: liveMasks(page) });
+      }
     });
   }
 
   // QA3-S2-1: the month 2 desk shows "Orders to consider" (the month 1 desk hides it), where the
   // shared order card was crushed to one letter per line. Month 1 is resolved with no orders and
   // the default answers, so month 2 is the same every run. Iteration 4 (D-80): the order ideas are
-  // the month's "Your own orders" thing ("full": Everything with the List as a column; "focus" on
+  // the month's "Your own orders" thing ("full": the List over the 1440 desk, iteration 5; "focus" on
   // the phone: the thing opened from See all).
   for (const [width, view] of [[1440, 'full'], [390, 'focus']] as const) {
     test(`month 2 desk ${view} ${width}`, async ({ page, request }) => {
@@ -189,8 +198,17 @@ test.describe('desk', () => {
       await page.goto('/');
       await page.getByRole('button', { name: /^Continue/i }).first().click({ timeout: 30_000 });
       await page.locator('[data-region="item"]').first().waitFor({ timeout: 30_000 });
-      if (view === 'full') await page.getByRole('button', { name: 'Everything' }).first().click();
-      else await page.locator('.see-all').first().click();
+      // The chart month on the phone (iteration 5, the chart as the phone's lead): month 2's first
+      // card under its chart band, drawn on this visit before the List opens
+      if (view === 'focus') {
+        test.setTimeout(180_000);
+        await settle(page, 2500);
+        await expect(page).toHaveScreenshot('desk-m2-390.png', { mask: liveMasks(page) });
+        await page.clock.resume();
+      }
+      // Iteration 5's frame has no Everything view: the List opens from the strip's count at every
+      // size ("full" keeps its name and picture: the List over the 1440 desk)
+      await page.locator('.see-all').first().click();
       await page.locator('[data-agenda-item="own"]').first().click();
       await page.locator('section.advisors').first().waitFor({ timeout: 10_000 });
       await settle(page, 2500);
@@ -264,6 +282,28 @@ test.describe('layout', () => {
         await expect(page).toHaveScreenshot(`layout-${state}-${size}.png`, state === 'map-m4'
           ? { mask: liveMasks(page, { canvas: false }), stylePath: fileURLToPath(new URL('./hide-map.css', import.meta.url)), timeout: 60_000 }
           : { mask: liveMasks(page), timeout: 60_000 });
+        // Iteration 5's new pictures ride these visits (the gate is near its time ceiling): the
+        // mission move at 1920 is month 1's next card; a call month at 720x450 is month 4's third
+        // card, a leader's call, with the window made short
+        if (state === 'desk-m1' && size === '1920x1080') {
+          test.setTimeout(300_000);
+          await page.clock.resume();
+          await page.keyboard.press('j');
+          await page.locator('article.thing[data-thing="move"]').first().waitFor({ timeout: 10_000 });
+          await settle(page, 2500);
+          await expect(page).toHaveScreenshot('layout-move-m1-1920x1080.png', { mask: liveMasks(page), timeout: 60_000 });
+        }
+        if (state === 'desk-m4' && size === '1366x768') {
+          test.setTimeout(300_000);
+          await page.clock.resume();
+          await page.setViewportSize({ width: 720, height: 450 });
+          await page.keyboard.press('j');
+          await page.locator('article.thing[data-thing="move"]').first().waitFor({ timeout: 10_000 });
+          await page.keyboard.press('j');
+          await page.locator('article.thing[aria-label$=" calls"]').first().waitFor({ timeout: 10_000 });
+          await settle(page, 2500);
+          await expect(page).toHaveScreenshot('layout-call-m4-720x450.png', { mask: liveMasks(page), timeout: 60_000 });
+        }
       });
     }
   }
@@ -294,6 +334,17 @@ test.describe('layout', () => {
         }
         await settle(page, 2500);
         await expect(page).toHaveScreenshot(`layout-${state}-${size}.png`, { mask: liveMasks(page), timeout: 60_000 });
+        // The debrief at 3440 (iteration 5: the overlays use the width, in columns) rides the
+        // result's visit: See everything from the same card
+        if (state === 'result' && size === '3440x1440') {
+          test.setTimeout(300_000);
+          await page.clock.resume();
+          // (the card has two: the foot's, and one in the figures that shows only on the short screen)
+          await page.getByRole('button', { name: /^See everything/ }).first().click();
+          await page.locator('.debrief').first().waitFor({ timeout: 15_000 });
+          await settle(page, 2500);
+          await expect(page).toHaveScreenshot('layout-debrief-3440x1440.png', { mask: liveMasks(page), timeout: 60_000 });
+        }
       });
     }
   }
