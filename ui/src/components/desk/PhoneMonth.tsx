@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { IconArrowDown, IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 import { useGameStore } from '../../store/gameStore';
-import { agendaItems, currentItem, neighbours, openItem } from '../../lib/agenda';
+import { agendaItems, currentItem, goStep, neighbours } from '../../lib/agenda';
 import { Thing } from './YourMove';
 import { ReviewPage } from './ReviewPage';
 import { AgendaList } from './AgendaList';
@@ -106,8 +106,7 @@ export function PhoneBottom({ map = false }: { map?: boolean }) {
   // The bar's Next is the phone's one Next (the integrated review): the scene it opens takes the
   // focus on its first answer, as a scene arriving does (the bar's button would keep it otherwise)
   const go = (key: string) => {
-    openItem(key);
-    document.querySelector('.game')?.scrollTo({ top: 0 });
+    goStep(key);
     requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector<HTMLElement>('.ph-body [data-region="answers"] .opt:not(:disabled)')?.focus({ preventScroll: true })));
   };
   return (

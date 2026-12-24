@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { useGameStore, usePlayerCountry } from '../store/gameStore';
 import { defaultDeskView, meetingPick, setupMonth } from '../lib/month';
-import { agendaItems, chooseAllRecommended, chooseAnswer, chooseSmall, currentItem, neighbours, openItem, skipItem } from '../lib/agenda';
+import { agendaItems, chooseAllRecommended, chooseAnswer, chooseSmall, currentItem, goStep, neighbours, sceneToTop, skipItem } from '../lib/agenda';
 import { StageChart } from './desk/StageChart';
 import { cabinetPick } from '../lib/month';
 import { useFitLevel, useLayout } from '../lib/layout';
@@ -27,7 +27,7 @@ import { BackgroundSheet } from './game/BackgroundSheet';
  * column on the left, the panel beside it and the Plan below it. Phones get their own tree.
  */
 
-/** Desk keys: 1-4 choose, S skip, Enter the recommended answer, J/K next and previous thing, Shift+A
+/** Desk keys: 1-4 choose (on the move too), S skip, Enter the recommended answer, J/K next and previous thing, Shift+A
  *  Choose all recommended (only while the list is on screen), / All orders, Ctrl+Enter execute. */
 function useDeskKeys(enabled: boolean) {
   const ex = useExecute();
@@ -57,11 +57,12 @@ function useDeskKeys(enabled: boolean) {
         if (!bg) return;
         bg.click();
       } else if (e.key === 'j' || e.key === 'k') {
+        // The strip's own Next and Back (the page to its top, the first answer focused); Next from the
+        // last step is Check and execute (D-129)
         const { back, next } = neighbours(items, cur);
         const to = e.key === 'j' ? next : back;
-        if (to) openItem(to.key);
-        // Next from the last step is Check and execute (D-129), as the strip's Next
-        else if (e.key === 'j' && cur && !s.review) useGameStore.setState({ review: true, deskMode: 'desk', listOpen: false, focus: { kind: 'mission' } });
+        if (to) goStep(to.key);
+        else if (e.key === 'j' && cur && !s.review) goStep(undefined);
       } else if (e.key === 'A' && e.shiftKey) {
         // Only where the Recommended list is on screen (RS-005): the rail, a float or an open panel
         const list = document.querySelector('[data-staff-picks] [data-choose-all]');
@@ -75,17 +76,33 @@ function useDeskKeys(enabled: boolean) {
         s.removePendingAction(Number(s.focus.id));
         s.setFocus({ kind: 'mission' });
       } else if (detail || s.review || !cur) return;
-      else if ((e.key === 's' || e.key === 'S') && cur.kind !== 'own') skipItem(cur);
-      else if (e.key === 'Enter' && cur.kind === 'crisis' && cur.decision) chooseAnswer(cur, cabinetPick(cur.decision).id);
-      else if (e.key === 'Enter' && cur.kind === 'meeting' && cur.meeting) {
+      // A pick by key moves the focus to Next, as a pick by click does, wherever the focus was (left on
+      // the Background button, the next Enter opened Background again)
+      else if ((e.key === 's' || e.key === 'S') && cur.kind !== 'own') {
+        skipItem(cur);
+        focusNext();
+      } else if (e.key === 'Enter' && cur.kind === 'crisis' && cur.decision) {
+        chooseAnswer(cur, cabinetPick(cur.decision).id);
+        focusNext();
+      } else if (e.key === 'Enter' && cur.kind === 'meeting' && cur.meeting) {
         const o = meetingPick(cur.meeting);
         if (!o) return;
         chooseAnswer(cur, o.id);
-      } else if (e.key === 'Enter' && cur.kind === 'meetings') chooseSmall(cur);
-      else if (/^[1-4]$/.test(e.key) && (cur.kind === 'crisis' || cur.kind === 'meeting')) {
+        focusNext();
+      } else if (e.key === 'Enter' && cur.kind === 'meetings') {
+        chooseSmall(cur);
+        focusNext();
+      } else if (/^[1-4]$/.test(e.key) && cur.kind === 'move') {
+        // The move's cards show their numbers too: the key presses the card that shows it
+        const card = Array.from(document.querySelectorAll<HTMLButtonElement>('article.thing[data-thing="move"] [data-region="answers"] .opt:not(.skipopt)'))[Number(e.key) - 1];
+        if (!card || card.disabled) return;
+        card.click();
+        focusNext();
+      } else if (/^[1-4]$/.test(e.key) && (cur.kind === 'crisis' || cur.kind === 'meeting')) {
         const o = options[Number(e.key) - 1];
         if (!o) return;
         chooseAnswer(cur, o.id);
+        focusNext();
       } else return;
       e.preventDefault();
     };
@@ -98,6 +115,17 @@ function useDeskKeys(enabled: boolean) {
 function visibleNext(): HTMLElement | null {
   const all = Array.from(document.querySelectorAll<HTMLElement>('[data-next], .mb-next, .ph-bottom .ph-next'));
   return all.find((el) => el.offsetParent !== null && !(el as HTMLButtonElement).disabled) ?? null;
+}
+
+/** After a pick, the focus to the visible Next, else the Plan's heading (the phone: its Review); never under a dialog. */
+function focusNext() {
+  const dialog = () => !!document.querySelector('[aria-modal="true"]');
+  if (dialog()) return;
+  requestAnimationFrame(() => {
+    if (dialog()) return;
+    const to = visibleNext() ?? document.querySelector<HTMLElement>('#plan-heading, .ph-bottom .ph-review');
+    to?.focus();
+  });
 }
 
 /**
@@ -119,17 +147,12 @@ function useFocusAfterPick() {
         const picked = set(s.decisionChoices, prev.decisionChoices) || set(s.reviewed, prev.reviewed) || set(s.skipped, prev.skipped);
         const moved = s.pendingActions.length > 0 && s.pendingActions !== prev.pendingActions;
         if (!picked && !moved) return;
-        // Never under a dialog (the result card opens over the next month's scene)
-        const dialog = () => !!document.querySelector('[aria-modal="true"]');
+        // Never under a dialog (the result card opens over the next month's scene): focusNext
         const a = document.activeElement as HTMLElement | null;
         // An order added from All orders is not a pick: only the mission move's own cards count
         const fromScene = picked ? a?.closest('[data-region="answers"], .wc-card-hit, .thing .opts') : a?.closest('article.thing[data-thing="move"]');
-        if (!fromScene || dialog()) return;
-        requestAnimationFrame(() => {
-          if (dialog()) return;
-          const to = visibleNext() ?? document.querySelector<HTMLElement>('#plan-heading, .ph-bottom .ph-review');
-          to?.focus();
-        });
+        if (!fromScene) return;
+        focusNext();
       }),
     [],
   );
@@ -172,6 +195,29 @@ function useFocusHome() {
   }, []);
 }
 
+/**
+ * A new month opens at its top (layout.md 3.3), in every frame a layout scrolls in (sceneToTop): the
+ * short screen's page flows and the phone's scene scrolls inside .game, and the scroll a player left
+ * at the review kept the next month's first answers above the view, under the band, with the focus
+ * on a hidden one (on the phone 700 px down once Background had been opened). The month changes
+ * under its result, so the frames go up when the result and the paper close (Next month, the paper's,
+ * Escape alike: the flow's flag), after that render; a month that opens with nothing over it (a save
+ * loaded) goes up at once. It lives here, mounted in every layout and mode: in the strip it never ran
+ * on the phone, which has no strip.
+ */
+function useNewMonthAtTop(turn: number | undefined) {
+  useEffect(() => {
+    if (turn !== undefined && !useGameStore.getState().showChronicle) sceneToTop();
+  }, [turn]);
+  useEffect(
+    () =>
+      useGameStore.subscribe((s, prev) => {
+        if (prev.showChronicle && !s.showChronicle) requestAnimationFrame(sceneToTop);
+      }),
+    [],
+  );
+}
+
 export function Desk() {
   const world = useGameStore((s) => s.worldState);
   const gameOver = useGameStore((s) => s.gameOver);
@@ -211,6 +257,7 @@ export function Desk() {
   useDeskKeys((deskMode === 'desk' || deskMode === 'map') && !gameOver);
   useFocusAfterPick();
   useFocusHome();
+  useNewMonthAtTop(turn);
   if (!world || !me || gameOver || deskMode !== 'desk') return null;
   if (L.cls === 'P') return <PhoneMonth target={target} setTarget={setTarget} />;
   const detail = focus.kind === 'catalog' || focus.kind === 'order' || focus.kind === 'suggestions';

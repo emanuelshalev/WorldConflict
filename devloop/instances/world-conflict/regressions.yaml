@@ -1525,7 +1525,7 @@ findings:
   - id: F-05-162
     title: "A new month opens at its top with the focus on its first answer in view, reached by Next month, through the paper or by Escape at 720x450 (by Next month at 1024x768 and 390x844) after a month played to Execute from the foot of the review"
     source: QA on dev at 720x450 (F-05-162, S3): every new month opened 252 px down, the first answers under the band and the focus on a hidden one; guards that load a month fresh missed it
-    covers: [ui/src/components/desk/MonthBar.tsx]
+    covers: [ui/src/components/desk/MonthBar.tsx, ui/src/components/Desk.tsx, ui/src/lib/agenda.ts]
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-147.mjs
   - id: F-05-171
@@ -1572,6 +1572,24 @@ findings:
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008-1.mjs
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-172.mjs
+  - id: F-05-178
+    title: "At 720x450 on the keyboard alone, once Background has been used (it stays open from scene to scene), on the desk and in Map mode: a pick by number moves the focus to Next (it stayed on the Background button, so Enter opened Background again), Enter on Next and j and k go exactly one step each, and after each step the page is at its top and the focus on the new scene's first answer in view (j kept the page scrolled to Background); j, k, Next, Back and the strip's steps share one handler"
+    source: the UX designer's focused round on dev at 720x450 (F-05-178, S3, new on dev); sweep k, the number keys on the move, Skip by its key and Ctrl+Enter
+    covers: [ui/src/components/Desk.tsx, ui/src/components/desk/MonthBar.tsx, ui/src/lib/agenda.ts]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-147.mjs
+  - id: F-05-182
+    title: "On the phone a new month opens at the top of the scene's own frame (.game) with the focus on its first answer in view, reached by Next month, the paper or Escape after Background was opened and the review scrolled to its foot (it opened 615 to 747 px down); every frame a scene scrolls in (the window, .game, the scene's boxes) goes to its top at a new month and on each step, j and k included, from a hook mounted in every layout"
+    source: QA's focused round on dev at 390x844 (F-05-182, S3, also on main), on Fire on the Nile as Egypt; sweep every scroll frame of each layout (desk, Map mode, the short screen, the phone)
+    covers: [ui/src/components/Desk.tsx, ui/src/components/desk/MonthBar.tsx, ui/src/components/desk/PhoneMonth.tsx, ui/src/lib/agenda.ts]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-147.mjs
+  - id: F-05-185
+    title: "On the mission move a number key presses the card that shows that number, adds its order and moves the focus to Next, as on a crisis or a call"
+    source: the sweep of the keys that move or pick for F-05-178 (F-05-185, S4, also on main): the move's cards showed their numbers and the keys added nothing
+    covers: [ui/src/components/Desk.tsx]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-147.mjs
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)

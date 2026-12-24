@@ -11,15 +11,24 @@
 //  - the next month, reached each of the three ways (Next month, through the paper, Escape; at 1024x768
 //    and 390x844 by Next month) after a month played to Execute from the foot of the review, opens at
 //    its top with the focus on its first answer in view (the page stayed 252 px down at 720x450, the
-//    focus on a hidden answer);
+//    focus on a hidden answer); Background is opened first (it stays open from scene to scene) and the
+//    review scrolled to its foot; on the phone all three ways too, where the scene scrolls inside its
+//    own frame (F-05-182: the next month opened 700 px down in it);
 //  - every recommended answer card shows its Recommended line, on the desk and in Map mode, at every
-//    width from 720x450 to 3840x2160, and on the phone (Map mode hid it at 1024 to 1599 wide).
+//    width from 720x450 to 3840x2160, and on the phone (Map mode hid it at 1024 to 1599 wide);
+//  - F-05-178, on the keyboard alone at 720x450, on the desk and in Map mode, once Background has been
+//    used: B opens it, Escape closes it, a pick by number moves the focus to Next (it stayed on the
+//    Background button, so Enter opened Background again), Enter goes exactly one step, and j and k
+//    (with Background open again, as it stays from scene to scene) go exactly one step each; after
+//    each step the page is at its top and the focus on the new scene's first answer, in view (j kept
+//    the page scrolled to Background, the answers above the screen). The other keys that pick or move:
+//    a number on the move adds its order, S skips, each moving the focus to Next; Ctrl+Enter executes.
 //   node devloop/instances/world-conflict/scenarios-qa/regressions/F-05-147.mjs <outDir> <baseUrl> <apiUrl>
-//   F05147_ONLY=walk|month|rec runs one part while iterating; the registry runs all.
+//   F05147_ONLY=walk,month,rec,keys (any of them) runs those parts while iterating; the registry runs all.
 import { apiSave, args, openSaved, run, toPhoneReview, WHOLE_JS } from './_lib.mjs';
 
 const { api, base } = args('F-05-147');
-const only = (part) => !process.env.F05147_ONLY || process.env.F05147_ONLY === part;
+const only = (part) => !process.env.F05147_ONLY || process.env.F05147_ONLY.split(',').includes(part);
 
 /** The short screen's walk, by size: the strip after a pick, Background, the review, the result. */
 const SHORT_WALK = [
@@ -172,11 +181,19 @@ const monthTop = (page) => page.evaluate(() => {
  * A month played to Execute from the foot of the review (where a player who read it is), then the
  * next month by one of the three ways: the result card's Next month, the paper's, or Escape.
  */
-async function nextMonth(g, { device, size }, way) {
+/** QA's seat for the phone's frame (F-05-182): Fire on the Nile as Egypt, where the next month opened 700 px down */
+const NILE = { flashpointId: 'fire-on-the-nile', countryId: 'EGY', seed: 4242 };
+
+async function nextMonth(g, { device, size }, way, seat) {
   const phone = device === 'phone';
-  const sv = await apiSave(api, 0, undefined, 'f05147month');
+  // the phone from month 2, whose review is long, in two seats; the others from month 1
+  const sv = await apiSave(api, phone ? 1 : 0, seat, 'f05147month');
   const { browser, page: p } = await openSaved(base, size, sv);
   try {
+    // Background opened once: it stays open from scene to scene, and makes every scene long
+    const bg = p.locator('[data-region="item"] [data-background], .ph-body [data-background]').first();
+    if (await bg.isVisible().catch(() => false)) await bg.click();
+    await p.waitForTimeout(600);
     if (phone) await toPhoneReview(p);
     else await p.locator('[data-step="execute"]').first().click();
     await p.waitForTimeout(700);
@@ -200,7 +217,7 @@ async function nextMonth(g, { device, size }, way) {
     await p.waitForFunction(() => !document.querySelector('[aria-modal="true"]'), null, { timeout: 15000 });
     await p.waitForTimeout(1200);
     const m = await monthTop(p);
-    g.check(m.sy === 0 && m.inView && m.onFirst, `new month ${size} by ${way}: opens at its top (${m.sy} px down) with the focus on the first answer in view (its top at ${m.firstTop}; the focus on ${m.focus})`);
+    g.check(m.sy === 0 && m.inView && m.onFirst, `new month ${size}${seat ? ' (Fire on the Nile, Egypt)' : ''} by ${way}: opens at its top (${m.sy} px down) with the focus on the first answer in view (its top at ${m.firstTop}; the focus on ${m.focus})`);
   } finally {
     await browser.close();
   }
@@ -263,6 +280,92 @@ async function recSweep(g, phone) {
   for (const [k, r] of seen) g.check(r.n > 0 && r.shown === r.n, `Recommended on ${k}: shown on every recommended card of the month's three scenes (${r.shown} of ${r.n})`);
 }
 
+/** Runs in the page: the step, the page's scroll, Background, the focus and the scene's first answer. */
+const keyState = (page) => page.evaluate(() => {
+  const steps = [...document.querySelectorAll('.mb-steps .mb-step')];
+  const a = document.activeElement;
+  const first = document.querySelector('[data-region="item"] article.thing [data-region="answers"] .opt:not(:disabled)');
+  const r = first?.getBoundingClientRect();
+  const st = window.__wcStore.getState();
+  return {
+    step: steps.findIndex((b) => b.getAttribute('aria-current') === 'step'),
+    title: document.querySelector('[data-region="item"] article.thing')?.getAttribute('aria-label') ?? '',
+    sy: Math.round(window.scrollY),
+    bg: document.querySelector('[data-region="item"] [data-background]')?.getAttribute('aria-expanded') === 'true',
+    onFirst: !!first && a === first,
+    firstIn: !!r && r.top >= 0 && r.bottom <= innerHeight,
+    onNext: !!a?.matches('.mb-next, [data-next]'),
+    focus: `${a?.tagName.toLowerCase()} "${(a?.getAttribute('aria-label') ?? a?.textContent ?? '').trim().slice(0, 30)}"`,
+    orders: st.pendingActions.length,
+    skipped: Object.keys(st.skipped ?? {}).length,
+    result: !!document.querySelector('[aria-modal="true"]'),
+  };
+});
+
+/** F-05-178: the keys that pick or move at 720x450, Background used, on the desk or in Map mode (month 2: a crisis, the move, a crisis). */
+async function keysWalk(g, mode) {
+  const sv = await apiSave(api, 1, undefined, `f05178${mode}`);
+  const { browser, page: p } = await openSaved(base, '720x450', sv);
+  const at = `keys 720x450 ${mode}`;
+  const press = async (k) => {
+    await p.keyboard.press(k);
+    await p.waitForTimeout(900);
+    return keyState(p);
+  };
+  // after a step: exactly one on, the page at its top, the focus on the first answer in view
+  const landed = (k, was, now, by) => g.check(now.step === was.step + by && now.sy === 0 && now.onFirst && now.firstIn, `${at}: ${k} goes exactly one step (${was.step + 1} to ${now.step + 1}, "${now.title}"), the page at its top (${now.sy} px down), the focus on the first answer in view (${now.focus})`);
+  try {
+    if (mode === 'map') {
+      await p.evaluate(() => window.__wcStore.setState({ deskMode: 'map' }));
+      await p.waitForTimeout(1200);
+    }
+    const s0 = await keyState(p);
+    const s1 = await press('b');
+    g.check(s1.bg, `${at}: B opens Background`);
+    const s2 = await press('Escape');
+    g.check(!s2.bg, `${at}: Escape closes Background (${s2.focus})`);
+    const s3 = await press('1');
+    g.check(s3.step === s0.step && s3.onNext, `${at}: a pick by number keeps the scene and moves the focus to Next (${s3.focus})`);
+    const s4 = await press('Enter');
+    landed('Enter on Next', s3, s4, 1);
+    g.check(!s4.bg, `${at}: Enter after the pick does not open Background again`);
+    // the move: a number adds its order and the focus goes to Next
+    const s5 = await press('1');
+    g.check(s5.orders === s4.orders + 1 && s5.onNext, `${at}: a number on the move adds its order (${s4.orders} to ${s5.orders}) and moves the focus to Next (${s5.focus})`);
+    // Background open again (it stays from scene to scene), then j and k from the page scrolled to it
+    // Background open with the page scrolled to it (it stays open from scene to scene, at the top of a new scene)
+    const bgOpen = async () => {
+      const now = await keyState(p);
+      if (!now.bg) return press('b');
+      await p.evaluate(() => {
+        const el = document.querySelector('[data-region="item"] .sc-bg');
+        if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 60);
+      });
+      await p.waitForTimeout(300);
+      return keyState(p);
+    };
+    const s6 = await bgOpen();
+    g.check(s6.bg && s6.sy > 0, `${at}: Background open, the page scrolled to it (${s6.sy} px down)`);
+    const s7 = await press('j');
+    landed('j', s6, s7, 1);
+    const s8 = await bgOpen();
+    g.check(s8.bg && s8.sy > 0, `${at}: Background open on "${s8.title}", the page scrolled to it (${s8.sy} px down)`);
+    const s9 = await press('k');
+    landed('k', s8, s9, -1);
+    const s10 = await press('j');
+    landed('j', s9, s10, 1);
+    // S skips the scene and the focus goes to Next; Ctrl+Enter executes the month
+    const s11 = await press('s');
+    g.check(s11.skipped === s10.skipped + 1 && s11.onNext, `${at}: S skips "${s10.title}" and moves the focus to Next (${s11.focus})`);
+    await p.keyboard.press('Control+Enter');
+    await p.waitForTimeout(2500);
+    const s12 = await keyState(p);
+    g.check(s12.result, `${at}: Ctrl+Enter executes the month (the result card is up)`);
+  } finally {
+    await browser.close();
+  }
+}
+
 await run('F-05-147', async (g) => {
   // A part that throws fails its own check and the others still run
   const safe = async (what, fn) => {
@@ -273,10 +376,14 @@ await run('F-05-147', async (g) => {
     }
   };
   if (only('walk')) for (const w of SHORT_WALK) await safe(`short walk ${w.size}`, () => shortWalk(g, w));
-  // The three ways at 720x450, where the page flows; Next month at the other two (the sweep played all nine)
-  if (only('month')) for (const w of SHORT_WALK) for (const way of w.size === '720x450' ? ['Next month', 'the paper', 'Escape'] : ['Next month']) await safe(`new month ${w.size} by ${way}`, () => nextMonth(g, w, way));
+  // The three ways at 720x450, where the page flows, and on the phone, where the scene scrolls in .game; Next month at 1024x768
+  if (only('month')) {
+    for (const w of SHORT_WALK) for (const way of w.size === '1024x768' ? ['Next month'] : ['Next month', 'the paper', 'Escape']) await safe(`new month ${w.size} by ${way}`, () => nextMonth(g, w, way));
+    await safe('new month 390x844 (Fire on the Nile, Egypt) by the paper', () => nextMonth(g, SHORT_WALK[2], 'the paper', NILE));
+  }
   if (only('rec')) {
     await safe('Recommended, desk and Map mode', () => recSweep(g, false));
     await safe('Recommended, the phone', () => recSweep(g, true));
   }
+  if (only('keys')) for (const mode of ['desk', 'map']) await safe(`keys 720x450 ${mode}`, () => keysWalk(g, mode));
 });

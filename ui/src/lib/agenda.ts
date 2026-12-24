@@ -597,6 +597,34 @@ export function openItem(key: string): void {
 }
 
 /**
+ * Every frame a scene scrolls in, by layout: the window (the short screen's page flows), the phone's
+ * .game (its scene scrolls inside it), and the scene's own boxes (the desk's panel, Map mode's card,
+ * the phone's body), which a focus can scroll even where they show no scroll bar. The desk above 560
+ * px tall does not scroll; the sheets and panels over it (Background's sheet, How much?, the capital
+ * panel, the dialogs) are made new each time they open.
+ */
+const SCENE_FRAMES = '.game, [data-region="item"], .desk-panel, .mapcard, .ph-body';
+
+/** A scene or a month opens at its top: every frame it scrolls in back to 0. */
+export function sceneToTop(): void {
+  if (typeof window === 'undefined') return;
+  window.scrollTo(0, 0);
+  for (const el of document.querySelectorAll<HTMLElement>(SCENE_FRAMES)) if (el.scrollTop) el.scrollTop = 0;
+}
+
+/**
+ * Next and Back, one handler for the strip's buttons, the phone's bar and the keys (j, k): open the
+ * step, or with no key Check and execute past the last one (D-129), at the top of every frame. A
+ * scroll left at an open Background (it stays open from scene to scene) kept the next scene's answers
+ * and its focused first answer above the view; the scene's first focus then takes its first answer.
+ */
+export function goStep(key: string | undefined): void {
+  if (key) openItem(key);
+  else useGameStore.setState({ review: true, deskMode: 'desk', listOpen: false, focus: { kind: 'mission' } });
+  sceneToTop();
+}
+
+/**
  * The step before and after the current one (Back and Next) in the month's sequence (D-129): Next
  * from the last step is undefined, which means Check and execute (the review); from a thing of the
  * stack or your own orders, Back is the last step and Next the review. No thing of the stack opens
