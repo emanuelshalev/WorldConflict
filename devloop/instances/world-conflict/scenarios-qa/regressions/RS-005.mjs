@@ -42,8 +42,13 @@ async function checkGroup(g, page, where) {
   const n = Number(CHOOSE.exec(name)?.[1] ?? 0);
   g.check(n > 0, `${where}: the Choose all button names a count ("${name.slice(0, 60)}")`);
   // The phone's review screen is a page that scrolls (layout L-15, no inner scroll): in Map mode the
-  // map's band heads it (the layout ruling 2.3), so the group is brought into view as a player scrolls
-  if (/^phone/.test(where)) await main.scrollIntoViewIfNeeded().catch(() => {});
+  // map's band heads it (the layout ruling 2.3), so the group is brought into view as a player scrolls:
+  // the whole group, title to button, centred, so a month with a longer list still shows them together
+  if (/^phone/.test(where)) {
+    await main.scrollIntoViewIfNeeded().catch(() => {});
+    await main.evaluate((el) => el.closest('[data-staff-picks]')?.scrollIntoView({ block: 'center', behavior: 'instant' })).catch(() => {});
+    await page.waitForTimeout(300);
+  }
   g.check(await onScreen(page, main), `${where}: the Choose all button is on screen`);
   const group = page.locator('[data-staff-picks]').filter({ has: main }).first();
   const title = group.getByRole('heading', { name: /^Recommended\b/ }).first();
