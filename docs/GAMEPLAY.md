@@ -99,7 +99,7 @@ Era by era: the 2026 world opens on the fragile October 2025 ceasefire, 2025 ope
 
 ### Political capital ◆
 
-Diplomatic, domestic and covert orders cost **political capital**. You get 2 ◆ a month (3 in a Flashpoint, +1 on Story difficulty) and can bank up to 6. It's meant to be scarce: a reform (2 ◆) is a month's budget, so every month is a choice. Popularity doesn't pay extra capital, and trouble doesn't take it away. Results do: a goal of your mission that you meet and still meet two months later pays ◆ +1 (the score is the result, so it does not pay) with the next month's capital, once per goal (the bonus goals pay when the mission has no main goal). A goal is met on the whole number it shows: 69.5% shows as 70% and meets a goal of 70%. Leaving a crisis or a meeting to its usual answer costs nothing.
+Diplomatic, domestic and covert orders cost **political capital**. You get 2 ◆ a month (3 in a Flashpoint's first six months, +1 on Story difficulty) and can bank up to 6. It's meant to be scarce: a reform (2 ◆) is a month's budget, so every month is a choice. Popularity doesn't pay extra capital, and trouble doesn't take it away. Results do: a goal of your mission that you meet and still meet two months later pays ◆ +1 (the score is the result, so it does not pay) with the next month's capital, once per goal (the bonus goals pay when the mission has no main goal). A goal is met on the whole number it shows: 69.5% shows as 70% and meets a goal of 70%. Leaving a crisis or a meeting to its usual answer costs nothing.
 
 Your desk holds at most two crises a month. A third that can wait comes the next month; one that cannot (a coup plot, the streets boiling, an ouster vote) is shown at once. When your own bold move ran this month (a strike, an assassination, a coup, troops on a border, a war), the result leads with it, whether it worked or not. You can give at most 6 orders a month (**orders this month**), and each order only once per target. Military hardware and nuclear work cost money as a share of your **defense budget** instead.
 
@@ -133,7 +133,7 @@ One name per idea, everywhere in the game:
 
 | Name | Short form | Meaning |
 |---|---|---|
-| **Political capital** | ◆ 1 left | What your orders cost. You get +2 each month (+3 in a Flashpoint), up to ◆ 6. Unspent capital carries over. |
+| **Political capital** | ◆ 1 left | What your orders cost. You get +2 each month (+3 for the first six months of a Flashpoint), up to ◆ 6. Unspent capital carries over. |
 | **Orders this month** | Orders 2 of 6 | You can give up to 6 orders a month, one of each kind per country. |
 | **Meetings** | Meetings 0 of 3 | You take up to 3 meetings a month yourself. Your ministers take the rest with the usual answer. |
 | **Defense budget** | 8% defense | Military orders use a share of this month's defense budget. |

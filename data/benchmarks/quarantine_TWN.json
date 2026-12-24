@@ -1,6 +1,6 @@
 {
   "seatKey": "quarantine:TWN",
-  "fingerprint": "e4ea0b029ab824a0",
+  "fingerprint": "b7b948993489e678",
   "generatedAt": "2026-12-24",
   "games": 36,
   "difficulty": "STATESMAN",
@@ -36,15 +36,15 @@
       ]
     },
     "random": {
-      "p10": 398,
+      "p10": 396,
       "p50": 517,
       "p90": 636,
-      "max": 700,
+      "max": 698,
       "n": 36,
       "q": [
         381,
         383,
-        398,
+        396,
         398,
         433,
         456,
@@ -61,8 +61,8 @@
         602,
         626,
         636,
-        682,
-        700
+        679,
+        698
       ]
     },
     "none": {

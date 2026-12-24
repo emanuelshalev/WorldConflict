@@ -45,7 +45,7 @@ Base URL: `http://localhost:8080`. All bodies are JSON. Every response has `succ
   "score": { "economic": 25, "security": 25, "approval": 25, "prestige": 25, "total": 100 },
   "gameOver": null,
   "playerBackstory": "…",
-  "pcIncome": 3,   // political capital refill next month (2, 3 in a Flashpoint, +1 on Analyst)
+  "pcIncome": 3,   // political capital refill next month (2, 3 in a Flashpoint's first six months, +1 on Analyst)
   "pcCap": 6,      // the most political capital the bank can hold
   "advice": { "suggestions": [], "cabinetPicks": {}, "missionPicks": {}, "meetingPicks": {}, "deputies": [], "staffOrders": [], "missionNotes": {} },
   "missionImpact": { /* per crisis or meeting option: helps / hurts / breaks objectives */ },
