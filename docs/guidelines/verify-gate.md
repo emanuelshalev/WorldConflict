@@ -1,19 +1,19 @@
 # The verify gate
 
-Last changed 2026-12-21. Kept by the QA engineer. `npm run verify` is the game's merge gate and stays so under Genesis; its steps are defined in `devloop/instances/world-conflict/verify.config.mjs` and run by `devloop/kit/verify-runner.mjs`.
+Last changed 2026-12-23. Kept by the QA engineer. `npm run verify` is the game's merge gate and stays so under Genesis; its steps are defined in `devloop/instances/world-conflict/verify.config.mjs` and run by `devloop/kit/verify-runner.mjs`.
 
 ## Modes
 
 | Command | Steps | Time on the Windows desk | Use it for |
 |---|---|---|---|
-| `npm run verify -- --changed` | The suites and finding guards that cover the files changed since the base | minutes | A builder's own check before handing back |
+| `npm run verify -- --changed` | The backend and UI lints and the balance bands, then the suites and finding guards that cover the files changed since the base | minutes | A builder's own check before handing back |
 | `npm run verify -- --quick` | Registry check, tests, both lints, build | short | A merge that changes no product code, no guard and no gate step |
 | `npm run verify` | Quick, plus balance bands, the gate's own servers, smoke playtest, reveal run, visual baselines, every finding guard | about 20 minutes | Every merge of product code into `dev`, and the commit the customers get |
 | `npm run verify -- --full` | The default, plus the orders and world map acceptance scripts | longer | A change to orders or the map |
 | `npm run verify -- --ui`, `-- --balance` | The interface steps, or the bands, alone | | Working on one area |
 | `npm run verify -- --update-visual` | Rewrites the visual baselines of the system it runs on | | After an intended change to a screen (see [layout.md](layout.md)) |
 
-The changed mode compares with `VERIFY_BASE`. Set it to the branch you started from: `VERIFY_BASE=origin/dev npm run verify -- --changed`.
+The changed mode compares with `VERIFY_BASE`, `origin/dev` when it is not set. Set it to the branch you started from when that is another: `VERIFY_BASE=origin/release npm run verify -- --changed`.
 
 ## Which run a change needs
 

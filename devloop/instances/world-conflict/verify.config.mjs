@@ -4,7 +4,8 @@
 //   npm run verify -- --ui            UI lint, UI build, smoke, reveal, visual
 //   npm run verify -- --full          everything, plus the orders/world map acceptance scenarios
 //   npm run verify -- --balance       balance bands only
-//   npm run verify -- --changed       suites and finding guards that cover files changed since the base
+//   npm run verify -- --changed       backend and UI lints, balance bands, then the suites and finding guards
+//                                     that cover files changed since the base (VERIFY_BASE, default origin/dev)
 //   npm run verify -- --update-visual rewrite the visual baselines (tests/visual/__screenshots__/)
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +31,9 @@ export default {
     ui: ['ui-lint', 'ui-build', 'smoke', 'reveal', 'visual'],
     full: ['registry', 'test', 'lint', 'ui-lint', 'build', 'balance', 'smoke', 'reveal', 'visual', 'regressions', 'orders', 'worldmap'],
     balance: ['balance'],
-    changed: ['changed'],
+    // The lints and the balance bands run whatever the change (about a minute): a builder's change can
+    // break them without touching a file a guard covers
+    changed: ['lint', 'ui-lint', 'balance', 'changed'],
   },
   flags: {
     'update-visual': { steps: ['visual'], note: 'rewrite the visual baselines instead of comparing' },
@@ -61,7 +64,7 @@ export default {
       id: 'changed',
       label: 'Changed files: covering suites and guards',
       cmd: 'node',
-      args: (ctx) => ['devloop/kit/regressions.mjs', registry, 'changed', '--base', process.env.VERIFY_BASE ?? 'origin/dev/rc1-synthetic-loop', '--out', path.join(ctx.out, 'regressions')],
+      args: (ctx) => ['devloop/kit/regressions.mjs', registry, 'changed', '--base', process.env.VERIFY_BASE ?? 'origin/dev', '--out', path.join(ctx.out, 'regressions')],
       env: guardEnv,
       needs: ['api', 'ui'],
       summarize: lastLine(/findings covering them.*|\d+\/\d+ findings.*/g),
