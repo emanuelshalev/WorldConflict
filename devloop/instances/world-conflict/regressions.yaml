@@ -1464,6 +1464,18 @@ findings:
         name: "a crisis let pass is sent with no answer, and every surface says so"
       - vitest: tests/ui/scene-text.spec.ts
         name: "a crisis let pass reads as let pass on every surface"
+  - id: F-05-140
+    title: "The longest month 1 call (the Hormuz seat's) holds every answer and its Skip card in the first view at 720x450, 390x700 and 390x844, above the phone's bar; the guard measures that seat beside Caracas"
+    source: found in the redrawn short-screen picture after P5-25 (F-05-140, S3); sweep both control seats' months 1 and 2 at 720x450, 390x700 and 390x844
+    covers: [ui/src/components/game/scene.css, ui/src/styles/layout.css]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008.mjs
+  - id: F-05-141
+    title: "At 1024x768, 1366x768 and 1440x900 every recommended answer card shows its short Recommended line (B3-a) at the panel's fit 2 and 3, with every answer still in view"
+    source: found in the redrawn month 1 desk pictures after P5-25 (F-05-141, S3); sweep both control seats' months 1 and 2 at 1024x768, 1366x768, 1440x900 and 1920x1080
+    covers: [ui/src/components/game/scene.css]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/RS-008.mjs
 # ------------------------------------------------------------------------------------------
 # Not listed (still open or not a code fix); add them here when a fix lands with its guard:
 #   RS-001-6  dashboard feel, "serious visual design": the ledger keeps it not done (D-37 check)
