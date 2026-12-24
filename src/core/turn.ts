@@ -672,6 +672,11 @@ export class TurnEngine {
   /** Orders a crisis answer set in motion, and the report decision they came from. */
   private injectedFrom = new Map<Action, number>();
   /**
+   * Report decisions that read Left open only because the player left the card (the left marker):
+   * they rank and count exactly as the same answer sent unmarked; only their words differ.
+   */
+  private leftInWords = new Set<number>();
+  /**
    * The player's wars that the player's own move ended this month (a ceasefire answer or order),
    * by enemy id: the report credits the player, never "not from your choice" (QA re-check, iter 4).
    */
@@ -701,6 +706,7 @@ export class TurnEngine {
   private resolveDecisions(world: WorldState, choices: DecisionChoice[]): Action[] {
     const injected: Action[] = [];
     this.injectedFrom = new Map();
+    this.leftInWords = new Set();
     this.endedBy = new Map();
     const player = world.countries.find((c) => c.id === world.playerCountryId);
     if (!player) return injected;
@@ -725,8 +731,12 @@ export class TurnEngine {
       let choice = choices.find((c) => c.decisionId === pending.id);
       if (choice && unaffordable(pending.id, choice.optionId, pending.title)) choice = undefined;
       const byDefault = !choice;
-      // Only the words: a card the player left reads as left open, its effects stay a choice's
-      const leftOpen = byDefault || !!choice?.left;
+      // Only the words: a card the player left on its default reads as left open; its price,
+      // effects and ranking stay a choice's. The marker counts only on the default answer, so a
+      // request can never pay for another answer and still read "no decision taken"
+      const marked =
+        !!choice?.left && choice.optionId === (pending.defaultOptionId ?? pending.options[0]?.id);
+      const leftOpen = byDefault || marked;
       if (!choice && world.turn > pending.deadlineTurn - 1) {
         // Ignored crises resolve themselves: usually not in your favor
         choice = {
@@ -767,6 +777,7 @@ export class TurnEngine {
       );
       const seed = hashParts(world.seed, world.turn, pending.id, option.id);
       const reaction = crisisReaction(option.effects, { them, player }, facts, seed);
+      if (marked && !byDefault) this.leftInWords.add(this.report?.decisions.length ?? 0);
       this.report?.decisions.push({
         title: pending.title,
         choice: leftOpen ? `${option.label} (no decision taken)` : option.label,
@@ -824,8 +835,8 @@ export class TurnEngine {
         snapBefore,
         outcomeSnap(world, player),
       );
-      // A meeting the player left to its deputy reads so (only the words, never the slot or the price)
-      const attendedIt = option !== deputy && !picked?.left;
+      // A meeting left to its deputy already reads so; the left marker changes nothing here
+      const attendedIt = option !== deputy;
       const seed = hashParts(world.seed, world.turn, meeting.id, option.id);
       // The tone follows the measured change: their view of us, else our approval
       const relFact = them
@@ -1712,10 +1723,13 @@ export class TurnEngine {
           seed,
         );
     });
+    // A crisis left open by the marker ranks as the same answer sent unmarked (only its words differ)
+    const unattended = (d: PlayerTurnReport["decisions"][number], i: number) =>
+      d.attended === false && !this.leftInWords.has(i);
     let best: PlayerTurnReport["highlight"];
     let bestScore = -1;
     report.decisions.forEach((d, i) => {
-      if (d.attended === false) return;
+      if (unattended(d, i)) return;
       const sc =
         size(d.facts) + (d.kind === "CRISIS" ? 8 : 0) + (warAnswers.has(i) ? ACT_OF_WAR : 0);
       if (sc > bestScore) [best, bestScore] = [{ ref: "decision", index: i }, sc];
@@ -1731,7 +1745,7 @@ export class TurnEngine {
     // month's move ("Left open: ..."), never an empty "quiet month" over a crisis that moved approval
     if (!best)
       report.decisions.forEach((d, i) => {
-        if (d.kind !== "CRISIS" || d.attended !== false) return;
+        if (d.kind !== "CRISIS" || !unattended(d, i)) return;
         const sc = size(d.facts) + (warAnswers.has(i) ? ACT_OF_WAR : 0);
         if (sc > bestScore) [best, bestScore] = [{ ref: "decision", index: i }, sc];
       });
@@ -1746,7 +1760,7 @@ export class TurnEngine {
     if (bold && best?.ref !== "order") {
       const d = best?.ref === "decision" ? report.decisions[best.index] : undefined;
       const answerRank = d ? (warAnswerRank.get(best?.index ?? -1) ?? 5) : 9;
-      const chosenCrisis = d?.kind === "CRISIS" && d.attended !== false;
+      const chosenCrisis = d?.kind === "CRISIS" && !unattended(d, best?.index ?? -1);
       const leads = bold.rank < answerRank && (bold.rank <= 3 || !chosenCrisis);
       if (leads) [best, bestScore] = [{ ref: "order", index: bold.i }, Math.max(bestScore, 15)];
     } else if (bold && best?.ref === "order" && best.index !== bold.i) {
