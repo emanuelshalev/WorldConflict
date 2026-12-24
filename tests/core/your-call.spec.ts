@@ -514,9 +514,9 @@ describe("D84-BANDS-CONTROL: Accept all alone does not win the control seeds; gu
     expect(won.length, won.join(", ")).toBeLessThanOrEqual(2);
   });
 
-  // The month's rules band (month-rules 7.2): guided at the cap in at most 45% of months. Earned
-  // capital adds 8 to 10 points of months at the cap by design, so 30 of 84 (36%) became 37 (44%)
-  it("guided sits at the capital cap in at most 37 of 84 control-seed months (QA3R-4b, the 45% band)", () => {
+  // The month's rules band (month-rules 7.2): guided at the cap in at most 45% of months on every
+  // seat; on the control seeds 30 of 84 (36%), the early warning under the band (balance ruling 5)
+  it("guided sits at the capital cap in at most 30 of 84 control-seed months (QA3R-4b, the 45% band)", () => {
     let capped = 0;
     let total = 0;
     for (const code of FLASHPOINT_CONTROL)
@@ -525,6 +525,6 @@ describe("D84-BANDS-CONTROL: Accept all alone does not win the control seeds; gu
         if (m.after.politicalCapital >= 6) capped++;
       }
     expect(total).toBe(84);
-    expect(capped).toBeLessThanOrEqual(37);
+    expect(capped).toBeLessThanOrEqual(30);
   });
 });
