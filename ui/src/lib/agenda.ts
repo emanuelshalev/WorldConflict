@@ -832,12 +832,37 @@ export function stepAt(items: readonly AgendaItem[], cur: AgendaItem | undefined
 }
 
 /**
- * The folded stack's line and sentences (design review 4.5, B2-d): left alone it costs nothing
- * ("Your ministers take 4 more · Free"); where a minister's free answer hurts a goal, one sentence
- * says so, naming the thing and the goal, so no goal is lost unasked (Sam).
+ * What the folded stack spends at Execute as it stands (F-05-222): its orders approved (Choose all
+ * recommended approves those it can afford, a group stays to do until all are), the answers chosen
+ * on its things at the review's own prices, and a thing left alone its ministers' answer (free,
+ * unless a crisis's default costs).
  */
-export function stackLine(rest: readonly AgendaItem[]): string {
-  return rest.length ? `Your ministers take ${rest.length} more · Free` : '';
+export function stackCost(rest: readonly AgendaItem[], state: GameState = useGameStore.getState()): number {
+  const rows = reviewRows(state);
+  let cost = 0;
+  for (const x of rest) {
+    if (x.kind === 'orders' || x.kind === 'move') {
+      for (const i of x.orders ?? []) {
+        const a = state.pendingActions[i];
+        if (a && !a.proposed) cost += pcCost(a.type);
+      }
+    } else if (x.state === 'decided') cost += rows.filter((r) => r.itemKey === x.key).reduce((s, r) => s + r.cost, 0);
+    else if (!x.passed) cost += -(ministersAnswer(x, state)?.effects.pc ?? 0);
+  }
+  return cost;
+}
+
+/**
+ * The folded stack's line and sentences (design review 4.5, B2-d): left alone it costs nothing
+ * ("Your ministers take 4 more · Free"); once answers or orders that cost are chosen on it, the line
+ * says what it spends ("4 more · ◆ 3"), never Free (F-05-222); where a minister's free answer hurts a
+ * goal, one sentence says so, naming the thing and the goal, so no goal is lost unasked (Sam).
+ * `short` is the tight strip's form ("4 more · Free").
+ */
+export function stackLine(rest: readonly AgendaItem[], state: GameState = useGameStore.getState(), short = false): string {
+  if (!rest.length) return '';
+  const cost = stackCost(rest, state);
+  return cost === 0 && !short ? `Your ministers take ${rest.length} more · Free` : `${rest.length} more · ${costLabel(cost)}`;
 }
 
 /** The answer a thing of the stack gets left alone: the one it is on (its default) on a crisis, the default on a meeting. */

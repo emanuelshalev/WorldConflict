@@ -114,7 +114,7 @@ export function MonthBar() {
   // The short screen and 701 to 1279: Back and Next by their arrows and key caps, so the strip's
   // title keeps one line (the layout ruling 2.4); their words stay their names
   const arrows = L.low || L.cls === 'T';
-  const stack = stackLine(rest);
+  const stack = stackLine(rest, state);
   const said = stackSentences(rest, state);
   return (
     <nav ref={ref} className={`month-bar v5 v5-strip${narrow ? ' is-tight' : ''}${tight > 1 && steps.length > 0 ? ' is-tighter' : ''}`} data-region="bar" data-strip="" aria-label="This month">
@@ -163,7 +163,7 @@ export function MonthBar() {
             <span className="v5-sn is-more" aria-hidden>
               +{rest.length}
             </span>{' '}
-            <span className="mb-see-t">{narrow ? `${rest.length} more · Free` : stack}</span>
+            <span className="mb-see-t">{narrow ? stackLine(rest, state, true) : stack}</span>
           </>
         ) : (
           `See all ${items.length}`

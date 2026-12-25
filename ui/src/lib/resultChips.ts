@@ -214,6 +214,19 @@ export function capitalLine(c: { start: number; spent: number; income: number; e
 }
 
 /**
+ * The goal word beside the big figure ("Helps: Voters stay on side"): the goal the figure counts for,
+ * told by the answer's own effect on it, never by the whole month's change, which other answers and
+ * the drift move too. When the month went the other way from the answer's own effect, it says
+ * nothing, so it never contradicts the tag the player chose on (F-05-214).
+ */
+export function goalWord(big: { figure: MonthFigure; own: ReportFact }, status: ConditionStatus[], world: Pick<WorldState, 'objective'>): { word: 'Helps' | 'Hurts'; goal: ConditionStatus } | null {
+  const goal = goalOfFigure(big.figure.key, status, world);
+  const own = factTone(big.own);
+  if (!goal || own === 'flat' || big.figure.tone !== own) return null;
+  return { word: own === 'bad' ? 'Hurts' : 'Helps', goal };
+}
+
+/**
  * The mission goal a month figure counts for (its short name goes beside the big figure, "Helps:
  * Voters stay on side"), or null. A relation goal is judged on your view of the country (F-04-3),
  * never on their view of you; the front goal on the front with it.

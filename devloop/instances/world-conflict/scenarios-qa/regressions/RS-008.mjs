@@ -121,6 +121,10 @@ const DECISION_SIZES = new Set(['720x450', '1024x768', '390x844', '390x700', '14
 const REC_SIZES = new Set([...DECISION_SIZES, '1366x768']);
 /** An opened state: the same rules but the arrival's first focus. */
 const OPENED = { ...cfg.game, rules: cfg.game.rules.filter((r) => r.check !== 'first-focus') };
+/** The phone's Map mode: the map stays above the card at 112 px (F-05-216: the band's last step hid
+ *  it, where main shows the globe above the card), so the answers may lie below the fold there as on
+ *  main; F-05-216.mjs checks they are on the page and come into view above the bar. */
+const PHONE_MAP = { ...cfg.game, rules: cfg.game.rules.filter((r) => r.id !== 'answers-in-first-view' && r.id !== 'answers-not-covered') };
 
 const visible = (loc) => loc.isVisible().catch(() => false);
 
@@ -356,7 +360,7 @@ await run('RS-008', async (g, track) => {
     await decisionStates(g, s, 'month-2-desk', audit, viewports);
     await laterScenes('month-2', 2);
     g.check(await toMap(s.page), `${device}: Map mode opens`);
-    await audit('month-2-map', cfg.game);
+    await audit('month-2-map', device === 'phone' ? PHONE_MAP : cfg.game);
     g.check(s.errors.length === 0, `${device}: no page errors (${s.errors.slice(0, 2).join(' | ')})`);
   }));
   // The worst case of the first view: the Hormuz seat's month 1 call, its answers and Skip card in

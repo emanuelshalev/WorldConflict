@@ -17,7 +17,7 @@ import { scoreLine, useScoreWhy } from '../lib/scoreWhy';
 import { useModalFocus } from '../lib/useModalFocus';
 import { type AfterMonth, readAfterMonth, writeAfterMonth } from '../lib/afterMonth';
 import { fmtChange, fmtForecast, fmtLevel, fmtPair, levelChange, splitMonth } from '../lib/numbers';
-import { bigFigure, capitalLine, goalOfFigure, type MonthFigure, monthFigures, moveLine, resultArt, resultChips, resultSubject } from '../lib/resultChips';
+import { bigFigure, capitalLine, goalWord, type MonthFigure, monthFigures, moveLine, resultArt, resultChips, resultSubject } from '../lib/resultChips';
 import './debrief.css';
 import './result.css';
 import { ExplainText } from '../components/learn/ExplainText';
@@ -98,7 +98,7 @@ export function ResultCard({ report, world, home, onNext, onEverything, onPaper,
   // One figure for one fact: every figure on the card is the month's own (start to end), each once
   const figures = useMemo(() => monthFigures(report, world), [report, world]);
   const big = useMemo(() => bigFigure(own?.facts ?? [], figures, world), [own, figures, world]);
-  const bigGoal = big ? goalOfFigure(big.figure.key, status, world) : null;
+  const bigGoal = big ? goalWord(big, status, world) : null;
   const appr = report.deltas.approval;
   const drift = report.drift?.approval;
   const split = appr && drift !== undefined ? splitMonth(appr.before, appr.after, drift) : null;
@@ -241,7 +241,7 @@ export function ResultCard({ report, world, home, onNext, onEverything, onPaper,
               <span className="rc-big-label">{big.figure.key.startsWith('own:') ? big.figure.label : `${big.figure.label}, this month`}</span>
               {bigGoal && (
                 <span className="rc-big-word">
-                  {big.figure.tone === 'bad' ? 'Hurts' : 'Helps'}: {bigGoal.short ?? bigGoal.label}
+                  {bigGoal.word}: {bigGoal.goal.short ?? bigGoal.goal.label}
                 </span>
               )}
             </div>

@@ -1350,6 +1350,25 @@ findings:
     guards:
       - vitest: tests/core/capital-flashpoint.spec.ts
         name: "F-05-200"
+  - id: F-05-216
+    title: "On the phone Map mode always shows the map: its band stops at 112 px and never goes, State then Map or straight from the desk, at 390x844, 390x700 and 360x740, the answers on the page under it and the last of them reachable above the bottom bar"
+    source: iteration 5 customer round, triage (F-05-216, S2, a fall against main: main shows the globe above the card); the release branch fix
+    covers: [ui/src/styles/layout.css, ui/src/components/desk/MapMonth.tsx, ui/src/components/desk/useBandLevel.ts]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-216.mjs
+  - id: F-05-214
+    title: "The result card's goal word follows the answer's own effect and says nothing when the month went the other way, so it never contradicts the tag the answer carried on the desk (every tagged answer on the flashpoint control seats)"
+    source: iteration 5 customer round, triage (F-05-214, S2, a fall against main: main showed no goal word); the release branch fix
+    covers: [ui/src/scenes/ResultCard.tsx, ui/src/lib/resultChips.ts, ui/src/lib/month.ts, src/core/missionImpact.ts]
+    guards:
+      - vitest: tests/regressions/goal-word.spec.ts
+        name: "F-05-214"
+  - id: F-05-222
+    title: "The strip's stack chip states what the stack spends as it stands: Free left alone, and after Choose all recommended exactly the capital it took, at full and at low capital, at 1920x1080, 1440x900 and 1024x768"
+    source: iteration 5 customer round, triage (F-05-222, S2, a fall against main: main printed the price beside the recommended list); the release branch fix
+    covers: [ui/src/lib/agenda.ts, ui/src/components/desk/MonthBar.tsx]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-222.mjs
   - id: F-05-206
     title: "The state band's refill is the engine's (the payload's pcIncome): a Flashpoint from month 7 reads +2 a month, as the engine refills and the Plan and capital panel say, and +3 in its first six months"
     source: the architect's review of the Flashpoint refill change (F-05-206, S3, only on dev): the band kept the screen's own copy of the old rule and read +3 a month from month 7

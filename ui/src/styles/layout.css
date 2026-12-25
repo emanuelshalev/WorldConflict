@@ -769,14 +769,15 @@ button.slip:hover { background: rgba(255, 253, 247, 0.85); }
      itself says what leaving it sends */
   .phone-month.band-3 .opt-or { display: none !important; }
   .game[data-cls='P'].mode-map .game-body > .map-stage { height: 186px; }
-  .game[data-cls='P'].mode-map:has(.map-month.band-1, .map-month.band-2) .game-body > .map-stage { height: 112px; }
-  .game[data-cls='P'].mode-map:has(.map-month.band-3) .game-body > .map-stage { display: none; }
+  /* Map mode's band stops at 112 px: the map is what the player asked for, so it never goes (on
+     the desk the band's last step drops it; main shows the globe above the card) */
+  .game[data-cls='P'].mode-map:has(.map-month.band-1, .map-month.band-2, .map-month.band-3) .game-body > .map-stage { height: 112px; }
   /* The map's corner on the phone (Whole world, zoom, the credit) stays in the band's left column, beside
      the layer bar, as the layer bar's own rule leaves it (the desktop offset clears the card, which the
      phone does not have). In the 112 px band it keeps only Whole world, the way back after a pinch,
      so nothing of it slides under the pinned top */
   .game[data-cls='P'].mode-map .map-stage .maplibregl-ctrl-bottom-left .maplibregl-ctrl { margin-left: 6px; }
-  .game[data-cls='P'].mode-map:has(.map-month.band-1, .map-month.band-2) .map-stage .maplibregl-ctrl-bottom-left > :not(.wcm-world) { display: none; }
+  .game[data-cls='P'].mode-map:has(.map-month.band-1, .map-month.band-2, .map-month.band-3) .map-stage .maplibregl-ctrl-bottom-left > :not(.wcm-world) { display: none; }
   .map-month.is-phone { min-height: 0; }
   /* One Next on the phone, the bottom bar's (the integrated review): pinned, in thumb reach, the one
      the layout ruling budgets; the scene's own Next row is not drawn, and a pick moves the focus to
