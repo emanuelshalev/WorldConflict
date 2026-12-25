@@ -1,4 +1,4 @@
-import { type CallCard, type DecisionOption, type GameState, type Meeting, type PendingDecision, type QueueResult, type YourCall, countryName, orderKey, queueOrder, useGameStore } from '../store/gameStore';
+import { type CallCard, type DecisionOption, type GameState, type Meeting, type PendingAction, type PendingDecision, type QueueResult, type YourCall, countryName, orderKey, queueOrder, useGameStore } from '../store/gameStore';
 import { ADVISOR_NAMES } from './format';
 import { type CallSet, PASSED_TEXT, approveAll, cabinetPick, callSet, chiefPick, crisisChoices, defaultAnswer, effectWords, goalName, isPassed, leaveAnswer, leaveText, meetingAdviser, meetingPick, missionTag, passKey, primaryItem, proposalEffects, splitLede } from './month';
 import { pcCost } from './actions';
@@ -248,7 +248,7 @@ function pushOrders(state: GameState, items: AgendaItem[], moves: Set<string>): 
     title: `Recommended orders (${idx.length})`,
     needsYou: true,
     state: st,
-    stateText: st === 'skipped' ? 'Skipped: they do not run' : st === 'decided' ? `Decided: ${chosen.map((x) => x.a.label).join(', ') || 'none run'}` : 'To do',
+    stateText: st === 'skipped' ? (chosen.length ? `Skipped: the ${open.length} not chosen ${open.length === 1 ? 'does' : 'do'} not run` : 'Skipped: they do not run') : st === 'decided' ? `Decided: ${chosen.map((x) => x.a.label).join(', ') || 'none run'}` : 'To do',
     rec: open.map((x) => x.a.label).join(', '),
     orders: idx.map((x) => x.i),
   });
@@ -347,7 +347,12 @@ export function skipMeaning(item: AgendaItem, state: GameState = useGameStore.ge
   }
   if (item.kind === 'meetings') return { label: 'Skip: your ministers take them', means: 'Each one gets the usual answer. Free, no effect.', after: 'You can open them again before you execute.' };
   if (item.kind === 'orders') {
-    const pc = (item.orders ?? []).reduce((s, i) => s + (state.pendingActions[i]?.proposed ? pcCost(state.pendingActions[i].type) : 0), 0);
+    const { open, chosen, pc } = groupOrders(item, state);
+    // Some already chosen (Choose all recommended keeps what it can afford): only the rest are skipped
+    if (chosen.length) {
+      const one = open.length === 1;
+      return { label: `Skip the rest: ${one ? 'it does' : 'they do'} not run`, means: `${open.map((a) => a.label).join(', ')} ${one ? 'does' : 'do'} not run${pc ? `, and ${one ? 'its' : 'their'} ◆ ${pc} is not spent` : ''}. The orders you chose still run.`, after: `You can choose ${one ? 'it' : 'them'} before you execute.` };
+    }
     return { label: 'Skip: they do not run', means: pc ? `Nothing happens, and their ◆ ${pc} is not spent.` : 'Nothing happens.', after: 'You can choose them before you execute.' };
   }
   return { label: 'No more orders this month', means: 'Unspent political capital carries over (up to ◆ 6).', after: 'You can add orders before you execute.' };
@@ -376,7 +381,12 @@ export function executeMeaning(item: AgendaItem, state: GameState = useGameStore
   }
   if (item.kind === 'meetings') return 'Your ministers take them, each with the usual answer. Free, no effect.';
   if (item.kind === 'orders') {
-    const pc = (item.orders ?? []).reduce((s, i) => s + (state.pendingActions[i]?.proposed ? pcCost(state.pendingActions[i].type) : 0), 0);
+    const { open, chosen, pc } = groupOrders(item, state);
+    // Partly chosen: the chosen ones are in You chose with their capital; this names only the rest
+    if (chosen.length) {
+      const one = open.length === 1;
+      return `Not given unless you choose ${one ? 'it' : 'them'}: ${open.map((a) => a.label).join(', ')}${pc ? ` (${one ? 'its' : 'their'} ◆ ${pc} is not spent)` : ''}.`;
+    }
     return `Not given unless you choose them${pc ? ` (their ◆ ${pc} is not spent)` : ''}.`;
   }
   return 'No orders of your own: unspent political capital carries over (up to ◆ 6).';
@@ -404,6 +414,13 @@ export interface ReviewRow {
 
 const capFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** An order group's orders: those still proposed (open), those chosen, and the capital of the open ones. */
+export function groupOrders(item: AgendaItem, state: GameState = useGameStore.getState()): { open: PendingAction[]; chosen: PendingAction[]; pc: number } {
+  const all = (item.orders ?? []).map((i) => state.pendingActions[i]).filter((a): a is PendingAction => !!a);
+  const open = all.filter((a) => a.proposed);
+  return { open, chosen: all.filter((a) => !a.proposed), pc: open.reduce((sum, a) => sum + pcCost(a.type), 0) };
+}
+
 export function reviewRows(state: GameState = useGameStore.getState()): ReviewRow[] {
   const items = agendaItems(state);
   const price = (id: string, oid: string) => state.advice?.prices?.[id]?.[oid] ?? 0;
@@ -421,7 +438,14 @@ export function reviewRows(state: GameState = useGameStore.getState()): ReviewRo
     return { key: `order-${i}`, itemKey: item?.key ?? 'own', orderIndex: i, question, answer: `Order: ${a.label}`, cost: pcCost(a.type), detail: a.preview?.missionWarning ?? (fx ? `Will change: ${fx}` : ''), tone: a.preview?.missionWarning ? 'risk' : undefined };
   };
   for (const x of items) {
-    if (x.state !== 'decided' || x.kind === 'own') continue;
+    if (x.kind === 'own') continue;
+    // An order group's chosen orders run whatever its state: Choose all recommended keeps what it can
+    // afford, so a group can be part chosen, part still to do (F-05-247)
+    if (x.kind === 'orders' || x.kind === 'move') {
+      for (const i of x.orders ?? []) if (state.pendingActions[i] && !state.pendingActions[i].proposed) out.push(orderRow(x, x.title, i));
+      continue;
+    }
+    if (x.state !== 'decided') continue;
     if (x.kind === 'crisis' && x.decision) {
       const d = x.decision;
       const o = d.options.find((y) => y.id === state.decisionChoices[d.id]);
@@ -437,8 +461,6 @@ export function reviewRows(state: GameState = useGameStore.getState()): ReviewRo
         return s + answerCost(o, m.id, !!o && o.id !== m.defaultOptionId);
       }, 0);
       out.push({ key: x.key, itemKey: x.key, question: x.title, answer: capFirst(x.stateText.replace(/^Decided: /, '')), cost, detail: '' });
-    } else if (x.kind === 'orders' || x.kind === 'move') {
-      for (const i of x.orders ?? []) if (state.pendingActions[i] && !state.pendingActions[i].proposed) out.push(orderRow(x, x.title, i));
     }
   }
   state.pendingActions.forEach((a, i) => {

@@ -1369,6 +1369,12 @@ findings:
     covers: [ui/src/lib/agenda.ts, ui/src/components/desk/MonthBar.tsx]
     guards:
       - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-222.mjs
+  - id: F-05-247
+    title: "The review (Check what will happen) lists every chosen order of a part chosen recommended group under You chose at its price, and under Not decided counts and prices only the orders still to choose: its rows add up to what the month spends and hold every order the month carried out, at full and at low capital, at 1920x1080, 1440x900 and 1024x768"
+    source: iteration 5 customer round, triage (F-05-247, S2, a fall against main: main had the same missing rows but no false capital claim); the release branch fix
+    covers: [ui/src/lib/agenda.ts, ui/src/components/desk/ReviewPage.tsx]
+    guards:
+      - script: devloop/instances/world-conflict/scenarios-qa/regressions/F-05-247.mjs
   - id: F-05-206
     title: "The state band's refill is the engine's (the payload's pcIncome): a Flashpoint from month 7 reads +2 a month, as the engine refills and the Plan and capital panel say, and +3 in its first six months"
     source: the architect's review of the Flashpoint refill change (F-05-206, S3, only on dev): the band kept the screen's own copy of the old rule and read +3 a month from month 7

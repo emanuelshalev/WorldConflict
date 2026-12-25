@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useGameStore } from '../../store/gameStore';
-import { type AgendaItem, agendaItems, asideLabel, costLabel, executeMeaning, openCalls, openItem, reviewRows, skipMeaning, undoSetAside } from '../../lib/agenda';
+import { type AgendaItem, agendaItems, asideLabel, costLabel, executeMeaning, groupOrders, openCalls, openItem, reviewRows, skipMeaning, undoSetAside } from '../../lib/agenda';
 import { capitalLine } from '../../lib/budget';
 import { TERMS } from '../../lib/glossary';
 import { ExecuteButton, Recommended } from './Plan';
@@ -43,11 +43,19 @@ function leftSummary(left: AgendaItem[]): string {
   const parts = [
     ...crises.map((x) => executeMeaning(x).replace(/\.$/, ` (${x.title})`)),
     meetings ? `your ministers take ${meetings === 1 ? 'the meeting' : `${meetings} meetings`} on the usual answer${meetings === 1 ? '' : 's'}` : '',
-    ...orders.map((x) => `the recommended order${(x.orders?.length ?? 0) === 1 ? ' is' : 's are'} not given unless you choose ${(x.orders?.length ?? 0) === 1 ? 'it' : 'them'}`),
+    // Only the orders still to choose: those chosen are in You chose (F-05-247)
+    ...orders.map((x) => groupOrders(x).open.length).map((n) => `the recommended order${n === 1 ? ' is' : 's are'} not given unless you choose ${n === 1 ? 'it' : 'them'}`),
     left.some((x) => x.kind === 'own') ? 'no orders of your own' : '',
   ].filter(Boolean);
   const s = parts.join('; ');
   return s ? `If you execute now: ${s.charAt(0).toLowerCase()}${s.slice(1)}.` : '';
+}
+
+/** A Not decided row's title: a part chosen order group counts only the orders still to choose. */
+function leftTitle(x: AgendaItem): string {
+  if (x.kind !== 'orders') return x.title;
+  const { open, chosen } = groupOrders(x);
+  return chosen.length ? `Recommended orders not chosen (${open.length})` : x.title;
 }
 
 export function ReviewPage({ phone = false }: { phone?: boolean }) {
@@ -151,7 +159,7 @@ export function ReviewPage({ phone = false }: { phone?: boolean }) {
               {left.map((x) => (
                 <li key={x.key} className="prow" data-review-row={x.kind}>
                   <span className="prow-t">
-                    {x.title}
+                    {leftTitle(x)}
                     <small>If you execute now: {executeMeaning(x)}</small>
                   </span>
                   <button type="button" className="wc-btn small" onClick={() => openItem(x.key)} aria-label={`Open: ${x.title}`}>
